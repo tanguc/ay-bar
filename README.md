@@ -1,220 +1,137 @@
-# <img src="docs/app-icon.png" width="36" height="36" valign="middle" alt=""> Tosun Bar
+# Tosun Bar
 
-**Every AI coding quota in your menu bar.**
+A macOS menu bar app that shows usage, quotas, reset times and cost for your AI subscriptions. It covers several providers and several accounts per provider, side by side.
 
-[![Build](https://github.com/tanguc/tosun-bar/actions/workflows/build.yml/badge.svg)](https://github.com/tanguc/tosun-bar/actions/workflows/build.yml)
-[![Tests](https://github.com/tanguc/tosun-bar/actions/workflows/tests.yml/badge.svg)](https://github.com/tanguc/tosun-bar/actions/workflows/tests.yml)
-[![codecov](https://codecov.io/gh/tanguc/tosun-bar/graph/badge.svg)](https://codecov.io/gh/tanguc/tosun-bar)
-[![Latest Release](https://img.shields.io/github/v/release/tanguc/tosun-bar)](https://github.com/tanguc/tosun-bar/releases/latest)
-[![Swift 6.2](https://img.shields.io/badge/Swift-6.2-orange.svg)](https://swift.org)
-[![Platform](https://img.shields.io/badge/Platform-macOS%2015-blue.svg)](https://developer.apple.com)
-[![Homebrew](https://img.shields.io/badge/Homebrew-Install-brightgreen.svg)](https://formulae.brew.sh/cask/tosun-bar)
+## The tosun stack
+- [tosun-gateway](https://github.com/tanguc/tosun-gateway): one local endpoint for all your AI providers
+- [tosun-bar](https://github.com/tanguc/tosun-bar): menu bar usage and quotas across every account
+- [tosun-logbook](https://github.com/tanguc/tosun-logbook): durable archive of every request and response
+- [tosun-bulkhead](https://github.com/tanguc/tosun-bulkhead): keeps one set of accounts sealed off from another inside a gateway
 
-A macOS menu bar app that shows how much of your AI coding quota is left — Claude, Codex, Gemini, Copilot, Cursor and 15 more — with reset countdowns and a notification before you run out.
+## What it shows
 
-<table align="center">
-  <tr>
-    <td align="center"><img src="docs/screenshots/Screenshot-dark.png" alt="Dark theme" width="360"/><br/><em>Dark</em></td>
-    <td align="center"><img src="docs/screenshots/Screenshot-light.png" alt="Light theme" width="360"/><br/><em>Light</em></td>
-  </tr>
-</table>
+Each provider gets a tab in the popover. A tab lists the provider's windows (5-hour session, weekly, monthly, credits or balance), how much is left in each, and when each one resets. Under the countdown, a forecast says whether the window lasts until its reset at the current pace.
 
-## Quick Start
+Other parts of the app:
 
-```bash
-brew install --cask tosun-bar
-```
-
-Or download the signed and notarized DMG from [Releases](https://github.com/tanguc/tosun-bar/releases/latest). Requires macOS 15+. Launch it, open **Settings → Providers** and turn on the tools you use; each provider's doc says what it needs. Building from source: [CONTRIBUTING.md](CONTRIBUTING.md).
+- **All providers**: the tightest quota of every provider on one page.
+- **Menu bar**: up to three providers or accounts as a percentage and a reset countdown, or a status icon.
+- **Daily usage**: today's tokens and cost next to yesterday's, a 30-day chart, and a weekly recap. Shown for providers whose usage can be read per request (see below).
+- **Alerts**: a notification when a quota reaches warning, critical or depleted. Optional webhooks (Slack or a URL of yours).
+- **Claude Code sessions**: hooks report sessions as they start, wait for you and finish. They show in the popover and in the MacBook notch.
+- **Local API**: quotas over HTTP on `127.0.0.1` and as an MCP server, plus `~/.tosun-bar/status.json` for scripts and Touch Bar tools.
+- **Your own providers**: add an API provider from Settings, or write an extension (a manifest and a script) in `~/.tosun-bar/extensions/`.
+- **URL scheme**: `tosun-bar://open`, `tosun-bar://refresh`, `tosun-bar://settings`.
 
 ## Providers
 
-| Provider | Tracks | Setup |
+33 providers are built in. Each one is a JSON definition in [`Modules/Providers/Resources/Providers/`](Modules/Providers/Resources/Providers), and its setup is in [`docs/providers/`](docs/providers).
+
+| Provider | What it shows | Reads from |
 |---|---|---|
-| Claude | 5-hour session and weekly limits, model limits (Opus, Sonnet, Fable), Extra Usage | [docs](docs/providers/claude/README.md) |
-| Codex | 5-hour and weekly rate limits, credits | [docs](docs/providers/codex/README.md) |
-| Gemini | Per-model Code Assist quota (Pro, Flash, Flash Lite) | [docs](docs/providers/gemini/README.md) |
-| Antigravity | Gemini and Claude pools, 5-hour and weekly | [docs](docs/providers/antigravity/README.md) |
-| Z.ai | GLM Coding Plan 5-hour, weekly, monthly and MCP usage | [docs](docs/providers/zai/README.md) |
-| Copilot | Monthly AI credits | [docs](docs/providers/copilot/README.md) |
-| AWS Bedrock | Today's spend and tokens per model, optional daily budget | [docs](docs/providers/bedrock/README.md) |
-| Amp Code | Free allowance and credit balance | [docs](docs/providers/ampcode/README.md) |
-| Kimi | 5-hour and weekly limits | [docs](docs/providers/kimi/README.md) |
-| Kiro | Monthly plan credits and bonus credits | [docs](docs/providers/kiro/README.md) |
-| Cursor | Included monthly usage, on-demand and team credits | [docs](docs/providers/cursor/README.md) |
-| MiniMax | Coding Plan requests per model | [docs](docs/providers/minimax/README.md) |
-| DeepSeek | Account balance (paid and granted) | [docs](docs/providers/deepseek/README.md) |
-| OpenRouter | Credit balance (credits minus usage) | [docs](docs/providers/openrouter/README.md) |
-| Vercel Gateway | AI Gateway credit balance | [docs](docs/providers/vercel-gateway/README.md) |
-| Alibaba | Coding Plan 5-hour, weekly and monthly quota | [docs](docs/providers/alibaba/README.md) |
-| Mistral | Today's Mistral Vibe spend and tokens | [docs](docs/providers/mistral/README.md) |
-| OpenCode Go | 5-hour, weekly and monthly windows | [docs](docs/providers/opencode-go/README.md) |
-| Oh My Pi | Every rate-limit window `omp` reports, per upstream account, and daily usage from its session logs | [docs](docs/providers/omp/README.md) |
-| Grok | xAI credit allowance per billing period, per product, plan and prepaid balance | [docs](docs/providers/grok/README.md) |
-| Command Code | 5-hour and weekly windows, credit balance | [docs](docs/providers/commandcode/README.md) |
-| Cline | Five-hour, weekly and monthly plan limits | [docs](docs/providers/cline/README.md) |
-| Warp | Monthly AI credits and add-on credits | [docs](docs/providers/warp/README.md) |
-| Devin | Daily and weekly organization quota, with your browser sign-in | [docs](docs/providers/devin/README.md) |
-| Windsurf | Daily and weekly quota, or message and flow-action allowances | [docs](docs/providers/windsurf/README.md) |
-| JetBrains AI | Monthly AI credits from your IDE | [docs](docs/providers/jetbrains/README.md) |
-| OpenAI API | Organization spend over the last 30 days, per line item | [docs](docs/providers/openai/README.md) |
-| Claude API credits | The monthly API credit of a Max/Ultra/Team plan: spend since renewal against the credit | [docs](docs/providers/claude-api/README.md) |
-| Cloudflare AI | Workers AI neurons against 10k a day, Workers AI and AI Gateway tokens, the Workers Paid overage and the last invoice | [docs](docs/providers/cloudflare-ai/README.md) |
-| Runcrate | Credit balance in dollars | [docs](docs/providers/runcrate/README.md) |
-| UberLLM | Prepaid balance in dollars, less what running requests hold | [docs](docs/providers/uberllm/README.md) |
-| Muse Code | Session and weekly subscription allowances through the Muse CLI | [docs](docs/providers/meta-muse/README.md) |
-| Your own | Anything a script can print, via `~/.tosun-bar/extensions/` | [docs](docs/features/providers/extensions/README.md) |
+| Claude | 5-hour and weekly limits, per-model limits, extra usage, the plan's monthly API credit | `claude` CLI, OAuth usage API, tosun-gateway |
+| Codex | 5-hour and weekly limits, credits | `codex app-server`, API, `codex` CLI |
+| Gemini | Code Assist quota per model | API, with the `gemini` CLI's login |
+| Antigravity | Gemini and Claude pools, 5-hour and weekly | the local language server, cloud API |
+| Z.ai | GLM Coding Plan 5-hour, weekly, monthly and MCP usage | API |
+| Copilot | Monthly AI credits | GitHub billing API, Copilot API |
+| AWS Bedrock | Today's spend and tokens per model, optional daily budget | CloudWatch |
+| Amp | Free allowance and credit balance | `amp` CLI |
+| Kimi | 5-hour and weekly limits | `kimi` CLI, API |
+| Kiro | Monthly plan credits and bonus credits | `kiro-cli acp`, `kiro-cli` |
+| Cursor | Included monthly usage, on-demand and team credits | API, with Cursor's local sign-in |
+| MiniMax | Coding Plan requests per model | API |
+| DeepSeek | Balance, paid and granted | API |
+| OpenRouter | Credit balance | API |
+| NanoGPT | Subscription input-token and image quotas, balance | API |
+| Vercel Gateway | AI Gateway credit balance | API |
+| Alibaba | Coding Plan 5-hour, weekly and monthly quota | API, or a browser cookie |
+| Mistral | Today's Mistral Vibe spend and tokens | Vibe session logs, web |
+| OpenCode Go | 5-hour, weekly and monthly windows | API, opencode's local database |
+| Oh My Pi | Every rate-limit window `omp` reports, per account | `omp` CLI |
+| Grok | xAI credits per billing period, plan and prepaid balance | API |
+| Command Code | 5-hour and weekly windows, credit balance | API |
+| Cline | 5-hour, weekly and monthly plan limits | API |
+| Warp | Monthly AI credits and add-on credits | API |
+| Devin | Daily and weekly organization quota | web, with your browser sign-in |
+| Windsurf | Daily and weekly quota, or message and flow-action allowances | Windsurf's local database |
+| JetBrains AI | Monthly AI credits | the IDE's local files |
+| OpenAI API | Organization spend over the last 30 days | API |
+| Claude API credits | A Max, Ultra or Team plan's monthly API credit against spend | Admin API |
+| Cloudflare AI | Workers AI neurons, Workers AI and AI Gateway tokens, overage, last invoice | API |
+| Runcrate | Credit balance | API |
+| UberLLM | Prepaid balance, less what running requests hold | API |
+| Muse Code | Session and weekly allowances | `muse` CLI |
 
-## What It Covers
+## How it reads data
 
-| Area | What you can do |
+Tosun Bar has three kinds of source:
+
+- **Provider APIs.** The key comes from the provider's own CLI login, an environment variable, a browser sign-in, or a key you save in the app.
+- **Local CLIs and files.** Some providers are read through their CLI (for example `claude`, `codex app-server`, `kiro-cli acp`), run in a dedicated folder, `~/Library/Application Support/TosunBar/Probe`. Others are read from files and databases the tools keep on disk: Codex and Oh My Pi session logs, Mistral Vibe logs, opencode's database, Windsurf's and JetBrains' local state.
+- **tosun-gateway.** Requests that go through the gateway are written one line each to its usage file, by default in `~/.local/share/llm-archive/usage/*.jsonl` (override with `LLM_ARCHIVE_USAGE`). Claude, Copilot and NanoGPT read their daily usage and cost there, per gateway account. A Claude login can also show its plan's monthly API credit from the gateway's `GET /v1/claude/credits` (address `http://127.0.0.1:8317` and key file `~/.config/tosun-bar/gateway.json` by default).
+
+A provider can have several sources. You pick one in Settings, and some fall back to the next when it fails.
+
+## Several logins per provider
+
+Claude and Codex can watch more than one login: a personal and a work account, or two workspaces under one email. Each login lives in its own folder (`CLAUDE_CONFIG_DIR` or `CODEX_HOME`). Add one from **Settings → Providers → Claude → Accounts**, either by signing in from the app or by choosing a folder that already holds a login.
+
+DeepSeek and any API provider you add yourself take one API key per account.
+
+Each account refreshes, pauses and raises alerts on its own. In the popover, a provider's accounts share one tab. Up to three accounts or providers can be pinned to the menu bar.
+
+## Build from source
+
+You need macOS 15 or later, Xcode with Swift 6.2 or later (built here with Xcode 27.2), and [Tuist](https://tuist.io) 4.209 or later.
+
+```bash
+brew install tuist
+git clone git@github.com:tanguc/tosun-bar.git
+cd tosun-bar
+tuist install
+tuist generate --no-open
+xcodebuild build \
+  -workspace TosunBar.xcworkspace \
+  -scheme TosunBar \
+  -configuration Release \
+  -destination 'platform=macOS' \
+  -derivedDataPath build/dd
+```
+
+The app is at `build/dd/Build/Products/Release/TosunBar.app`, signed ad hoc. If `xcode-select` points at the Command Line Tools, prefix the Tuist and `xcodebuild` commands with `DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer`.
+
+Run the tests:
+
+```bash
+xcodebuild test \
+  -workspace TosunBar.xcworkspace \
+  -scheme TosunBar \
+  -destination 'platform=macOS' \
+  -derivedDataPath build/dd
+```
+
+`swift test` doesn't work for the whole package (a SwiftTerm Metal shader fails to build), so use `xcodebuild`. Run `tuist generate` again after adding or renaming source files. More in [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Configuration
+
+| Path | Holds |
 |---|---|
-| All providers | Every provider's tightest quota on one page as rings, or every quota as bars, one tap from its own → [docs](docs/features/monitoring/all-providers/README.md) |
-| Forecast | Under a quota's reset countdown, whether that window lasts until it resets at its current pace, or when it runs out → [docs](docs/features/monitoring/forecast/README.md) |
-| Menu bar | Up to three providers as a percentage and reset countdown, or a status icon → [docs](docs/features/app/menu-bar/README.md) |
-| [Multiple Codex accounts](docs/features/providers/multi-account/README.md) | Separate logins, identified by email, with independent quotas |
-| Alerts & colors | Healthy, warning, critical and depleted levels, pace-aware colors, custom colors and High Contrast → [docs](docs/features/quota/status-colors/README.md) |
-| Notch | Quota and live Claude Code sessions in the MacBook notch → [docs](docs/features/activity/notch/README.md) |
-| Touch Bar | Quota gauges on a MacBook Pro Touch Bar → [docs](docs/features/alerting/touch-bar/README.md) |
-| Notify! | Quota on your iPhone Lock Screen and Home Screen → [docs](docs/features/alerting/notify/README.md) |
-| Webhooks | Your quota and status alerts in Slack or at a URL you own → [docs](docs/features/alerting/webhooks/README.md) |
-| Session hooks | Claude Code Started / Finished notifications → [docs](docs/features/activity/session-hooks/README.md) |
-| Daily usage | Today's cost and tokens next to yesterday's → [docs](docs/features/usage-history/daily-usage/README.md) |
-| Themes | Dark, Light, CLI, Christmas, Pop, or your terminal's `.itermcolors` → [docs](docs/features/app/themes/README.md) |
-| Extensions | Add any quota source with a manifest and a script → [docs](docs/features/providers/extensions/README.md) |
-| URL schemes | `tosun-bar://` actions for Raycast, Alfred and scripts → [docs](docs/features/app/url-schemes/README.md) |
+| `~/.tosun-bar/settings.json` | Every setting, written by the app ([reference](docs/settings.md)) |
+| `~/.tosun-bar/credentials.json` | Keys you save in the app, mode 0600 |
+| `~/.tosun-bar/accounts/` | Folders of logins added from the app |
+| `~/.tosun-bar/providers/`, `~/.tosun-bar/extensions/` | API providers you added, and extensions |
+| `~/.tosun-bar/usage-history/` | Cached daily usage |
+| `~/.config/tosun-bar/gateway.json` | The tosun-gateway client key, at `$.api_key` |
+| `~/.config/tosun-bar/nanogpt.json` | The NanoGPT key, at `$.api_key` |
+| `~/Library/Logs/TosunBar/TosunBar.log` | The log, rotated at 5 MB |
 
-Every doc, one line each: [docs index](docs/README.md). Something not working: [troubleshooting](docs/troubleshooting.md).
+The bundle id is `com.tanguc.tosun-bar`. Troubleshooting is in [docs/troubleshooting.md](docs/troubleshooting.md), and every doc is listed in [docs/README.md](docs/README.md).
 
-## More
+## Versioning
 
-- [Contributing](CONTRIBUTING.md) — build, test, and where things go
-- [Architecture](docs/architecture/ARCHITECTURE.md) — layers and data flow
-- [Changelog](CHANGELOG.md)
-
-## Sponsors
-
-Apps that use and support Tosun Bar development:
-
-<a href="https://appnexus.app">
-  <img src="https://appnexus.app/favicon.ico" width="64" height="64" alt="AppNexus" style="border-radius:14px">
-  <br>
-  <b>AppNexus for App Store Connect</b>
-</a>
-
-## Contributors
-
-Thanks goes to these wonderful people ([emoji key](https://allcontributors.org/docs/en/emoji-key)):
-
-<!-- ALL-CONTRIBUTORS-LIST:START - Do not remove or modify this section -->
-<!-- prettier-ignore-start -->
-<!-- markdownlint-disable -->
-<table>
-  <tbody>
-    <tr>
-      <td align="center" valign="top" width="16.66%"><a href="https://github.com/hanrw"><img src="https://avatars.githubusercontent.com/u/1201118?v=4?s=80" width="80px;" alt="itshan"/><br /><sub><b>itshan</b></sub></a><br /><a href="https://github.com/tanguc/tosun-bar/commits?author=hanrw" title="Code">💻</a> <a href="https://github.com/tanguc/tosun-bar/commits?author=hanrw" title="Documentation">📖</a> <a href="#maintenance-hanrw" title="Maintenance">🚧</a></td>
-      <td align="center" valign="top" width="16.66%"><a href="https://github.com/avishj"><img src="https://avatars.githubusercontent.com/u/58023328?v=4?s=80" width="80px;" alt="Avish Jha"/><br /><sub><b>Avish Jha</b></sub></a><br /><a href="https://github.com/tanguc/tosun-bar/commits?author=avishj" title="Code">💻</a></td>
-      <td align="center" valign="top" width="16.66%"><a href="https://github.com/ramarivera"><img src="https://avatars.githubusercontent.com/u/7547875?v=4?s=80" width="80px;" alt="Ramiro"/><br /><sub><b>Ramiro</b></sub></a><br /><a href="https://github.com/tanguc/tosun-bar/commits?author=ramarivera" title="Code">💻</a></td>
-      <td align="center" valign="top" width="16.66%"><a href="https://github.com/LunarECL"><img src="https://avatars.githubusercontent.com/u/38317983?v=4?s=80" width="80px;" alt="LunarECL"/><br /><sub><b>LunarECL</b></sub></a><br /><a href="https://github.com/tanguc/tosun-bar/commits?author=LunarECL" title="Code">💻</a></td>
-      <td align="center" valign="top" width="16.66%"><a href="https://github.com/zenibako"><img src="https://avatars.githubusercontent.com/u/18584424?v=4?s=80" width="80px;" alt="Chandler Anderson"/><br /><sub><b>Chandler Anderson</b></sub></a><br /><a href="https://github.com/tanguc/tosun-bar/commits?author=zenibako" title="Code">💻</a></td>
-      <td align="center" valign="top" width="16.66%"><a href="https://frmr.me"><img src="https://avatars.githubusercontent.com/u/620189?v=4?s=80" width="80px;" alt="Matt Farmer"/><br /><sub><b>Matt Farmer</b></sub></a><br /><a href="https://github.com/tanguc/tosun-bar/commits?author=farmdawgnation" title="Code">💻</a></td>
-    </tr>
-    <tr>
-      <td align="center" valign="top" width="16.66%"><a href="https://willner.ws"><img src="https://avatars.githubusercontent.com/u/307605?v=4?s=80" width="80px;" alt="Alex"/><br /><sub><b>Alex</b></sub></a><br /><a href="https://github.com/tanguc/tosun-bar/commits?author=AlexanderWillner" title="Code">💻</a></td>
-      <td align="center" valign="top" width="16.66%"><a href="https://github.com/sailesh"><img src="https://avatars.githubusercontent.com/u/493129?v=4?s=80" width="80px;" alt="sailesh"/><br /><sub><b>sailesh</b></sub></a><br /><a href="https://github.com/tanguc/tosun-bar/commits?author=sailesh" title="Code">💻</a></td>
-      <td align="center" valign="top" width="16.66%"><a href="https://github.com/billyjack2"><img src="https://avatars.githubusercontent.com/u/28798344?v=4?s=80" width="80px;" alt="Billy Smith"/><br /><sub><b>Billy Smith</b></sub></a><br /><a href="https://github.com/tanguc/tosun-bar/commits?author=billyjack2" title="Code">💻</a></td>
-      <td align="center" valign="top" width="16.66%"><a href="https://github.com/nero-sensei"><img src="https://avatars.githubusercontent.com/u/77715088?v=4?s=80" width="80px;" alt="nero"/><br /><sub><b>nero</b></sub></a><br /><a href="https://github.com/tanguc/tosun-bar/commits?author=nero-sensei" title="Code">💻</a></td>
-      <td align="center" valign="top" width="16.66%"><a href="https://github.com/BryanQQYue"><img src="https://avatars.githubusercontent.com/u/169884865?v=4?s=80" width="80px;" alt="BryanYue"/><br /><sub><b>BryanYue</b></sub></a><br /><a href="https://github.com/tanguc/tosun-bar/commits?author=BryanQQYue" title="Code">💻</a></td>
-      <td align="center" valign="top" width="16.66%"><a href="https://blog.d0zingcat.dev/"><img src="https://avatars.githubusercontent.com/u/8235790?v=4?s=80" width="80px;" alt="Tony Tang"/><br /><sub><b>Tony Tang</b></sub></a><br /><a href="https://github.com/tanguc/tosun-bar/commits?author=d0zingcat" title="Code">💻</a></td>
-    </tr>
-    <tr>
-      <td align="center" valign="top" width="16.66%"><a href="https://initialize.nl/"><img src="https://avatars.githubusercontent.com/u/7355878?v=4?s=80" width="80px;" alt="Frank Hommers"/><br /><sub><b>Frank Hommers</b></sub></a><br /><a href="https://github.com/tanguc/tosun-bar/commits?author=frankhommers" title="Code">💻</a></td>
-      <td align="center" valign="top" width="16.66%"><a href="https://www.marcusquinn.com"><img src="https://avatars.githubusercontent.com/u/6428977?v=4?s=80" width="80px;" alt="Marcus Quinn"/><br /><sub><b>Marcus Quinn</b></sub></a><br /><a href="https://github.com/tanguc/tosun-bar/commits?author=marcusquinn" title="Code">💻</a></td>
-      <td align="center" valign="top" width="16.66%"><a href="https://github.com/hagiwaratakayuki"><img src="https://avatars.githubusercontent.com/u/141513?v=4?s=80" width="80px;" alt="hagiwara takayuki"/><br /><sub><b>hagiwara takayuki</b></sub></a><br /><a href="https://github.com/tanguc/tosun-bar/commits?author=hagiwaratakayuki" title="Code">💻</a></td>
-      <td align="center" valign="top" width="16.66%"><a href="https://github.com/jeffscottmtl"><img src="https://avatars.githubusercontent.com/u/33327731?v=4?s=80" width="80px;" alt="jeffscottmtl"/><br /><sub><b>jeffscottmtl</b></sub></a><br /><a href="https://github.com/tanguc/tosun-bar/commits?author=jeffscottmtl" title="Code">💻</a></td>
-      <td align="center" valign="top" width="16.66%"><a href="https://github.com/tomstetson"><img src="https://avatars.githubusercontent.com/u/11658911?v=4?s=80" width="80px;" alt="Tom"/><br /><sub><b>Tom</b></sub></a><br /><a href="https://github.com/tanguc/tosun-bar/commits?author=tomstetson" title="Code">💻</a></td>
-      <td align="center" valign="top" width="16.66%"><a href="https://github.com/jeffWelling"><img src="https://avatars.githubusercontent.com/u/105077?v=4?s=80" width="80px;" alt="Jeff Welling"/><br /><sub><b>Jeff Welling</b></sub></a><br /><a href="https://github.com/tanguc/tosun-bar/commits?author=jeffWelling" title="Code">💻</a></td>
-    </tr>
-    <tr>
-      <td align="center" valign="top" width="16.66%"><a href="https://github.com/Zada5"><img src="https://avatars.githubusercontent.com/u/91982194?v=4?s=80" width="80px;" alt="Zada5"/><br /><sub><b>Zada5</b></sub></a><br /><a href="https://github.com/tanguc/tosun-bar/commits?author=Zada5" title="Code">💻</a></td>
-      <td align="center" valign="top" width="16.66%"><a href="https://github.com/fredericoricco-debug"><img src="https://avatars.githubusercontent.com/u/75469834?v=4?s=80" width="80px;" alt="fredericoricco-debug"/><br /><sub><b>fredericoricco-debug</b></sub></a><br /><a href="https://github.com/tanguc/tosun-bar/commits?author=fredericoricco-debug" title="Code">💻</a></td>
-      <td align="center" valign="top" width="16.66%"><a href="https://lystic.dev"><img src="https://avatars.githubusercontent.com/u/15372623?v=4?s=80" width="80px;" alt="Kegan Hollern"/><br /><sub><b>Kegan Hollern</b></sub></a><br /><a href="https://github.com/tanguc/tosun-bar/commits?author=KeganHollern" title="Code">💻</a></td>
-      <td align="center" valign="top" width="16.66%"><a href="https://github.com/jsg333"><img src="https://avatars.githubusercontent.com/u/954990?v=4?s=80" width="80px;" alt="Jeff Green"/><br /><sub><b>Jeff Green</b></sub></a><br /><a href="https://github.com/tanguc/tosun-bar/commits?author=jsg333" title="Code">💻</a></td>
-      <td align="center" valign="top" width="16.66%"><a href="https://github.com/benjaminbelaga"><img src="https://avatars.githubusercontent.com/u/33546317?v=4?s=80" width="80px;" alt="Benjamin Belaga"/><br /><sub><b>Benjamin Belaga</b></sub></a><br /><a href="https://github.com/tanguc/tosun-bar/commits?author=benjaminbelaga" title="Code">💻</a></td>
-      <td align="center" valign="top" width="16.66%"><a href="https://github.com/romanvalent"><img src="https://avatars.githubusercontent.com/u/14106124?v=4?s=80" width="80px;" alt="romanvalent"/><br /><sub><b>romanvalent</b></sub></a><br /><a href="https://github.com/tanguc/tosun-bar/commits?author=romanvalent" title="Code">💻</a></td>
-    </tr>
-    <tr>
-      <td align="center" valign="top" width="16.66%"><a href="http://aakshintala.com"><img src="https://avatars.githubusercontent.com/u/748697?v=4?s=80" width="80px;" alt="Amogh Akshintala"/><br /><sub><b>Amogh Akshintala</b></sub></a><br /><a href="https://github.com/tanguc/tosun-bar/commits?author=aakshintala" title="Code">💻</a></td>
-      <td align="center" valign="top" width="16.66%"><a href="https://www.portfolio.isnakolah.me"><img src="https://avatars.githubusercontent.com/u/47239024?v=4?s=80" width="80px;" alt="Daniel Nakolah"/><br /><sub><b>Daniel Nakolah</b></sub></a><br /><a href="https://github.com/tanguc/tosun-bar/commits?author=isnakolah" title="Code">💻</a></td>
-      <td align="center" valign="top" width="16.66%"><a href="https://github.com/Mitsi-ag"><img src="https://avatars.githubusercontent.com/u/141203898?v=4?s=80" width="80px;" alt="Mitsi-ag"/><br /><sub><b>Mitsi-ag</b></sub></a><br /><a href="https://github.com/tanguc/tosun-bar/commits?author=Mitsi-ag" title="Code">💻</a></td>
-      <td align="center" valign="top" width="16.66%"><a href="https://www.josecancinolinares.com/en/portfolio"><img src="https://avatars.githubusercontent.com/u/65030646?v=4?s=80" width="80px;" alt="José Cancino Linares"/><br /><sub><b>José Cancino Linares</b></sub></a><br /><a href="https://github.com/tanguc/tosun-bar/commits?author=josecancino" title="Code">💻</a></td>
-      <td align="center" valign="top" width="16.66%"><a href="https://github.com/logancox"><img src="https://avatars.githubusercontent.com/u/28828028?v=4?s=80" width="80px;" alt="logancox"/><br /><sub><b>logancox</b></sub></a><br /><a href="https://github.com/tanguc/tosun-bar/commits?author=logancox" title="Code">💻</a></td>
-      <td align="center" valign="top" width="16.66%"><a href="http://ywmei.ca/index.php"><img src="https://avatars.githubusercontent.com/u/5897309?v=4?s=80" width="80px;" alt="y5mei"/><br /><sub><b>y5mei</b></sub></a><br /><a href="https://github.com/tanguc/tosun-bar/commits?author=y5mei" title="Code">💻</a></td>
-    </tr>
-    <tr>
-      <td align="center" valign="top" width="16.66%"><a href="https://hansonkim.github.io"><img src="https://avatars.githubusercontent.com/u/1308073?v=4?s=80" width="80px;" alt="Hanson Kim"/><br /><sub><b>Hanson Kim</b></sub></a><br /><a href="https://github.com/tanguc/tosun-bar/commits?author=hansonkim" title="Code">💻</a></td>
-      <td align="center" valign="top" width="16.66%"><a href="https://github.com/jsvisa"><img src="https://avatars.githubusercontent.com/u/3627395?v=4?s=80" width="80px;" alt="Delweng"/><br /><sub><b>Delweng</b></sub></a><br /><a href="https://github.com/tanguc/tosun-bar/commits?author=jsvisa" title="Code">💻</a></td>
-      <td align="center" valign="top" width="16.66%"><a href="https://github.com/SridarDhandapani"><img src="https://avatars.githubusercontent.com/u/18103118?v=4?s=80" width="80px;" alt="Sridar Dhandapani"/><br /><sub><b>Sridar Dhandapani</b></sub></a><br /><a href="https://github.com/tanguc/tosun-bar/commits?author=SridarDhandapani" title="Code">💻</a></td>
-      <td align="center" valign="top" width="16.66%"><a href="https://weavr.care/"><img src="https://avatars.githubusercontent.com/u/16575586?v=4?s=80" width="80px;" alt="Seunghwan Kim"/><br /><sub><b>Seunghwan Kim</b></sub></a><br /><a href="https://github.com/tanguc/tosun-bar/commits?author=shwankim7" title="Code">💻</a></td>
-      <td align="center" valign="top" width="16.66%"><a href="https://rasterfactory.com/"><img src="https://avatars.githubusercontent.com/u/194952?v=4?s=80" width="80px;" alt="Ryan"/><br /><sub><b>Ryan</b></sub></a><br /><a href="https://github.com/tanguc/tosun-bar/commits?author=rasterfactory" title="Code">💻</a></td>
-      <td align="center" valign="top" width="16.66%"><a href="https://www.akeeba.com/"><img src="https://avatars.githubusercontent.com/u/256041?v=4?s=80" width="80px;" alt="Nicholas K. Dionysopoulos"/><br /><sub><b>Nicholas K. Dionysopoulos</b></sub></a><br /><a href="https://github.com/tanguc/tosun-bar/commits?author=nikosdion" title="Code">💻</a></td>
-    </tr>
-    <tr>
-      <td align="center" valign="top" width="16.66%"><a href="https://github.com/jzd101"><img src="https://avatars.githubusercontent.com/u/48935928?v=4?s=80" width="80px;" alt="jzd101"/><br /><sub><b>jzd101</b></sub></a><br /><a href="https://github.com/tanguc/tosun-bar/commits?author=jzd101" title="Code">💻</a></td>
-      <td align="center" valign="top" width="16.66%"><a href="https://github.com/hubert-alch"><img src="https://avatars.githubusercontent.com/u/3193430?v=4?s=80" width="80px;" alt="Hubert"/><br /><sub><b>Hubert</b></sub></a><br /><a href="https://github.com/tanguc/tosun-bar/commits?author=hubert-alch" title="Code">💻</a></td>
-      <td align="center" valign="top" width="16.66%"><a href="https://pingie.com/"><img src="https://avatars.githubusercontent.com/u/4954230?v=4?s=80" width="80px;" alt="simplytoast1"/><br /><sub><b>simplytoast1</b></sub></a><br /><a href="https://github.com/tanguc/tosun-bar/commits?author=simplytoast1" title="Code">💻</a></td>
-      <td align="center" valign="top" width="16.66%"><a href="https://github.com/cszhe"><img src="https://avatars.githubusercontent.com/u/3096714?v=4?s=80" width="80px;" alt="Jason He"/><br /><sub><b>Jason He</b></sub></a><br /><a href="https://github.com/tanguc/tosun-bar/commits?author=cszhe" title="Code">💻</a></td>
-      <td align="center" valign="top" width="16.66%"><a href="https://github.com/arkad-cm"><img src="https://avatars.githubusercontent.com/u/96408707?v=4?s=80" width="80px;" alt="Arkadev Banerjee"/><br /><sub><b>Arkadev Banerjee</b></sub></a><br /><a href="https://github.com/tanguc/tosun-bar/commits?author=arkad-cm" title="Code">💻</a></td>
-      <td align="center" valign="top" width="16.66%"><a href="https://github.com/shoo99"><img src="https://avatars.githubusercontent.com/u/10192375?v=4?s=80" width="80px;" alt="shoo99"/><br /><sub><b>shoo99</b></sub></a><br /><a href="https://github.com/tanguc/tosun-bar/commits?author=shoo99" title="Code">💻</a></td>
-    </tr>
-    <tr>
-      <td align="center" valign="top" width="16.66%"><a href="https://github.com/joakimt90"><img src="https://avatars.githubusercontent.com/u/251045847?v=4?s=80" width="80px;" alt="joakimt90"/><br /><sub><b>joakimt90</b></sub></a><br /><a href="https://github.com/tanguc/tosun-bar/commits?author=joakimt90" title="Code">💻</a></td>
-      <td align="center" valign="top" width="16.66%"><a href="https://roy-tong.github.io/"><img src="https://avatars.githubusercontent.com/u/196586291?v=4?s=80" width="80px;" alt="Roy Tong"/><br /><sub><b>Roy Tong</b></sub></a><br /><a href="https://github.com/tanguc/tosun-bar/commits?author=roy-tong" title="Code">💻</a></td>
-      <td align="center" valign="top" width="16.66%"><a href="https://github.com/nhonn"><img src="https://avatars.githubusercontent.com/u/22555991?v=4?s=80" width="80px;" alt="Noah"/><br /><sub><b>Noah</b></sub></a><br /><a href="https://github.com/tanguc/tosun-bar/commits?author=nhonn" title="Code">💻</a></td>
-      <td align="center" valign="top" width="16.66%"><a href="https://github.com/NicholasLea"><img src="https://avatars.githubusercontent.com/u/46642679?v=4?s=80" width="80px;" alt="Nicholas"/><br /><sub><b>Nicholas</b></sub></a><br /><a href="https://github.com/tanguc/tosun-bar/commits?author=NicholasLea" title="Code">💻</a></td>
-      <td align="center" valign="top" width="16.66%"><a href="https://github.com/JawsomeJason"><img src="https://avatars.githubusercontent.com/u/787276?v=4?s=80" width="80px;" alt="Jason Featheringham ⊙ω⊙"/><br /><sub><b>Jason Featheringham ⊙ω⊙</b></sub></a><br /><a href="https://github.com/tanguc/tosun-bar/commits?author=JawsomeJason" title="Code">💻</a></td>
-      <td align="center" valign="top" width="16.66%"><a href="https://github.com/brandonpierce"><img src="https://avatars.githubusercontent.com/u/10343786?v=4?s=80" width="80px;" alt="Brandon Pierce"/><br /><sub><b>Brandon Pierce</b></sub></a><br /><a href="https://github.com/tanguc/tosun-bar/commits?author=brandonpierce" title="Code">💻</a></td>
-    </tr>
-    <tr>
-      <td align="center" valign="top" width="16.66%"><a href="https://github.com/boogle42"><img src="https://avatars.githubusercontent.com/u/5807520?v=4?s=80" width="80px;" alt="Jamie Goodfellow"/><br /><sub><b>Jamie Goodfellow</b></sub></a><br /><a href="https://github.com/tanguc/tosun-bar/commits?author=boogle42" title="Code">💻</a></td>
-      <td align="center" valign="top" width="16.66%"><a href="https://luolei.org/"><img src="https://avatars.githubusercontent.com/u/1920586?v=4?s=80" width="80px;" alt="Luo Lei"/><br /><sub><b>Luo Lei</b></sub></a><br /><a href="https://github.com/tanguc/tosun-bar/commits?author=foru17" title="Code">💻</a></td>
-      <td align="center" valign="top" width="16.66%"><a href="https://jniimilab.ai/"><img src="https://avatars.githubusercontent.com/u/54612149?v=4?s=80" width="80px;" alt="Junichiro Niimi"/><br /><sub><b>Junichiro Niimi</b></sub></a><br /><a href="https://github.com/tanguc/tosun-bar/commits?author=jniimi" title="Code">💻</a></td>
-      <td align="center" valign="top" width="16.66%"><a href="https://github.com/shaihi"><img src="https://avatars.githubusercontent.com/u/1818884?v=4?s=80" width="80px;" alt="shaihi"/><br /><sub><b>shaihi</b></sub></a><br /><a href="https://github.com/tanguc/tosun-bar/commits?author=shaihi" title="Code">💻</a></td>
-      <td align="center" valign="top" width="16.66%"><a href="https://github.com/heydryft"><img src="https://avatars.githubusercontent.com/u/48842933?v=4?s=80" width="80px;" alt="Nirupam Bhowmick"/><br /><sub><b>Nirupam Bhowmick</b></sub></a><br /><a href="https://github.com/tanguc/tosun-bar/commits?author=heydryft" title="Code">💻</a></td>
-      <td align="center" valign="top" width="16.66%"><a href="https://psa.team/"><img src="https://avatars.githubusercontent.com/u/155616440?v=4?s=80" width="80px;" alt="Penguin Secret Agency"/><br /><sub><b>Penguin Secret Agency</b></sub></a><br /><a href="https://github.com/tanguc/tosun-bar/commits?author=PSA-Team-source" title="Code">💻</a></td>
-    </tr>
-    <tr>
-      <td align="center" valign="top" width="16.66%"><a href="https://github.com/abhishek-paramaiq"><img src="https://avatars.githubusercontent.com/u/305433364?v=4?s=80" width="80px;" alt="abhishek-paramaiq"/><br /><sub><b>abhishek-paramaiq</b></sub></a><br /><a href="https://github.com/tanguc/tosun-bar/commits?author=abhishek-paramaiq" title="Code">💻</a></td>
-    </tr>
-  </tbody>
-  <tfoot>
-    <tr>
-      <td align="center" size="13px" colspan="6">
-        <img src="https://raw.githubusercontent.com/all-contributors/all-contributors-cli/1b8533af435da9854653492b1327a23a4dbd0a10/assets/logo-small.svg">
-          <a href="https://all-contributors.js.org/docs/en/bot/usage">Add your contributions</a>
-        </img>
-      </td>
-    </tr>
-  </tfoot>
-</table>
-
-<!-- markdownlint-restore -->
-<!-- prettier-ignore-end -->
-
-<!-- ALL-CONTRIBUTORS-LIST:END -->
-<!-- markdownlint-restore -->
-<!-- prettier-ignore-end -->
-
-This project follows the [all-contributors](https://github.com/all-contributors/all-contributors) specification. Contributions of any kind welcome!
-
-To credit someone, comment on any issue or pull request:
-
-```
-@all-contributors please add @username for code, doc
-```
+Tosun Bar follows [Semantic Versioning](https://semver.org), starting at 0.1.0. The version is set in `Sources/App/Info.plist` (`CFBundleShortVersionString`, with the build number in `CFBundleVersion`). Changes are listed in [CHANGELOG.md](CHANGELOG.md).
 
 ## License
 
 Apache License 2.0. See [LICENSE](LICENSE) and [NOTICE](NOTICE).
-
-The notch view uses [matrix-swift](https://github.com/mana-am/matrix-swift), which has its own license: you may use it in an app, but not republish its components as a standalone library.
