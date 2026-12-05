@@ -110,7 +110,7 @@ struct TosunBarApp: App {
     /// Wires every domain, the monitor and each destination. A launch's startup
     /// work lives here, so a test host starts nothing.
     init() {
-        let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0.0"
+        let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0.1.0"
         let build = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "1"
         AppLog.ui.info("Tosun Bar v\(version) (\(build)) initializing...")
 

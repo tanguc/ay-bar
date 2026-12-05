@@ -534,7 +534,7 @@ tag vX.Y.Z (or workflow_dispatch) → PlistBuddy updates Info.plist → tuist ge
 To set a version locally:
 
 ```bash
-/usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString 1.0.0" Sources/App/Info.plist
+/usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString 0.1.0" Sources/App/Info.plist
 /usr/libexec/PlistBuddy -c "Set :CFBundleVersion 1" Sources/App/Info.plist
 tuist generate
 ```

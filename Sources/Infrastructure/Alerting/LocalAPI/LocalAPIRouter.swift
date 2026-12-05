@@ -49,7 +49,7 @@ public struct LocalAPIRouter: Sendable {
 
     /// The app's short version, as the Settings window shows it.
     static var bundleVersion: String {
-        Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0.0"
+        Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0.1.0"
     }
 
     /// Answers one request — a whole one, or the reason the parser refused

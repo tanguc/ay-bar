@@ -33,7 +33,7 @@ struct UpdateStatus: Equatable {
 extension UpdateStatus {
     /// The version this app is.
     static var installedVersion: String {
-        Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0.0"
+        Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0.1.0"
     }
 
     /// No updater (a build without Sparkle): only the version you're on.

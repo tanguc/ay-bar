@@ -158,11 +158,9 @@ Keeps: build/test commands (with the Tuist caching caveat), the three-layer rule
 
 #### Size: the current minor stays, older minors roll off
 
-- `CHANGELOG.md` holds `[Unreleased]` plus the **current minor** (today 0.5.x), then an "Older releases" line linking each `docs/changelog/<minor>.md`.
+- `CHANGELOG.md` holds `[Unreleased]` plus the **current minor** (today 0.1.x), then an "Older releases" line linking each `docs/changelog/<minor>.md`.
 - **When a new minor is released**, the previous minor's sections move unchanged into `docs/changelog/<minor>.md` with their compare links. `scripts/changelog-rollover.py`, run by `scripts/promote-changelog.sh` in the release workflow, does it; `scripts/test-changelog-release.sh` covers patch and minor releases with and without entries. Sparkle's dialog and the GitHub release read only the newest section (`scripts/extract-changelog.sh`), so the move never reaches them.
 - **Archived sections are moved, never rewritten.**
-
-The initial split (2026-10-04) turned 1,347 lines into ~90 in `CHANGELOG.md`, with `docs/changelog/0.1.md` → `0.4.md` holding the rest.
 
 ## Tier 2: provider or feature doc (≤200 lines)
 
