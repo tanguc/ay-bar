@@ -1,6 +1,6 @@
 # Provider Icon Guide
 
-Create provider icons that match Tosun Bar's visual style.
+Create provider icons that match TosunBar's visual style.
 
 ## Icon Specifications
 

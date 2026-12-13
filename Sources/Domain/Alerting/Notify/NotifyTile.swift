@@ -11,7 +11,7 @@ import Foundation
 public struct NotifyMetric: Sendable, Equatable, Hashable {
     /// Which provider and window this cell stands for.
     ///
-    /// Tosun Bar's own record of the row rather than part of the content: the
+    /// TosunBar's own record of the row rather than part of the content: the
     /// gateway is never told about it, and it is what lets a window that stops
     /// reporting keep its place.
     public let slot: NotifySlot
@@ -42,7 +42,7 @@ public struct NotifyMetric: Sendable, Equatable, Hashable {
     }
 }
 
-/// The content of the Live Activity tile Tosun Bar keeps on the Lock Screen.
+/// The content of the Live Activity tile TosunBar keeps on the Lock Screen.
 ///
 /// The gateway has no notion of a tile type: the fields present decide how the
 /// tile draws, so a title plus a progress bar plus a metrics row IS the metrics
@@ -61,7 +61,7 @@ public struct NotifyTile: Sendable, Equatable {
     /// Accent color as `#RRGGBB`, normally the worst quota status on show.
     public let tintHex: String?
 
-    /// The progress bar, 0 to 100. Tosun Bar sends quota remaining here, so a
+    /// The progress bar, 0 to 100. TosunBar sends quota remaining here, so a
     /// full bar means a full quota.
     public let progress: Double?
 

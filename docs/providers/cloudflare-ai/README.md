@@ -16,7 +16,7 @@ Shows one Cloudflare account's AI usage:
 
 1. [Create an API token](https://dash.cloudflare.com/profile/api-tokens) with **Account Analytics: Read**. Add **Billing: Read** for the plan, the overage estimate and invoices.
 2. Settings → Providers → Cloudflare AI: turn it on. It's **off by default**.
-3. Paste the token into **API TOKEN**, then **Save & Test Connection**. Or set `CLOUDFLARE_API_TOKEN` in Tosun Bar's environment.
+3. Paste the token into **API TOKEN**, then **Save & Test Connection**. Or set `CLOUDFLARE_API_TOKEN` in TosunBar's environment.
 
 ## Multiple accounts
 

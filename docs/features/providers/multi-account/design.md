@@ -267,7 +267,7 @@ diff:
 | **folder** (the account value) | the folder a login lives in, `{{account.folder}}` — a signed-in folder for an added login, `folder.default` for the default one. The vendor's own word for it (`CODEX_HOME`, `CLAUDE_CONFIG_DIR`, `GEMINI_CLI_HOME`) appears only in `accounts.cli.environment.set` | `$HOME` |
 | **account secret** | an account-scope secret (an API key) — a *name*, its value in the vault under that account | a value in `settings.json` |
 | **way to add** (`accounts.ways`) | how the definition lets a person add one — the keys it has: `signIn` · `folder` · `form` | a data source kind |
-| **signed-in folder** | the folder an added login lives in, and who made it — the person, or Tosun Bar by signing in. Put [*in use*](../../in-use/design.md), the person's terminal starts on it too | the default login's folder |
+| **signed-in folder** | the folder an added login lives in, and who made it — the person, or TosunBar by signing in. Put [*in use*](../../in-use/design.md), the person's terminal starts on it too | the default login's folder |
 | **identity** | the fact that names a login (email, account id) and the rule that a fetch must still match it | the label |
 | **label** | the name a person gave an account ("work") | the email |
 | **display name** | what the pill says: label, else email, else the provider's name | the menu bar label |
@@ -387,7 +387,7 @@ point at — is gone.)
 | | |
 |---|---|
 | **Owns** | its path, and who made it (`madeBy`) |
-| **It answers** | `goesWithAccount` — true only for a folder Tosun Bar made by signing in, named `<uuid>` as it names them |
+| **It answers** | `goesWithAccount` — true only for a folder TosunBar made by signing in, named `<uuid>` as it names them |
 | **Never** | decides from where it is on disk; deletes itself |
 
 ### Ports — what a test stubs
@@ -494,7 +494,7 @@ not again in `Provider` and not before the cache.
               account.label = "work"
 "Remove"  → provider.remove(account)                               never the default
               settings.removeAccount · vault.delete(each secret field, "<id>.<acct>") · bound/refreshTasks dropped
-              config.madeBy == .signIn → its folder is deleted too (Tosun Bar made it, nobody else uses it)
+              config.madeBy == .signIn → its folder is deleted too (TosunBar made it, nobody else uses it)
               a folder the person chose, and the CLI's own files, are never touched
 Menu bar  → MenuBarAccountName.names(displayNames)                 App — shortens, numbers collisions
 ```
@@ -640,8 +640,8 @@ are the cases the definition declares (§8).
 | display name is label, else email, else the provider's name | `Account.displayName` |
 | one refresh per account in flight; a failed refresh keeps the last usage; a **paused login is never fetched** — the lifecycle says so before it spends a CLI or a request, and answers `UsageError.paused` | `Provider.refresh` |
 | today's usage is read from one login's local logs — Claude's default login's — so only that login shows it; guest passes likewise | `UsageHistory` (keyed by lineup id) · `Account.guestPasses` |
-| removing deletes only what Tosun Bar made — the account's settings, its vault corner, and its folder when it goes with the account; never a folder the person chose or the CLI's files | `Provider.remove`, asking `SignedInFolder.goesWithAccount` |
-| a data source whose key lookup Tosun Bar cannot see (`fetch: script`) declares an `identity`, or the definition is refused on load | `ProviderDefinition` validation (`DefinitionError`) |
+| removing deletes only what TosunBar made — the account's settings, its vault corner, and its folder when it goes with the account; never a folder the person chose or the CLI's files | `Provider.remove`, asking `SignedInFolder.goesWithAccount` |
+| a data source whose key lookup TosunBar cannot see (`fetch: script`) declares an `identity`, or the definition is refused on load | `ProviderDefinition` validation (`DefinitionError`) |
 | the data source choice is the provider's; a login without it (an added login, where it reads only this Mac) uses the next on the fallback chain, and its usage says which | `Provider` |
 | a menu bar name is shortened for width and never widens to a full email | `MenuBarAccountName` (App) |
 | an account is added only once its identity is known; *Add anyway* exists only after that step passed | `Provider` (`addAccount`) |
@@ -734,23 +734,23 @@ and *who owns the thing?* — never from what is easiest to build.
 - ~~**Sign-in folder lifetime** — delete the folder `signIn` made on *Remove*?~~
   **Yes — and only that folder.** The person never saw that folder. What they
   did was *"sign in to my work account inside TosunBar"*, so *Remove* means
-  *"Tosun Bar, stop holding my work login"*. A folder left behind is a live
+  *"TosunBar, stop holding my work login"*. A folder left behind is a live
   refresh token nobody can see, which is the opposite of what they asked for.
   A folder the person *chose* is theirs, and their terminal may use it, so it
   is never touched. The difference is **who made it**, so it is recorded when
   the account is added (`ProviderAccountConfig.madeBy: .signIn | .folder | .form`).
   It is never guessed from where the folder is. The confirmation says so:
-  *"Removes work@acme.com from Tosun Bar and deletes the sign-in TosunBar
+  *"Removes work@acme.com from TosunBar and deletes the sign-in TosunBar
   kept for it."* (§3.4, §4)
 - ~~**Extensions** — give them accounts before slice 5?~~ **No. They get them
   the same way every provider does, when they can say how.** To the person, an
   extension is just a provider (*Built in · Custom · Extension*). So the
   question is not *"is it an extension?"* but *"can this provider say how an
-  account is added and kept apart?"*. A script is code Tosun Bar cannot see
-  into. Tosun Bar can pass a login's values to it, but cannot know whether the
+  account is added and kept apart?"*. A script is code TosunBar cannot see
+  into. TosunBar can pass a login's values to it, but cannot know whether the
   script respects them. So when extensions are read as definitions (slice 5),
   their manifest declares an `accounts` block like anyone else's. **A data
-  source whose key lookup Tosun Bar cannot see (`fetch: script`) must declare
+  source whose key lookup TosunBar cannot see (`fetch: script`) must declare
   an `identity`, or the definition is refused on load.** That makes the
   script's own answer the proof, and a script that ignores its scope fails
   closed instead of showing one login's usage under another. (§4)
@@ -769,14 +769,14 @@ and *who owns the thing?* — never from what is easiest to build.
   that account's budget. There is no interim adapter.
 - ~~**One data source choice, or one per account?**~~ **One, the provider's.**
   *DATA SOURCE* sits on the provider's card, and to the person it means *"how
-  Tosun Bar asks Codex"*, not *"how it asks for work@"*. An added login
+  TosunBar asks Codex"*, not *"how it asks for work@"*. An added login
   without the active kind (a form account with only a key has no CLI) uses
   the first remaining data source on the active one's fallback
   chain. Its pill says which one (*via API*), so the difference is never
   silent. **Built** (`ProviderTests`): the refresh starts at the next data source on the chain the login has. (§4)
 - ~~**Can the default account be renamed?**~~ **Yes.** Two people with
   *personal* and *work* logins do not think of one of them as the "default".
-  That is Tosun Bar's word for the login the CLI already uses. *Rename* works
+  That is TosunBar's word for the login the CLI already uses. *Rename* works
   on every account. *Remove* is the only command the default refuses, because
   that login belongs to the CLI. (§3.4)
 - ~~**"Primary" account, for the menu bar icon?**~~ **No. The menu bar
@@ -788,7 +788,7 @@ and *who owns the thing?* — never from what is easiest to build.
   *default*, which means something else: the login the CLI uses.
 - ~~**Type the email, organization and colour when adding?**~~ **No. Only an
   optional name is typed, and it comes last.** The email and organization
-  are facts about the login. Tosun Bar reads them, and a typed one could
+  are facts about the login. TosunBar reads them, and a typed one could
   disagree with the login it labels, which is exactly the mistake the
   identity rule exists to stop. Colour is the page's, by position. So the
   name step comes after VERIFY, pre-filled with the email that was found.
@@ -798,7 +798,7 @@ and *who owns the thing?* — never from what is easiest to build.
   choices are different, which is why they are data (`accounts.ways`). A
   provider with one way skips the step.
 - ~~**"Add anyway" when verification fails?**~~ **Only after identity
-  passed.** If Tosun Bar knows *who* the login is but the fetch failed
+  passed.** If TosunBar knows *who* the login is but the fetch failed
   (offline, an expired session), the account is real. It is added, and shows
   *Re-auth* with nothing fetched yet. If no login was found, there is nobody
   to monitor and nothing to name, so there is no *Add anyway*.

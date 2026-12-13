@@ -15,7 +15,7 @@ User guide: [README.md](README.md). Mockup: `design-concept/in-use/index.html`.
 
 ## The one sentence
 
-**New sessions of a CLI start on the login whose folder is recorded for it; Tosun Bar records it, the shell reads it, and nothing else moves.**
+**New sessions of a CLI start on the login whose folder is recorded for it; TosunBar records it, the shell reads it, and nothing else moves.**
 
 In use is a **capability** ([CANONICAL §2.1](../../architecture/CANONICAL_MODEL.md#21--what-a-provider-owns-what-it-offers-and-what-it-isnt)): declared by `accounts.signIn` (the lines it writes are `accounts.cli.environment.set`), reached as `provider.inUse` (`nil` when not declared), never a flag on `Provider`. Pieces and flows: [TARGET §9](../../architecture/TARGET_ARCHITECTURE.md#9--in-use-as-a-capability).
 
@@ -32,7 +32,7 @@ In use is a **capability** ([CANONICAL §2.1](../../architecture/CANONICAL_MODEL
         (knows no In use)        └─▶ InUseAnnouncer (port) ← InUseNotifications   $ claude → CLAUDE_CONFIG_DIR=<folder>
 ```
 
-No token is copied: each login keeps its own Keychain item and refresh token. No traffic goes through Tosun Bar.
+No token is copied: each login keeps its own Keychain item and refresh token. No traffic goes through TosunBar.
 
 ## 1 · Ubiquitous language
 
@@ -96,12 +96,12 @@ Views never compare accounts, inspect folders, count logins or read quotas.
 | What follows a refresh is never the Monitor's | `QuotaMonitor.onRefreshed` |
 | `tosun-bar://use` takes exactly `provider` and `account`, each once | `URLSchemeAction` |
 
-Changed by this feature: a folder Tosun Bar made by *Sign in with browser* was "Tosun Bar's, and nothing else uses it". Now the person's terminal may use it, through the record ([multiple accounts](../providers/multi-account/design.md)).
+Changed by this feature: a folder TosunBar made by *Sign in with browser* was "TosunBar's, and nothing else uses it". Now the person's terminal may use it, through the record ([multiple accounts](../providers/multi-account/design.md)).
 
 ## 5 · Open questions
 
 - ~~Copy tokens into the default login's place?~~ **No.** Refresh tokens rotate, so two copies log one of them out.
 - ~~Symlink a fixed folder to the login in use?~~ **No.** Claude names a folder's Keychain item from a hash of its path, so a symlinked path finds no login.
-- ~~Proxy the CLIs' traffic and switch per request?~~ **No.** That breaks provider terms, routes prompts through Tosun Bar, and makes coding depend on a menu bar app.
+- ~~Proxy the CLIs' traffic and switch per request?~~ **No.** That breaks provider terms, routes prompts through TosunBar, and makes coding depend on a menu bar app.
 - **API-key providers** (env variables, not folders): an env-variable version of the record and lines.
 - **A shell that isn't zsh, bash or fish**: the lines can be copied and adapted by hand.

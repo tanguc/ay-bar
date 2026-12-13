@@ -20,10 +20,10 @@ Shows your OpenRouter credit balance — total credits minus total usage, in USD
 - **"OpenRouter shows credits only to a Management key …"** means OpenRouter answered 403: the key is a regular API key. Create a Management key (step 1) and paste that instead. If the default account still says so after you saved a Management key, the environment variable holds a regular key and is used first: unset it, or change **Environment variable** to a name that isn't set. An added account reads only its own saved key, so for one of those, replace that account's key with a Management key.
 - **"Authentication required"** means OpenRouter answered 401: the key is wrong, deleted or expired. Check you copied the whole key and that it belongs to the account you funded.
 - **"No data" after enabling** means neither the environment variable nor a saved key was found.
-- **The environment variable must be in Tosun Bar's own environment.** It's read from the app process, so a variable exported only in `~/.zshrc` isn't seen when Tosun Bar starts from Finder or at login. Pasting the key is the reliable option.
+- **The environment variable must be in TosunBar's own environment.** It's read from the app process, so a variable exported only in `~/.zshrc` isn't seen when TosunBar starts from Finder or at login. Pasting the key is the reliable option.
 - **The card shows DEPLETED** when your usage has met or exceeded your credits. The remaining amount (which can go negative) is still the balance OpenRouter reports.
 - **Credits are always shown in USD** — that's the only currency OpenRouter bills in.
-- **The key is stored in Tosun Bar's Keychain-backed vault.** **Clear** in Settings removes it. On a Tosun Bar you built yourself the Keychain can refuse an ad-hoc-signed build; use the environment variable, or the released app.
+- **The key is stored in TosunBar's Keychain-backed vault.** **Clear** in Settings removes it. On a TosunBar you built yourself the Keychain can refuse an ad-hoc-signed build; use the environment variable, or the released app.
 
 ## See also
 

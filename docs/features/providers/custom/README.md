@@ -1,10 +1,10 @@
 ---
-description: Add a provider Tosun Bar doesn't ship by describing it in JSON — an API with your key, a CLI or a file — with Add Provider or Import in Settings, no script needed. Use when a service's usage is one HTTP call or one command away.
+description: Add a provider TosunBar doesn't ship by describing it in JSON — an API with your key, a CLI or a file — with Add Provider or Import in Settings, no script needed. Use when a service's usage is one HTTP call or one command away.
 ---
 
 # Custom providers
 
-A custom provider is a provider Tosun Bar doesn't ship, described in one JSON
+A custom provider is a provider TosunBar doesn't ship, described in one JSON
 file: where your key comes from, what to call, and how to read the answer into
 quota cards. It runs on the same engine as the built-in providers, so it gets
 the same cards, menu-bar readout, alerts and Test Connection — and its key field
@@ -24,7 +24,7 @@ Settings → Providers → **Add Provider…** → *Start from* **API**, **CLI**
 ## Writing the JSON yourself
 
 Write the file anywhere, then Settings → Providers → **Import…**. Before
-anything is saved, Tosun Bar shows what it would do: which host gets your key,
+anything is saved, TosunBar shows what it would do: which host gets your key,
 which commands it runs, and which key it needs. It is saved to
 `~/.tosun-bar/providers/<id>.json`.
 
@@ -129,5 +129,5 @@ before saving, and types their own.
 - **The id is taken:** a built-in's id can't be reused; Import gives yours a new
   one.
 
-Every example in this guide is read by Tosun Bar's tests
+Every example in this guide is read by TosunBar's tests
 (`CustomProviderGuideTests`), so it stays valid as the format grows.

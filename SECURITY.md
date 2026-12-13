@@ -1,6 +1,6 @@
 # Security Policy
 
-Tosun Bar reads your AI coding quotas with the CLIs, tokens and sign-ins already on your Mac, so a flaw in how it finds, stores or sends a credential matters. Thank you for reporting one privately.
+TosunBar reads your AI coding quotas with the CLIs, tokens and sign-ins already on your Mac, so a flaw in how it finds, stores or sends a credential matters. Thank you for reporting one privately.
 
 ## Supported versions
 
@@ -13,7 +13,7 @@ Only the latest release gets security fixes. Sparkle updates the app for you; ch
 Please include:
 
 - what an attacker can do, and what they need first (local access, a malicious extension, a crafted API response, …)
-- the Tosun Bar version and macOS version
+- the TosunBar version and macOS version
 - steps or a proof of concept that reproduce it
 
 Leave out real tokens, keys, cookies or usage data. Redact them in logs and screenshots.
@@ -26,6 +26,6 @@ Leave out real tokens, keys, cookies or usage data. Redact them in logs and scre
 
 ## Scope
 
-In scope: the Tosun Bar app, its provider definitions, how it handles credentials and settings (`~/.tosun-bar/`), its update feed and its release builds.
+In scope: the TosunBar app, its provider definitions, how it handles credentials and settings (`~/.tosun-bar/`), its update feed and its release builds.
 
 Out of scope: flaws in the providers' own services or CLIs (report those to the vendor), and extensions you install yourself from `~/.tosun-bar/extensions/`, which run with your user's permissions by design.

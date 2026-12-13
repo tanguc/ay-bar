@@ -358,7 +358,7 @@ jobs:
         uses: softprops/action-gh-release@v3
         with:
           tag_name: v${{ steps.version.outputs.version }}
-          name: Tosun Bar v${{ steps.version.outputs.version }}
+          name: TosunBar v${{ steps.version.outputs.version }}
           draft: false
           prerelease: ${{ steps.version.outputs.is_prerelease }}
           files: |

@@ -4,7 +4,7 @@ import Domain
 @testable import Infrastructure
 
 /// The shell lines behind *In use*: each `claude` / `codex` reads the login
-/// chosen in Tosun Bar and starts on its folder. Written once between
+/// chosen in TosunBar and starts on its folder. Written once between
 /// markers, removable without touching anything else in the file.
 @Suite(.serialized)
 struct ShellSetupTests {
@@ -70,7 +70,7 @@ struct ShellSetupTests {
     }
 
     @Test
-    func `should take out only Tosun Bar's block when removed`() throws {
+    func `should take out only TosunBar's block when removed`() throws {
         try write(".zshrc", "alias ll='ls -l'\n")
         try setup.install(.zsh)
         try append(".zshrc", "export EDITOR=vim\n")

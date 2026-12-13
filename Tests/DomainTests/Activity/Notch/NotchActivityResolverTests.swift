@@ -155,7 +155,7 @@ struct NotchActivityResolverTests {
 
     @Test
     func `should show the headline quota at a glance when nothing is happening`() {
-        // Tosun Bar is a quota monitor. With no session running, how much is
+        // TosunBar is a quota monitor. With no session running, how much is
         // left is still the thing the user came for.
         let headline = quota(86)
 

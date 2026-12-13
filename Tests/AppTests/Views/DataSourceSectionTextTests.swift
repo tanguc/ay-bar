@@ -45,9 +45,9 @@ struct DataSourceSectionTextTests {
     }
 
     @Test
-    func `should say in one sentence what Tosun Bar tries when a data source is unavailable`() throws {
-        #expect(DataSourceSectionText(definition: try claude()).fallback(for: "api") == "If API is unavailable, Tosun Bar tries CLI.")
-        #expect(DataSourceSectionText(definition: try codex()).fallback(for: "rpc") == "If RPC is unavailable, Tosun Bar tries Terminal.")
+    func `should say in one sentence what TosunBar tries when a data source is unavailable`() throws {
+        #expect(DataSourceSectionText(definition: try claude()).fallback(for: "api") == "If API is unavailable, TosunBar tries CLI.")
+        #expect(DataSourceSectionText(definition: try codex()).fallback(for: "rpc") == "If RPC is unavailable, TosunBar tries Terminal.")
         #expect(DataSourceSectionText(definition: try codex()).fallback(for: "api") == nil)
     }
 

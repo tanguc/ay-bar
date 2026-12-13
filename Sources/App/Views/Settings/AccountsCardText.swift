@@ -44,12 +44,12 @@ struct AccountsCardText {
 
     func removeMessage(for account: Account) -> String {
         if account.madeBy == .form, signedInFolder(of: account) == nil {
-            return "Removes \(account.displayName) from Tosun Bar and deletes its saved keys."
+            return "Removes \(account.displayName) from TosunBar and deletes its saved keys."
         }
         if account.folder?.goesWithAccount == true {
-            return "Removes \(account.displayName) from Tosun Bar and deletes the sign-in Tosun Bar kept for it."
+            return "Removes \(account.displayName) from TosunBar and deletes the sign-in TosunBar kept for it."
         }
-        return "Removes \(account.displayName) from Tosun Bar. Its login and folder stay where they are."
+        return "Removes \(account.displayName) from TosunBar. Its login and folder stay where they are."
     }
 
     /// Whether the last refresh says the login needs signing in again.

@@ -24,7 +24,7 @@ public final class KeychainDestinationSecrets: DestinationSecrets, @unchecked Se
 
         // Prove it landed, rather than assume. `CredentialRepository.save` has no
         // way to report a refusal, and the Keychain does refuse: a locally built
-        // Tosun Bar is ad-hoc signed (`CODE_SIGN_IDENTITY` is "-"), so it has no
+        // TosunBar is ad-hoc signed (`CODE_SIGN_IDENTITY` is "-"), so it has no
         // stable identity for a Keychain item's access control to name, and both
         // the read and the write come back errSecAuthFailed (-25293). A release
         // build signed with a Developer ID is unaffected.

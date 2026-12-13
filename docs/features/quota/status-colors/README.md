@@ -1,5 +1,5 @@
 ---
-description: How Tosun Bar colors a quota healthy, warning, critical or depleted, the optional warning when a quota will run out before it resets, and custom status colors and High Contrast. Use when a color looks wrong or hard to read.
+description: How TosunBar colors a quota healthy, warning, critical or depleted, the optional warning when a quota will run out before it resets, and custom status colors and High Contrast. Use when a color looks wrong or hard to read.
 ---
 
 # Status Colors

@@ -1226,7 +1226,7 @@ struct OmpDefinitionTests {
     @Test
     func `should show the no-usage row when omp reports it even for the same email and organization`() throws {
         // omp's org gate normally absorbs this identity into the same-org
-        // report. If it still reaches Tosun Bar, preserve omp's decision to
+        // report. If it still reaches TosunBar, preserve omp's decision to
         // surface the failed fetch instead of second-guessing it by email.
         let json = """
         { "reports": [ {

@@ -4,7 +4,7 @@ import Domain
 import Providers
 
 /// *Add Account*: how (the definition's ways) → verify (who it is, then a
-/// first fetch) → an optional name. Nothing is added until Tosun Bar knows
+/// first fetch) → an optional name. Nothing is added until TosunBar knows
 /// who the login is; *Add anyway* exists only after that.
 struct AddAccountSheet: View {
     let provider: Provider
@@ -88,7 +88,7 @@ struct AddAccountSheet: View {
                 ProgressView().controlSize(.small)
                 Text("Finish signing in in your browser…").foregroundStyle(theme.textPrimary)
             }
-            Text("Tosun Bar made a new folder for this login. Your usual \(provider.name) login isn't touched.")
+            Text("TosunBar made a new folder for this login. Your usual \(provider.name) login isn't touched.")
                 .font(.callout).foregroundStyle(theme.textSecondary)
             HStack { Spacer(); Button("Cancel") { task.cancel(); step = .how }.keyboardShortcut(.cancelAction) }
 
@@ -112,7 +112,7 @@ struct AddAccountSheet: View {
                     Button("Remove") { provider.accounts.remove(account); dismiss() }
                     Spacer()
                     Button("Retry") { verify(account) }
-                    // Only a login Tosun Bar knows the owner of may stay unchecked.
+                    // Only a login TosunBar knows the owner of may stay unchecked.
                     if account.madeBy != .form {
                         Button("Add anyway") { name = account.accountEmail ?? ""; step = .name(account) }
                     }

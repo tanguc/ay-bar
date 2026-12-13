@@ -158,7 +158,7 @@ page's to word, as the mix's is.
 
 ## 7 · Considered, rejected, and deferred
 
-- **A second tracking system** (Tosun Bar watches `git` or the terminal's
+- **A second tracking system** (TosunBar watches `git` or the terminal's
   cwd). Rejected: the logs already hold the answer for the tool that matters;
   the shape's one word is the whole of the capture.
 - **Naming in the reader** (the reader emits names, not paths). Rejected: the

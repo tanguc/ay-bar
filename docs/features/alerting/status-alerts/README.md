@@ -1,10 +1,10 @@
 ---
-description: The notification Tosun Bar sends when a login's quota gets worse — running low, critically low, depleted — and how a webhook can send it too. Use when a status notification arrives twice, never, or under the wrong name.
+description: The notification TosunBar sends when a login's quota gets worse — running low, critically low, depleted — and how a webhook can send it too. Use when a status notification arrives twice, never, or under the wrong name.
 ---
 
 # Status alerts
 
-Tosun Bar tells you, once, when a login's quota gets worse: *running low* (below 50%), *critically low* (below 20%), *depleted* (empty). With *Warn when a quota will run out before it resets* on, *running low* means it runs out before it refills, at any level from 20% up ([status colors](../../quota/status-colors/README.md)). These are the alerts the menu bar's colours come from; your own percentages are [quota alerts](../quota-alerts/README.md).
+TosunBar tells you, once, when a login's quota gets worse: *running low* (below 50%), *critically low* (below 20%), *depleted* (empty). With *Warn when a quota will run out before it resets* on, *running low* means it runs out before it refills, at any level from 20% up ([status colors](../../quota/status-colors/README.md)). These are the alerts the menu bar's colours come from; your own percentages are [quota alerts](../quota-alerts/README.md).
 
 ## When it tells you
 
@@ -20,7 +20,7 @@ A [webhook](../webhooks/README.md) with **Status alerts** ticked sends the same 
 
 ## Gotchas
 
-- **Nothing arrives**: allow Tosun Bar in **System Settings → Notifications**.
+- **Nothing arrives**: allow TosunBar in **System Settings → Notifications**.
 - **Told again after a restart**: a login that is still critical is told once more after a relaunch.
 
 ## See also

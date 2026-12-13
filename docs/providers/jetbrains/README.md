@@ -11,7 +11,7 @@ Shows how much of this month's JetBrains AI credits are left and when they refil
 1. In your IDE, sign in to JetBrains AI and use AI Assistant once, so the IDE saves your quota.
 2. Settings → Providers → JetBrains AI: turn it on. It's **off by default**. There's nothing to paste.
 
-Tosun Bar reads `options/AIAssistantQuotaManager2.xml` under the app-data folder's `JetBrains/<IDE>` (or `Google/<Android Studio>`), from the IDE whose file changed last. The root is `~/Library/Application Support` on macOS and `%APPDATA%` on Windows (`~/AppData/Roaming` when `APPDATA` is empty or unset). Nothing is sent anywhere.
+TosunBar reads `options/AIAssistantQuotaManager2.xml` under the app-data folder's `JetBrains/<IDE>` (or `Google/<Android Studio>`), from the IDE whose file changed last. The root is `~/Library/Application Support` on macOS and `%APPDATA%` on Windows (`~/AppData/Roaming` when `APPDATA` is empty or unset). Nothing is sent anywhere.
 
 ## Gotchas
 

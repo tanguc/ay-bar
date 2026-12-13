@@ -1,4 +1,4 @@
-# Tosun Bar
+# TosunBar
 
 A macOS menu bar app that shows usage, quotas, reset times and cost for your AI subscriptions. It covers several providers and several accounts per provider, side by side.
 
@@ -65,7 +65,7 @@ Other parts of the app:
 
 ## How it reads data
 
-Tosun Bar has three kinds of source:
+TosunBar has three kinds of source:
 
 - **Provider APIs.** The key comes from the provider's own CLI login, an environment variable, a browser sign-in, or a key you save in the app.
 - **Local CLIs and files.** Some providers are read through their CLI (for example `claude`, `codex app-server`, `kiro-cli acp`), run in a dedicated folder, `~/Library/Application Support/TosunBar/Probe`. Others are read from files and databases the tools keep on disk: Codex and Oh My Pi session logs, Mistral Vibe logs, opencode's database, Windsurf's and JetBrains' local state.
@@ -130,7 +130,7 @@ The bundle id is `com.tanguc.tosun-bar`. Troubleshooting is in [docs/troubleshoo
 
 ## Versioning
 
-Tosun Bar follows [Semantic Versioning](https://semver.org), starting at 0.1.0. The version is set in `Sources/App/Info.plist` (`CFBundleShortVersionString`, with the build number in `CFBundleVersion`). Changes are listed in [CHANGELOG.md](CHANGELOG.md).
+TosunBar follows [Semantic Versioning](https://semver.org), starting at 0.1.0. The version is set in `Sources/App/Info.plist` (`CFBundleShortVersionString`, with the build number in `CFBundleVersion`). Changes are listed in [CHANGELOG.md](CHANGELOG.md).
 
 ## License
 

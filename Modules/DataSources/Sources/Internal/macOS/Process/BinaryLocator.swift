@@ -178,7 +178,7 @@ public struct BinaryLocator: Sendable {
 
     /// The shell binary for the `which`/PATH spawns, guarded against Rosetta
     /// (issue #251): a login shell without a slice for this Mac's architecture
-    /// would run translated on every lookup, and macOS then names Tosun Bar in
+    /// would run translated on every lookup, and macOS then names TosunBar in
     /// its "apps for Intel processors" warning. The system shell at /bin/zsh
     /// has shipped universal since macOS 12.
     ///
@@ -193,7 +193,7 @@ public struct BinaryLocator: Sendable {
             preferredSlices: MachOSliceReader.architectures(atPath: preferred)
         )
         if chosen != preferred {
-            AppLog.probes.info("BinaryLocator: '\(preferred)' has no slice this Mac runs natively; using /bin/zsh for PATH lookups so Tosun Bar isn't blamed for Intel apps")
+            AppLog.probes.info("BinaryLocator: '\(preferred)' has no slice this Mac runs natively; using /bin/zsh for PATH lookups so TosunBar isn't blamed for Intel apps")
         }
         return chosen
     }
@@ -208,8 +208,8 @@ public struct BinaryLocator: Sendable {
         return "/bin/zsh"
     }
 
-    /// Records once per launch that the binary Tosun Bar settled on is
-    /// Intel-only and will run under Rosetta, so macOS may name Tosun Bar in
+    /// Records once per launch that the binary TosunBar settled on is
+    /// Intel-only and will run under Rosetta, so macOS may name TosunBar in
     /// its "apps for Intel processors" warning. Never a silent choice: this is
     /// where support questions get their answer.
     private static func noteRosettaCost(tool: String, path: String) {
@@ -219,7 +219,7 @@ public struct BinaryLocator: Sendable {
               rosettaNotices.insert(path)
         else { return }
 
-        AppLog.probes.info("BinaryLocator: '\(tool)' at \(path) is Intel-only and will run under Rosetta; macOS may name Tosun Bar in its 'apps for Intel processors' warning")
+        AppLog.probes.info("BinaryLocator: '\(tool)' at \(path) is Intel-only and will run under Rosetta; macOS may name TosunBar in its 'apps for Intel processors' warning")
     }
 
     private static let rosettaNotices = OncePerPathLog()

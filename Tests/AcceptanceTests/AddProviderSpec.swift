@@ -7,7 +7,7 @@ import Providers
 @testable import Infrastructure
 
 /// USER_JOURNEYS §5 — "Add a custom provider from an API". Ken pays for a
-/// gateway Tosun Bar doesn't ship and tracks its credits without a script.
+/// gateway TosunBar doesn't ship and tracks its credits without a script.
 @Suite("Feature: Add Provider")
 struct AddProviderSpec {
 

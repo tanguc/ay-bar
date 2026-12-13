@@ -11,7 +11,7 @@ Shows how much of your Windsurf daily and weekly quota is left and when each res
 1. Open Devin Desktop (Windsurf's new name since June 2026) or the Windsurf app, and sign in once.
 2. Settings → Providers → Windsurf: turn it on. It's **off by default**. There's no key to paste.
 
-Tosun Bar reads the plan the app saves in its app-data folder, read-only: `~/Library/Application Support/Devin/User/globalStorage/state.vscdb` (Devin Desktop) or `~/Library/Application Support/Windsurf/User/globalStorage/state.vscdb` (Windsurf) on macOS, `%APPDATA%\Devin\…` or `%APPDATA%\Windsurf\…` on Windows (or `~/AppData/Roaming` if `APPDATA` is empty or unset). When both are there, it reads the one changed last, so after Devin Desktop's **Migrate from Windsurf** the old copy is ignored. It runs nothing and sends nothing anywhere.
+TosunBar reads the plan the app saves in its app-data folder, read-only: `~/Library/Application Support/Devin/User/globalStorage/state.vscdb` (Devin Desktop) or `~/Library/Application Support/Windsurf/User/globalStorage/state.vscdb` (Windsurf) on macOS, `%APPDATA%\Devin\…` or `%APPDATA%\Windsurf\…` on Windows (or `~/AppData/Roaming` if `APPDATA` is empty or unset). When both are there, it reads the one changed last, so after Devin Desktop's **Migrate from Windsurf** the old copy is ignored. It runs nothing and sends nothing anywhere.
 
 ## Gotchas
 

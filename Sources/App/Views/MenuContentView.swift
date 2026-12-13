@@ -394,7 +394,7 @@ struct MenuContentView: View {
         }
         let index = tabs.firstIndex { $0.contains(selectedProviderId) } ?? 0
         return ScoreLine(
-            providerName: tabs.indices.contains(index) ? settings.shown(tabs[index].name) : "Tosun Bar",
+            providerName: tabs.indices.contains(index) ? settings.shown(tabs[index].name) : "TosunBar",
             status: statusText,
             quotas: selectedLogin?.snapshot?.quotas ?? [],
             tab: index + 1
@@ -1637,7 +1637,7 @@ struct MenuContentView: View {
                 }
             }
             .buttonStyle(.plain)
-            .help("Quit Tosun Bar (⌘Q)")
+            .help("Quit TosunBar (⌘Q)")
             .keyboardShortcut("q")
         }
         .opacity(animateIn ? 1 : 0)

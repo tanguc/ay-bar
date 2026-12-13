@@ -99,7 +99,7 @@ on is a deliberate act by the person who will be asked about it.
 
 One fixed, documented default: **19848** (`LocalAPIServer.defaultPort`),
 with `127.0.0.1` understood.
-Chosen to sit beside the hook server's **19847** — Tosun Bar's two local
+Chosen to sit beside the hook server's **19847** — TosunBar's two local
 ports are neighbours, one number apart, and a person who has typed one can
 guess the other. Not 3000/8080/9000: the memorable low ports are the ones
 every other dev tool already fights over, and losing that fight on a random
@@ -292,4 +292,4 @@ Swift Testing, Chicago school:
 | a new read (say, cost this month) | the fact on `Overview` if it isn't there, a payload value, a route row and one tool row |
 | auth for out-of-process callers | the deferred token: one check at the top of `answer(_:)` |
 | SSE for tool progress | a second response path in the server behind the same kernel |
-| the same API for Tosun Bar for Windows | the kernels are Foundation-only; only `LocalAPIServer` is platform work |
+| the same API for TosunBar for Windows | the kernels are Foundation-only; only `LocalAPIServer` is platform work |

@@ -29,7 +29,7 @@ struct NotifySettingsRepositoryTests {
     }
 
     /// A credential store that accepts every call and keeps nothing, which is how the Keychain
-    /// behaves for a locally built Tosun Bar: the app is ad-hoc signed, so it has no stable
+    /// behaves for a locally built TosunBar: the app is ad-hoc signed, so it has no stable
     /// identity for an item's access control to name, and reads and writes alike come back
     /// errSecAuthFailed. `CredentialRepository` has no way to report that, so a refusal and a
     /// success are indistinguishable to the caller, which is exactly the situation under test.
@@ -246,7 +246,7 @@ struct NotifySettingsRepositoryTests {
         let fixture = makeFixture()
         defer { cleanup(fixture) }
 
-        // A settings file written by a newer Tosun Bar still arranges its row.
+        // A settings file written by a newer TosunBar still arranges its row.
         try FileManager.default.createDirectory(
             at: fixture.settingsURL.deletingLastPathComponent(),
             withIntermediateDirectories: true

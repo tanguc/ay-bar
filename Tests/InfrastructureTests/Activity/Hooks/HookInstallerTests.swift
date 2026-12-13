@@ -6,12 +6,12 @@ import Domain
 @Suite
 struct HookInstallerTests {
     @Test
-    func `should carry Tosun Bar's marker so the installed hook can be recognised as Tosun Bar's`() {
+    func `should carry TosunBar's marker so the installed hook can be recognised as TosunBar's`() {
         #expect(HookInstaller.hookCommand.contains(HookInstaller.hookMarker))
     }
 
     @Test
-    func `should send each Claude Code event to Tosun Bar on this Mac`() {
+    func `should send each Claude Code event to TosunBar on this Mac`() {
         #expect(HookInstaller.hookCommand.contains("curl"))
         #expect(HookInstaller.hookCommand.contains("POST"))
         #expect(HookInstaller.hookCommand.contains("localhost"))
@@ -19,7 +19,7 @@ struct HookInstallerTests {
     }
 
     @Test
-    func `should tell Tosun Bar which Claude Code process sent the event, so it can notice when it is gone`() {
+    func `should tell TosunBar which Claude Code process sent the event, so it can notice when it is gone`() {
         #expect(HookInstaller.hookCommand.contains("-H \"\(HookConstants.processIdHeader): $CLAUDE_PID\""))
     }
 
@@ -31,12 +31,12 @@ struct HookInstallerTests {
     }
 
     @Test
-    func `should find Tosun Bar's port in the file Tosun Bar leaves for it`() {
+    func `should find TosunBar's port in the file TosunBar leaves for it`() {
         #expect(HookInstaller.hookCommand.contains("tosun-bar-hook-port"))
     }
 
     @Test
-    func `should listen to every session event Tosun Bar reads but permission prompts`() {
+    func `should listen to every session event TosunBar reads but permission prompts`() {
         let read = SessionEvent.EventName.allCases.filter { $0 != .notification }.map(\.rawValue)
         #expect(Set(HookInstaller.hookEvents) == Set(read))
     }
@@ -151,7 +151,7 @@ struct HookInstallerTests {
     }
 
     @Test
-    func `should remove only Tosun Bar's hook when turning it off, leaving other tools' hooks`() throws {
+    func `should remove only TosunBar's hook when turning it off, leaving other tools' hooks`() throws {
         let file = SettingsFile()
         defer { file.remove() }
         try file.write(#"{"hooks":{"Stop":[{"matcher":".*","hooks":[{"type":"command","command":"say done"}]}]}}"#)
@@ -210,7 +210,7 @@ struct HookInstallerTests {
     // MARK: - Probe sessions (issue #222)
 
     @Test
-    func `should send nothing when the session is Tosun Bar's own Claude run (#222)`() {
+    func `should send nothing when the session is TosunBar's own Claude run (#222)`() {
         let command = HookInstaller.hookCommand
 
         // The guard references the probe marker and returns before any POST.

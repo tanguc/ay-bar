@@ -90,7 +90,7 @@ cat > "$APPCAST_FILE" << EOF
 <?xml version="1.0" encoding="utf-8"?>
 <rss version="2.0" xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle" xmlns:dc="http://purl.org/dc/elements/1.1/">
   <channel>
-    <title>Tosun Bar Updates</title>
+    <title>TosunBar Updates</title>
     <link>https://tanguc.github.io/tosun-bar/appcast.xml</link>
     <description>Most recent updates for TosunBar</description>
     <language>en</language>

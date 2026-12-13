@@ -1,7 +1,7 @@
 import Domain
 import Foundation
 
-/// The vault definition-driven providers read their keys from — Tosun Bar's credential
+/// The vault definition-driven providers read their keys from — TosunBar's credential
 /// store, under `provider.<id>.<name>`. A definition names the key; the value
 /// lives only here.
 public struct ProviderVault: SecretVault, @unchecked Sendable {

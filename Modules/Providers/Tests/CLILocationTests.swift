@@ -6,7 +6,7 @@ import Quotas
 import Testing
 
 /// *CLI location* — where a provider's CLI lives on this Mac, when it isn't
-/// the one Tosun Bar finds on its own (#210). One fact per provider: every
+/// the one TosunBar finds on its own (#210). One fact per provider: every
 /// login, every CLI data source and Add Account's sign-in run it.
 @MainActor
 @Suite

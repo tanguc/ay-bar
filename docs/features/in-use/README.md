@@ -1,5 +1,5 @@
 ---
-description: Choose which Claude or Codex login new terminal sessions start with — switch by hand, get a nudge when it runs low, or let Tosun Bar switch. Use when you have personal and work logins and want the next `claude` on the one with room.
+description: Choose which Claude or Codex login new terminal sessions start with — switch by hand, get a nudge when it runs low, or let TosunBar switch. Use when you have personal and work logins and want the next `claude` on the one with room.
 ---
 
 # In use: which login new sessions start with
@@ -18,9 +18,9 @@ The login in use has a terminal mark on its chip.
 
 ## The one-time setup
 
-The first time you choose a login other than the plain one, Tosun Bar shows the lines it will add to your shell, and asks first:
+The first time you choose a login other than the plain one, TosunBar shows the lines it will add to your shell, and asks first:
 
-- **Add to ~/.zshrc**, **~/.bash_profile**, or a fish file of its own. Tosun Bar picks your login shell; you can choose another.
+- **Add to ~/.zshrc**, **~/.bash_profile**, or a fish file of its own. TosunBar picks your login shell; you can choose another.
 - **Copy — I'll Add It**, to put them in yourself.
 
 The lines wrap `claude` and `codex` in small functions that read `~/.tosun-bar/in-use/claude` (or `codex`) on every run — one record per CLI. That file holds only the chosen login's folder, never a key. Tabs already open pick it up after `source ~/.zshrc`, or in a new tab.
@@ -39,7 +39,7 @@ When it drops below 20%, and another login has more left:
 ## Gotchas
 
 - **Terminal only.** Claude Desktop, and IDE extensions that don't start from your shell, keep their own login.
-- **An alias for `claude`** (Claude's local installer adds one) is replaced inside Tosun Bar's block by a function that runs the same program. Remove the block and your alias is back.
+- **An alias for `claude`** (Claude's local installer adds one) is replaced inside TosunBar's block by a function that runs the same program. Remove the block and your alias is back.
 - Only logins that are a folder can be in use: the plain login, and logins added with *Sign in with browser* or *Choose Signed-in Folder*.
 - Check your provider's terms before relying on *Switch when low* to move between logins.
 

@@ -264,7 +264,7 @@ function renderNew() {
   $("nwDot").style.background = cli ? color(a.session) : "#8a83a8";
   const kids = [head(cli ? "HEALTHY" : "NO LIMITS YET", cli ? "" : "none"), chips("nwChip", (id) => ACC[id].session + "%")];
   if (cli) kids.push(limits(a));
-  else kids.push(h("div", { class: "setup" }, h("b", {}, "See your session and weekly limits"), h("span", {}, "Tosun Bar reads your plan's limits through Claude Code. Install it and sign in once; Claude Desktop stays as it is."), h("button", { class: "btn" }, "Set up Claude Code")));
+  else kids.push(h("div", { class: "setup" }, h("b", {}, "See your session and weekly limits"), h("span", {}, "TosunBar reads your plan's limits through Claude Code. Install it and sign in once; Claude Desktop stays as it is."), h("button", { class: "btn" }, "Set up Claude Code")));
 
   const showDesk = S.file !== "missing" && chip === "personal";
   const cards = [];

@@ -4,13 +4,13 @@ description: Send quota to your iPhone through the Notify! app, as a Lock Screen
 
 # Notify!
 
-Tosun Bar can put your quota on your iPhone through [Notify!](https://getnotifyapp.com), a third-party app that shows content other programs push to it. You don't need a Tosun Bar iPhone app. It's off by default.
+TosunBar can put your quota on your iPhone through [Notify!](https://getnotifyapp.com), a third-party app that shows content other programs push to it. You don't need a TosunBar iPhone app. It's off by default.
 
 There are three surfaces, and each can be switched off on its own:
 
 | Surface | Shows | Updates |
 |---|---|---|
-| **Live Activity** (Lock Screen) | "Tosun Bar", a bar and reset countdown for the worst quota, and up to six quota windows below | Pushed, at most once a minute |
+| **Live Activity** (Lock Screen) | "TosunBar", a bar and reset countdown for the worst quota, and up to six quota windows below | Pushed, at most once a minute |
 | **Lock Screen widget** | One quota as a gauge: a bar on the rectangular widget, a ring on the circular one | When iOS redraws widgets, about every 15 minutes |
 | **Home Screen widget** | The same content as the Live Activity, but it stays where you put it | When iOS redraws widgets, about every 15 minutes |
 
@@ -30,7 +30,7 @@ Everything is in **Settings → Notify!**.
 1. Install [Notify!](https://getnotifyapp.com) on your iPhone (it also runs on Mac and in a browser through web push).
 2. **For the Live Activity, open Notify! once on the iPhone or iPad you're publishing to.** Until you do, the device has nothing that lets another program start a Live Activity. The widgets don't need this.
 3. In Notify!, copy your **device ID** and **device token**.
-4. Paste them into **Device ID** and **Token**, then press **Save Link**. You can also paste a whole Notify! notification URL into Device ID, and Tosun Bar splits it into ID and token.
+4. Paste them into **Device ID** and **Token**, then press **Save Link**. You can also paste a whole Notify! notification URL into Device ID, and TosunBar splits it into ID and token.
 5. Optional: **Verify Device** checks the pair with Notify! and shows the device's name. It runs only when you press it, because Notify! allows only a few checks a minute.
 6. Turn on **Publish to Notify!**.
 
@@ -55,7 +55,7 @@ Notify! issues IDs for several kinds of destination, and not all of them can sho
 | `WB…` | Browser | no | yes |
 | `GRP…` | Group | no | no |
 
-With a Mac or browser ID, Tosun Bar disables just the Live Activity switch and says why. A group only forwards notifications to its members and has no screen of its own, so use the ID and token of a single device instead.
+With a Mac or browser ID, TosunBar disables just the Live Activity switch and says why. A group only forwards notifications to its members and has no screen of its own, so use the ID and token of a single device instead.
 
 ## What leaves your Mac
 
@@ -66,15 +66,15 @@ The device token is stored in the **Keychain**, never in `~/.tosun-bar/settings.
 ## Gotchas
 
 - **"This device cannot show a Live Activity yet"**: open the Notify! app once on the phone, then press **Send Now**.
-- **Live Activity dismissed**: if you swipe it away, Tosun Bar starts a new one on the next update. If you delete a widget in Notify!, Tosun Bar creates a replacement.
+- **Live Activity dismissed**: if you swipe it away, TosunBar starts a new one on the next update. If you delete a widget in Notify!, TosunBar creates a replacement.
 - **"Notify! is waiting N minutes before another Live Activity"**: Notify! limits how often a Live Activity can be started. Wait it out. Opening the Notify! app on the phone may clear it sooner. The widgets keep updating meanwhile.
-- **Home Screen widget paused**: if Notify! hasn't switched on Home Screen widgets for your account, Tosun Bar pauses only that surface for six hours and tries again. The other two keep going.
-- **The Live Activity ends after two hours without updates**, and the Home Screen widget dims. Tosun Bar republishes at least every 90 minutes while it's running, so this only happens when the Mac is asleep or Tosun Bar is closed.
-- **Widgets lag behind the Mac.** iOS decides when widgets redraw, roughly every 15 minutes, so Tosun Bar doesn't send widget updates more often than that.
-- **"Stored in Tosun Bar's app credentials rather than the Keychain"** appears on builds you compile yourself. They're ad-hoc signed, so the Keychain refuses them. The token then goes to Tosun Bar's app credential store, still not `settings.json`. Release builds use the Keychain.
-- **Tosun Bar never takes over a Live Activity or widget you created with another script.** It always creates its own and keeps updating those.
+- **Home Screen widget paused**: if Notify! hasn't switched on Home Screen widgets for your account, TosunBar pauses only that surface for six hours and tries again. The other two keep going.
+- **The Live Activity ends after two hours without updates**, and the Home Screen widget dims. TosunBar republishes at least every 90 minutes while it's running, so this only happens when the Mac is asleep or TosunBar is closed.
+- **Widgets lag behind the Mac.** iOS decides when widgets redraw, roughly every 15 minutes, so TosunBar doesn't send widget updates more often than that.
+- **"Stored in TosunBar's app credentials rather than the Keychain"** appears on builds you compile yourself. They're ad-hoc signed, so the Keychain refuses them. The token then goes to TosunBar's app credential store, still not `settings.json`. Release builds use the Keychain.
+- **TosunBar never takes over a Live Activity or widget you created with another script.** It always creates its own and keeps updating those.
 
 ## See also
 
-- [design.md](design.md): the gateway API, publish cadence, error recovery, and why Tosun Bar builds on Notify! instead of its own iPhone app
+- [design.md](design.md): the gateway API, publish cadence, error recovery, and why TosunBar builds on Notify! instead of its own iPhone app
 - [Notch](../../activity/notch/README.md): the same idea on the Mac

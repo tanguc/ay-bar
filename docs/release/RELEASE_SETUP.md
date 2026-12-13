@@ -1,6 +1,6 @@
 # Release Setup Guide
 
-This guide explains how to set up the GitHub secrets required for automated releases of Tosun Bar.
+This guide explains how to set up the GitHub secrets required for automated releases of TosunBar.
 
 ## Overview
 
@@ -286,7 +286,7 @@ The GitHub Actions workflow will automatically:
 
 ## Part 5: Beta Channel Updates
 
-Tosun Bar uses Sparkle's channel feature to support beta updates. Users can opt into beta releases via Settings.
+TosunBar uses Sparkle's channel feature to support beta updates. Users can opt into beta releases via Settings.
 
 ### How Beta Channels Work
 
@@ -369,7 +369,7 @@ The following table documents all supported update scenarios:
 
 ## Part 6: Homebrew Cask (Automatic)
 
-Tosun Bar is available on [Homebrew Cask](https://formulae.brew.sh/cask/tosun-bar) and **updates automatically**.
+TosunBar is available on [Homebrew Cask](https://formulae.brew.sh/cask/tosun-bar) and **updates automatically**.
 
 ### How It Works
 

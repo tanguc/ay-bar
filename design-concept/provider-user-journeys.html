@@ -160,7 +160,7 @@ code,.mono{font-family:var(--mono);font-size:.86em}
 const personas = [
   { id:"mia", tag:"Glances", name:"Mia — uses Claude Code and Codex all day", line:"Wants to know, without opening anything, whether she can keep going." },
   { id:"raj", tag:"Fixes", name:"Raj — Codex stopped updating", line:"Wants the app to tell him what is wrong and how to fix it, in one place." },
-  { id:"ken", tag:"Adds", name:"Ken — pays for a gateway Tosun Bar doesn't ship", line:"Wants to track OpenRouter credits without writing a script." },
+  { id:"ken", tag:"Adds", name:"Ken — pays for a gateway TosunBar doesn't ship", line:"Wants to track OpenRouter credits without writing a script." },
   { id:"lin", tag:"Shares", name:"Lin — runs the team's internal LLM gateway", line:"Wants her team to get the provider Ken made, without anyone retyping it." }
 ];
 
@@ -207,7 +207,7 @@ const moments = [
       <div class="h">Codex <span class="badge">Built in</span></div>
       <div class="label">Data source</div>
       <div><span class="seg"><span>RPC</span><span class="on">API</span></span></div>
-      <div class="sub">Calls ChatGPT API directly. If it fails, Tosun Bar tries the terminal.</div>
+      <div class="sub">Calls ChatGPT API directly. If it fails, TosunBar tries the terminal.</div>
       <div class="label">Key lookup order</div>
       <div class="row"><span class="grow">1 · <code>~/.codex/auth.json</code></span><span class="badc">expired</span></div>
       <div class="sub">Refreshed automatically every 8 days. This one can't be refreshed — log in again with <code>codex</code>.</div>
@@ -219,7 +219,7 @@ const moments = [
   { who:"ken", title:"Add Provider: start from", mb:["38%","warn"],
     screen:() => `<div class="screen center" style="padding:0;width:100%">${win("Providers",`
       <div class="h">Add Provider</div>${steps(0)}
-      <div class="sub">Where does Tosun Bar read your usage from?</div>
+      <div class="sub">Where does TosunBar read your usage from?</div>
       <div class="choices">
         <div class="choice on"><b>API</b><span>A URL that returns JSON</span></div>
         <div class="choice"><b>CLI</b><span>A command that prints usage</span></div>

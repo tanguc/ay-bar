@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Tosun Bar Touch Bar Status Helper
+TosunBar Touch Bar Status Helper
 Reads ~/.tosun-bar/status.json and formats output for BetterTouchTool (BTT), MTMR, and CLI,
 with full support for real provider icons.
 
@@ -9,9 +9,9 @@ Usage:
     python3 scripts/touchbar_status.py --mtmr      # MTMR plain text with status emoji
     python3 scripts/touchbar_status.py --text      # Plain menu bar text
     python3 scripts/touchbar_status.py --json      # Raw status JSON
-    python3 scripts/touchbar_status.py --refresh   # Trigger Tosun Bar refresh
-    python3 scripts/touchbar_status.py --open      # Open Tosun Bar dropdown
-    python3 scripts/touchbar_status.py --settings  # Open Tosun Bar Settings
+    python3 scripts/touchbar_status.py --refresh   # Trigger TosunBar refresh
+    python3 scripts/touchbar_status.py --open      # Open TosunBar dropdown
+    python3 scripts/touchbar_status.py --settings  # Open TosunBar Settings
 """
 
 import sys
@@ -101,18 +101,18 @@ def format_btt(data):
     if not data:
         fallback_icon = os.path.join(ICONS_USER_DIR, "claude.png")
         payload = {
-            "text": "Tosun Bar: Offline",
+            "text": "TosunBar: Offline",
             "font_color": "200,200,200,255",
             "background_color": "40,40,40,255"
         }
         if os.path.isfile(fallback_icon):
             payload["icon_path"] = fallback_icon
         else:
-            payload["text"] = "🤖 Tosun Bar: Offline"
+            payload["text"] = "🤖 TosunBar: Offline"
         return json.dumps(payload, ensure_ascii=False)
 
     if not data.get("enabled", True):
-        # Disabled in Tosun Bar Settings: hide the widget
+        # Disabled in TosunBar Settings: hide the widget
         return json.dumps({
             "text": "",
             "background_color": "0,0,0,0",
@@ -122,7 +122,7 @@ def format_btt(data):
     status = data.get("status", "unknown").lower()
     menu_text = data.get("menuBarText", "").strip()
     provider_id = data.get("selectedProviderId", "")
-    provider_name = data.get("selectedProviderName", "Tosun Bar")
+    provider_name = data.get("selectedProviderName", "TosunBar")
     
     icon_path = get_icon_path(provider_id)
     
@@ -161,7 +161,7 @@ def format_btt(data):
 def format_mtmr(data):
     """Outputs plain text with emoji for MTMR (My TouchBar. My Rules.)."""
     if not data:
-        return "⚪ Tosun Bar: Offline"
+        return "⚪ TosunBar: Offline"
 
     if not data.get("enabled", True):
         return ""
@@ -169,7 +169,7 @@ def format_mtmr(data):
     status = data.get("status", "unknown").lower()
     menu_text = data.get("menuBarText", "").strip()
     provider_id = data.get("selectedProviderId", "")
-    provider_name = data.get("selectedProviderName", "Tosun Bar")
+    provider_name = data.get("selectedProviderName", "TosunBar")
     emoji = get_fallback_emoji(provider_id)
     status_emoji = STATUS_EMOJIS.get(status, "⚪")
 
@@ -184,8 +184,8 @@ def format_mtmr(data):
 def format_text(data):
     """Outputs plain text."""
     if not data:
-        return "Tosun Bar: Offline"
-    return data.get("menuBarText", "Tosun Bar")
+        return "TosunBar: Offline"
+    return data.get("menuBarText", "TosunBar")
 
 
 def trigger_url(scheme_url):

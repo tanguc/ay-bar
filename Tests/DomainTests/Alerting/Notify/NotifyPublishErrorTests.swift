@@ -11,15 +11,15 @@ struct NotifyPublishErrorTests {
         (.rejectedCredentials, "Notify! rejected these credentials. Copy the device ID and token again from the Notify! app."),
         (.liveActivityUnavailable(""), "This device cannot show a Live Activity yet. Open the Notify! app once on the device."),
         (.liveActivityUnavailable("Live Activities are off"), "Live Activities are off"),
-        (.tileGone, "The Live Activity was dismissed on the device. Tosun Bar will start a new one."),
+        (.tileGone, "The Live Activity was dismissed on the device. TosunBar will start a new one."),
         (.invalidPayload(""), "Notify! rejected the content of this update."),
         (.invalidPayload("title too long"), "title too long"),
-        (.deliveryUnconfirmed(activityId: nil), "Notify! could not confirm the Live Activity started. Tosun Bar will check again on the next update."),
+        (.deliveryUnconfirmed(activityId: nil), "Notify! could not confirm the Live Activity started. TosunBar will check again on the next update."),
         (.transportFailed("offline"), "Could not reach Notify!: offline"),
-        (.surfaceSwitchedOff(""), "Notify! has this widget switched off at the moment. Tosun Bar will try again later."),
+        (.surfaceSwitchedOff(""), "Notify! has this widget switched off at the moment. TosunBar will try again later."),
         (.surfaceSwitchedOff("Paused by you"), "Paused by you"),
         (.unexpectedStatus(503), "Notify! answered with HTTP 503."),
-        (.malformedResponse, "Notify! sent a response Tosun Bar could not read."),
+        (.malformedResponse, "Notify! sent a response TosunBar could not read."),
     ])
     func `should tell the person what went wrong in words they can act on`(error: NotifyPublishError, message: String) {
         #expect(error.errorDescription == message)

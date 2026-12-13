@@ -2,8 +2,8 @@ import Foundation
 
 /// *Signed-in Folder* — where an added login lives: the folder its CLI keeps
 /// its key in, and who made it. A folder the person chose is theirs, and
-/// their terminal may still use it; a folder Tosun Bar made for *Sign in
-/// with browser* is Tosun Bar's, and only the person's terminal uses it
+/// their terminal may still use it; a folder TosunBar made for *Sign in
+/// with browser* is TosunBar's, and only the person's terminal uses it
 /// besides, once they put it *in use* (docs/features/in-use/design.md).
 public struct SignedInFolder: Sendable, Equatable {
     public let url: URL

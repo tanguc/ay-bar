@@ -78,7 +78,7 @@ public final class SessionMonitor {
         case .notification:
             // A permission prompt: nothing says when it is answered, so it
             // leaves the session as it is (session-hooks design, *A question
-            // Claude asks*). Only a hook an older Tosun Bar installed still sends it.
+            // Claude asks*). Only a hook an older TosunBar installed still sends it.
             break
         case .preToolUse:
             sessions[index].awaitInput(event.message, at: event.receivedAt)

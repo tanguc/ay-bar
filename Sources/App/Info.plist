@@ -12,8 +12,10 @@
     <string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
     <key>CFBundleInfoDictionaryVersion</key>
     <string>6.0</string>
+    <key>CFBundleDisplayName</key>
+    <string>TosunBar</string>
     <key>CFBundleName</key>
-    <string>Tosun Bar</string>
+    <string>TosunBar</string>
     <key>CFBundlePackageType</key>
     <string>APPL</string>
     <key>CFBundleShortVersionString</key>
@@ -27,9 +29,9 @@
     <key>LSUIElement</key>
     <true/>
     <key>NSAppleEventsUsageDescription</key>
-    <string>Tosun Bar brings the terminal tab that runs a Claude Code session to the front when you click the session.</string>
+    <string>TosunBar brings the terminal tab that runs a Claude Code session to the front when you click the session.</string>
     <key>NSHumanReadableCopyright</key>
-    <string>Copyright 2025-2026 the Tosun Bar contributors.</string>
+    <string>Copyright 2025-2026 the TosunBar contributors.</string>
     <key>NSPrincipalClass</key>
     <string>NSApplication</string>
     <key>NSSupportsLiveActivities</key>

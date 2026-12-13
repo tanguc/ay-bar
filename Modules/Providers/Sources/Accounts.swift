@@ -153,14 +153,14 @@ public final class Accounts {
             setting.keep(value, in: &entry, paths: configuration.paths)
         }
         guard entry.secrets.isEmpty || configuration.vault != nil else {
-            throw UsageError.executionFailed("Tosun Bar can't keep this key securely here.")
+            throw UsageError.executionFailed("TosunBar can't keep this key securely here.")
         }
         let config = ProviderAccountConfig(accountId: UUID().uuidString.lowercased(), label: "", probeConfig: entry.values, madeBy: .form)
         let lineupId = config.toProviderAccount(providerId: id).id
         do {
             try configuration.keep(entry.secrets, for: lineupId)
         } catch {
-            throw UsageError.executionFailed("Tosun Bar couldn't keep this key securely. The account wasn't added.")
+            throw UsageError.executionFailed("TosunBar couldn't keep this key securely. The account wasn't added.")
         }
         guard let account = add(config, byKey: true) else {
             for name in entry.secrets.keys { configuration.vault?.delete(name, provider: lineupId) }
@@ -188,10 +188,10 @@ public final class Accounts {
         }
     }
 
-    /// *Re-auth* for a login Tosun Bar signed in to: runs the definition's
+    /// *Re-auth* for a login TosunBar signed in to: runs the definition's
     /// login again in that login's own folder. Refresh it after, so the
     /// identity rule decides whether the same person came back. A folder the
-    /// person chose is theirs to sign in to; Tosun Bar never runs a login there.
+    /// person chose is theirs to sign in to; TosunBar never runs a login there.
     public func signInAgain(_ account: Account, with runner: AccountSignIn = AccountSignIn()) async throws {
         guard let folder = account.folder, folder.goesWithAccount, let call = try configuration.running.signInCall(into: folder.url.path) else {
             throw UsageError.executionFailed("Sign in again in this folder yourself, then refresh.")
@@ -200,7 +200,7 @@ public final class Accounts {
     }
 
     /// *Remove* — forgets the login here and its saved settings, and deletes
-    /// the folder only when Tosun Bar made it by signing in. A folder the
+    /// the folder only when TosunBar made it by signing in. A folder the
     /// person chose is theirs and stays. The default login can't be removed.
     public func remove(_ account: Account) {
         guard !account.isDefault, logins.contains(where: { $0 === account }) else { return }

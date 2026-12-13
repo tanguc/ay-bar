@@ -8,7 +8,7 @@ enum BinaryArchitecture: Equatable, Sendable {
     case x86_64
 
     /// The architecture this Mac runs natively — `arm64` on Apple Silicon even
-    /// while Tosun Bar itself runs translated, since the question is what the
+    /// while TosunBar itself runs translated, since the question is what the
     /// children it spawns will run as.
     static var current: BinaryArchitecture {
         guard let machine = Self.machine else { return .arm64 }
@@ -26,7 +26,7 @@ enum BinaryArchitecture: Equatable, Sendable {
 }
 
 /// Reads the architecture slices recorded in a Mach-O binary — thin or
-/// universal — straight from its header bytes, so Tosun Bar can tell whether
+/// universal — straight from its header bytes, so TosunBar can tell whether
 /// the CLIs it resolves will run natively or under Rosetta (issue #251).
 ///
 /// Nothing is spawned and only the first few hundred bytes are read: the

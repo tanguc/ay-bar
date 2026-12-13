@@ -160,7 +160,7 @@ public final class NewSessions {
             if let waiting { apply(waiting) }
             waiting = nil
         } catch {
-            problem = "Tosun Bar couldn't write \(file.path): \(error.localizedDescription)"
+            problem = "TosunBar couldn't write \(file.path): \(error.localizedDescription)"
         }
     }
 
@@ -185,7 +185,7 @@ public final class NewSessions {
                 try? product.inUse?.use(product.defaultAccount)
             }
         } catch {
-            problem = "Tosun Bar couldn't change \(file.path): \(error.localizedDescription)"
+            problem = "TosunBar couldn't change \(file.path): \(error.localizedDescription)"
         }
     }
 

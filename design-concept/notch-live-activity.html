@@ -1,10 +1,10 @@
-<title>Tosun Bar Notch</title>
+<title>TosunBar Notch</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
 
 <style>
-/* Tosun Bar Notch — deliberately single-theme.
+/* TosunBar Notch — deliberately single-theme.
    The subject is a black display cutout on a dark desktop; a light variant
    would misrepresent it. Every colour is painted explicitly. */
 :root{
@@ -294,7 +294,7 @@ h1 em{font-style:normal;color:var(--accent)}
   <header class="masthead">
     <div class="eyebrow">TosunBar · Prototype</div>
     <h1>The notch, wired to <em>Claude Code</em></h1>
-    <p class="lede">Tosun Bar already knows when a session starts, when subagents fan out, when a turn ends, and how much quota is left. All of it lives behind a 16&nbsp;px menu bar icon. This moves it to the one piece of screen you are already looking at.</p>
+    <p class="lede">TosunBar already knows when a session starts, when subagents fan out, when a turn ends, and how much quota is left. All of it lives behind a 16&nbsp;px menu bar icon. This moves it to the one piece of screen you are already looking at.</p>
   </header>
 
   <div class="display">
@@ -350,7 +350,7 @@ h1 em{font-style:normal;color:var(--accent)}
 
   <section class="readout" id="readout"></section>
 
-  <p class="foot">Everything above except the badged state reads from state Tosun Bar already tracks — <code style="font-family:var(--mono);font-size:12px;color:var(--accent)">SessionMonitor</code> for the hook stream, <code style="font-family:var(--mono);font-size:12px;color:var(--accent)">QuotaMonitor</code> for provider quotas. The notch is a second view onto them, not a second source of truth.</p>
+  <p class="foot">Everything above except the badged state reads from state TosunBar already tracks — <code style="font-family:var(--mono);font-size:12px;color:var(--accent)">SessionMonitor</code> for the hook stream, <code style="font-family:var(--mono);font-size:12px;color:var(--accent)">QuotaMonitor</code> for provider quotas. The notch is a second view onto them, not a second source of truth.</p>
 
 </div>
 
@@ -364,7 +364,7 @@ const S = {
       state:"Nothing running",
       trigger:"No active session",
       source:"<code>SessionMonitor.activeSession == nil</code>",
-      does:"The notch stays the notch. Tosun Bar draws nothing until it has something to say."
+      does:"The notch stays the notch. TosunBar draws nothing until it has something to say."
     }
   },
 

@@ -108,7 +108,7 @@ public enum AppLog {
     /// Whether a test runner started this process. Xcode names its test
     /// configuration in `XCTestConfigurationFilePath`; `swift test` names the
     /// `.xctest` bundle on the command line, for XCTest and Swift Testing, on
-    /// every platform. The app, and Tosun Bar for Windows' app and uploader,
+    /// every platform. The app, and TosunBar for Windows' app and uploader,
     /// name neither.
     static func isTestRun(arguments: [String], environment: [String: String]) -> Bool {
         environment["XCTestConfigurationFilePath"] != nil || arguments.contains { argument in
@@ -117,7 +117,7 @@ public enum AppLog {
     }
 
     /// Waits until every line logged so far has reached the file. A process
-    /// that ends at once with `exit`, as Tosun Bar for Windows' hourly
+    /// that ends at once with `exit`, as TosunBar for Windows' hourly
     /// `tosun-bar-upload.exe` does after its outcome, calls it first: the file
     /// log writes each line on a queue of its own, which ends with the
     /// process, its last lines unwritten.

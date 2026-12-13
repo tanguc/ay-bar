@@ -31,7 +31,7 @@
     {
       "kind": "rpc",
       "label": "RPC",
-      "summary": "Uses codex app-server via JSON-RPC. Default, works with any auth. Tosun Bar never starts the Codex login itself.",
+      "summary": "Uses codex app-server via JSON-RPC. Default, works with any auth. TosunBar never starts the Codex login itself.",
       "fetch": {
         "jsonRpc": {
           "cli": "codex",

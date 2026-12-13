@@ -10,7 +10,7 @@ public enum Mapping: Sendable, Equatable {
     /// JavaScript file run in JavaScriptCore, with no file, network or
     /// process access.
     case script(ScriptMapping)
-    /// Tosun Bar's own documented output — `quotas[]` and `costUsage` — which
+    /// TosunBar's own documented output — `quotas[]` and `costUsage` — which
     /// an extension's script prints, and any script provider may.
     case usage(UsageMapping)
 }

@@ -99,7 +99,7 @@ struct AppLogTests {
         #expect(try String(contentsOf: AppLog.logFileURL, encoding: .utf8).contains("] [INFO] [monitor] \(line)\n"))
     }
 
-    /// A process that logs its outcome and ends at once, as Tosun Bar for
+    /// A process that logs its outcome and ends at once, as TosunBar for
     /// Windows' hourly `tosun-bar-upload.exe` calls `exit` right after its
     /// last line: the lines are in the log once it has ended.
     @Test(.startsSecondProcess)

@@ -23,8 +23,8 @@ Shows your team's remaining Vercel AI Gateway credits as a dollar balance ("AI G
 
 - **The balance never changes the status color.** There is no total to measure it against, so the card always counts as healthy and no low-balance notification fires. Keep an eye on the number itself.
 - **"Authentication required"** means Vercel answered 401 or 403. A brand-new key can take a moment to become active; wait and test again before replacing it.
-- **The environment variable must be in Tosun Bar's environment**, not only your shell profile. Tosun Bar reads its own process environment, so a variable exported in `~/.zshrc` isn't seen when the app starts from Finder or at login. Paste the key instead.
-- **"Authentication required" right after pasting a key** can mean neither the variable nor a saved key was found. On a Tosun Bar you built yourself this happens even right after pasting a key: a locally built copy is ad-hoc signed, the Keychain refuses it, and there is no fallback store for this key. Use the environment variable, or the released app.
+- **The environment variable must be in TosunBar's environment**, not only your shell profile. TosunBar reads its own process environment, so a variable exported in `~/.zshrc` isn't seen when the app starts from Finder or at login. Paste the key instead.
+- **"Authentication required" right after pasting a key** can mean neither the variable nor a saved key was found. On a TosunBar you built yourself this happens even right after pasting a key: a locally built copy is ad-hoc signed, the Keychain refuses it, and there is no fallback store for this key. Use the environment variable, or the released app.
 
 ## See also
 

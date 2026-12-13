@@ -1,10 +1,10 @@
 # Sparkle Auto-Update Setup Guide
 
-This guide covers setting up and using Sparkle auto-updates for Tosun Bar.
+This guide covers setting up and using Sparkle auto-updates for TosunBar.
 
 ## Overview
 
-Tosun Bar uses [Sparkle](https://sparkle-project.org/) for automatic updates. When a new version is released, users are notified and can update with one click.
+TosunBar uses [Sparkle](https://sparkle-project.org/) for automatic updates. When a new version is released, users are notified and can update with one click.
 
 ## Architecture
 
@@ -102,7 +102,7 @@ The `appcast.xml` follows Sparkle 2.x format:
 <?xml version="1.0" encoding="utf-8"?>
 <rss version="2.0" xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle">
   <channel>
-    <title>Tosun Bar Updates</title>
+    <title>TosunBar Updates</title>
     <item>
       <title>Version 1.2.0</title>
       <pubDate>Wed, 25 Dec 2024 12:00:00 +0000</pubDate>

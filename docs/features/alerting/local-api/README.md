@@ -1,10 +1,10 @@
 ---
-description: Ask Tosun Bar what it knows — a local, read-only API on 127.0.0.1 for agents (Claude Code, opencode) and launchers (curl, Raycast): will I run out mid-task, which login should I use. Use when wiring an agent to quotas or when a request fails.
+description: Ask TosunBar what it knows — a local, read-only API on 127.0.0.1 for agents (Claude Code, opencode) and launchers (curl, Raycast): will I run out mid-task, which login should I use. Use when wiring an agent to quotas or when a request fails.
 ---
 
 # Local API & MCP server
 
-Tosun Bar can serve its quota data on your Mac's loopback interface, read-only, so anything on this Mac can ask before a big task: **will I run out mid-task? which login should I use?** Agents (Claude Code, opencode) ask over [MCP](#mcp-claude-code-opencode); launchers and scripts ask with [curl](#plain-http-curl-raycast-scripts).
+TosunBar can serve its quota data on your Mac's loopback interface, read-only, so anything on this Mac can ask before a big task: **will I run out mid-task? which login should I use?** Agents (Claude Code, opencode) ask over [MCP](#mcp-claude-code-opencode); launchers and scripts ask with [curl](#plain-http-curl-raycast-scripts).
 
 The answers are the ones the popover would give — the same statuses, the same forecast, updated on the same refresh. Nothing can be changed through it: no pause, no switch, no refresh. **Read-only, on 127.0.0.1 only** — nothing outside your Mac can reach it.
 
@@ -12,7 +12,7 @@ The answers are the ones the popover would give — the same statuses, the same 
 
 Settings → **Local API** → *Serve quota data on this Mac*. The pane shows the port and the two lines to copy. It stays off until you turn it on.
 
-The default port is **19848**. If something else on your Mac already holds it, Tosun Bar takes the next free port and writes the real number to `~/.tosun-bar/api-port` — the pane always shows the line that works right now. The file is written whenever the switch is on and removed when it is off.
+The default port is **19848**. If something else on your Mac already holds it, TosunBar takes the next free port and writes the real number to `~/.tosun-bar/api-port` — the pane always shows the line that works right now. The file is written whenever the switch is on and removed when it is off.
 
 ## Plain HTTP (curl, Raycast, scripts)
 
@@ -81,8 +81,8 @@ No writes — the API cannot pause a login, switch the login new sessions start 
 
 | Symptom | Fix |
 |---|---|
-| Connection refused | The switch is off (Settings → Local API), or Tosun Bar is not running. The port may have moved: read `~/.tosun-bar/api-port` |
-| "Address already in use" in the log | Another process held 19848 at startup; Tosun Bar moved to a free port — use the port file's number |
+| Connection refused | The switch is off (Settings → Local API), or TosunBar is not running. The port may have moved: read `~/.tosun-bar/api-port` |
+| "Address already in use" in the log | Another process held 19848 at startup; TosunBar moved to a free port — use the port file's number |
 | An MCP client can't connect | Check the port in `~/.tosun-bar/api-port`, then `claude mcp remove tosun-bar` and add it again with the port the pane shows |
 | Quotas are empty | The API reads the Monitor, it never refreshes — open the popover once, or wait for the background refresh |
 

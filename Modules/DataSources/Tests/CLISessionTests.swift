@@ -84,7 +84,7 @@ struct CLISessionTests {
 
     private func session() -> CLICall.Session {
         CLICall.Session(
-            create: ["--session-id", "{{id}}", "--name", "Tosun Bar Probe"],
+            create: ["--session-id", "{{id}}", "--name", "TosunBar Probe"],
             resume: ["--resume", "{{id}}"],
             recreateOn: ["no conversation found", "no session found"],
             unsupportedOn: ["unknown option '--session-id'", "unknown option '--resume'", "unknown option '--name'"]
@@ -97,14 +97,14 @@ struct CLISessionTests {
     func `should read a session's create and resume arguments and its gone and refused phrases from the definition`() throws {
         let call = try JSONDecoder().decode(CLICall.self, from: Data("""
         {"cli":"claude","args":["/usage"],
-         "session":{"create":["--session-id","{{id}}","--name","Tosun Bar Probe"],
+         "session":{"create":["--session-id","{{id}}","--name","TosunBar Probe"],
                     "resume":["--resume","{{id}}"],
                     "recreateOn":["no conversation found"],
                     "unsupportedOn":["unknown option '--session-id'"]}}
         """.utf8))
 
         let session = try #require(call.session)
-        #expect(session.create == ["--session-id", "{{id}}", "--name", "Tosun Bar Probe"])
+        #expect(session.create == ["--session-id", "{{id}}", "--name", "TosunBar Probe"])
         #expect(session.resume == ["--resume", "{{id}}"])
         #expect(session.recreateOn == ["no conversation found"])
         #expect(session.unsupportedOn == ["unknown option '--session-id'"])
@@ -155,7 +155,7 @@ struct CLISessionTests {
 
         #expect(result.output == usageScreen)
         #expect(launches.recorded.count == 1)
-        #expect(launches.recorded[0] == ["/usage", "--allowed-tools", "", "--session-id", "11111111-2222-3333-4444-555555555555", "--name", "Tosun Bar Probe"])
+        #expect(launches.recorded[0] == ["/usage", "--allowed-tools", "", "--session-id", "11111111-2222-3333-4444-555555555555", "--name", "TosunBar Probe"])
         #expect(await memory.id == "11111111-2222-3333-4444-555555555555")
     }
 
@@ -204,7 +204,7 @@ struct CLISessionTests {
         #expect(result.output == usageScreen)
         #expect(launches.recorded.count == 2)
         #expect(launches.recorded[0].contains("--resume"))
-        #expect(launches.recorded[1] == ["/usage", "--allowed-tools", "", "--session-id", "11111111-2222-3333-4444-555555555555", "--name", "Tosun Bar Probe"])
+        #expect(launches.recorded[1] == ["/usage", "--allowed-tools", "", "--session-id", "11111111-2222-3333-4444-555555555555", "--name", "TosunBar Probe"])
         #expect(await memory.id == "11111111-2222-3333-4444-555555555555")
     }
 
@@ -364,7 +364,7 @@ struct CLISessionTests {
         screen(usageScreen, executor: executor, launches: launches)
         let fetcher = CLIFetcher(
             call: call(session: CLICall.Session(
-                create: ["--session-id", "{{id}}", "--name", "Tosun Bar Probe"],
+                create: ["--session-id", "{{id}}", "--name", "TosunBar Probe"],
                 resume: ["--resume", "{{id}}"],
                 recreateOn: [],
                 unsupportedOn: []
@@ -418,8 +418,8 @@ struct CLISessionTests {
 
     private func stableSession() -> CLICall.Session {
         CLICall.Session(
-            id: .stable("Tosun Bar Probe"),
-            create: ["--session-id", "{{id}}", "--name", "Tosun Bar Probe"],
+            id: .stable("TosunBar Probe"),
+            create: ["--session-id", "{{id}}", "--name", "TosunBar Probe"],
             resume: ["--resume", "{{id}}"],
             resumeOn: ["already in use"],
             unsupportedOn: ["unknown option '--session-id'"]
@@ -521,7 +521,7 @@ struct CLISessionTests {
         _ = try await runner.run()
 
         #expect(launches.recorded.map { $0 } == [
-            ["/usage", "--allowed-tools", "", "--session-id", sessionID(launches.recorded[0]) ?? "", "--name", "Tosun Bar Probe"],
+            ["/usage", "--allowed-tools", "", "--session-id", sessionID(launches.recorded[0]) ?? "", "--name", "TosunBar Probe"],
             ["/usage", "--allowed-tools", ""],
             ["/usage", "--allowed-tools", ""],
         ])
@@ -529,9 +529,9 @@ struct CLISessionTests {
 
     @Test
     func `should read a stable session's id and resume phrases from the definition and write them back`() throws {
-        let json = #"{"cli":"claude","session":{"id":{"stable":"Tosun Bar Probe"},"create":["--session-id","{{id}}"],"resume":["--resume","{{id}}"],"resumeOn":["already in use"]}}"#
+        let json = #"{"cli":"claude","session":{"id":{"stable":"TosunBar Probe"},"create":["--session-id","{{id}}"],"resume":["--resume","{{id}}"],"resumeOn":["already in use"]}}"#
         let call = try JSONDecoder().decode(CLICall.self, from: Data(json.utf8))
-        #expect(call.session?.id == .stable("Tosun Bar Probe"))
+        #expect(call.session?.id == .stable("TosunBar Probe"))
         #expect(call.session?.resumeOn == ["already in use"])
         #expect(try JSONDecoder().decode(CLICall.self, from: try JSONEncoder().encode(call)) == call)
     }

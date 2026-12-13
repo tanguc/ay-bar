@@ -74,7 +74,7 @@ public struct ScriptedTerminalFocus: TerminalFocus {
 
     private static func selectTmuxPane(_ tmux: TerminalScripts.Tmux) {
         guard let tmuxPath else {
-            AppLog.ui.info("tmux isn't installed where Tosun Bar looks; bringing the terminal forward without its pane")
+            AppLog.ui.info("tmux isn't installed where TosunBar looks; bringing the terminal forward without its pane")
             return
         }
         runTmux(tmuxPath, tmux.selectWindow)

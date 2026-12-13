@@ -7,7 +7,7 @@ import Domain
 /// brick floor, ink outlines with hard shadows, quota bars as a row of
 /// blocks, big numbers and badges in Press Start 2P, and every other word
 /// in Pixelify Sans. A low quota says HURRY UP!,
-/// an empty one GAME OVER. The pixel art is Tosun Bar's own.
+/// an empty one GAME OVER. The pixel art is TosunBar's own.
 /// Design: design-concept/platformer-theme/index.html.
 public struct PlatformerTheme: AppThemeProvider {
     // MARK: - Identity

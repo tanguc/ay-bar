@@ -4,9 +4,9 @@ import Testing
 
 @testable import DataSources
 
-/// Reads the architecture slices of the binaries Tosun Bar resolves and runs
+/// Reads the architecture slices of the binaries TosunBar resolves and runs
 /// (issue #251): an Intel-only CLI runs under Rosetta and macOS names
-/// Tosun Bar in its "apps for Intel processors" warning.
+/// TosunBar in its "apps for Intel processors" warning.
 @Suite
 struct MachOSliceReaderTests {
 

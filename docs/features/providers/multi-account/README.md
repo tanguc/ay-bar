@@ -10,10 +10,10 @@ Claude and Codex can each watch more than one login: a personal and a work accou
 
 Open **Settings → Providers → Claude** (or **Codex**) **→ Accounts → Add Account**, then pick one of two ways:
 
-- **Sign in with browser.** Tosun Bar makes a new folder for this login and runs the provider's own sign-in in it (`claude auth login`, or `codex login`). Finish signing in in your browser. Your usual login isn't touched.
+- **Sign in with browser.** TosunBar makes a new folder for this login and runs the provider's own sign-in in it (`claude auth login`, or `codex login`). Finish signing in in your browser. Your usual login isn't touched.
 - **Choose Signed-in Folder.** Pick a folder a login already lives in. For Claude that's a `CLAUDE_CONFIG_DIR` folder; for Codex it's a `CODEX_HOME` folder that uses file credential storage (`cli_auth_credentials_store = "file"`).
 
-Tosun Bar then checks the login before keeping it:
+TosunBar then checks the login before keeping it:
 
 1. **Found a login:** the folder holds a key.
 2. **Signed in as …:** the email it belongs to. A login that's already listed, or that is your usual login, is refused.
@@ -37,19 +37,19 @@ The data source choice (for example RPC or API) applies to every account of a pr
 
 ## Remove or sign in again
 
-**Remove** forgets the account in Tosun Bar and drops it from the menu bar:
+**Remove** forgets the account in TosunBar and drops it from the menu bar:
 
-- An account you added with **Sign in with browser** has its folder deleted too, since Tosun Bar made that folder and nothing else uses it.
+- An account you added with **Sign in with browser** has its folder deleted too, since TosunBar made that folder and nothing else uses it.
 - An account added with a key has its key deleted from your Keychain.
 - A folder you chose stays exactly where it is.
 - Your usual login can't be removed.
 
 When a session expires, the account shows **Re-auth**:
 
-- For an account Tosun Bar signed in to, the button runs the sign-in again in the same folder.
-- For a folder you chose, Tosun Bar shows the command to run yourself.
+- For an account TosunBar signed in to, the button runs the sign-in again in the same folder.
+- For a folder you chose, TosunBar shows the command to run yourself.
 
-If a different person signs in to that folder, Tosun Bar refuses to show their usage under the old account. Remove it and add the new login instead.
+If a different person signs in to that folder, TosunBar refuses to show their usage under the old account. Remove it and add the new login instead.
 
 ## See also
 

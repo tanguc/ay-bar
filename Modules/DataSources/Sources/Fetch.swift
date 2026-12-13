@@ -464,10 +464,10 @@ public struct CommandCall: Sendable, Equatable, Codable {
     }
 }
 
-/// Where a CLI runs. `dedicated` is Tosun Bar's own trusted directory, so a
+/// Where a CLI runs. `dedicated` is TosunBar's own trusted directory, so a
 /// CLI's folder-trust prompt never blocks a fetch.
 public enum WorkingDirectory: String, Sendable, Equatable, Codable {
-    /// Tosun Bar's own folder, so a CLI's folder-trust prompt never blocks it.
+    /// TosunBar's own folder, so a CLI's folder-trust prompt never blocks it.
     case dedicated
 }
 
@@ -728,7 +728,7 @@ extension CLICall {
         /// How the session's id is chosen. Without one, a random id the worker
         /// remembers for its lifetime.
         public enum ID: Sendable, Equatable, Codable {
-            /// `{ "stable": "Tosun Bar Probe" }` — a UUID derived from this text
+            /// `{ "stable": "TosunBar Probe" }` — a UUID derived from this text
             /// and the call's environment: one per login, the same forever.
             case stable(String)
 

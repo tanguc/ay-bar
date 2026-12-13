@@ -9,10 +9,10 @@ Shows the limits of your Cline plan: the five-hour session, the week and the mon
 ## Setup
 
 1. Settings → Providers → Cline: turn it on. It's **off by default**.
-2. If you use the Cline CLI and ran `cline auth`, there's nothing else to do: Tosun Bar reads that login from `~/.cline/data/settings/providers.json`, read-only.
+2. If you use the Cline CLI and ran `cline auth`, there's nothing else to do: TosunBar reads that login from `~/.cline/data/settings/providers.json`, read-only.
 3. Otherwise create an API key in the [Cline dashboard](https://app.cline.bot/dashboard), paste it into **API KEY**, then **Save & Test Connection**.
 
-Tosun Bar looks for a key in this order: `CLINE_API_KEY`, `CLINEPASS_API_KEY`, the pasted key, then Cline's own login.
+TosunBar looks for a key in this order: `CLINE_API_KEY`, `CLINEPASS_API_KEY`, the pasted key, then Cline's own login.
 
 ## Multiple accounts
 
@@ -20,9 +20,9 @@ In Cline's **Accounts** card, choose **Add Account** and paste the other account
 
 ## Gotchas
 
-- **"Run `cline auth` or paste a new API key."** Cline answered 401 or 403. Tosun Bar never renews Cline's login; run `cline auth` again, or paste a key.
+- **"Run `cline auth` or paste a new API key."** Cline answered 401 or 403. TosunBar never renews Cline's login; run `cline auth` again, or paste a key.
 - **"Cline listed no plan limits"** means your account has no plan with limits.
-- **The environment variable must be in Tosun Bar's own environment.** A variable exported only in `~/.zshrc` isn't seen when Tosun Bar starts from Finder or at login.
+- **The environment variable must be in TosunBar's own environment.** A variable exported only in `~/.zshrc` isn't seen when TosunBar starts from Finder or at login.
 
 ## See also
 

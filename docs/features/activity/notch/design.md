@@ -10,7 +10,7 @@ The notch is a **view**, not a new source of truth. `QuotaMonitor` and `SessionM
 
 ## The problem
 
-Tosun Bar already knows everything worth knowing about a running session. `SessionMonitor` consumes a live hook stream (`SessionStart`, `UserPromptSubmit`, `SubagentStart/Stop`, `TaskCompleted`, `Notification`, `Stop`, `SessionEnd`) and keeps a `ClaudeSession` with `phase`, `activeSubagentCount`, `completedTaskCount` and elapsed time. `QuotaMonitor` holds every provider's remaining quota and reset window.
+TosunBar already knows everything worth knowing about a running session. `SessionMonitor` consumes a live hook stream (`SessionStart`, `UserPromptSubmit`, `SubagentStart/Stop`, `TaskCompleted`, `Notification`, `Stop`, `SessionEnd`) and keeps a `ClaudeSession` with `phase`, `activeSubagentCount`, `completedTaskCount` and elapsed time. `QuotaMonitor` holds every provider's remaining quota and reset window.
 
 Before the notch, all of it reached the user through surfaces that are wrong for ambient state:
 
@@ -75,7 +75,7 @@ A full menu bar and HUD replacement: media controls, calendar, battery, file she
 
 *Fixed window, animated content.* The window is a constant canvas at the top centre and is never resized. The notch shape is drawn and animated *inside* it, because resizing an `NSWindow` every frame is visibly janky.
 
-*`NotchShape`.* A SwiftUI `Shape` with inverted top corners built from quad curves, whose `animatableData` covers both corner radii so the corners round out as the notch expands. It descends from MrKai77/DynamicNotchKit. Tosun Bar adopted it.
+*`NotchShape`.* A SwiftUI `Shape` with inverted top corners built from quad curves, whose `animatableData` covers both corner radii so the corners round out as the notch expands. It descends from MrKai77/DynamicNotchKit. TosunBar adopted it.
 
 *`sharingType = .none`*, which hides the notch from screen recordings with one line of public API. TosunBar **hasn't adopted this yet**, so the notch shows up in recordings.
 
@@ -87,17 +87,17 @@ Newer and better factored, and the more useful reference for *architecture* rath
 
 **The content model is the takeaway.** Content sources don't come from one view switching on a mode enum. They're values that conform to a protocol and compete by priority (`id`, `stackID`, `priority`, `isExpandable`, sizes, corner radii, `makeView`/`makeExpandedView`). A `NotchState` distinguishes `showLiveActivity` from `showTemporaryNotification(duration:)`, and a registry lists descriptors with priorities (`nowPlaying`, `download.active`, `focus.on`…).
 
-This maps directly onto Tosun Bar's problem. Session activity, quota alerts and permission prompts are independent sources competing for one strip of glass. The live-versus-temporary split is the "attention states persist, Done flashes for 4 s" rule. Tosun Bar kept the idea and simplified it: one `NotchActivity` enum with a severity, and one pure resolver instead of a registry.
+This maps directly onto TosunBar's problem. Session activity, quota alerts and permission prompts are independent sources competing for one strip of glass. The live-versus-temporary split is the "attention states persist, Done flashes for 4 s" rule. TosunBar kept the idea and simplified it: one `NotchActivity` enum with a severity, and one pure resolver instead of a registry.
 
-*Panel setup* is clean, and both projects landed on the same settings: `NSPanel`, `[.borderless, .nonactivatingPanel]`, `level = .mainMenu + 3`, `collectionBehavior = [.canJoinAllSpaces, .stationary, .ignoresCycle, .fullScreenAuxiliary]`, transparent, no shadow, no animation behaviour. Tosun Bar uses exactly this.
+*Panel setup* is clean, and both projects landed on the same settings: `NSPanel`, `[.borderless, .nonactivatingPanel]`, `level = .mainMenu + 3`, `collectionBehavior = [.canJoinAllSpaces, .stationary, .ignoresCycle, .fullScreenAuxiliary]`, transparent, no shadow, no animation behaviour. TosunBar uses exactly this.
 
-**Where it differs, and why we side with boring.notch:** DynamicNotch's panel overrides `canBecomeKey`/`canBecomeMain` to `true`, so the notch takes keyboard focus. That in turn needs a global click monitor and a 151-line outside-click handler to dismiss it. boring.notch returns `false` and never steals focus. Tosun Bar's notch has no text entry, so `false` is right: **the notch must never pull focus from the terminal the user is working in.**
+**Where it differs, and why we side with boring.notch:** DynamicNotch's panel overrides `canBecomeKey`/`canBecomeMain` to `true`, so the notch takes keyboard focus. That in turn needs a global click monitor and a 151-line outside-click handler to dismiss it. boring.notch returns `false` and never steals focus. TosunBar's notch has no text entry, so `false` is right: **the notch must never pull focus from the terminal the user is working in.**
 
 DynamicNotch also uses SkyLight and `CGShieldingWindowLevel()` for the lock screen. Same exclusion as above.
 
 ### Comparison
 
-| | boring.notch | DynamicNotch | **Tosun Bar** |
+| | boring.notch | DynamicNotch | **TosunBar** |
 |---|---|---|---|
 | Window | `NSPanel` `.mainMenu + 3` | `NSPanel` `.mainMenu + 3` | same |
 | Canvas | fixed 640 × 210 | fixed 1000 × 1000 | fixed 900 × 420 |
@@ -116,9 +116,9 @@ Declining `CGSSpace` and SkyLight costs two capabilities: the notch won't float 
 
 1. **`Sources/App/entitlements.mas.plist` exists.** TosunBar targets the Mac App Store, where `dlopen` into a private framework gets the app rejected in review.
 2. **Sparkle auto-updates raise the cost of breakage.** A private-API change in a macOS point release becomes a support burden across every installed copy.
-3. **The use case doesn't need it.** Tosun Bar's user is in a terminal and an editor, not a full-screen game. `.fullScreenAuxiliary` covers the current full-screen Space, which is the case that actually happens.
+3. **The use case doesn't need it.** TosunBar's user is in a terminal and an editor, not a full-screen game. `.fullScreenAuxiliary` covers the current full-screen Space, which is the case that actually happens.
 
-Both reference apps replace the HUD, and that only works if they're always on top of everything. Tosun Bar's notch is a second view onto a menu bar app's existing state. The premise is different, and so is how much risk it can afford. (The Touch Bar feature made the opposite choice, because no public API can keep a Touch Bar up for a background app. See [touch-bar/design.md](../../alerting/touch-bar/design.md#why-private-api).)
+Both reference apps replace the HUD, and that only works if they're always on top of everything. TosunBar's notch is a second view onto a menu bar app's existing state. The premise is different, and so is how much risk it can afford. (The Touch Bar feature made the opposite choice, because no public API can keep a Touch Bar up for a background app. See [touch-bar/design.md](../../alerting/touch-bar/design.md#why-private-api).)
 
 ## Architecture
 
@@ -138,7 +138,7 @@ The canvas is far larger than the drawn notch and sits over the menu bar. **`hit
 
 ### Theming
 
-Both reference apps force `darkAqua`. Tosun Bar's notch region is always black, because it copies physical glass and a light-themed notch makes no sense. Status colours come from `theme.statusColor(for:)`, so custom status colours and High Contrast apply.
+Both reference apps force `darkAqua`. TosunBar's notch region is always black, because it copies physical glass and a light-themed notch makes no sense. Status colours come from `theme.statusColor(for:)`, so custom status colours and High Contrast apply.
 
 ## Dead ends and lessons
 

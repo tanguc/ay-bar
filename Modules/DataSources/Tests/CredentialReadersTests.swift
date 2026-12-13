@@ -240,7 +240,7 @@ struct CredentialReadersTests {
 
     /// A server that renews a login answers a new refresh token and forgets
     /// the old one, so a renewed login that doesn't reach its file signs the
-    /// person out of the CLI and of Tosun Bar. The app starts programs all the
+    /// person out of the CLI and of TosunBar. The app starts programs all the
     /// time; none of them may keep the save from its file, or leave a copy of
     /// the login beside it.
     @Test(.startsPrograms)

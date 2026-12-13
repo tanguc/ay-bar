@@ -363,7 +363,7 @@ struct SessionsCardView: View {
 }
 
 /// Whether the Claude Code card shows its Done sessions. Kept while
-/// Tosun Bar runs, so closing and reopening the popover leaves it as it was;
+/// TosunBar runs, so closing and reopening the popover leaves it as it was;
 /// closed at launch, and never a setting.
 @MainActor
 @Observable

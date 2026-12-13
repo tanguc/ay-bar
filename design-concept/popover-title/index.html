@@ -55,10 +55,10 @@
     <div class="srow">
       <div>
         <div class="stitle">Popover Title</div>
-        <div class="ssub">The name at the top of the popover. Leave blank for Tosun Bar.</div>
+        <div class="ssub">The name at the top of the popover. Leave blank for TosunBar.</div>
       </div>
       <div class="field">
-        <input id="t" placeholder="Tosun Bar" value="Acme AI Desk" maxlength="60">
+        <input id="t" placeholder="TosunBar" value="Acme AI Desk" maxlength="60">
         <button id="reset">Reset</button>
       </div>
     </div>
@@ -77,13 +77,13 @@
   </div>
 
   <ul class="notes">
-    <li>Blank or spaces only → <b>Tosun Bar</b>. Surrounding spaces dropped, line breaks become spaces, at most 24 characters.</li>
+    <li>Blank or spaces only → <b>TosunBar</b>. Surrounding spaces dropped, line breaks become spaces, at most 24 characters.</li>
     <li>Only the title changes: the tagline, logo, pill and theme stay the same. <b>Reset</b> appears only when a name is set.</li>
-    <li>About, the Settings sidebar, the accessibility label and the Touch Bar keep <b>Tosun Bar</b>.</li>
+    <li>About, the Settings sidebar, the accessibility label and the Touch Bar keep <b>TosunBar</b>.</li>
   </ul>
 <script>
   const t = document.getElementById('t'), r = document.getElementById('reset');
-  const shown = s => { s = s.replace(/[\r\n]+/g,' ').trim(); return s ? [...s].slice(0,24).join('') : 'Tosun Bar'; };
+  const shown = s => { s = s.replace(/[\r\n]+/g,' ').trim(); return s ? [...s].slice(0,24).join('') : 'TosunBar'; };
   const draw = () => { document.querySelectorAll('.name').forEach(n => n.textContent = shown(t.value)); r.hidden = !t.value.trim(); };
   t.addEventListener('input', draw); r.addEventListener('click', () => { t.value=''; draw(); }); draw();
 </script>

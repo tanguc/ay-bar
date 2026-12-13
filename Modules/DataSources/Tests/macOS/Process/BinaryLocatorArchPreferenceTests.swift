@@ -4,7 +4,7 @@ import Testing
 
 @testable import DataSources
 
-/// Which binary Tosun Bar picks and spawns (issue #251): an Intel-only CLI or
+/// Which binary TosunBar picks and spawns (issue #251): an Intel-only CLI or
 /// login shell runs under Rosetta, and macOS names TosunBar — the app that
 /// spawned it — in its "apps for Intel processors" warning.
 @Suite

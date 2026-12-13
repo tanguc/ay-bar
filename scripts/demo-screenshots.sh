@@ -1,5 +1,5 @@
 #!/bin/bash
-# Runs a Debug Tosun Bar against a throwaway home with sample data only, for
+# Runs a Debug TosunBar against a throwaway home with sample data only, for
 # the website's screenshots: no real account, email, username or usage.
 #
 #   Claude       — session, weekly and Sonnet quotas, plus 30 days of sample
@@ -71,8 +71,8 @@ if [[ "$(cd "$(dirname "$DEMO_HOME")" 2>/dev/null && pwd)/$(basename "$DEMO_HOME
     echo "DEMO_HOME must not be your home folder." >&2
     exit 1
 fi
-if pgrep -xq Tosun Bar; then
-    echo "Quit Tosun Bar first: two copies share one URL scheme and hook port." >&2
+if pgrep -xq TosunBar; then
+    echo "Quit TosunBar first: two copies share one URL scheme and hook port." >&2
     exit 1
 fi
 
@@ -290,6 +290,6 @@ echo "Demo home: $DEMO_HOME (theme: $THEME)"
 if [[ "${DEMO_SCENE:-}" == "sessions" && "$(cat "$HOME/.claude/tosun-bar-hook-port" 2>/dev/null || echo 19847)" == 19847 ]]; then
     echo "Your own Claude Code sessions will show up too; see DEMO_SCENE=sessions above."
 fi
-echo "Running $APP — quit Tosun Bar to end the demo."
+echo "Running $APP — quit TosunBar to end the demo."
 if [[ "${DEMO_SCENE:-}" == "cloudflare" ]]; then export CLOUDFLARE_API_TOKEN=demo-token; fi
 CFFIXED_USER_HOME="$DEMO_HOME" HOME="$DEMO_HOME" "$APP/Contents/MacOS/TosunBar"

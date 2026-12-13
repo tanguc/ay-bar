@@ -19,8 +19,8 @@ data.limits[type=five_hour] → session · weekly → weekly · monthly → time
 
 ## The WorkOS scheme
 
-A `cline auth` login is a WorkOS access token, sent as `workos:<token>`; an API key is sent as it is. Each lookup adds a `scheme` value with `with`, and the header is `Bearer {{scheme}}{{token}}`. A saved token that already starts with `workos:` matches its own lookup first (`match: { "token": "^workos:" }`), so it is never marked twice. Tosun Bar never refreshes Cline's login; a 401 or 403 asks the person to run `cline auth` again.
+A `cline auth` login is a WorkOS access token, sent as `workos:<token>`; an API key is sent as it is. Each lookup adds a `scheme` value with `with`, and the header is `Bearer {{scheme}}{{token}}`. A saved token that already starts with `workos:` matches its own lookup first (`match: { "token": "^workos:" }`), so it is never marked twice. TosunBar never refreshes Cline's login; a 401 or 403 asks the person to run `cline auth` again.
 
 ## Mapping
 
-Each `data.limits` entry has `type`, `percentUsed` and an optional ISO 8601 `resetsAt`. Types Tosun Bar doesn't know (`experimental_pool`) are skipped. No limits, or `success: false`, is a mapping failure: "Cline listed no plan limits".
+Each `data.limits` entry has `type`, `percentUsed` and an optional ISO 8601 `resetsAt`. Types TosunBar doesn't know (`experimental_pool`) are skipped. No limits, or `success: false`, is a mapping failure: "Cline listed no plan limits".

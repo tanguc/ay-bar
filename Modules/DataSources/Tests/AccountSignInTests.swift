@@ -4,7 +4,7 @@ import Mockable
 import Testing
 
 /// *Sign in with browser*: the vendor's own login, run into a new folder
-/// Tosun Bar makes — never an existing one, and nothing left behind when it
+/// TosunBar makes — never an existing one, and nothing left behind when it
 /// does not finish.
 @Suite
 struct AccountSignInTests {
@@ -130,7 +130,7 @@ struct DiskLoginFoldersTests {
 
     @Test(arguments: [
         (SignInError.cliNotFound("codex"), "`codex` wasn't found. Install it, or choose a folder you already signed in to."),
-        (.folderExists, "That folder already exists, so Tosun Bar won't sign in there. Try again."),
+        (.folderExists, "That folder already exists, so TosunBar won't sign in there. Try again."),
         (.didNotFinish, "Sign-in didn't finish. Try again and complete it in your browser."),
         (.timedOut, "Sign-in timed out. Try again and complete it in your browser within five minutes."),
     ])

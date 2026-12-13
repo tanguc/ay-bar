@@ -33,7 +33,7 @@ struct NotifyGatewayClientTests {
     static let widgetResponse = """
     {
       "widgetId": "WG4H2QZ1",
-      "content": { "title": "Tosun Bar" },
+      "content": { "title": "TosunBar" },
       "createdAt": "2026-09-03T09:00:00Z",
       "updatedAt": "2026-09-03T09:00:00Z",
       "updateUrl": "https://push.getnotifyapp.com/widgets/WG4H2QZ1"
@@ -41,11 +41,11 @@ struct NotifyGatewayClientTests {
     """
 
     /// The `ScreenWidget` object. `staleAt` is the phone's freshness deadline and rides along on
-    /// every write, but Tosun Bar has no decision to make about it, so only the id is read.
+    /// every write, but TosunBar has no decision to make about it, so only the id is read.
     static let screenWidgetResponse = """
     {
       "screenWidgetId": "SW8N3PQ2",
-      "content": { "title": "Tosun Bar" },
+      "content": { "title": "TosunBar" },
       "staleAt": 1772539200,
       "createdAt": "2026-09-03T09:00:00Z",
       "updatedAt": "2026-09-03T09:00:00Z",
@@ -96,7 +96,7 @@ struct NotifyGatewayClientTests {
         )
     }
 
-    /// A tile with every field Tosun Bar drives populated, and a second metric left bare, so one
+    /// A tile with every field TosunBar drives populated, and a second metric left bare, so one
     /// fixture can show both what the client sends and what it stays silent about.
     private func makeTile() throws -> NotifyTile {
         let metrics = [
@@ -105,7 +105,7 @@ struct NotifyGatewayClientTests {
         ]
         return try #require(
             NotifyTile(
-                title: "Tosun Bar",
+                title: "TosunBar",
                 body: "Claude 5h 42% left",
                 symbolName: NotifySymbol.quota,
                 tintHex: "#59EBAD",
@@ -119,7 +119,7 @@ struct NotifyGatewayClientTests {
     private func makeGauge() throws -> NotifyGauge {
         try #require(
             NotifyGauge(
-                title: "Tosun Bar",
+                title: "TosunBar",
                 value: "42",
                 unit: "%",
                 detail: "Claude 5h, resets in 2:14",
@@ -130,10 +130,10 @@ struct NotifyGatewayClientTests {
         )
     }
 
-    /// A gauge carrying nothing but its identity, for proving the fields Tosun Bar drives are
+    /// A gauge carrying nothing but its identity, for proving the fields TosunBar drives are
     /// stated as explicit nulls rather than quietly left out.
     private func makeTitleOnlyGauge() throws -> NotifyGauge {
-        try #require(NotifyGauge(title: "Tosun Bar"))
+        try #require(NotifyGauge(title: "TosunBar"))
     }
 
     // MARK: - Helpers
@@ -218,7 +218,7 @@ struct NotifyGatewayClientTests {
         // Then: `new` is what stops the start taking over a tile the user began elsewhere
         let body = try jsonBody(of: capturedRequest)
         #expect(body["new"] as? Bool == true)
-        #expect(body["title"] as? String == "Tosun Bar")
+        #expect(body["title"] as? String == "TosunBar")
         #expect(body["body"] as? String == "Claude 5h 42% left")
         #expect(body["symbol"] as? String == "gauge.with.needle")
         #expect(body["tint"] as? String == "#59EBAD")
@@ -298,7 +298,7 @@ struct NotifyGatewayClientTests {
         )
         let body = try jsonBody(of: capturedRequest)
         #expect(body.keys.contains("new") == false)
-        #expect(body["title"] as? String == "Tosun Bar")
+        #expect(body["title"] as? String == "TosunBar")
     }
 
     @Test
@@ -349,7 +349,7 @@ struct NotifyGatewayClientTests {
         #expect(capturedRequest?.httpMethod == "POST")
         let body = try jsonBody(of: capturedRequest)
         #expect(body["new"] as? Bool == true)
-        #expect(body["title"] as? String == "Tosun Bar")
+        #expect(body["title"] as? String == "TosunBar")
         #expect(body["value"] as? String == "42")
         #expect(body["unit"] as? String == "%")
         #expect(body["detail"] as? String == "Claude 5h, resets in 2:14")
@@ -404,7 +404,7 @@ struct NotifyGatewayClientTests {
     }
 
     @Test
-    func `should clear every widget field Tosun Bar has no value for, keeping the title`() async throws {
+    func `should clear every widget field TosunBar has no value for, keeping the title`() async throws {
         // Given: a gauge carrying nothing but its identity
         let link = try makeLink()
         let gauge = try makeTitleOnlyGauge()
@@ -422,7 +422,7 @@ struct NotifyGatewayClientTests {
         _ = try await client.publishGauge(gauge, link: link, widgetId: nil)
 
         // Then: the gateway merges rather than replaces, so a field left unsaid keeps whatever it
-        // held. Every field Tosun Bar owns is therefore stated on every write, as an explicit null
+        // held. Every field TosunBar owns is therefore stated on every write, as an explicit null
         // when it has no value, or the widget would keep a percent sign and a ring belonging to a
         // reading it no longer shows.
         let body = try jsonBody(of: capturedRequest)
@@ -443,7 +443,7 @@ struct NotifyGatewayClientTests {
         let link = try makeLink()
         let tile = try #require(
             NotifyTile(
-                title: "Tosun Bar",
+                title: "TosunBar",
                 body: "Amp Code Balance, $3.10 left",
                 symbolName: NotifySymbol.quota,
                 tintHex: QuotaStatus.healthy.notifyTintHex,
@@ -472,7 +472,7 @@ struct NotifyGatewayClientTests {
         #expect(body["progress"] is NSNull)
         #expect(body["metrics"] is NSNull)
 
-        // The fields Tosun Bar never drives stay unsaid, so a tile can still carry whatever else
+        // The fields TosunBar never drives stay unsaid, so a tile can still carry whatever else
         // the user set up elsewhere.
         #expect(body["status"] == nil)
         #expect(body["endsIn"] == nil)
@@ -511,7 +511,7 @@ struct NotifyGatewayClientTests {
         #expect(capturedRequest?.value(forHTTPHeaderField: "Content-Type") == "application/json")
         let body = try jsonBody(of: capturedRequest)
         #expect(body["new"] as? Bool == true)
-        #expect(body["title"] as? String == "Tosun Bar")
+        #expect(body["title"] as? String == "TosunBar")
         #expect(identifier == Self.screenWidgetId)
     }
 
@@ -559,7 +559,7 @@ struct NotifyGatewayClientTests {
         )
         let body = try jsonBody(of: capturedRequest)
         #expect(body.keys.contains("new") == false)
-        #expect(body["title"] as? String == "Tosun Bar")
+        #expect(body["title"] as? String == "TosunBar")
         #expect(identifier == Self.screenWidgetId)
     }
 
@@ -603,7 +603,7 @@ struct NotifyGatewayClientTests {
 
         // And the thing being compared is a real body rather than two empty dictionaries, which
         // would satisfy the equality above and prove nothing.
-        #expect(screenBody["title"] as? String == "Tosun Bar")
+        #expect(screenBody["title"] as? String == "TosunBar")
         #expect((screenBody["metrics"] as? [[String: Any]])?.count == 2)
     }
 
@@ -667,7 +667,7 @@ struct NotifyGatewayClientTests {
     func `should send a widget to a browser, since widgets are open to every device`() async throws {
         // Given a browser link. A Live Activity would be refused for one, but the gateway is
         // explicit that widgets are different: there is no device-type gate on them and legacy,
-        // WB and MC ids can all own one. Refusing this locally would be Tosun Bar inventing a
+        // WB and MC ids can all own one. Refusing this locally would be TosunBar inventing a
         // rule the service does not have, and taking a working surface away from the user.
         let link = try makeLink(deviceId: Self.webDeviceId)
         let gauge = try makeGauge()
@@ -760,7 +760,7 @@ struct NotifyGatewayClientTests {
     func `should send a Home Screen tile to a Mac, since screen widgets are open to every device`() async throws {
         // Given a Mac link. A Live Activity would be refused for one, and a screen widget is not:
         // the gateway is explicit that this route has no device-type gate and that legacy, IO, WB
-        // and MC ids can each own one. Refusing it here would be Tosun Bar inventing a rule the
+        // and MC ids can each own one. Refusing it here would be TosunBar inventing a rule the
         // service does not have.
         let link = try makeLink(deviceId: Self.macDeviceId)
         let tile = try makeTile()
@@ -915,7 +915,7 @@ struct NotifyGatewayClientTests {
 
     @Test
     func `should count ending a tile as done when it is already gone`() async throws {
-        // Given: dismissed, ended or reaped before Tosun Bar asked
+        // Given: dismissed, ended or reaped before TosunBar asked
         let link = try makeLink()
         let client = makeClient(status: 410, body: """
         { "error": "LiveActivityGone", "message": "already ended" }
@@ -1057,7 +1057,7 @@ struct NotifyGatewayClientTests {
     @Test
     func `should show Notify!'s words, not a Live Activity problem, when a Home Screen tile is ambiguous`() async throws {
         // Given the one thing a 409 can mean here: the device dialect found several screen widgets
-        // and cannot tell which was meant. Tosun Bar creates its own and addresses it by SW id
+        // and cannot tell which was meant. TosunBar creates its own and addresses it by SW id
         // afterwards, so it should never see this.
         let link = try makeLink()
         let tile = try makeTile()
@@ -1078,7 +1078,7 @@ struct NotifyGatewayClientTests {
 
     @Test
     func `should say Home Screen tiles are switched off and to try again later`() async throws {
-        // Given the server side kill switch this surface shipped behind, so a Tosun Bar that
+        // Given the server side kill switch this surface shipped behind, so a TosunBar that
         // supports it can meet a gateway that is not serving it yet
         let link = try makeLink()
         let tile = try makeTile()
@@ -1091,7 +1091,7 @@ struct NotifyGatewayClientTests {
             _ = try await client.publishScreenTile(tile, link: link, screenWidgetId: nil)
             Issue.record("Expected the kill switch to surface")
         } catch let error as NotifyPublishError {
-            // Then: nothing is wrong with Tosun Bar, the credentials or the content, and the only
+            // Then: nothing is wrong with TosunBar, the credentials or the content, and the only
             // remedy is the day the surface is switched on. The gateway's own sentence is not
             // carried, and that costs nothing: an empty message picks the error's own wording,
             // which is the sentence to put in front of a user however the server phrased it.

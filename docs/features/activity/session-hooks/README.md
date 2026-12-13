@@ -1,10 +1,10 @@
 ---
-description: Let Claude Code push live session events to Tosun Bar through hooks, for Started/Finished notifications, the session indicator in the popover and menu bar, and the notch. Use when turning on session tracking or when it stays silent.
+description: Let Claude Code push live session events to TosunBar through hooks, for Started/Finished notifications, the session indicator in the popover and menu bar, and the notch. Use when turning on session tracking or when it stays silent.
 ---
 
 # Session Hooks
 
-Tosun Bar can follow your Claude Code sessions as they happen. It adds hooks to Claude Code that POST each session event to a small server Tosun Bar runs on your Mac.
+TosunBar can follow your Claude Code sessions as they happen. It adds hooks to Claude Code that POST each session event to a small server TosunBar runs on your Mac.
 
 What you get:
 
@@ -21,29 +21,29 @@ What you get:
 1. Settings → **Hooks** → turn on **Claude Code Hooks**.
 2. The pane should then say "Hooks installed in ~/.claude/settings.json".
 3. Start a new Claude Code session. Sessions that were already running when you turned hooks on pick them up only after they restart.
-4. Allow notifications for Tosun Bar if macOS asks. Without permission you still get the popover, menu bar and notch.
+4. Allow notifications for TosunBar if macOS asks. Without permission you still get the popover, menu bar and notch.
 
-Turning the switch off removes Tosun Bar's hooks and stops the server.
+Turning the switch off removes TosunBar's hooks and stops the server.
 
 ## How it works
 
-- **Hooks**: turning it on adds a hook for `SessionStart`, `SessionEnd`, `UserPromptSubmit`, `Stop`, `StopFailure`, `TaskCompleted`, `SubagentStart`, `SubagentStop`, and `PreToolUse` and `PostToolUse` (for `AskUserQuestion` only, so a question Claude asks shows **Needs you**) to `~/.claude/settings.json`. A permission prompt still shows **Working**: Claude Code says nothing when you answer one, so Tosun Bar couldn't tell when it stops needing you. Hooks from other tools are kept. Tosun Bar recognizes its own entries by the `__tosun_bar_hook` marker in the command and only ever replaces or removes those.
-- **The command**: each hook pipes Claude Code's event JSON to `curl -X POST http://localhost:<port>/hook` in the background, so it never slows Claude Code down. It adds an `X-TosunBar-Pid` header with Claude Code's process ID (`CLAUDE_PID`), which is how Tosun Bar notices a session whose process died, and `X-TosunBar-Env-…` headers with what your terminal set in Claude Code's environment (`TERM_PROGRAM`, `LC_TERMINAL`, `ITERM_SESSION_ID`, `TMUX`, `TMUX_PANE`), which is how a click finds its terminal. If Tosun Bar isn't running, the request fails silently. Sessions that Tosun Bar spawned itself (quota polls) carry a `TOSUN_BAR_PROBE` marker in their environment, and the command exits before POSTing when it sees one — polling never fires session notifications.
-- **Server and port**: Tosun Bar listens on the loopback interface only, on port **19847**, and accepts only `POST /hook`. On start it writes the port to `~/.claude/tosun-bar-hook-port`, which the hook reads (falling back to 19847), and deletes the file on stop.
-- **Upgrades**: at launch, if hooks are installed, Tosun Bar reinstalls them, so hook events added in newer versions register without toggling the switch.
-- **Its own probe is ignored.** Tosun Bar runs the Claude CLI to read your quota. Events from those probe sessions are dropped — Tosun Bar marks the sessions it spawns (`TOSUN_BAR_PROBE`) and also filters the working directory ending in `TosunBar/Probe` — so they never show up as sessions or notifications.
+- **Hooks**: turning it on adds a hook for `SessionStart`, `SessionEnd`, `UserPromptSubmit`, `Stop`, `StopFailure`, `TaskCompleted`, `SubagentStart`, `SubagentStop`, and `PreToolUse` and `PostToolUse` (for `AskUserQuestion` only, so a question Claude asks shows **Needs you**) to `~/.claude/settings.json`. A permission prompt still shows **Working**: Claude Code says nothing when you answer one, so TosunBar couldn't tell when it stops needing you. Hooks from other tools are kept. TosunBar recognizes its own entries by the `__tosun_bar_hook` marker in the command and only ever replaces or removes those.
+- **The command**: each hook pipes Claude Code's event JSON to `curl -X POST http://localhost:<port>/hook` in the background, so it never slows Claude Code down. It adds an `X-TosunBar-Pid` header with Claude Code's process ID (`CLAUDE_PID`), which is how TosunBar notices a session whose process died, and `X-TosunBar-Env-…` headers with what your terminal set in Claude Code's environment (`TERM_PROGRAM`, `LC_TERMINAL`, `ITERM_SESSION_ID`, `TMUX`, `TMUX_PANE`), which is how a click finds its terminal. If TosunBar isn't running, the request fails silently. Sessions that TosunBar spawned itself (quota polls) carry a `TOSUN_BAR_PROBE` marker in their environment, and the command exits before POSTing when it sees one — polling never fires session notifications.
+- **Server and port**: TosunBar listens on the loopback interface only, on port **19847**, and accepts only `POST /hook`. On start it writes the port to `~/.claude/tosun-bar-hook-port`, which the hook reads (falling back to 19847), and deletes the file on stop.
+- **Upgrades**: at launch, if hooks are installed, TosunBar reinstalls them, so hook events added in newer versions register without toggling the switch.
+- **Its own probe is ignored.** TosunBar runs the Claude CLI to read your quota. Events from those probe sessions are dropped — TosunBar marks the sessions it spawns (`TOSUN_BAR_PROBE`) and also filters the working directory ending in `TosunBar/Probe` — so they never show up as sessions or notifications.
 
 ## Gotchas
 
-- **The switch flips back off with an error**: Tosun Bar won't overwrite a `~/.claude/settings.json` that isn't valid JSON. Fix the file, then turn the switch on again.
-- **Port 19847 in use**: the server fails to start and the log records "Hook HTTP server failed". The `hook.port` key in `settings.json` is read but not used yet, so the port can't be changed. Free the port and restart Tosun Bar.
-- **A session that was killed lingers for up to 30 seconds**: a crash or a force-quit terminal sends no `SessionEnd`. The hook tells Tosun Bar which Claude Code process it runs in, and every 30 seconds Tosun Bar ends sessions whose process is gone. Hooks installed by an older Tosun Bar don't send it; Tosun Bar reinstalls them at launch, and sessions started after that are covered.
-- **A session stuck on Working after the Mac slept**: a turn that ends in an error (the connection dropped during sleep) reports `StopFailure`, not `Stop`. Tosun Bar listens to it since this version; hooks installed by an older Tosun Bar are reinstalled at launch.
+- **The switch flips back off with an error**: TosunBar won't overwrite a `~/.claude/settings.json` that isn't valid JSON. Fix the file, then turn the switch on again.
+- **Port 19847 in use**: the server fails to start and the log records "Hook HTTP server failed". The `hook.port` key in `settings.json` is read but not used yet, so the port can't be changed. Free the port and restart TosunBar.
+- **A session that was killed lingers for up to 30 seconds**: a crash or a force-quit terminal sends no `SessionEnd`. The hook tells TosunBar which Claude Code process it runs in, and every 30 seconds TosunBar ends sessions whose process is gone. Hooks installed by an older TosunBar don't send it; TosunBar reinstalls them at launch, and sessions started after that are covered.
+- **A session stuck on Working after the Mac slept**: a turn that ends in an error (the connection dropped during sleep) reports `StopFailure`, not `Stop`. TosunBar listens to it since this version; hooks installed by an older TosunBar are reinstalled at launch.
 - **A new name waits for your next prompt**: `/rename` sends no hook event, so the card picks up the name at the session's next event, usually your next prompt.
 - **A row has no number and does nothing on click**: the session hasn't said where it runs yet. Sessions started before this version say so at their next event (your next prompt, or the end of the turn). Sessions in an IDE (VS Code, Zed, JetBrains) aren't brought forward.
-- **The terminal comes forward on the wrong tab**: the first click asks whether Tosun Bar may control iTerm2 (or Ghostty). Declined, Tosun Bar can only bring the app forward. Allow it in System Settings → Privacy & Security → Automation → Tosun Bar. The App Store build can only bring the app forward. A tab you closed since brings iTerm2 forward as it is.
-- **tmux in a terminal other than iTerm2: the row has no number**: inside tmux only iTerm2 still says which terminal it is, so Tosun Bar can't bring another one forward and leaves the row unclickable.
-- **tmux: the pane isn't selected**: Tosun Bar looks for `tmux` in `/opt/homebrew/bin`, `/usr/local/bin`, `/opt/local/bin` and `/usr/bin`. Inside tmux, iTerm2's tab is the one the tmux server was started from.
+- **The terminal comes forward on the wrong tab**: the first click asks whether TosunBar may control iTerm2 (or Ghostty). Declined, TosunBar can only bring the app forward. Allow it in System Settings → Privacy & Security → Automation → TosunBar. The App Store build can only bring the app forward. A tab you closed since brings iTerm2 forward as it is.
+- **tmux in a terminal other than iTerm2: the row has no number**: inside tmux only iTerm2 still says which terminal it is, so TosunBar can't bring another one forward and leaves the row unclickable.
+- **tmux: the pane isn't selected**: TosunBar looks for `tmux` in `/opt/homebrew/bin`, `/usr/local/bin`, `/opt/local/bin` and `/usr/bin`. Inside tmux, iTerm2's tab is the one the tmux server was started from.
 - **Done after every reply is normal**: `Stop` fires at the end of each turn, and your next prompt makes the session Working again. A session that has just opened is Done too, until its first prompt.
 - **Working after you interrupted a turn**: Claude Code fires no `Stop` when you interrupt with Esc or Ctrl-C, so the session stays Working until your next prompt.
 - **Nothing arrives**: check that the pane says installed, that `~/.claude/tosun-bar-hook-port` exists, and look for `[hooks]` lines in the [log](../../../troubleshooting.md).

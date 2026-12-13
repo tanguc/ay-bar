@@ -11,7 +11,7 @@ The feature has three independent parts, all switched by `app.touchBarEnabled` (
 | Part | Where it shows | How |
 |---|---|---|
 | Always-on bar | Every app and full-screen Space | Private system-modal Touch Bar API |
-| In-app bar | While Tosun Bar's popover or Settings window is key | Public `NSTouchBar`, set on the window and on `NSApp` |
+| In-app bar | While TosunBar's popover or Settings window is key | Public `NSTouchBar`, set on the window and on `NSApp` |
 | `status.json` export | Anything that reads `~/.tosun-bar/status.json` | File written on every distinct state |
 
 All three read `QuotaMonitor` and `AppSettings` through `ObservationRenderSync`, the same way the status item and the notch do. Output is recomputed and pushed only when the observed state produces a different value, so an idle Mac does no Touch Bar work.
@@ -78,4 +78,4 @@ Don't bring back anything that needs Accessibility permission or a frame timer. 
 - `providers[]` covers every enabled provider using `quotas.first ?? lowestQuota`, which isn't necessarily the quota the menu bar shows for it.
 - The export is gated on `touchBarEnabled`, so turning the Touch Bar off also cuts off every other reader of the file. The README warns about this.
 
-`scripts/touchbar_status.py` is the one consumer in the repo. It maps `status` to BTT colours and MTMR emoji, and looks for icons in `~/.tosun-bar/icons/` and `scripts/icons/`. Neither folder is created or filled by Tosun Bar.
+`scripts/touchbar_status.py` is the one consumer in the repo. It maps `status` to BTT colours and MTMR emoji, and looks for icons in `~/.tosun-bar/icons/` and `scripts/icons/`. Neither folder is created or filled by TosunBar.

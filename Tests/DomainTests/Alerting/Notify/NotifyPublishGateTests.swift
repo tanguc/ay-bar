@@ -16,8 +16,8 @@ struct NotifyPublishGateTests {
     /// turned that surface off.
     private func payload(tile body: String?, gauge value: String?) -> NotifyPayload {
         NotifyPayload(
-            tile: body.flatMap { NotifyTile(title: "Tosun Bar", body: $0, progress: 42) },
-            gauge: value.flatMap { NotifyGauge(title: "Tosun Bar", value: $0, progress: 42) }
+            tile: body.flatMap { NotifyTile(title: "TosunBar", body: $0, progress: 42) },
+            gauge: value.flatMap { NotifyGauge(title: "TosunBar", value: $0, progress: 42) }
         )
     }
 
@@ -25,9 +25,9 @@ struct NotifyPublishGateTests {
     /// tile value on both surfaces, so this builds them from one body too.
     private func payload(tile body: String?, gauge value: String?, screenTile screenBody: String?) -> NotifyPayload {
         NotifyPayload(
-            tile: body.flatMap { NotifyTile(title: "Tosun Bar", body: $0, progress: 42) },
-            gauge: value.flatMap { NotifyGauge(title: "Tosun Bar", value: $0, progress: 42) },
-            screenTile: screenBody.flatMap { NotifyTile(title: "Tosun Bar", body: $0, progress: 42) }
+            tile: body.flatMap { NotifyTile(title: "TosunBar", body: $0, progress: 42) },
+            gauge: value.flatMap { NotifyGauge(title: "TosunBar", value: $0, progress: 42) },
+            screenTile: screenBody.flatMap { NotifyTile(title: "TosunBar", body: $0, progress: 42) }
         )
     }
 
@@ -350,8 +350,8 @@ struct NotifyPublishGateTests {
 
     private func payload(tileTrailing: String, gaugeValue: String) -> NotifyPayload {
         NotifyPayload(
-            tile: NotifyTile(title: "Tosun Bar", progress: 42, trailing: tileTrailing),
-            gauge: NotifyGauge(title: "Tosun Bar", value: gaugeValue, unit: "%", progress: 42)
+            tile: NotifyTile(title: "TosunBar", progress: 42, trailing: tileTrailing),
+            gauge: NotifyGauge(title: "TosunBar", value: gaugeValue, unit: "%", progress: 42)
         )
     }
 

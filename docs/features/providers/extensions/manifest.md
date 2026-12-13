@@ -10,7 +10,7 @@ Start with [README.md](README.md) for setup and how scripts run. A complete exam
 
 | Field | Required | What it does |
 |---|---|---|
-| `id` | yes | Unique id. Tosun Bar's provider id becomes `ext-<id>`, so it never clashes with a built-in provider |
+| `id` | yes | Unique id. TosunBar's provider id becomes `ext-<id>`, so it never clashes with a built-in provider |
 | `name` | yes | Name shown in the provider pills and Settings |
 | `version` | yes | Any string. Not checked |
 | `description` | no | Subtitle of the config card in Settings |
@@ -79,7 +79,7 @@ Every value reaches the script as a string.
   "probe": { "builtIn": "healthCheck", "url": "https://api.example.com/health", "timeout": 5 } }
 ```
 
-Tosun Bar sends a `HEAD` request to `url` and shows **UP** or **DOWN** with the status code, plus the latency. It's amber for a 4xx answer or a response slower than 2 s, and red for a 5xx answer or no response.
+TosunBar sends a `HEAD` request to `url` and shows **UP** or **DOWN** with the status code, plus the latency. It's amber for a 4xx answer or a response slower than 2 s, and red for a 5xx answer or no response.
 
 ## What a script must print
 

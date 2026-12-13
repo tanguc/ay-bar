@@ -1,14 +1,17 @@
 # Changelog
 
-All notable changes to Tosun Bar are recorded here.
+All notable changes to TosunBar are recorded here.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html), starting at 0.1.0.
 
 ## [Unreleased]
 
+### Changed
+- The app is named TosunBar, without a space, everywhere it shows its name: menus, Settings, About, notifications and the Finder. The app icon and logo are the TosunBar bull again. → [docs](https://github.com/tanguc/tosun-bar/blob/main/README.md)
+
 ## [0.1.0] - 2026-12-05
 
-First release of Tosun Bar, a macOS menu bar app for AI subscription usage and quotas.
+First release of TosunBar, a macOS menu bar app for AI subscription usage and quotas.
 
 ### Added
 - **33 built-in providers**: Claude, Codex, Gemini, Antigravity, Z.ai, Copilot, AWS Bedrock, Amp, Kimi, Kiro, Cursor, MiniMax, DeepSeek, OpenRouter, NanoGPT, Vercel Gateway, Alibaba, Mistral, OpenCode Go, Oh My Pi, Grok, Command Code, Cline, Warp, Devin, Windsurf, JetBrains AI, OpenAI API, Claude API credits, Cloudflare AI, Runcrate, UberLLM and Muse Code.

@@ -1,6 +1,6 @@
 # Website
 
-Tosun Bar's site at **https://github.com/tanguc/tosun-bar**: the landing page. Static files only, served by the `tosun-bar-site` Cloudflare Worker (static assets, so page views cost nothing).
+TosunBar's site at **https://github.com/tanguc/tosun-bar**: the landing page. Static files only, served by the `tosun-bar-site` Cloudflare Worker (static assets, so page views cost nothing).
 
 Sparkle's update feed is **not** here: `docs/appcast.xml` stays on GitHub Pages, and `docs/index.html` only points to this site.
 

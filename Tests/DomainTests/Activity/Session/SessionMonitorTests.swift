@@ -129,7 +129,7 @@ struct SessionMonitorTests {
     }
 
     @Test
-    func `should pick up a session that was running before Tosun Bar started from its next event`() {
+    func `should pick up a session that was running before TosunBar started from its next event`() {
         let monitor = SessionMonitor()
 
         monitor.processEvent(makeEvent(sessionId: "older", eventName: .userPromptSubmit, cwd: "/tmp/older"))

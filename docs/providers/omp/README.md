@@ -4,7 +4,7 @@ description: Track the rate-limit windows of every account Oh My Pi (omp) is sig
 
 # Oh My Pi
 
-Oh My Pi is a coding-agent harness that holds sign-ins for several upstream providers. Tosun Bar shows every rate-limit window `omp` reports, grouped into one section per upstream account (for example "Claude", "Codex · work"), each with its reset time. USD limits appear as spend meters. Below them, under their own *Today's usage* title, the [daily usage](../../features/usage-history/daily-usage/README.md) cards and chart show what omp used on this Mac.
+Oh My Pi is a coding-agent harness that holds sign-ins for several upstream providers. TosunBar shows every rate-limit window `omp` reports, grouped into one section per upstream account (for example "Claude", "Codex · work"), each with its reset time. USD limits appear as spend meters. Below them, under their own *Today's usage* title, the [daily usage](../../features/usage-history/daily-usage/README.md) cards and chart show what omp used on this Mac.
 
 ## Setup
 
@@ -12,7 +12,7 @@ Oh My Pi is a coding-agent harness that holds sign-ins for several upstream prov
 2. Check that `omp usage --json` prints your accounts in a terminal.
 3. Settings → Providers → Oh My Pi → make sure the switch is on (it is on by default).
 
-There are no Oh My Pi-specific settings. Tosun Bar reads what `omp usage` reports and omp's session logs; it never touches the upstream credentials.
+There are no Oh My Pi-specific settings. TosunBar reads what `omp usage` reports and omp's session logs; it never touches the upstream credentials.
 
 ## Daily usage
 
@@ -31,7 +31,7 @@ There are no Oh My Pi-specific settings. Tosun Bar reads what `omp usage` report
 - A USD limit with no cap shows as a note ("$X spent · no cap"), not as a percentage. A balance with no limit (Command Code or Charm Hyper credits) shows as a note too ("94 credits left").
 - **Saved resets** (Codex, Claude) show as a note under their account: how many, how many you can use now if fewer, and when the next one expires ("1 saved reset · next expires Nov 6"). Spend one with `omp usage reset`.
 - Error messages never include `omp`'s raw output, because it contains account emails and ids. Run `omp usage --json` yourself to see what failed.
-- **No daily usage cards** with omp running: Tosun Bar reads `~/.omp/agent/sessions` unless `PI_CODING_AGENT_DIR` is in Tosun Bar's own environment. A variable exported only in `~/.zshrc` isn't seen when the app starts from Finder or at login. Named profiles, an XDG data folder and `--session-dir` aren't read.
+- **No daily usage cards** with omp running: TosunBar reads `~/.omp/agent/sessions` unless `PI_CODING_AGENT_DIR` is in TosunBar's own environment. A variable exported only in `~/.zshrc` isn't seen when the app starts from Finder or at login. Named profiles, an XDG data folder and `--session-dir` aren't read.
 
 ## See also
 

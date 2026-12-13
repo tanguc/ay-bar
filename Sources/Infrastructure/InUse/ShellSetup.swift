@@ -2,7 +2,7 @@ import Domain
 import Foundation
 
 /// The shell lines behind *In use* (`ShellLines` on disk): a function per CLI that reads the login
-/// chosen in Tosun Bar (`~/.tosun-bar/in-use/<provider>`, see
+/// chosen in TosunBar (`~/.tosun-bar/in-use/<provider>`, see
 /// `LoginsInUse`) and starts the CLI on that folder. An empty record runs the
 /// CLI exactly as before. The lines live between two markers, so installing
 /// twice writes them once and removing takes out nothing else; fish gets a
@@ -67,8 +67,8 @@ public struct ShellSetup: ShellLines {
         let names = commands.map(\.name).joined(separator: " and ")
         return """
         \(Self.begin)
-        # TosunBar → In use: new \(names) sessions start on the login chosen in Tosun Bar.
-        # Delete this block, or turn it off in Tosun Bar's Settings, to go back.
+        # TosunBar → In use: new \(names) sessions start on the login chosen in TosunBar.
+        # Delete this block, or turn it off in TosunBar's Settings, to go back.
         \(body.joined(separator: "\n"))
         \(Self.end)
 
@@ -108,7 +108,7 @@ public struct ShellSetup: ShellLines {
 }
 
 private extension String {
-    /// The text without Tosun Bar's block.
+    /// The text without TosunBar's block.
     func removingBlock() -> String {
         guard let start = range(of: ShellSetup.begin),
               let end = range(of: ShellSetup.end, range: start.upperBound..<endIndex) else { return self }

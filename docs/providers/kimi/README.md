@@ -8,7 +8,7 @@ Shows your Kimi Code plan quota and 5-hour limit, with reset times. The CLI name
 
 ## Setup
 
-1. Install the Kimi Code CLI (`curl -fsSL https://code.kimi.com/kimi-code/install.sh | bash`), run `kimi` once and sign in with `/login`. If you already use the older Python `kimi-cli`, Tosun Bar reads its `/usage` layout too.
+1. Install the Kimi Code CLI (`curl -fsSL https://code.kimi.com/kimi-code/install.sh | bash`), run `kimi` once and sign in with `/login`. If you already use the older Python `kimi-cli`, TosunBar reads its `/usage` layout too.
 2. Settings → Providers → Kimi: turn it on (it is on by default).
 3. Optional: click Kimi, then **Kimi Configuration → Data fetching method** picks CLI or API, and **Region** picks the platform your account is on.
 
@@ -36,11 +36,11 @@ Kimi runs two separate platforms: **kimi.com** (China) and **kimi.ai** (internat
 ## Gotchas
 
 - **New Kimi plans have no weekly limit.** Kimi renamed its tiers to Go, Plus, Pro, Max and Ultra: a plan bought since then has only the rolling 5-hour window and Kimi's monthly total quota, and Go has no Kimi Code at all. Legacy plans (Andante, Moderato, Allegretto, Allegro) keep their weekly quota ([Kimi's membership page](https://www.kimi.com/code/docs/en/kimi-code/membership.html)). So on a new plan the CLI's plan row is monthly and the API shows it as "Plan". The Extra Usage balance isn't shown.
-- **The API with no cookie shows nothing, not an error.** If Tosun Bar can't find a `kimi-auth` cookie for the selected region (or Full Disk Access is missing), Kimi is skipped silently. Sign in to kimi.com (or kimi.ai, if that's your region) in your browser, grant Full Disk Access, or switch to CLI mode.
-- **`KIMI_AUTH_TOKEN` must be in Tosun Bar's own environment.** It's read from the app process, so a variable exported only in `~/.zshrc` isn't seen when Tosun Bar starts from Finder or at login.
+- **The API with no cookie shows nothing, not an error.** If TosunBar can't find a `kimi-auth` cookie for the selected region (or Full Disk Access is missing), Kimi is skipped silently. Sign in to kimi.com (or kimi.ai, if that's your region) in your browser, grant Full Disk Access, or switch to CLI mode.
+- **`KIMI_AUTH_TOKEN` must be in TosunBar's own environment.** It's read from the app process, so a variable exported only in `~/.zshrc` isn't seen when TosunBar starts from Finder or at login.
 - **"Run `kimi` and sign in with /login"** means the CLI answered `/usage` with "Authorization failed". Sign in again in a terminal.
-- **"No quota data found in Kimi CLI output"** means `/usage` didn't print a quota line within 15 seconds. Run `kimi` in a terminal and check that you're signed in and `/usage` works there. The `/usage` layout changed twice since the probe shipped (kimi CLI 0.36, then 2.x); current Tosun Bar reads all three layouts, and runs the CLI in its own folder so the one-time "Trust this folder?" prompt can't eat the typed `/usage` — update Tosun Bar if you're on an older version.
-- **A newly installed CLI can take up to two minutes to be noticed**, because Tosun Bar caches a "not found" result for that long.
+- **"No quota data found in Kimi CLI output"** means `/usage` didn't print a quota line within 15 seconds. Run `kimi` in a terminal and check that you're signed in and `/usage` works there. The `/usage` layout changed twice since the probe shipped (kimi CLI 0.36, then 2.x); current TosunBar reads all three layouts, and runs the CLI in its own folder so the one-time "Trust this folder?" prompt can't eat the typed `/usage` — update TosunBar if you're on an older version.
+- **A newly installed CLI can take up to two minutes to be noticed**, because TosunBar caches a "not found" result for that long.
 - **"Key needed" on the API** means the platform rejected the cookie (HTTP 401/403). Sign in to the matching platform again in your browser (kimi.com or kimi.ai, per your Region setting).
 - **An added login needs a folder of its own.** The default login's folder and another listed login's are refused, `~` included. A path you type with `~` is saved as the full folder, because the CLI can't expand it.
 

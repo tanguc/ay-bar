@@ -214,7 +214,7 @@ under that id; only a CLI that answers the id is taken gets a **resume** of
 the same id.
 
 ```text
-refresh ─► create:  --session-id <this login's stable id> --name "Tosun Bar Probe"
+refresh ─► create:  --session-id <this login's stable id> --name "TosunBar Probe"
              │  answers ───────────────────────────────► read it        (one launch)
              │  "already in use" (a CLI that kept the session)
              ▼
@@ -226,8 +226,8 @@ refresh ─► create:  --session-id <this login's stable id> --name "Tosun Bar 
 
 ```json
 "session": {
-  "id": { "stable": "Tosun Bar Probe" },
-  "create": ["--session-id", "{{id}}", "--name", "Tosun Bar Probe"],
+  "id": { "stable": "TosunBar Probe" },
+  "create": ["--session-id", "{{id}}", "--name", "TosunBar Probe"],
   "resume": ["--resume", "{{id}}"],
   "resumeOn": ["already in use"],
   "unsupportedOn": ["unknown option '--session-id'"]

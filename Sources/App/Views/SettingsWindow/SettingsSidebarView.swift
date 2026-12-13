@@ -52,7 +52,7 @@ struct SettingsSidebarView: View {
                     .frame(width: 20, height: 20)
                     .clipShape(RoundedRectangle(cornerRadius: 5))
 
-                Text("Tosun Bar")
+                Text("TosunBar")
                     .font(theme.font(size: 13, weight: .semibold))
                     .foregroundStyle(theme.textSecondary)
             }

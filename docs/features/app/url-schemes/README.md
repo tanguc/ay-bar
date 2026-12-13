@@ -1,14 +1,14 @@
 ---
-description: Drive Tosun Bar from Raycast, Alfred, Shortcuts, BetterTouchTool or a terminal with tosun-bar://open, tosun-bar://refresh, tosun-bar://settings, tosun-bar://use and tosun-bar://show-anyway. Use when scripting Tosun Bar.
+description: Drive TosunBar from Raycast, Alfred, Shortcuts, BetterTouchTool or a terminal with tosun-bar://open, tosun-bar://refresh, tosun-bar://settings, tosun-bar://use and tosun-bar://show-anyway. Use when scripting TosunBar.
 ---
 
 # URL Schemes
 
-Tosun Bar registers the `tosun-bar://` URL scheme, so anything that can open a URL can trigger it.
+TosunBar registers the `tosun-bar://` URL scheme, so anything that can open a URL can trigger it.
 
 | URL | Does | From a terminal |
 |---|---|---|
-| `tosun-bar://open` | Opens the popover and brings Tosun Bar to the front | `open tosun-bar://open` |
+| `tosun-bar://open` | Opens the popover and brings TosunBar to the front | `open tosun-bar://open` |
 | `tosun-bar://refresh` | Refreshes every enabled provider now | `open tosun-bar://refresh` |
 | `tosun-bar://settings` | Opens the Settings window | `open tosun-bar://settings` |
 | `tosun-bar://use?provider=<id>&account=<name>` | New terminal sessions of that provider start on that login ([In use](../../in-use/README.md)). `account` is its name, its email or `default` | `open "tosun-bar://use?provider=claude&account=work"` |
@@ -26,7 +26,7 @@ There are no other actions, and only `use` and `show-anyway` take parameters: ex
 ## Gotchas
 
 - `tosun-bar://open` only opens the popover. It doesn't toggle it, so running it again while the popover is open doesn't close it.
-- Tosun Bar must be installed where macOS can find it (normally `/Applications`). If the URL opens nothing, launch Tosun Bar once by hand so macOS registers the scheme.
+- TosunBar must be installed where macOS can find it (normally `/Applications`). If the URL opens nothing, launch TosunBar once by hand so macOS registers the scheme.
 - The action can also be given as a path: `tosun-bar:///refresh` works the same as `tosun-bar://refresh`.
 - `refresh` is a full refresh, the same as opening the popover: it covers every enabled provider, not only the menu bar ones, and includes the daily usage cards.
 

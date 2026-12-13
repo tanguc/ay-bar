@@ -1,7 +1,7 @@
 ---
 name: add-report
 description: >
-  Guide for adding new report cards to Tosun Bar that analyze local data sources and display
+  Guide for adding new report cards to TosunBar that analyze local data sources and display
   metrics with comparison deltas. Use this skill when:
   (1) Adding a new report/analytics card (e.g., weekly summary, model breakdown, session stats)
   (2) Showing usage history in a new way, or reading another tool's usage logs
@@ -9,7 +9,7 @@ description: >
   (4) Building any feature that follows the DailyUsage pattern (days → report value → card)
 ---
 
-# Add Report Card to Tosun Bar
+# Add Report Card to TosunBar
 
 Add report cards that turn a login's usage history into metrics with comparison
 deltas, shown in the existing card style, test first.

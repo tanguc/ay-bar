@@ -8,22 +8,22 @@ Shows your Cursor plan's included usage for the current billing month as separat
 
 ## Setup
 
-1. Install [Cursor](https://cursor.com) and sign in to it. Tosun Bar reuses that sign-in; there is nothing to configure.
+1. Install [Cursor](https://cursor.com) and sign in to it. TosunBar reuses that sign-in; there is nothing to configure.
 2. Settings → Providers → Cursor: turn it on (it is on by default).
 3. A second Cursor account: **Accounts → Add Account** asks for that account's access token, kept in your Keychain. It never uses the Cursor app's own login.
 
 ## Gotchas
 
-- **"Couldn't read your key"** for the default account means Cursor's local state database isn't in its app-data folder, or holds no sign-in: `~/Library/Application Support/Cursor/User/globalStorage/state.vscdb` on macOS, `%APPDATA%\Cursor\User\globalStorage\state.vscdb` on Windows (`~/AppData/Roaming` when `APPDATA` is empty or unset). Install Cursor, open it once and sign in. Tosun Bar only ever reads that database.
-- **macOS asks whether `security` may use “Cursor Safe Storage”.** Newer Cursor keeps its sign-in sealed with that Keychain item, and Tosun Bar needs it to open the sign-in. Choose **Always Allow** to be asked once; **Allow** asks again each time Tosun Bar is relaunched. If you deny it, the card says the key couldn't be read; refresh after a minute to be asked again.
+- **"Couldn't read your key"** for the default account means Cursor's local state database isn't in its app-data folder, or holds no sign-in: `~/Library/Application Support/Cursor/User/globalStorage/state.vscdb` on macOS, `%APPDATA%\Cursor\User\globalStorage\state.vscdb` on Windows (`~/AppData/Roaming` when `APPDATA` is empty or unset). Install Cursor, open it once and sign in. TosunBar only ever reads that database.
+- **macOS asks whether `security` may use “Cursor Safe Storage”.** Newer Cursor keeps its sign-in sealed with that Keychain item, and TosunBar needs it to open the sign-in. Choose **Always Allow** to be asked once; **Allow** asks again each time TosunBar is relaunched. If you deny it, the card says the key couldn't be read; refresh after a minute to be asked again.
 - **"Authentication required. Please log in."** means the database has no sign-in token (you're signed out of Cursor) or cursor.com returned 403. Sign in to Cursor again.
-- **"Session expired. Re-authenticate in Cursor settings."** means cursor.com rejected the stored token (HTTP 401). Sign out and back in to Cursor, then refresh Tosun Bar.
-- **The numbers are Cursor's own figures, shown as separate cards.** Monthly is `totalPercentUsed` (the same "You've used X%" figure Cursor shows). Auto and API are `autoPercentUsed` and `apiPercentUsed` when the API sends them. Tosun Bar does not derive one from the others. Bonus credits count toward Monthly capacity. Before TosunBar 0.4.73, paid plans with bonus credits could show EMPTY.
+- **"Session expired. Re-authenticate in Cursor settings."** means cursor.com rejected the stored token (HTTP 401). Sign out and back in to Cursor, then refresh TosunBar.
+- **The numbers are Cursor's own figures, shown as separate cards.** Monthly is `totalPercentUsed` (the same "You've used X%" figure Cursor shows). Auto and API are `autoPercentUsed` and `apiPercentUsed` when the API sends them. TosunBar does not derive one from the others. Bonus credits count toward Monthly capacity. Before TosunBar 0.4.73, paid plans with bonus credits could show EMPTY.
 - **The menu bar still defaults to Monthly.** To see the combined total and the API figure at the same time, keep Quota on Monthly and set Secondary Quota to API under Settings → [Menu Bar](../../features/app/menu-bar/README.md).
 - **On-demand and team cards only appear when that usage is enabled and has a limit.** Uncapped on-demand spend doesn't get a card.
-- **An unlimited plan shows its plan and no quota.** There is no ceiling to measure against, so Tosun Bar no longer shows a "100%" card for it.
+- **An unlimited plan shows its plan and no quota.** There is no ceiling to measure against, so TosunBar no longer shows a "100%" card for it.
 - **"No usage data found in Cursor response"** means the account reported no plan usage, spend cap, on-demand limit, team credits, team pool or unlimited flag. Some free accounts look like this, and so may a team seat whose cap Cursor keeps elsewhere: if yours does, please share a redacted response in [#614](https://github.com/tanguc/tosun-bar/issues/614).
-- **On The X Subscription, check usage at grok.com.** Cursor joined The X Subscription on 2026-10-12: its included usage is one weekly pool shared with Grok, shown under **Usage** at [grok.com/dashboard](https://grok.com/dashboard). A legacy Cursor plan keeps its monthly pools, on the [Spending](https://cursor.com/dashboard/spending) tab ([Cursor's usage limits](https://cursor.com/help/models-and-usage/usage-limits)). Tosun Bar reads the monthly figures; what cursor.com reports for an X Subscription account hasn't been checked, so its card may not match the weekly pool.
+- **On The X Subscription, check usage at grok.com.** Cursor joined The X Subscription on 2026-10-12: its included usage is one weekly pool shared with Grok, shown under **Usage** at [grok.com/dashboard](https://grok.com/dashboard). A legacy Cursor plan keeps its monthly pools, on the [Spending](https://cursor.com/dashboard/spending) tab ([Cursor's usage limits](https://cursor.com/help/models-and-usage/usage-limits)). TosunBar reads the monthly figures; what cursor.com reports for an X Subscription account hasn't been checked, so its card may not match the weekly pool.
 - **Windows path support does not yet supply SQLite or mapping scripts.** Until those connections are implemented, the source reports *Unavailable* rather than reading through a Mac command.
 
 ## See also

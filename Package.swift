@@ -1,7 +1,7 @@
 // swift-tools-version: 6.0
 import PackageDescription
 
-// TosunBarKit: Tosun Bar's modules as one Swift package, at the repository root so a client
+// TosunBarKit: TosunBar's modules as one Swift package, at the repository root so a client
 // can depend on this repo by URL (docs/architecture/MODULAR_DESIGN.md §10). The Mac app stays
 // a Tuist target and consumes these products through Tuist/Package.swift.
 //

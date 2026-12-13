@@ -3,7 +3,7 @@ import Foundation
 /// How the tile's row of quota windows is arranged.
 ///
 /// The row is the one thing on a Lock Screen that a person learns by heart, so
-/// how it is arranged is their choice rather than Tosun Bar's. Both orders
+/// how it is arranged is their choice rather than TosunBar's. Both orders
 /// keep the same headline: the tile's colour, its bar and its countdown still
 /// come from the worst quota, so the number that needs attention is the one
 /// the tile is about whichever order the row is in.

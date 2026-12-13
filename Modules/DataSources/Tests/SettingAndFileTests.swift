@@ -41,7 +41,7 @@ struct SettingAndFileTests {
     """
 
     @Test
-    func `should send the key the person saved in Tosun Bar as the definition says`() async throws {
+    func `should send the key the person saved in TosunBar as the definition says`() async throws {
         let network = MockNetworkClient()
         given(network).request(.matching { @Sendable in $0.value(forHTTPHeaderField: "Authorization") == "Bearer sk-or-1" })
             .willReturn((Data("{}".utf8), HTTPURLResponse(url: URL(string: "https://openrouter.ai")!, statusCode: 200, httpVersion: nil, headerFields: nil)!))

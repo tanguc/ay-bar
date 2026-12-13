@@ -129,7 +129,7 @@ struct ProviderSettingsTests {
     @Test
     func `should add no login when the Keychain does not keep its key`() throws {
         let acme = try providerWith(vault: RefusingVault())
-        #expect(throws: UsageError.executionFailed("Tosun Bar couldn't keep this key securely. The account wasn't added.")) {
+        #expect(throws: UsageError.executionFailed("TosunBar couldn't keep this key securely. The account wasn't added.")) {
             try acme.accounts.add(filling: ["apiKey": "sk", "home": "/Users/me/.acme-work"])
         }
         #expect(acme.accounts.count == 1)

@@ -6,7 +6,7 @@
 <title>Theme Studio</title>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Lilita+One&family=Pixelify+Sans:wght@400;500;600;700&family=Press+Start+2P&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
 <style>
-/* Tosun Bar Theme Studio: open, edit and download a theme.json, with the popover drawn from it.
+/* TosunBar Theme Studio: open, edit and download a theme.json, with the popover drawn from it.
    Generated from studio.template.html and themes/*.json by build.py; edit those, not index.html. */
 :root{--page:#EEEAE2;--panel:#FFFDF8;--text:#24212E;--muted:#6B6578;--rule:#D9D2C4;--hi:#7C4DEB;--bad:#C0362C;--good:#1F8A4C}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--page:#15141B;--panel:#1E1C26;--text:#EEEAF6;--muted:#A49EB5;--rule:#34303F;--bad:#FF7A6B;--good:#5BD08A}}
@@ -242,7 +242,7 @@ function render() {
       ${header}
       <div class="hd">
         <span class="logo" style="background:conic-gradient(${r.accent}, ${r.status.critical}, ${r.status.warning}, ${r.accent});border:${r.bw}px solid ${r.border}"></span>
-        <div><div class="ttl" style="font:${r.outlined || theme.fonts?.display ? 400 : 800} ${19 * r.displayScale}px ${r.displayFont};color:${r.t1}">Tosun Bar</div>
+        <div><div class="ttl" style="font:${r.outlined || theme.fonts?.display ? 400 : 800} ${19 * r.displayScale}px ${r.displayFont};color:${r.t1}">TosunBar</div>
              <div style="font:500 11px ${r.bodyFont};color:${r.t2}">${esc(theme.tagline ?? "AI Usage Monitor")}</div></div>
         ${statusSlot}
       </div>

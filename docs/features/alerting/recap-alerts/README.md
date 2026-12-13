@@ -7,7 +7,7 @@ description: Post the weekly recap to your Slack or JSON webhooks each week — 
 Once a week, **what did all of it add up to?** is worth more than to you
 alone: your team's channel can hear it too. Tick **Weekly recap** on a
 [webhook](../webhooks/README.md), and every week — at your calendar's week
-turn, usually Monday — Tosun Bar sends the week that closed to that webhook:
+turn, usually Monday — TosunBar sends the week that closed to that webhook:
 the total, how it compares with the week before, each provider's part, the
 top model, the biggest day, what caching saved. The same numbers the
 [Recap card](../../usage-history/recap/README.md) reads, from the same

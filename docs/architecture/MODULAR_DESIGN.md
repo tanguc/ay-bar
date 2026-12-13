@@ -1,5 +1,5 @@
 ---
-description: How Tosun Bar's code is cut into modules — one module per bounded context, the domain at each module's root and its implementations in Internal/, no Infrastructure layer and no vendor modules, one factory per module, the dependency rules, naming, testing, the one package that also builds on Windows and Linux, and what is left to carve; read before adding a file, a type or a module.
+description: How TosunBar's code is cut into modules — one module per bounded context, the domain at each module's root and its implementations in Internal/, no Infrastructure layer and no vendor modules, one factory per module, the dependency rules, naming, testing, the one package that also builds on Windows and Linux, and what is left to carve; read before adding a file, a type or a module.
 ---
 
 # TosunBar — the modular design
@@ -76,7 +76,7 @@ let monitor  = Monitoring.makeMonitor(providers: catalog.load())
 ## 3 · The dependency rules
 
 ```text
-                         Tosun Bar (App)
+                         TosunBar (App)
        ┌────────┬────────┬────┴─────┬──────────┐
        ▼        ▼        ▼          ▼          ▼
   Monitoring Alerting Activity AWSClients  Storage
@@ -287,7 +287,7 @@ under *where the code is still behind*.
 ## 10 · One package, three platforms
 
 **Why.** A member of the Leaderboard who also codes on a Windows PC uses
-*Tosun Bar for Windows*, the community client in
+*TosunBar for Windows*, the community client in
 [tanguc/tosun-bar-Windows](https://github.com/tanguc/tosun-bar-Windows)
 ([#507](https://github.com/tanguc/tosun-bar/issues/507)). The board is only
 fair if a day counts the same on both: the same log reading, the same
@@ -306,7 +306,7 @@ modules directly. Main's modules import Foundation and each other in all but
 
 ### The porting surface
 
-**Why.** The point of the package is that Tosun Bar is easy to run on another
+**Why.** The point of the package is that TosunBar is easy to run on another
 platform. The measure: *how little must a new platform write, and how much
 runs the same everywhere?* Phase 2's `Platform` grew to one value with 19
 optional fields. Two of them were libraries, not facts about the OS
@@ -582,7 +582,7 @@ Vendor/<Library>/          pinned C and data, never hand-edited: QuickJS,
   promise is that no line is lost to the two processes racing. A line that
   can't be written goes to `NSLog`, never nowhere. Each line is written on
   the sink's own queue, so a log call never waits on the disk; a process that
-  ends at once with `exit`, as Tosun Bar for Windows' hourly upload does after
+  ends at once with `exit`, as TosunBar for Windows' hourly upload does after
   its outcome, calls `AppLog.flush()` first, which returns once every line
   logged so far is in the file. Without it the queue ends with the process,
   its last lines unwritten.

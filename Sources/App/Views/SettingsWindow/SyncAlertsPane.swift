@@ -96,7 +96,7 @@ private struct QuotaAlertsCard: View {
                         .disabled(alerts.percents.count >= QuotaAlerts.most)
                 }
 
-                Text(refusal ?? "Tosun Bar already alerts at 20% and when a quota is empty.")
+                Text(refusal ?? "TosunBar already alerts at 20% and when a quota is empty.")
                     .font(theme.font(size: 11, weight: .medium))
                     .foregroundStyle(refusal == nil ? theme.textTertiary : theme.statusWarning)
             }

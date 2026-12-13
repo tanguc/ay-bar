@@ -25,7 +25,7 @@ It follows a refresh, so it is not the Monitor's: it observes through
 |---|---|---|
 | `QuotaAlerts` (`Domain`) ◆ | the person's percentages (`add`, `remove`, `percents`), and `review(_:named:provider:usage:)` after each refresh: which percentages the login just fell below | the rule for when to say it changes |
 | `QuotaAlertSettingsRepository` (port, `Domain`) · `JSONSettingsRepository` | the percentages, kept as `alerts.thresholds`: `[35, 60]` | where they are kept changes |
-| `AlertDestination` (port, `Domain`) · `Notifications` (`Infrastructure`) · `Webhooks` | tell the person — the macOS notifications Tosun Bar already sends, and their [webhooks](../webhooks/design.md) — each `.quota(QuotaAlert)` | the wording or the channel changes |
+| `AlertDestination` (port, `Domain`) · `Notifications` (`Infrastructure`) · `Webhooks` | tell the person — the macOS notifications TosunBar already sends, and their [webhooks](../webhooks/design.md) — each `.quota(QuotaAlert)` | the wording or the channel changes |
 | `QuotaAlerts.follow(monitor)` | `monitor.onRefreshed { login in review(login.id, named: monitor.lineupName(of: login), provider: login.providerId, usage: monitor.usage(of: login)) }` | never for quota alerts |
 
 `monitor.usage(of:)` is the usage with the person's hidden quotas already left

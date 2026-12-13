@@ -5,7 +5,7 @@ import Infrastructure
 
 // MARK: - Native Touch Bar Driver
 
-/// Manages native macOS NSTouchBar presentation for Tosun Bar when the dropdown or settings window is open.
+/// Manages native macOS NSTouchBar presentation for TosunBar when the dropdown or settings window is open.
 @MainActor
 public final class NativeTouchBarDriver: NSObject, NSTouchBarDelegate {
     public static let shared = NativeTouchBarDriver()
@@ -150,7 +150,7 @@ public struct TouchBarActiveProviderBadge: View {
             }
             return name
         }
-        return "Tosun Bar"
+        return "TosunBar"
     }
 
     private var statusColor: Color {

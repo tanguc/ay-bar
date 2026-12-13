@@ -92,7 +92,7 @@ struct TosunBarApp: App {
     @State private var localAPITask: Task<Void, Never>?
     @State private var sessionSweepTask: Task<Void, Never>?
 
-    /// How often Tosun Bar checks that each session's Claude Code process still exists.
+    /// How often TosunBar checks that each session's Claude Code process still exists.
     private static let sessionSweepInterval: Duration = .seconds(30)
 
     /// This Mac's notifications: a destination for every alert, and the
@@ -112,7 +112,7 @@ struct TosunBarApp: App {
     init() {
         let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0.1.0"
         let build = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "1"
-        AppLog.ui.info("Tosun Bar v\(version) (\(build)) initializing...")
+        AppLog.ui.info("TosunBar v\(version) (\(build)) initializing...")
 
         // Create the shared settings repository (JSON-backed: ~/.tosun-bar/settings.json)
         // JSONSettingsRepository implements all sub-protocols:
@@ -259,7 +259,7 @@ struct TosunBarApp: App {
             // Reconcile installed hooks so newly-added events (e.g.
             // UserPromptSubmit, which revives a stopped session) register for
             // existing users without re-toggling the setting. install() is
-            // idempotent — it replaces only Tosun Bar's own matcher entries
+            // idempotent — it replaces only TosunBar's own matcher entries
             // per event and preserves hooks from other tools.
             if HookInstaller.isInstalled() {
                 try? HookInstaller.install()
@@ -276,7 +276,7 @@ struct TosunBarApp: App {
         // Note: Notification permission is requested in onAppear, not here
         // Menu bar apps need the run loop to be active before requesting permissions
 
-        AppLog.ui.info("Tosun Bar initialization complete")
+        AppLog.ui.info("TosunBar initialization complete")
     }
 
     /// App settings for theme
@@ -308,7 +308,7 @@ struct TosunBarApp: App {
                 let events = try await hookServer.start()
                 AppLog.hooks.info("Hook server started, listening for events")
                 for await event in events {
-                    // Ignore Tosun Bar's own background quota probe so routine
+                    // Ignore TosunBar's own background quota probe so routine
                     // polling doesn't spam "Claude Code Finished: Probe"
                     // notifications or pollute the recent-sessions list. (issue #172)
                     guard !event.isTosunBarProbe else { continue }
@@ -363,7 +363,7 @@ struct TosunBarApp: App {
     }
 
     @MainActor private func sendSessionNotification(for event: SessionEvent) {
-        // The session by its repo and title; one Tosun Bar never saw, by its folder.
+        // The session by its repo and title; one TosunBar never saw, by its folder.
         let known = sessionMonitor.sessions.first { $0.id == event.sessionId }
             ?? sessionMonitor.recentSessions.first { $0.id == event.sessionId }
         let projectName = known?.repoAndTitle ?? (event.cwd as NSString).lastPathComponent
@@ -379,7 +379,7 @@ struct TosunBarApp: App {
             }
         case .sessionEnd:
             // The session that just ended, not merely the newest in the list:
-            // several can be running, and one Tosun Bar never saw has no entry.
+            // several can be running, and one TosunBar never saw has no entry.
             let ended = sessionMonitor.recentSessions.first { $0.id == event.sessionId }
             let taskCount = ended?.completedTaskCount ?? 0
             let summary = if let duration = ended?.durationDescription {
@@ -488,7 +488,7 @@ struct TosunBarApp: App {
         // Standalone Settings window (opened from the popover's gear button).
         // Hidden title bar: the sidebar runs the full window height and the
         // traffic lights overlay its top — see SettingsWindowView.
-        Window("Tosun Bar Settings", id: "settings") {
+        Window("TosunBar Settings", id: "settings") {
             Group {
                 #if ENABLE_SPARKLE
                 SettingsWindowView(monitor: monitor, notifyDriver: notifyDriver, onHookSettingsChanged: { enabled in

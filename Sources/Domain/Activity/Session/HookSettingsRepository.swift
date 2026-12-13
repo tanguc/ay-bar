@@ -8,8 +8,8 @@ public enum HookConstants {
     /// Default port for the hook HTTP server
     public static let defaultPort: UInt16 = 19847
 
-    /// Environment variable Tosun Bar sets on the claude sessions it spawns
-    /// itself (quota probes). The hook command Tosun Bar installs checks it
+    /// Environment variable TosunBar sets on the claude sessions it spawns
+    /// itself (quota probes). The hook command TosunBar installs checks it
     /// and exits without POSTing, so a background quota poll can't loop back
     /// through the user's hooks as a Claude session (#222).
     public static let probeEnvironmentKey = "TOSUN_BAR_PROBE"

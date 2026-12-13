@@ -1,7 +1,7 @@
 ---
 name: implement-feature
 description: |
-  Guide for implementing features in Tosun Bar following architecture-first design, TDD, rich domain models, and Swift 6.2 patterns. Use this skill when:
+  Guide for implementing features in TosunBar following architecture-first design, TDD, rich domain models, and Swift 6.2 patterns. Use this skill when:
   (1) Adding new functionality to the app
   (2) Creating domain models that follow user's mental model
   (3) Building SwiftUI views that consume domain models directly
@@ -9,7 +9,7 @@ description: |
   (5) Implementing any feature that spans modules (DataSources, Providers, Quotas) and the App
 ---
 
-# Implement Feature in Tosun Bar
+# Implement Feature in TosunBar
 
 Implement features using architecture-first design, TDD, rich domain models, and Swift 6.2 patterns.
 

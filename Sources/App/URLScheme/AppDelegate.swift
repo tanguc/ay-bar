@@ -35,7 +35,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     /// Fork: a clean exit says so, so a log that ends without this line
     /// ended in a crash (its report is in ~/Library/Logs/DiagnosticReports).
     func applicationWillTerminate(_ notification: Notification) {
-        AppLog.ui.info("Tosun Bar quitting normally")
+        AppLog.ui.info("TosunBar quitting normally")
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {

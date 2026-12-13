@@ -348,7 +348,7 @@ import Domain
             ProviderIconView(providerId: "claude", size: 24)
 
             VStack(alignment: .leading, spacing: 2) {
-                Text("Tosun Bar")
+                Text("TosunBar")
                     .font(theme.font(size: 18, weight: .bold))
                     .foregroundStyle(.white)
 

@@ -122,7 +122,7 @@ struct ClaudeCredentialTests {
     }
 
     @Test
-    func `should renew an expired login that names no scopes with the scopes Tosun Bar knows`() async throws {
+    func `should renew an expired login that names no scopes with the scopes TosunBar knows`() async throws {
         let claude = try ClaudeHarness()
         defer { claude.cleanUp() }
         try claude.writeCredentials(

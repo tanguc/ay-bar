@@ -16,7 +16,7 @@ enum TerminalScripts {
         }
     }
 
-    /// The bundle ID of a terminal app Tosun Bar brings forward.
+    /// The bundle ID of a terminal app TosunBar brings forward.
     static func bundleId(of app: SessionTerminal.App) -> String {
         switch app {
         case .iTerm2: "com.googlecode.iterm2"

@@ -11,7 +11,7 @@ Shows your GitHub Copilot AI credits for the current month as a Monthly quota. S
 Copilot is **off by default**, because it needs a token.
 
 1. Settings → Providers → Copilot: turn it on.
-2. Signed in to the GitHub CLI (`gh auth login`)? That's enough: with no token saved, Copilot reads your AI credits through the Copilot API with `gh`'s login. macOS may ask once to let Tosun Bar read the `gh:github.com` Keychain item.
+2. Signed in to the GitHub CLI (`gh auth login`)? That's enough: with no token saved, Copilot reads your AI credits through the Copilot API with `gh`'s login. macOS may ask once to let TosunBar read the `gh:github.com` Keychain item.
 3. Otherwise pick the **Data fetching method** under **Copilot Configuration** (see below), create the token it needs and paste it into **GitHub Token**. On Billing, also fill in **GitHub Username** and pick your **Copilot Plan**.
 
 ## Data sources
@@ -43,12 +43,12 @@ Pick an *annual on premium requests* plan only if you kept an annual Pro or Pro+
 
 - **Billing shows 0 used on an organization seat.** The Billing API has nothing to report for org-provided Business seats. Switch to the Copilot API, or fill in **Used This Month** with the number from GitHub, as a count (`99`) or a percentage (`198%`). It's used only while GitHub reports no usage, and isn't cleared for you when a new month starts.
 - **"Authentication required" with a token saved** means GitHub refused it (expired or revoked). A saved token comes before the GitHub CLI's login, so **Clear** it to fall back to `gh`, or paste a new one.
-- **Using an environment variable instead of pasting the token.** Tosun Bar reads `COPILOT_TOKEN`, or the name you put in **Environment variable**, before the pasted token. It reads Tosun Bar's own environment, so a variable exported only in your shell profile isn't visible when Tosun Bar starts from Finder or at login.
+- **Using an environment variable instead of pasting the token.** TosunBar reads `COPILOT_TOKEN`, or the name you put in **Environment variable**, before the pasted token. It reads TosunBar's own environment, so a variable exported only in your shell profile isn't visible when TosunBar starts from Finder or at login.
 - **"Forbidden - ensure the token has 'Plan: read' permission"** (Billing) or **"Forbidden - ensure the classic token has the 'copilot' scope"** (Copilot API) means the token type doesn't match the data source. A fine-grained token doesn't work for the Copilot API.
 - **"No Copilot subscription found"** (Copilot API, HTTP 404) means the token's account has no Copilot seat.
 - **Unlimited, or no AI credits quota**, shows your plan and no card, rather than a 100% one.
 - **Over the limit.** Billing lets the remaining percentage go negative, so you can see how far over you are.
-- **The allowance looks wrong after updating.** Tosun Bar used to ask for a *Monthly AI Credits* number (default 50, from the premium request era). It now asks for your **Copilot Plan** instead and starts on Pro; pick your plan once.
+- **The allowance looks wrong after updating.** TosunBar used to ask for a *Monthly AI Credits* number (default 50, from the premium request era). It now asks for your **Copilot Plan** instead and starts on Pro; pick your plan once.
 - **Business and Enterprise credits are pooled** across the organization, so you can use more than your own 1,900 or 3,900 before GitHub stops you. Billing measures against the per-user figure.
 - **The token lives in the Keychain** (moved there from app preferences the first time it's read).
 

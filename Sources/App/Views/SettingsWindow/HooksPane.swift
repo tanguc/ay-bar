@@ -16,7 +16,7 @@ struct HooksPane: View {
     var body: some View {
         SettingsPane(
             title: "Hooks",
-            subtitle: "Let Claude Code push live session events into Tosun Bar."
+            subtitle: "Let Claude Code push live session events into TosunBar."
         ) {
             SettingsCard {
                 SettingsRow(

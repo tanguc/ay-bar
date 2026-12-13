@@ -12,7 +12,7 @@ With Background Sync at 10 minutes, a heavy run can spend a large part of a wind
 
 ## What happens
 
-After each background refresh, Tosun Bar compares the quotas with the previous refresh:
+After each background refresh, TosunBar compares the quotas with the previous refresh:
 
 - **A quota rose by at least one point:** the next wait is half the last one, never less than a minute.
 - **Nothing rose:** the next wait doubles, never more than the interval you chose.

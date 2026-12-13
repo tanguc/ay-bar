@@ -1,10 +1,10 @@
 import Foundation
 import Domain
 
-/// Installs and uninstalls Tosun Bar hooks in ~/.claude/settings.json.
+/// Installs and uninstalls TosunBar hooks in ~/.claude/settings.json.
 /// Hook commands use the __tosun_bar_hook function wrapper for identification.
 public enum HookInstaller {
-    /// The marker function name used to identify Tosun Bar hooks
+    /// The marker function name used to identify TosunBar hooks
     static let hookMarker = "__tosun_bar_hook"
 
     /// The settings file path
@@ -15,12 +15,12 @@ public enum HookInstaller {
 
     /// The hook command template. Port is read from the discovery file at runtime.
     ///
-    /// Sessions Tosun Bar spawns itself (quota probes) carry `TOSUN_BAR_PROBE=1`,
+    /// Sessions TosunBar spawns itself (quota probes) carry `TOSUN_BAR_PROBE=1`,
     /// so the guard returns before the curl POST — a background quota poll must
     /// not loop back through the user's hooks as a Claude session (#222).
     ///
     /// Claude Code exports its process ID to hooks as `CLAUDE_PID`; the POST
-    /// carries it in a header so Tosun Bar can notice when the process is gone.
+    /// carries it in a header so TosunBar can notice when the process is gone.
     /// It also carries what the terminal set in Claude Code's environment
     /// (`TERM_PROGRAM`, `ITERM_SESSION_ID`, `TMUX_PANE`, …), so a click on the
     /// session can bring its terminal forward.
@@ -35,7 +35,7 @@ public enum HookInstaller {
             .joined()
     }
 
-    /// The event names to register hooks for: every event Tosun Bar reads
+    /// The event names to register hooks for: every event TosunBar reads
     /// that has a matcher.
     static let hookEvents = SessionEvent.EventName.allCases.map(\.rawValue).filter { matcher(for: $0) != nil }
 
@@ -51,7 +51,7 @@ public enum HookInstaller {
         }
     }
 
-    /// Every event Tosun Bar has ever hooked, to take its hook off one it no
+    /// Every event TosunBar has ever hooked, to take its hook off one it no
     /// longer listens to.
     private static var everyEvent: [String] {
         SessionEvent.EventName.allCases.map(\.rawValue)
@@ -72,7 +72,7 @@ public enum HookInstaller {
         for event in everyEvent {
             var matcherEntries = hooks[event] as? [[String: Any]] ?? [[String: Any]]()
 
-            // Remove any existing Tosun Bar matcher entries for this event
+            // Remove any existing TosunBar matcher entries for this event
             matcherEntries.removeAll { entry in
                 containsTosunBarHook(in: entry)
             }
@@ -100,7 +100,7 @@ public enum HookInstaller {
         try writeSettings(settings, to: path)
     }
 
-    /// Uninstalls Tosun Bar hooks from the Claude settings file.
+    /// Uninstalls TosunBar hooks from the Claude settings file.
     /// Preserves hooks from other tools.
     public static func uninstall(at path: String = settingsPath) throws {
         guard var settings = try? readOrCreateSettings(at: path) else { return }
@@ -129,7 +129,7 @@ public enum HookInstaller {
         try writeSettings(settings, to: path)
     }
 
-    /// Detects whether Tosun Bar hooks are currently installed.
+    /// Detects whether TosunBar hooks are currently installed.
     public static func isInstalled(at path: String = settingsPath) -> Bool {
         guard let settings = readSettings(at: path),
               let hooks = settings["hooks"] as? [String: Any] else {
@@ -145,7 +145,7 @@ public enum HookInstaller {
         }
     }
 
-    /// Checks if a matcher entry contains a Tosun Bar hook command.
+    /// Checks if a matcher entry contains a TosunBar hook command.
     private static func containsTosunBarHook(in matcherEntry: [String: Any]) -> Bool {
         guard let innerHooks = matcherEntry["hooks"] as? [[String: Any]] else { return false }
         return innerHooks.contains { hook in

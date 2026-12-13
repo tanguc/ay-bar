@@ -38,8 +38,8 @@ The cards and the chart only read these files; nothing is sent anywhere.
 - **Oh My Pi** cost is what omp recorded for each model call; its tokens are omp's own counts per call.
 - **Mistral** cost and tokens are the totals Vibe itself records for each session. The rest of this section is about Claude.
 - **Cost** is an estimate: each message's tokens times the model's list price per million tokens (input, output, cache write, cache read). A cache write Claude Code keeps for an hour costs the higher 1-hour price; Claude Code writes most of its cache that way. A Claude Haiku 5.5 message whose prompt is over 100,000 tokens, cache reads and writes included, costs Anthropic's higher long-prompt prices; each message is priced on its own. Unknown Anthropic models are priced as the newest of their family (Opus 5.5, Sonnet 5.5, Haiku 5.5), and anything else at Sonnet 4.6 rates. It won't match your subscription bill, which is flat; it shows what the same work would cost on the API.
-- **Local models cost nothing.** A model Tosun Bar recognises as an open-weight one (Qwen, Llama, Gemma, Mistral, …), or any model at all when Claude Code is pointed at a loopback `ANTHROPIC_BASE_URL` (ollama, LM Studio, llama.cpp), is billed at $0. Its tokens are still counted. A hosted open-weight endpoint counts too — a `qwen3-max` or `*/llama-*` model served from someone else's cloud also shows $0, so don't read a zero here as proof nobody charged you upstream.
-- **Duplicates are removed.** Claude Code writes the same usage several times while streaming, in parallel tool calls, and in resumed or branched sessions. Tosun Bar keeps one entry per message and request, so the totals line up with `claude /cost`. [design.md](design.md) has the details.
+- **Local models cost nothing.** A model TosunBar recognises as an open-weight one (Qwen, Llama, Gemma, Mistral, …), or any model at all when Claude Code is pointed at a loopback `ANTHROPIC_BASE_URL` (ollama, LM Studio, llama.cpp), is billed at $0. Its tokens are still counted. A hosted open-weight endpoint counts too — a `qwen3-max` or `*/llama-*` model served from someone else's cloud also shows $0, so don't read a zero here as proof nobody charged you upstream.
+- **Duplicates are removed.** Claude Code writes the same usage several times while streaming, in parallel tool calls, and in resumed or branched sessions. TosunBar keeps one entry per message and request, so the totals line up with `claude /cost`. [design.md](design.md) has the details.
 - **Working time** adds up the stretches between your first and last message, and starts a new stretch after a gap of more than 30 minutes.
 
 ## Gotchas
@@ -47,11 +47,11 @@ The cards and the chart only read these files; nothing is sent anywhere.
 - **Claude's cards update when you open the popover**, not in the background, because scanning the logs costs more than a quota check. The menu bar never shows them.
 - **No cards at all**: there were no sessions today or yesterday, the toggle is off, or the provider doesn't keep local logs (Codex, Gemini, Copilot and the others).
 - **Cost looks high on a subscription**: that's expected. It's the API list-price value of your usage, not what you paid.
-- **Cost is $0 while you're on a local model**: also expected. Nothing bills you per token for inference on your own machine, so Tosun Bar reports $0 rather than inventing a Sonnet-rate figure. Token Usage keeps counting.
-- **Cost is $0 but an invoice still arrived**: Tosun Bar only sees the model name and the endpoint's host, so a hosted open-weight model and a local proxy in front of a paid API both read as free. When the two disagree, the invoice wins.
+- **Cost is $0 while you're on a local model**: also expected. Nothing bills you per token for inference on your own machine, so TosunBar reports $0 rather than inventing a Sonnet-rate figure. Token Usage keeps counting.
+- **Cost is $0 but an invoice still arrived**: TosunBar only sees the model name and the endpoint's host, so a hosted open-weight model and a local proxy in front of a paid API both read as free. When the two disagree, the invoice wins.
 - **No Cost card, and the chart opens on Tokens**: that login's log prices nothing — a free plan (OpenCode Go), or a log that records a cost of zero for every message. Rather than a `$0.00` that means nothing, the Cost card is left out and the chart counts tokens; Cache is still offered.
 - **Usage on another machine** isn't counted. Only this Mac's logs are read.
-- **New models**: until a model is added to Tosun Bar's price list (`claude-prices.json`), it's priced by the fallback rules above — unless its name is one of the open-weight families, or it was served locally. Either way, free.
+- **New models**: until a model is added to TosunBar's price list (`claude-prices.json`), it's priced by the fallback rules above — unless its name is one of the open-weight families, or it was served locally. Either way, free.
 - **The chart's first appearance takes a moment**: the first time, thirty days of logs are read; after that the closed days are kept and only today is read.
 
 ## See also

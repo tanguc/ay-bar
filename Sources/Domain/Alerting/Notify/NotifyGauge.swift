@@ -3,7 +3,7 @@ import DataSources
 import Providers
 import Foundation
 
-/// The content of the Notify! widget Tosun Bar keeps on the Lock Screen.
+/// The content of the Notify! widget TosunBar keeps on the Lock Screen.
 ///
 /// `progress` is the gauge: the gateway draws it as a bar on the rectangular
 /// widget and as a ring on the circular one, which is the whole reason a quota
@@ -30,7 +30,7 @@ public struct NotifyGauge: Sendable, Equatable {
     /// Accent color as `#RRGGBB`, normally the shown quota's status.
     public let tintHex: String?
 
-    /// The gauge, 0 to 100. Tosun Bar sends quota remaining here.
+    /// The gauge, 0 to 100. TosunBar sends quota remaining here.
     public let progress: Double?
 
     public init?(

@@ -1,5 +1,5 @@
 #!/bin/bash
-# Runs a Debug Tosun Bar against a throwaway home with "Acme", a demo provider
+# Runs a Debug TosunBar against a throwaway home with "Acme", a demo provider
 # with three accounts, so the multi-account screens can be checked by hand:
 # the popover tab, the account chips and the warning line, the menu bar names,
 # and Settings → Providers → Acme → Accounts (rename, reorder, pin, pause,
@@ -30,8 +30,8 @@ if [[ "$(cd "$(dirname "$DEMO_HOME")" 2>/dev/null && pwd)/$(basename "$DEMO_HOME
     echo "DEMO_HOME must not be your home folder." >&2
     exit 1
 fi
-if pgrep -xq Tosun Bar; then
-    echo "Quit Tosun Bar first: two copies share one URL scheme and hook port." >&2
+if pgrep -xq TosunBar; then
+    echo "Quit TosunBar first: two copies share one URL scheme and hook port." >&2
     exit 1
 fi
 
@@ -96,5 +96,5 @@ SERVER=$!
 trap 'kill $SERVER 2>/dev/null' EXIT
 
 echo "Demo home: $DEMO_HOME"
-echo "Running $APP — quit Tosun Bar to end the demo."
+echo "Running $APP — quit TosunBar to end the demo."
 CFFIXED_USER_HOME="$DEMO_HOME" HOME="$DEMO_HOME" "$APP/Contents/MacOS/TosunBar"

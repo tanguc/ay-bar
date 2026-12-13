@@ -68,7 +68,7 @@ struct PlatformerThemeTests {
         #expect(theme.statusWord(for: .depleted) == "EMPTY")
     }
 
-    @Test func `should give each theme its own line under Tosun Bar's name`() throws {
+    @Test func `should give each theme its own line under TosunBar's name`() throws {
         #expect(try #require(ThemeRegistry.shared.theme(for: "light")).tagline == nil)
         #expect(try #require(ThemeRegistry.shared.theme(for: "cli")).tagline == "> usage monitor")
         #expect(try #require(ThemeRegistry.shared.theme(for: "christmas")).tagline == "Happy Holidays!")

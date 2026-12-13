@@ -712,7 +712,7 @@ public final class JSONSettingsRepository:
     }
 
     /// A word this version does not know falls back to the default rather than
-    /// to nothing, so a settings file written by a newer Tosun Bar still
+    /// to nothing, so a settings file written by a newer TosunBar still
     /// arranges its row.
     public func notifyTileOrder() -> NotifyTileOrder {
         guard let raw: String = store.read(key: "notify.tileOrder") else { return .worstFirst }

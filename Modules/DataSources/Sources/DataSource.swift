@@ -195,7 +195,7 @@ public struct DataSource: Sendable {
 
     private func fetch() async throws -> (response: Response, credential: Credential?) {
         for file in requiredFiles where !FileManager.default.fileExists(atPath: file) {
-            // Tosun Bar never starts a login itself (#216).
+            // TosunBar never starts a login itself (#216).
             AppLog.probes.error("\(providerId) \(kind): no \(file) — refusing to run")
             throw DataSourceError(.lookup, .authenticationRequired)
         }
@@ -348,7 +348,7 @@ protocol CredentialFinding: Sendable {
 
 protocol CredentialRefreshing: Sendable {
     var retryStatuses: [Int] { get }
-    /// Whether the renewed credential is Tosun Bar's to write back, or the
+    /// Whether the renewed credential is TosunBar's to write back, or the
     /// owner wrote it and it is read again.
     var writesBack: Bool { get }
     func isDue(_ credential: Credential) -> Bool

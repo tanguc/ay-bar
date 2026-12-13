@@ -22,11 +22,11 @@ Shows the part of your prepaid [UberLLM](https://uberllm.dev) credit that new re
 
 ## Gotchas
 
-- **The number can dip and come back.** UberLLM sets money aside while a request is still running (a video or music job can take minutes) and releases what it didn't cost when it finishes. Tosun Bar shows what is left after that hold, so it can be a little below the balance on the [dashboard](https://uberllm.dev/dashboard) for a while.
+- **The number can dip and come back.** UberLLM sets money aside while a request is still running (a video or music job can take minutes) and releases what it didn't cost when it finishes. TosunBar shows what is left after that hold, so it can be a little below the balance on the [dashboard](https://uberllm.dev/dashboard) for a while.
 - **The balance never changes the status color.** There is no total to measure it against, so the card always counts as healthy and no low-balance notification fires. Keep an eye on the number itself.
 - **"Authentication required"** means UberLLM answered 401 or 403. Keys start with `ull_`; check you pasted the whole key.
-- **The environment variable must be in Tosun Bar's environment**, not only your shell profile. Tosun Bar reads its own process environment, so a variable exported in `~/.zshrc` isn't seen when the app starts from Finder or at login. Paste the key instead.
-- **"Authentication required" right after pasting a key** can mean neither the variable nor a saved key was found. On a Tosun Bar you built yourself a locally built copy is ad-hoc signed and the Keychain can refuse it. Use the environment variable, or the released app.
+- **The environment variable must be in TosunBar's environment**, not only your shell profile. TosunBar reads its own process environment, so a variable exported in `~/.zshrc` isn't seen when the app starts from Finder or at login. Paste the key instead.
+- **"Authentication required" right after pasting a key** can mean neither the variable nor a saved key was found. On a TosunBar you built yourself a locally built copy is ad-hoc signed and the Keychain can refuse it. Use the environment variable, or the released app.
 
 ## See also
 

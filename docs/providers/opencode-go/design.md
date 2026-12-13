@@ -14,7 +14,7 @@ OpenCode Go is `Modules/Providers/Resources/Providers/opencode-go.json`, `openco
 
 ## Sources and order
 
-1. **Usage API** when an API key resolves. `GET https://opencode.ai/zen/go/v1/usage` with `Authorization: Bearer <key>`. Added upstream in anomalyco/opencode#16513; Tosun Bar switched to it in #249 (2026-08).
+1. **Usage API** when an API key resolves. `GET https://opencode.ai/zen/go/v1/usage` with `Authorization: Bearer <key>`. Added upstream in anomalyco/opencode#16513; TosunBar switched to it in #249 (2026-08).
 2. **Local database** only when *no* key resolves: opencode's own SQLite store read directly, from every place it keeps messages. Until #566 this ran `opencode db "<sql>" --format json` — a subcommand OpenCode 2 removed — which is why the read now goes through the engine's `sqlite` fetch instead of the CLI.
 
 A key that resolves but is rejected does **not** fall back to the database: 401 becomes `sessionExpired` (hint: `opencode auth login` → OpenCode Zen), 403 becomes `subscriptionRequired` (key has no Go subscription). Falling back there would show a silent estimate instead of telling the user their key is bad.
@@ -63,7 +63,7 @@ Each query computes 5-hour cost, weekly cost, oldest-in-5h and the anchor (`MIN(
 
 ### The database file
 
-One file, whatever the CLI version: `${XDG_DATA_HOME:-~/.local/share}/opencode/opencode.db`, opened read-only. opencode writes intermediate installs (`dev`, `beta`, `next` channels) to a channel-suffixed name and honours `$OPENCODE_DB`; Tosun Bar reads the stable name and knows nothing of those. No file, or a file with neither table, leaves `local` not *Configured*: with no key either, the provider is skipped.
+One file, whatever the CLI version: `${XDG_DATA_HOME:-~/.local/share}/opencode/opencode.db`, opened read-only. opencode writes intermediate installs (`dev`, `beta`, `next` channels) to a channel-suffixed name and honours `$OPENCODE_DB`; TosunBar reads the stable name and knows nothing of those. No file, or a file with neither table, leaves `local` not *Configured*: with no key either, the provider is skipped.
 
 ## Dead ends
 

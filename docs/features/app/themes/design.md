@@ -18,7 +18,7 @@
 - **Shared colours live in `BaseTheme`**; a theme takes them by name instead of
   repeating the values.
 - **What a theme says and draws is the theme's too**, never a branch on its id:
-  the header's line under Tosun Bar (`tagline`), a status badge's words
+  the header's line under TosunBar (`tagline`), a status badge's words
   (`statusWord(for:)` — Platformer's HURRY UP! and GAME OVER) and their font
   (`badgeFont(size:)`), how a quota's bar
   is drawn (`progressStyle`: `.bar`, or `.blocks(10)` for Platformer), and how

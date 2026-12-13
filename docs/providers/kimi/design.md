@@ -14,7 +14,7 @@ Kimi is `Modules/Providers/Resources/Providers/kimi.json` with `kimi-cli.js` and
 
 ## CLI mode: interactive `kimi` + `/usage`
 
-Tosun Bar starts `kimi` with no arguments in a PTY (the TUI needs a terminal), waits for a "ready" marker, types `/usage`, and parses the captured output. Timeout: 15 s.
+TosunBar starts `kimi` with no arguments in a PTY (the TUI needs a terminal), waits for a "ready" marker, types `/usage`, and parses the captured output. Timeout: 15 s.
 
 ### Ready markers
 

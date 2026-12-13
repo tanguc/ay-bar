@@ -16,7 +16,7 @@ struct GeneralPane: View {
             SettingsCard {
                 SettingsRow(
                     title: "Launch at Login",
-                    subtitle: "Start Tosun Bar automatically when you sign in to your Mac."
+                    subtitle: "Start TosunBar automatically when you sign in to your Mac."
                 ) {
                     SettingsSwitch(isOn: $settings.launchAtLogin)
                 }

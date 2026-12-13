@@ -3,7 +3,7 @@ import Domain
 import Infrastructure
 import ServiceManagement
 
-/// Observable settings manager for Tosun Bar preferences.
+/// Observable settings manager for TosunBar preferences.
 /// Thin `@Observable` wrapper around `AppSettingsRepository` for SwiftUI reactivity.
 /// All persistence is delegated to the repository (`~/.tosun-bar/settings.json`).
 @MainActor
@@ -194,7 +194,7 @@ public final class AppSettings {
         }
     }
 
-    /// The name at the top of the popover, *Tosun Bar* until the person
+    /// The name at the top of the popover, *TosunBar* until the person
     /// names it (Settings → Appearance → Popover Title).
     public var popoverTitle: PopoverTitle {
         didSet {

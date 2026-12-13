@@ -97,7 +97,7 @@ pre.json .k{color:var(--violet)}pre.json .s{color:var(--greenInk)}pre.json .n{co
 <div class="wrap">
   <header>
     <h1>Webhooks</h1>
-    <p class="sub">Journey moment 19a — Mia's team should hear the alerts she already gets. A webhook is a <b>destination</b>: it has no percent of its own, and sends the quota alerts and status alerts Tosun Bar already decides. Mock data only.</p>
+    <p class="sub">Journey moment 19a — Mia's team should hear the alerts she already gets. A webhook is a <b>destination</b>: it has no percent of its own, and sends the quota alerts and status alerts TosunBar already decides. Mock data only.</p>
   </header>
 
   <div class="card demo">
@@ -298,7 +298,7 @@ function sendTest(h){
 function secretNote(){
   $('secretNote').className = 'secret' + (adhoc ? ' warn' : '');
   $('secretNote').innerHTML = adhoc
-    ? '<span>⚠︎</span><span>This build can’t use the Keychain, so the URL is kept in Tosun Bar’s app credential store instead — not encrypted beyond your account’s file protection. A release build keeps it in the Keychain.</span>'
+    ? '<span>⚠︎</span><span>This build can’t use the Keychain, so the URL is kept in TosunBar’s app credential store instead — not encrypted beyond your account’s file protection. A release build keeps it in the Keychain.</span>'
     : '<span>🔒</span><span>Stored in the Keychain — a Slack URL carries a token. Never written to settings.json or a log.</span>';
 }
 
@@ -342,7 +342,7 @@ const NOW = '2026-10-22T09:41:00Z';
 const BODIES = {
   quota: {slack:'Claude · work is below 35% — 34% left', json:{type:'quota', provider:'claude', login:'Claude · work', below:35, left:34, status:null, was:null, sentAt:NOW}},
   status:{slack:'Claude · work is critical — was warning', json:{type:'status', provider:'claude', login:'Claude · work', below:null, left:null, status:'critical', was:'warning', sentAt:NOW}},
-  test:  {slack:'Tosun Bar test — this webhook works. No quota was judged.', json:{type:'test', provider:null, login:null, below:null, left:null, status:null, was:null, sentAt:NOW}},
+  test:  {slack:'TosunBar test — this webhook works. No quota was judged.', json:{type:'test', provider:null, login:null, below:null, left:null, status:null, was:null, sentAt:NOW}},
 };
 function jsonHTML(o){
   const keys = Object.keys(o);
@@ -354,7 +354,7 @@ function jsonHTML(o){
 }
 function renderPreview(){
   const b = BODIES[kind];
-  $('slackPreview').innerHTML = `<div class="av">C</div><div><b>Tosun Bar</b><span class="app">APP</span><span class="t">9:41</span><div>${b.slack}</div></div>`;
+  $('slackPreview').innerHTML = `<div class="av">C</div><div><b>TosunBar</b><span class="app">APP</span><span class="t">9:41</span><div>${b.slack}</div></div>`;
   $('jsonPreview').innerHTML = jsonHTML(b.json);
 }
 $('kind').onclick = e => { if (!e.target.dataset.v) return; kind = e.target.dataset.v;

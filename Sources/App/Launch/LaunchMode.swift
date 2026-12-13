@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// How Tosun Bar was started: by the person, or by Xcode to host AppTests.
+/// How TosunBar was started: by the person, or by Xcode to host AppTests.
 ///
 /// Hosting tests, the app starts nothing — no providers, no Keychain, no
 /// refreshes, no menu bar. A local build is ad-hoc signed, so every touch of
