@@ -7,6 +7,11 @@ public enum HookInstaller {
     /// The marker function name used to identify AyBar hooks
     static let hookMarker = "__aybar_hook"
 
+    /// The marker of a hook installed before the rename, so launch and
+    /// *Install* replace it and *Uninstall* takes it off. Shim: remove one
+    /// release after the rename.
+    static let legacyHookMarker = "__tosun_bar_hook"
+
     /// The settings file path
     public static var settingsPath: String {
         let home = FileManager.default.homeDirectoryForCurrentUser.path
@@ -25,7 +30,7 @@ public enum HookInstaller {
     /// (`TERM_PROGRAM`, `ITERM_SESSION_ID`, `TMUX_PANE`, …), so a click on the
     /// session can bring its terminal forward.
     static let hookCommand = """
-    __aybar_hook() { [ "$\(HookConstants.probeEnvironmentKey)" = "1" ] && return 0; PORT=$(cat "$HOME/.claude/aybar-hook-port" 2>/dev/null || echo \(HookConstants.defaultPort)); cat | curl -s -X POST "http://localhost:${PORT}/hook" -H 'Content-Type: application/json' -H "\(HookConstants.processIdHeader): $CLAUDE_PID"\(environmentHeaders) -d @- > /dev/null 2>&1 & }; __aybar_hook
+    __aybar_hook() { [ "${\(HookConstants.probeEnvironmentKey):-$\(HookConstants.legacyProbeEnvironmentKey)}" = "1" ] && return 0; PORT=$(cat "$HOME/.claude/aybar-hook-port" 2>/dev/null || echo \(HookConstants.defaultPort)); cat | curl -s -X POST "http://localhost:${PORT}/hook" -H 'Content-Type: application/json' -H "\(HookConstants.processIdHeader): $CLAUDE_PID"\(environmentHeaders) -d @- > /dev/null 2>&1 & }; __aybar_hook
     """
 
     /// ` -H "X-AyBar-Env-TERM_PROGRAM: $TERM_PROGRAM"`, one per variable.
@@ -150,7 +155,7 @@ public enum HookInstaller {
         guard let innerHooks = matcherEntry["hooks"] as? [[String: Any]] else { return false }
         return innerHooks.contains { hook in
             guard let command = hook["command"] as? String else { return false }
-            return command.contains(hookMarker)
+            return command.contains(hookMarker) || command.contains(legacyHookMarker)
         }
     }
 

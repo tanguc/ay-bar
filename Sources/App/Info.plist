@@ -48,6 +48,8 @@
             <key>CFBundleURLSchemes</key>
             <array>
                 <string>aybar</string>
+                <!-- old name, still opened for one release after the rename; remove in the next one -->
+                <string>tosun-bar</string>
             </array>
         </dict>
     </array>

@@ -31,6 +31,23 @@ struct URLSchemeActionTests {
         #expect(URLSchemeAction(url: url) == .open)
     }
 
+    // shim tests: remove with URLSchemeAction.legacyScheme
+    @Test(arguments: [
+        ("tosun-bar://open", URLSchemeAction.open),
+        ("tosun-bar:///refresh", .refresh),
+        ("TOSUN-BAR://Settings", .settings),
+        ("tosun-bar://use?provider=claude&account=work", .use(provider: "claude", account: "work")),
+        ("tosun-bar://show-anyway?provider=codex", .showAnyway(provider: "codex")),
+    ])
+    func `should still run a link sent under the old scheme`(string: String, expected: URLSchemeAction) {
+        #expect(URLSchemeAction(url: URL(string: string)!) == expected)
+    }
+
+    @Test(arguments: ["tosun-bar://foo", "tosun-bar://open/extra", "tosun-barx://open", "tosun://open"])
+    func `should ignore an old-scheme link that is not a documented one`(string: String) {
+        #expect(URLSchemeAction(url: URL(string: string)!) == nil)
+    }
+
     @Test(arguments: [
         "aybar://foo",
         "aybar://",

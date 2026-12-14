@@ -79,7 +79,7 @@ struct GatewayLoginsTests {
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: folder) }
         let url = folder.appending(path: "status.json")
-        let logins = GatewayLogins(file: url)
+        let logins = GatewayLogins(file: url, legacyFile: nil)
 
         logins.refresh(now: now)
         #expect(logins.state == .silent)
@@ -95,6 +95,24 @@ struct GatewayLoginsTests {
         try FileManager.default.removeItem(at: url)
         logins.refresh(now: now)
         #expect(logins.state == .silent)
+    }
+
+    // shim test: remove with GatewayLogins.legacyFile
+    @Test func `should read the watcher's file from before the rename only while the new one is missing`() throws {
+        let folder = FileManager.default.temporaryDirectory.appending(path: "gateway-logins-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let url = folder.appending(path: "status.json")
+        let legacy = folder.appending(path: "legacy-status.json")
+        let logins = GatewayLogins(file: url, legacyFile: legacy)
+
+        try file(updated: now, items: failingProbe).write(to: legacy)
+        logins.refresh(now: now)
+        #expect(logins.broken.map(\.label) == ["home sessions"])
+
+        try file(updated: now, items: okProbe).write(to: url)
+        logins.refresh(now: now)
+        #expect(logins.state == .current(broken: []))
     }
 
     @Test func `should name each broken login in the tooltip and nothing when all are fine`() {

@@ -21,6 +21,10 @@ enum URLSchemeAction: Equatable, Sendable {
 
     static let scheme = "aybar"
 
+    /// The scheme from before the rename, read as `aybar` so links already
+    /// sent keep working. Shim: remove one release after the rename.
+    static let legacyScheme = "tosun-bar"
+
     private static let plain: [String: URLSchemeAction] = ["open": .open, "refresh": .refresh, "settings": .settings]
 
     /// For the log: the action, never its parameters.
@@ -35,7 +39,7 @@ enum URLSchemeAction: Equatable, Sendable {
     }
 
     init?(url: URL) {
-        let string = url.absoluteString
+        let string = Self.renamed(url.absoluteString)
         let lowered = string.lowercased()
         for (name, action) in Self.plain where ["\(Self.scheme)://\(name)", "\(Self.scheme):///\(name)"].contains(lowered) {
             self = action
@@ -43,6 +47,13 @@ enum URLSchemeAction: Equatable, Sendable {
         }
         guard let parameterised = Self.use(string) ?? Self.showAnyway(string) else { return nil }
         self = parameterised
+    }
+
+    /// `tosun-bar:…` as `aybar:…`, anything else unchanged.
+    private static func renamed(_ string: String) -> String {
+        let legacy = "\(legacyScheme):"
+        guard string.lowercased().hasPrefix(legacy) else { return string }
+        return "\(scheme):" + string.dropFirst(legacy.count)
     }
 
     /// `aybar://use?provider=<id>&account=<name>`, and nothing more.

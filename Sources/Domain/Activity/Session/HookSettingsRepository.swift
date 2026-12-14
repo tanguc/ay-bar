@@ -14,6 +14,10 @@ public enum HookConstants {
     /// through the user's hooks as a Claude session (#222).
     public static let probeEnvironmentKey = "AYBAR_PROBE"
 
+    /// The probe flag's name before the rename, read by the hook when
+    /// `AYBAR_PROBE` is unset. Shim: remove one release after the rename.
+    public static let legacyProbeEnvironmentKey = "TOSUN_BAR_PROBE"
+
     /// HTTP header the installed hook command sends with the Claude Code
     /// process ID (Claude Code exports it to hooks as `CLAUDE_PID`). AyBar
     /// uses it to notice a session whose process died without a `SessionEnd`.

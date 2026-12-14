@@ -28,6 +28,7 @@ There are no other actions, and only `use` and `show-anyway` take parameters: ex
 - `aybar://open` only opens the popover. It doesn't toggle it, so running it again while the popover is open doesn't close it.
 - AyBar must be installed where macOS can find it (normally `/Applications`). If the URL opens nothing, launch AyBar once by hand so macOS registers the scheme.
 - The action can also be given as a path: `aybar:///refresh` works the same as `aybar://refresh`.
+- Links from before the rename, `tosun-bar://…`, still work for one release. Switch scripts and quicklinks to `aybar://`.
 - `refresh` is a full refresh, the same as opening the popover: it covers every enabled provider, not only the menu bar ones, and includes the daily usage cards.
 
 ## See also

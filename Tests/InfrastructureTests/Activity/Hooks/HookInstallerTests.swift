@@ -164,6 +164,38 @@ struct HookInstallerTests {
         #expect((try file.read()["hooks"] as? [String: Any])?["SessionStart"] == nil)
     }
 
+    // shim tests: remove with HookInstaller.legacyHookMarker
+    private static let legacyCommand = #"__tosun_bar_hook() { cat | curl -s -X POST "http://localhost:19847/hook" -d @- & }; __tosun_bar_hook"#
+
+    @Test
+    func `should replace a hook installed under the old name rather than add a second one`() throws {
+        let file = SettingsFile()
+        defer { file.remove() }
+        try file.write(#"{"hooks":{"SessionStart":[{"matcher":".*","hooks":[{"type":"command","command":"say hi"}]},"#
+            + #"{"matcher":".*","hooks":[{"type":"command","command":\#(Self.json(Self.legacyCommand))}]}]}}"#)
+
+        #expect(HookInstaller.isInstalled(at: file.path))
+        try HookInstaller.install(at: file.path)
+
+        #expect(try commands(file.hooks("SessionStart")) == ["say hi", HookInstaller.hookCommand])
+    }
+
+    @Test
+    func `should take off a hook installed under the old name when turning the hook off`() throws {
+        let file = SettingsFile()
+        defer { file.remove() }
+        try file.write(#"{"hooks":{"Stop":[{"matcher":".*","hooks":[{"type":"command","command":\#(Self.json(Self.legacyCommand))}]}]}}"#)
+
+        try HookInstaller.uninstall(at: file.path)
+
+        #expect(HookInstaller.isInstalled(at: file.path) == false)
+        #expect(try file.read()["hooks"] == nil)
+    }
+
+    private static func json(_ string: String) -> String {
+        String(decoding: try! JSONSerialization.data(withJSONObject: string, options: .fragmentsAllowed), as: UTF8.self)
+    }
+
     @Test
     func `should leave no empty hooks section once the hook is turned off`() throws {
         let file = SettingsFile()
@@ -215,7 +247,7 @@ struct HookInstallerTests {
 
         // The guard references the probe marker and returns before any POST.
         let probeGuard = command.range(
-            of: "[ \"$\(HookConstants.probeEnvironmentKey)\" = \"1\" ] && return 0"
+            of: "[ \"${\(HookConstants.probeEnvironmentKey):-$\(HookConstants.legacyProbeEnvironmentKey)}\" = \"1\" ] && return 0"
         )
         #expect(probeGuard != nil)
 

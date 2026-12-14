@@ -11,6 +11,13 @@ public struct ShellSetup: ShellLines {
     static let begin = "# >>> aybar in-use >>>"
     static let end = "# <<< aybar in-use <<<"
 
+    /// The markers and fish file from before the rename: an old block is
+    /// replaced by *install* and taken out by *remove*. Shim: remove one
+    /// release after the rename.
+    static let legacyBegin = "# >>> tosun-bar in-use >>>"
+    static let legacyEnd = "# <<< tosun-bar in-use <<<"
+    var legacyFishFile: URL { home.appendingPathComponent(".config/fish/conf.d/tosun-bar-in-use.fish") }
+
     public let commands: [TerminalCommand]
     public let home: URL
 
@@ -33,7 +40,11 @@ public struct ShellSetup: ShellLines {
     }
 
     public func isInstalled(_ shell: LoginShell) -> Bool {
-        (try? String(contentsOf: file(for: shell), encoding: .utf8))?.contains(Self.begin) ?? false
+        let files = shell == .fish ? [file(for: shell), legacyFishFile] : [file(for: shell)]
+        return files.contains { url in
+            let text = (try? String(contentsOf: url, encoding: .utf8)) ?? ""
+            return text.contains(Self.begin) || text.contains(Self.legacyBegin)
+        }
     }
 
     /// The lines, as the setup sheet shows them and `install` writes them.
@@ -83,11 +94,13 @@ public struct ShellSetup: ShellLines {
         let rest = ((try? String(contentsOf: url, encoding: .utf8)) ?? "").removingBlock()
         let text = shell == .fish ? block : rest + (rest.isEmpty || rest.hasSuffix("\n") ? "" : "\n") + block
         try Data(text.utf8).write(to: url, options: .atomic)
+        if shell == .fish { try? FileManager.default.removeItem(at: legacyFishFile) }
     }
 
     /// Takes the block out — and fish's own file with it.
     public func remove(_ shell: LoginShell) throws {
         let url = file(for: shell)
+        if shell == .fish { try? FileManager.default.removeItem(at: legacyFishFile) }
         guard let text = try? String(contentsOf: url, encoding: .utf8) else { return }
         if shell == .fish {
             try FileManager.default.removeItem(at: url)
@@ -108,10 +121,14 @@ public struct ShellSetup: ShellLines {
 }
 
 private extension String {
-    /// The text without AyBar's block.
+    /// The text without AyBar's block, nor one written before the rename.
     func removingBlock() -> String {
-        guard let start = range(of: ShellSetup.begin),
-              let end = range(of: ShellSetup.end, range: start.upperBound..<endIndex) else { return self }
+        removingBlock(ShellSetup.begin, ShellSetup.end).removingBlock(ShellSetup.legacyBegin, ShellSetup.legacyEnd)
+    }
+
+    private func removingBlock(_ begin: String, _ end: String) -> String {
+        guard let start = range(of: begin),
+              let end = range(of: end, range: start.upperBound..<endIndex) else { return self }
         var after = end.upperBound
         if after < endIndex, self[after] == "\n" { after = index(after: after) }
         return String(self[..<start.lowerBound] + self[after...])

@@ -92,6 +92,32 @@ struct ShellSetupTests {
         #expect(!FileManager.default.fileExists(atPath: setup.file(for: .fish).path))
     }
 
+    // shim tests: remove with ShellSetup.legacyBegin
+    @Test
+    func `should replace a block written before the rename and keep the rest of the file`() throws {
+        try write(".zshrc", "alias ll='ls -l'\n# >>> tosun-bar in-use >>>\nfunction claude { :; }\n# <<< tosun-bar in-use <<<\nexport EDITOR=vim\n")
+        #expect(setup.isInstalled(.zsh))
+
+        try setup.install(.zsh)
+
+        let text = try read(".zshrc")
+        #expect(!text.contains("tosun-bar"))
+        #expect(text.hasPrefix("alias ll='ls -l'\nexport EDITOR=vim\n# >>> aybar in-use >>>"))
+        try setup.remove(.zsh)
+        #expect(try read(".zshrc") == "alias ll='ls -l'\nexport EDITOR=vim\n")
+    }
+
+    @Test
+    func `should delete fish's file from before the rename when installing`() throws {
+        try write(".config/fish/conf.d/tosun-bar-in-use.fish", "# >>> tosun-bar in-use >>>\n# <<< tosun-bar in-use <<<\n")
+        #expect(setup.isInstalled(.fish))
+
+        try setup.install(.fish)
+
+        #expect(!FileManager.default.fileExists(atPath: home.appendingPathComponent(".config/fish/conf.d/tosun-bar-in-use.fish").path))
+        #expect(setup.isInstalled(.fish))
+    }
+
     // MARK: - What the lines do, run in the real shells
 
     @Test(arguments: [LoginShell.zsh, .bash])

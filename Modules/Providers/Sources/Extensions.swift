@@ -48,9 +48,9 @@ public enum Extensions {
                     kind: section.id, label: section.id,
                     fetch: .script(ScriptCall(run: command, folder: folder.path,
                                               environment: Dictionary(uniqueKeysWithValues: (manifest.config ?? []).filter { !$0.isSecret }
-                                                  .map { ($0.variable, "{{setting.\($0.id)}}") }),
+                                                  .flatMap { field in field.variables.map { ($0, "{{setting.\(field.id)}}") } }),
                                               secrets: Dictionary(uniqueKeysWithValues: (manifest.config ?? []).filter(\.isSecret)
-                                                  .map { ($0.variable, $0.id) }),
+                                                  .flatMap { field in field.variables.map { ($0, field.id) } }),
                                               timeout: section.probe.timeout ?? 10)),
                     mapping: .usage(UsageMapping())))
             case "healthCheck":
@@ -127,9 +127,20 @@ public enum Extensions {
         /// `apiKey` → `AYBAR_API_KEY`, `base-url` → `AYBAR_BASE_URL`: the
         /// names extension scripts read.
         var variable: String {
-            let snake = id.replacingOccurrences(of: "-", with: "_")
+            "AYBAR_" + suffix
+        }
+
+        /// The variable and its name from before the rename, so a script that
+        /// still reads `TOSUN_BAR_API_KEY` gets its key. Shim: drop the old
+        /// name one release after the rename.
+        var variables: [String] {
+            [variable, "TOSUN_BAR_" + suffix]
+        }
+
+        private var suffix: String {
+            id.replacingOccurrences(of: "-", with: "_")
                 .replacingOccurrences(of: "([a-z])([A-Z])", with: "$1_$2", options: .regularExpression)
-            return "AYBAR_" + snake.uppercased()
+                .uppercased()
         }
 
         var setting: Setting {

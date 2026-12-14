@@ -52,7 +52,7 @@ To try the bundled example: `cp -R docs/features/providers/extensions/example-pr
 For each section, on every refresh:
 
 - AyBar runs `command` from the extension's folder. A relative `command` is taken relative to that folder. On the Mac it runs with `/bin/sh -c`, so it must be an executable file (with a `#!` line and `chmod +x`). On Windows it is run as the file itself, so it must be a `.cmd`, `.bat` or `.exe`; a `sh` script doesn't run there.
-- Every config value, or its `default`, is passed as an environment variable: `AYBAR_` plus the field `id` in upper snake case. `apiKey` becomes `AYBAR_API_KEY`, and `base-url` becomes `AYBAR_BASE_URL`.
+- Every config value, or its `default`, is passed as an environment variable: `AYBAR_` plus the field `id` in upper snake case. `apiKey` becomes `AYBAR_API_KEY`, and `base-url` becomes `AYBAR_BASE_URL`. For one release after the rename, each value is also passed under its old `TOSUN_BAR_` name; switch scripts to `AYBAR_`.
 - The script must exit `0` and print **one JSON object** with `quotas` or `costUsage`. See [manifest.md](manifest.md#what-a-script-must-print).
 - It's stopped after `timeout` seconds (default 10).
 

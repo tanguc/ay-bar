@@ -108,6 +108,7 @@ final class GatewayLogins {
     private(set) var state: GatewayLoginsState = .silent
 
     @ObservationIgnored private let file: URL
+    @ObservationIgnored private let legacyFile: URL?
     @ObservationIgnored private let interval: Duration
     @ObservationIgnored private var poll: Task<Void, Never>?
 
@@ -116,8 +117,17 @@ final class GatewayLogins {
             .appending(path: "Library/Application Support/ay-watch/status.json")
     }
 
-    init(file: URL = GatewayLogins.defaultFile, interval: Duration = .seconds(30)) {
+    /// The watcher's file before it was renamed ay-watch, read only while the
+    /// new one is missing. Shim: remove one release after the rename.
+    static var legacyFile: URL {
+        FileManager.default.homeDirectoryForCurrentUser
+            .appending(path: "Library/Application Support/tosun-auth-watch/status.json")
+    }
+
+    init(file: URL = GatewayLogins.defaultFile, legacyFile: URL? = GatewayLogins.legacyFile,
+         interval: Duration = .seconds(30)) {
         self.file = file
+        self.legacyFile = legacyFile
         self.interval = interval
     }
 
@@ -140,7 +150,8 @@ final class GatewayLogins {
     }
 
     func refresh(now: Date = .now) {
-        let next = GatewayLoginsState.reading(try? Data(contentsOf: file), now: now)
+        let data = (try? Data(contentsOf: file)) ?? legacyFile.flatMap { try? Data(contentsOf: $0) }
+        let next = GatewayLoginsState.reading(data, now: now)
         guard next != state else { return }
         if case let .current(broken) = next, broken.count != state.broken.count {
             AppLog.monitor.info("Gateway logins broken: \(broken.count)")
