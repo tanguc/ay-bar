@@ -1,3 +1,4 @@
+import Infrastructure
 import SwiftUI
 
 /// How AyBar was started: by the person, or by Xcode to host AppTests.
@@ -22,7 +23,10 @@ enum LaunchMode: Equatable {
 enum AyBarMain {
     static func main() {
         switch LaunchMode.current {
-        case .menuBarApp: AyBarApp.main()
+        case .menuBarApp:
+            // before anything reads ~/.aybar; a test host never moves the real folders
+            RenameMigration().run()
+            AyBarApp.main()
         case .testHost: TestHostApp.main()
         }
     }

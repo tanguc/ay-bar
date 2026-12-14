@@ -1,16 +1,19 @@
 # Changelog
 
-All notable changes to TosunBar are recorded here.
+All notable changes to AyBar (called TosunBar until 0.1.0) are recorded here.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html), starting at 0.1.0.
 
 ## [Unreleased]
 
 ### Changed
-- The app is named TosunBar, without a space, everywhere it shows its name: menus, Settings, About, notifications and the Finder. The app icon and logo are the TosunBar bull again. → [docs](https://github.com/tanguc/tosun-bar/blob/main/README.md)
+- TosunBar is now AyBar: the app, its bundle id (`com.tanguc.aybar`), its URL scheme (`aybar://`), its folders (`~/.aybar`, `~/.config/aybar`, `~/Library/Logs/AyBar`) and the `AYBAR_*` variables. The app icon and logo are still the bull. → [docs](https://github.com/tanguc/aybar/blob/main/README.md#configuration)
+- At its first launch AyBar moves `~/.tosun-bar` and `~/.config/tosun-bar` to the new folders and leaves a link at each old path. It never writes over a folder that's already there.
+- For this release only, AyBar still opens `tosun-bar://` links, hands extensions their settings under the `TOSUN_BAR_*` names as well, replaces a Claude Code hook or shell block installed under the old name, and reads the gateway logins from `tosun-auth-watch` while `ay-watch` hasn't written its file yet.
+- macOS sees a new app: allow its notifications and terminal automation again, and turn on launch at login again.
 
 ### Added
-- **Gateway logins**: a red dot in the menu bar and a red card at the top of the dropdown when a tosun-gateway login is broken, with the reason and the command that fixes it, read from the login watcher's status file. → [docs](https://github.com/tanguc/tosun-bar/blob/main/docs/features/alerting/gateway-logins/README.md)
+- **Gateway logins**: a red dot in the menu bar and a red card at the top of the dropdown when an ay-gateway login is broken, with the reason and the command that fixes it, read from the login watcher's status file. → [docs](https://github.com/tanguc/aybar/blob/main/docs/features/alerting/gateway-logins/README.md)
 
 ## [0.1.0] - 2026-12-05
 

@@ -128,6 +128,8 @@ xcodebuild test \
 
 The bundle id is `com.tanguc.aybar`.
 
+AyBar was called TosunBar. At its first launch it moves `~/.tosun-bar` to `~/.aybar` and `~/.config/tosun-bar` to `~/.config/aybar` when the new folder doesn't exist yet, and leaves a link at each old path for scripts that still read it. It never writes over a folder that's already there.
+
 Troubleshooting is in [docs/troubleshooting.md](docs/troubleshooting.md), and every doc is listed in [docs/README.md](docs/README.md).
 
 ## Versioning
