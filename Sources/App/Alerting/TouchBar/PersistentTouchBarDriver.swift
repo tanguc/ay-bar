@@ -10,8 +10,8 @@ import Infrastructure
 public final class PersistentTouchBarDriver: NSObject, NSTouchBarDelegate {
     public static let shared = PersistentTouchBarDriver()
 
-    private let sceneId = NSTouchBarItem.Identifier("com.tanguc.tosun-bar.touchbar.scene")
-    private let emptyId = NSTouchBarItem.Identifier("com.tanguc.tosun-bar.touchbar.empty")
+    private let sceneId = NSTouchBarItem.Identifier("com.tanguc.aybar.touchbar.scene")
+    private let emptyId = NSTouchBarItem.Identifier("com.tanguc.aybar.touchbar.empty")
 
     private var touchBar: NSTouchBar?
     private var quotaView: TouchBarQuotaView?

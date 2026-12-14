@@ -185,7 +185,7 @@ final class SparkleUpdater {
     }
 
     /// Logs why an update check or install failed. Sparkle alerts are
-    /// transient; until now a failure left no trace in TosunBar's own logs
+    /// transient; until now a failure left no trace in AyBar's own logs
     /// at all, so "it said failed but it updated" was undiagnosable.
     /// Pure, so `nonisolated`: Sparkle calls its delegate off the main actor.
     nonisolated fileprivate static func logFailure(_ message: String) {

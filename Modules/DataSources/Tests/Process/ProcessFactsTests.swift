@@ -54,7 +54,7 @@ struct ProcessFactsTests {
         var platform = Platform(name: "fixture", timeZone: Zones.seoul)
         platform.applicationData = { home, _ in home.appendingPathComponent("AppData", isDirectory: true) }
         let directory = DataSources.cliWorkingDirectory(platform: platform, homeDirectory: root, environment: { _ in nil })
-        #expect(directory == root.appendingPathComponent("AppData/TosunBar/Probe", isDirectory: true))
+        #expect(directory == root.appendingPathComponent("AppData/AyBar/Probe", isDirectory: true))
         var isDirectory: ObjCBool = false
         #expect(FileManager.default.fileExists(atPath: directory.path, isDirectory: &isDirectory))
         #expect(isDirectory.boolValue)
@@ -65,7 +65,7 @@ struct ProcessFactsTests {
     func `should start a CLI in the supplied home's trust directory only when fetched`() async throws {
         let home = FileManager.default.temporaryDirectory.appendingPathComponent("cli-home-\(UUID().uuidString)", isDirectory: true)
         defer { try? FileManager.default.removeItem(at: home) }
-        let directory = home.appendingPathComponent("Library/Application Support/TosunBar/Probe", isDirectory: true)
+        let directory = home.appendingPathComponent("Library/Application Support/AyBar/Probe", isDirectory: true)
         let source = DataSources.make(
             DataSourceDefinition(kind: "acme", fetch: .command(CommandCall(cli: "/bin/pwd", workingDirectory: .dedicated)),
                                  mapping: .usage(UsageMapping())),
@@ -81,7 +81,7 @@ struct ProcessFactsTests {
     @Test
     func `should keep the CLI directory the person already trusted`() {
         let trusted = FileManager.default.homeDirectoryForCurrentUser
-            .appendingPathComponent("Library/Application Support/TosunBar/Probe", isDirectory: true)
+            .appendingPathComponent("Library/Application Support/AyBar/Probe", isDirectory: true)
         let directory = CLIWorkingDirectory.resolve()
         #expect(directory.standardizedFileURL == trusted.standardizedFileURL)
         var isDirectory: ObjCBool = false

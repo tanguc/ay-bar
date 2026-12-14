@@ -30,7 +30,7 @@ struct JSONSettingsRepositoryAppTests {
 
     private func makeRepository() -> (JSONSettingsRepository, URL) {
         let tempDir = FileManager.default.temporaryDirectory
-            .appendingPathComponent("tosun-bar-test-\(UUID().uuidString)")
+            .appendingPathComponent("aybar-test-\(UUID().uuidString)")
         let fileURL = tempDir.appendingPathComponent("settings.json")
         let store = JSONSettingsStore(fileURL: fileURL)
         let repo = JSONSettingsRepository(store: store)
@@ -196,7 +196,7 @@ struct JSONSettingsRepositoryAppTests {
     @Test
     func `should remember the second menu bar quota across restarts`() {
         let tempDir = FileManager.default.temporaryDirectory
-            .appendingPathComponent("tosun-bar-test-\(UUID().uuidString)")
+            .appendingPathComponent("aybar-test-\(UUID().uuidString)")
         let fileURL = tempDir.appendingPathComponent("settings.json")
         defer { try? FileManager.default.removeItem(at: tempDir) }
 
@@ -219,7 +219,7 @@ struct JSONSettingsRepositoryAppTests {
     @Test
     func `should remember showing the time to reset in the menu bar across restarts`() {
         let tempDir = FileManager.default.temporaryDirectory
-            .appendingPathComponent("tosun-bar-test-\(UUID().uuidString)")
+            .appendingPathComponent("aybar-test-\(UUID().uuidString)")
         let fileURL = tempDir.appendingPathComponent("settings.json")
         defer { try? FileManager.default.removeItem(at: tempDir) }
 
@@ -242,7 +242,7 @@ struct JSONSettingsRepositoryAppTests {
     @Test
     func `should remember stacked menu bar readouts across restarts`() {
         let tempDir = FileManager.default.temporaryDirectory
-            .appendingPathComponent("tosun-bar-test-\(UUID().uuidString)")
+            .appendingPathComponent("aybar-test-\(UUID().uuidString)")
         let fileURL = tempDir.appendingPathComponent("settings.json")
         defer { try? FileManager.default.removeItem(at: tempDir) }
 
@@ -265,7 +265,7 @@ struct JSONSettingsRepositoryAppTests {
     @Test
     func `should remember the stacked readout size across restarts`() {
         let tempDir = FileManager.default.temporaryDirectory
-            .appendingPathComponent("tosun-bar-test-\(UUID().uuidString)")
+            .appendingPathComponent("aybar-test-\(UUID().uuidString)")
         let fileURL = tempDir.appendingPathComponent("settings.json")
         defer { try? FileManager.default.removeItem(at: tempDir) }
 
@@ -394,7 +394,7 @@ struct JSONSettingsRepositoryAppTests {
     @Test
     func `setPopoverTextSize persists across reloads`() {
         let tempDir = FileManager.default.temporaryDirectory
-            .appendingPathComponent("tosun-bar-test-\(UUID().uuidString)")
+            .appendingPathComponent("aybar-test-\(UUID().uuidString)")
         let fileURL = tempDir.appendingPathComponent("settings.json")
         defer { try? FileManager.default.removeItem(at: tempDir) }
 
@@ -609,7 +609,7 @@ struct JSONSettingsRepositoryAppTests {
     @Test
     func `should keep every app choice across restarts`() {
         let tempDir = FileManager.default.temporaryDirectory
-            .appendingPathComponent("tosun-bar-test-\(UUID().uuidString)")
+            .appendingPathComponent("aybar-test-\(UUID().uuidString)")
         let fileURL = tempDir.appendingPathComponent("settings.json")
         defer { try? FileManager.default.removeItem(at: tempDir) }
 

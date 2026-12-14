@@ -5,7 +5,7 @@ import Infrastructure
 
 // MARK: - Native Touch Bar Driver
 
-/// Manages native macOS NSTouchBar presentation for TosunBar when the dropdown or settings window is open.
+/// Manages native macOS NSTouchBar presentation for AyBar when the dropdown or settings window is open.
 @MainActor
 public final class NativeTouchBarDriver: NSObject, NSTouchBarDelegate {
     public static let shared = NativeTouchBarDriver()
@@ -101,10 +101,10 @@ public final class NativeTouchBarDriver: NSObject, NSTouchBarDelegate {
 // MARK: - Touch Bar Identifiers
 
 extension NSTouchBarItem.Identifier {
-    public static let touchBarSummary = NSTouchBarItem.Identifier("com.tanguc.tosun-bar.touchbar.summary")
-    public static let touchBarProviders = NSTouchBarItem.Identifier("com.tanguc.tosun-bar.touchbar.providers")
-    public static let touchBarRefresh = NSTouchBarItem.Identifier("com.tanguc.tosun-bar.touchbar.refresh")
-    public static let touchBarSettings = NSTouchBarItem.Identifier("com.tanguc.tosun-bar.touchbar.settings")
+    public static let touchBarSummary = NSTouchBarItem.Identifier("com.tanguc.aybar.touchbar.summary")
+    public static let touchBarProviders = NSTouchBarItem.Identifier("com.tanguc.aybar.touchbar.providers")
+    public static let touchBarRefresh = NSTouchBarItem.Identifier("com.tanguc.aybar.touchbar.refresh")
+    public static let touchBarSettings = NSTouchBarItem.Identifier("com.tanguc.aybar.touchbar.settings")
 }
 
 // MARK: - SwiftUI Touch Bar Views
@@ -150,7 +150,7 @@ public struct TouchBarActiveProviderBadge: View {
             }
             return name
         }
-        return "TosunBar"
+        return "AyBar"
     }
 
     private var statusColor: Color {
@@ -246,7 +246,7 @@ public struct TouchBarProviderItem: View {
 }
 
 /// SwiftUI declarative Touch Bar content.
-public struct TosunBarNativeTouchBar: View {
+public struct AyBarNativeTouchBar: View {
     let monitor: QuotaMonitor
     @State private var settings = AppSettings.shared
 

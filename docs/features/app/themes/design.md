@@ -1,6 +1,6 @@
 # Themes — design
 
-> Applies [the design](../../../architecture/ARCHITECTURE.md) to how TosunBar
+> Applies [the design](../../../architecture/ARCHITECTURE.md) to how AyBar
 > looks. Users: [README.md](README.md). The code is the reference for every
 > property: `Sources/App/Theme/AppThemeProvider.swift`.
 
@@ -18,7 +18,7 @@
 - **Shared colours live in `BaseTheme`**; a theme takes them by name instead of
   repeating the values.
 - **What a theme says and draws is the theme's too**, never a branch on its id:
-  the header's line under TosunBar (`tagline`), a status badge's words
+  the header's line under AyBar (`tagline`), a status badge's words
   (`statusWord(for:)` — Platformer's HURRY UP! and GAME OVER) and their font
   (`badgeFont(size:)`), how a quota's bar
   is drawn (`progressStyle`: `.bar`, or `.blocks(10)` for Platformer), and how
@@ -96,7 +96,7 @@ An `.itermcolors` file becomes a theme in four steps, each its own piece:
 |---|---|---|
 | parse | 16 ANSI colours plus background and foreground, or the import fails | `ITermColorsParser` → `TerminalColorScheme` |
 | map | red → critical, green → healthy, yellow → warning, cyan and blue → the accents; cards and glass are derived from the background; text tiers from the foreground | `TerminalThemeGenerator` |
-| keep | the parsed colours, not the file, as JSON in `~/.tosun-bar/themes/` | `ImportedThemeStore` |
+| keep | the parsed colours, not the file, as JSON in `~/.aybar/themes/` | `ImportedThemeStore` |
 | load | regenerated and registered at every launch, so a better mapping reaches old imports | `ThemeRegistry` |
 
 Another terminal format is one more parser that produces a

@@ -1,7 +1,7 @@
 import Testing
 import AppKit
 import Domain
-@testable import TosunBar
+@testable import AyBar
 
 /// *Show Account Labels in Menu Bar* off: the short account names beside the
 /// icons go, and the icons and quotas stay exactly where they were (#365).

@@ -1,7 +1,7 @@
 import Testing
 import Foundation
 import Domain
-@testable import TosunBar
+@testable import AyBar
 
 /// The recap written out as one HTML file: what the card says, in the card's
 /// words, plus the day-by-day and model-by-model shape read from their own

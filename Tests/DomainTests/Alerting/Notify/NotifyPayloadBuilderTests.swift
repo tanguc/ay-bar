@@ -179,7 +179,7 @@ struct NotifyPayloadBuilderTests {
     func `should keep naming the provider when only one of them fits on the row`() {
         // Six Claude windows and a Codex window with more left than any of
         // them, so the row holds the six Claude ones. The name still belongs
-        // on every cell, because the row is not the only thing TosunBar knows
+        // on every cell, because the row is not the only thing AyBar knows
         // about.
         let readings = [
             reading(70, provider: "claude", name: "Claude", quotaType: .session),

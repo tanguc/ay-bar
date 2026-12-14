@@ -4,7 +4,7 @@ description: Contributor design for Refresh faster while a quota moves (#642) â€
 
 # Refresh faster while a quota moves: design
 
-User guide: [README.md](README.md). Issue: [#642](https://github.com/tanguc/tosun-bar/issues/642).
+User guide: [README.md](README.md). Issue: [#642](https://github.com/tanguc/aybar/issues/642).
 
 **Status: BUILT.** `AdaptiveCadence` (Domain), the `adaptive` flag on `QuotaMonitor.startMonitoring`, `app.adaptiveRefreshEnabled`, and the switch in Settings â†’ Sync & Alerts.
 

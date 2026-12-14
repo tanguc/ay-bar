@@ -22,7 +22,7 @@ permissions:
 
 jobs:
   kit:
-    name: TosunBarKit on Windows
+    name: AyBarKit on Windows
     runs-on: windows-latest
     steps:
       # The same Swift as the macOS jobs' Xcode, so a difference is Windows'.
@@ -49,7 +49,7 @@ jobs:
       # half-written one too, so these tests run alone, after the others.
       - name: Saves while programs start, alone
         env:
-          TOSUN_BAR_TESTS_ALONE: "1"
+          AYBAR_TESTS_ALONE: "1"
         run: swift test --skip-build --filter "while the app starts programs|write the log at once"
 
       # The person's time zone (#565). The runner is in UTC, which is also

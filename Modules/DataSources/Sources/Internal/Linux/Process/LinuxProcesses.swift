@@ -17,7 +17,7 @@ struct LinuxProcesses: InstalledPrograms, ScriptStart, LoginShell, ChildLaunch {
     // A script is a path, not shell source; positional argv preserves spaces,
     // quotes and metacharacters in the resolved filename.
     func command(_ path: String) -> [String] {
-        ["/bin/sh", "-c", "exec \"$1\"", "tosun-bar-script", path]
+        ["/bin/sh", "-c", "exec \"$1\"", "aybar-script", path]
     }
 
     func command(printing variable: String, between begin: String, and end: String) -> [String] {

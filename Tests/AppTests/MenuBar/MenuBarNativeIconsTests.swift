@@ -1,7 +1,7 @@
 import Testing
 import AppKit
 import Domain
-@testable import TosunBar
+@testable import AyBar
 
 @Suite @MainActor
 struct MenuBarNativeIconsTests {

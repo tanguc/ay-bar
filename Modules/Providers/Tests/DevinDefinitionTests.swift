@@ -168,7 +168,7 @@ struct DevinDefinitionTests {
     func `should list the browser first in the key lookup order`() throws {
         let devin = try make()
         let lookup = try #require(devin.definition.dataSources.first?.credential)
-        #expect(lookup.lookupOrder == ["Browser storage · app.devin.ai", "$DEVIN_BEARER_TOKEN", "API key saved in TosunBar"])
+        #expect(lookup.lookupOrder == ["Browser storage · app.devin.ai", "$DEVIN_BEARER_TOKEN", "API key saved in AyBar"])
     }
 
     @Test

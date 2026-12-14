@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 import Domain
-@testable import TosunBar
+@testable import AyBar
 
 /// The words on a quota card. An outlined theme (Pop) prints them the
 /// design's way: a short "left"/"used" beside the number, and the reset

@@ -20,7 +20,7 @@ public protocol RestWhenEmptyAnnouncer: Sendable {
 }
 
 /// *Rest when empty* news, as plain values. The button's link is the App's
-/// to build: `URLSchemeAction` owns `tosun-bar://` both ways.
+/// to build: `URLSchemeAction` owns `aybar://` both ways.
 public struct RestNotice: Sendable, Equatable {
     public enum Kind: Sendable, Equatable {
         /// Every login ran out: it is dimmed now, and *Show anyway* undoes that.

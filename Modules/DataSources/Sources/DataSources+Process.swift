@@ -37,7 +37,7 @@ extension DataSources {
         homeDirectory: URL,
         environment: @escaping @Sendable (String) -> String?
     ) -> URL {
-        let path = expandPath("{{platform.appData}}/TosunBar/Probe", platform: platform,
+        let path = expandPath("{{platform.appData}}/AyBar/Probe", platform: platform,
                               homeDirectory: homeDirectory, environment: environment)
         let directory = URL(fileURLWithPath: path, isDirectory: true)
         try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)

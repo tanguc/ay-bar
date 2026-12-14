@@ -24,7 +24,7 @@ struct RestNotificationsTests {
                 sent.title = title; sent.body = body; sent.category = category
             }
         let notifications = RestNotifications(alertSender: sender,
-                                              showAnywayLink: { URL(string: "tosun-bar://show-anyway?provider=\($0)")! })
+                                              showAnywayLink: { URL(string: "aybar://show-anyway?provider=\($0)")! })
         await notifications.announce(RestNotice(kind: kind, productName: "Claude", providerId: "claude"))
         return sent
     }
@@ -36,7 +36,7 @@ struct RestNotificationsTests {
         #expect(sent.title == "Claude is resting")
         #expect(sent.body == "Every login has run out, so it is dimmed until a refresh shows room.")
         #expect(sent.button == "Show anyway")
-        #expect(sent.link?.absoluteString == "tosun-bar://show-anyway?provider=claude")
+        #expect(sent.link?.absoluteString == "aybar://show-anyway?provider=claude")
         #expect(sent.category == RestNotifications.category)
     }
 

@@ -23,7 +23,7 @@ public struct NotchActivityResolver: Sendable {
     ///
     /// - Parameters:
     ///   - sessions: Live and recently finished sessions. Callers filter out
-    ///     TosunBar's own probe runs before this point.
+    ///     AyBar's own probe runs before this point.
     ///   - quotas: Every provider quota currently known.
     ///   - headlineQuota: The quota the user chose to watch, shown whenever
     ///     nothing louder is happening. Nil before the first probe returns.

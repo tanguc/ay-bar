@@ -46,9 +46,9 @@ struct ScriptFetchTests {
     @Test
     func `should hand a script its settings as environment variables and its secrets from the vault`() async throws {
         defer { try? FileManager.default.removeItem(at: folder) }
-        try script("probe.sh", #"echo "{\"weekly\":{\"left\":${#TOSUN_BAR_API_KEY}$TOSUN_BAR_REGION}}""#)
+        try script("probe.sh", #"echo "{\"weekly\":{\"left\":${#AYBAR_API_KEY}$AYBAR_REGION}}""#)
 
-        let fetch = #"{"run":"./probe.sh","folder":"\#(folder.path)","environment":{"TOSUN_BAR_REGION":"0"},"secrets":{"TOSUN_BAR_API_KEY":"apiKey"}}"#
+        let fetch = #"{"run":"./probe.sh","folder":"\#(folder.path)","environment":{"AYBAR_REGION":"0"},"secrets":{"AYBAR_API_KEY":"apiKey"}}"#
         let usage = try await source(fetch, secrets: ["ext-acme.apiKey": "sk-123"]).fetchUsage()
 
         // ${#KEY} is the key's length (6), then the region "0": 60% left.

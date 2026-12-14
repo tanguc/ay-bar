@@ -1,7 +1,7 @@
 ---
 name: improvement
 description: |
-  Guide for making improvements to existing TosunBar functionality using TDD. Use this skill when:
+  Guide for making improvements to existing AyBar functionality using TDD. Use this skill when:
   (1) Enhancing existing features (not adding new ones)
   (2) Improving UX, performance, or code quality
   (3) User asks "improve X", "make Y better", or "enhance Z"
@@ -9,7 +9,7 @@ description: |
   For NEW features, use implement-feature skill instead.
 ---
 
-# Improve TosunBar Feature
+# Improve AyBar Feature
 
 Make improvements to existing functionality using TDD and rich domain design.
 
@@ -183,9 +183,9 @@ Improvements should NOT break existing behavior:
 ```bash
 tuist test Providers         # one module's tests while working (schemes: Providers, DataSources, Domain, Infrastructure, AppTests, AcceptanceTests)
 # tuist caches results; one suite for real, and the final check of everything:
-xcodebuild test -workspace TosunBar.xcworkspace -scheme TosunBar-Workspace \
+xcodebuild test -workspace AyBar.xcworkspace -scheme AyBar \
   -destination 'platform=macOS,arch=arm64' -only-testing:ProvidersTests/ClaudeAPITests
-xcodebuild test -workspace TosunBar.xcworkspace -scheme TosunBar-Workspace -destination 'platform=macOS,arch=arm64'
+xcodebuild test -workspace AyBar.xcworkspace -scheme AyBar -destination 'platform=macOS,arch=arm64'
 ```
 
 
@@ -201,7 +201,7 @@ one map (where each thing lives, and where its tests go).
 
 A bug or improvement in a provider is made in its JSON (or its mapping
 script), or generically in `DataSources` — never with vendor-named Swift, and
-never with a line in `TosunBarApp` that names it (providers are found by
+never with a line in `AyBarApp` that names it (providers are found by
 `ProviderCatalog.detect()`). Modules never `import Domain`.
 
 ## Guidelines

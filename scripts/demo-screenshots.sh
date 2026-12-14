@@ -1,5 +1,5 @@
 #!/bin/bash
-# Runs a Debug TosunBar against a throwaway home with sample data only, for
+# Runs a Debug AyBar against a throwaway home with sample data only, for
 # the website's screenshots: no real account, email, username or usage.
 #
 #   Claude       — session, weekly and Sonnet quotas, plus 30 days of sample
@@ -11,9 +11,9 @@
 #
 # Each one is a custom provider wearing the built-in's name, icon and colours,
 # fed by a local stub server, so nothing reaches a real CLI or API.
-# Your real ~/.tosun-bar, Keychain and CLIs are never touched.
+# Your real ~/.aybar, Keychain and CLIs are never touched.
 #
-# Usage: scripts/demo-screenshots.sh [path/to/TosunBar.app] [theme]
+# Usage: scripts/demo-screenshots.sh [path/to/AyBar.app] [theme]
 #        theme: light (default), dark, cli, christmas, pop, system
 #        DEMO_SCENE=in-use  Claude gets a second login, "work" (a folder), and
 #                           the plain one is named "personal" — In use's strip,
@@ -34,7 +34,7 @@
 #                           each saying it runs in iTerm2 (numbered rows).
 #                           Your own Claude Code sessions post to the same
 #                           port and show up too: point them elsewhere while
-#                           you shoot (printf 9 > ~/.claude/tosun-bar-hook-port)
+#                           you shoot (printf 9 > ~/.claude/aybar-hook-port)
 #                           and write 19847 back after.
 #        DEMO_TEXT_SIZE=extraLarge  the Popover Text Size (medium, large,
 #                           extraLarge), set in the demo home's settings
@@ -50,7 +50,7 @@ cd "$(dirname "${BASH_SOURCE[0]}")/.."
 # folder can hold a newer app built before a provider was added.
 newest_app() {
     local app file ok
-    for app in $(ls -td ~/Library/Developer/Xcode/DerivedData/TosunBar-*/Build/Products/Debug/TosunBar.app 2>/dev/null); do
+    for app in $(ls -td ~/Library/Developer/Xcode/DerivedData/AyBar-*/Build/Products/Debug/AyBar.app 2>/dev/null); do
         ok=1
         for file in Modules/Providers/Resources/Providers/*; do
             ls "$app"/Contents/Resources/*_Providers.bundle/Contents/Resources/"$(basename "$file")" >/dev/null 2>&1 || { ok=0; break; }
@@ -60,24 +60,24 @@ newest_app() {
 }
 APP="${1:-$(newest_app)}"
 THEME="${2:-light}"
-DEMO_HOME="${DEMO_HOME:-${TMPDIR:-/tmp}/tosun-bar-screenshots}"
+DEMO_HOME="${DEMO_HOME:-${TMPDIR:-/tmp}/aybar-screenshots}"
 PORT="${DEMO_PORT:-47814}"
 
-if [[ ! -x "$APP/Contents/MacOS/TosunBar" ]]; then
-    echo "No Debug TosunBar.app found. Build the TosunBar scheme (Debug) or pass its path." >&2
+if [[ ! -x "$APP/Contents/MacOS/AyBar" ]]; then
+    echo "No Debug AyBar.app found. Build the AyBar scheme (Debug) or pass its path." >&2
     exit 1
 fi
 if [[ "$(cd "$(dirname "$DEMO_HOME")" 2>/dev/null && pwd)/$(basename "$DEMO_HOME")" == "$HOME" ]]; then
     echo "DEMO_HOME must not be your home folder." >&2
     exit 1
 fi
-if pgrep -xq TosunBar; then
-    echo "Quit TosunBar first: two copies share one URL scheme and hook port." >&2
+if pgrep -xq AyBar; then
+    echo "Quit AyBar first: two copies share one URL scheme and hook port." >&2
     exit 1
 fi
 
 rm -rf "$DEMO_HOME"
-mkdir -p "$DEMO_HOME/.tosun-bar/providers" "$DEMO_HOME/sample-logs"
+mkdir -p "$DEMO_HOME/.aybar/providers" "$DEMO_HOME/sample-logs"
 
 python3 - "$DEMO_HOME" "$PORT" "$THEME" "${DEMO_SCENE:-}" "${DEMO_TEXT_SIZE:-medium}" "${DEMO_POPOVER_TITLE:-}" "${DEMO_OPENS_ON:-whereILeftIt}" <<'PY'
 import json, os, random, sys, uuid
@@ -115,7 +115,7 @@ def provider(order, builtin, quotas, history=None, mapping=None):
                        "accountId": {"field": "account", "savedAs": "loginEmail"}},
             "patch": {"api": {"fetch": {"http": {"url": f"{base}/{builtin}?login=work"}}}},
         }
-    with open(f"{home}/.tosun-bar/providers/{pid}.json", "w") as f:
+    with open(f"{home}/.aybar/providers/{pid}.json", "w") as f:
         json.dump(definition, f, indent=2)
     return pid
 
@@ -150,7 +150,7 @@ if scene == "cloudflare":
     # launch below sets CLOUDFLARE_API_TOKEN to a made-up token.
     name, face = look("cloudflare-ai")
     pid = "custom-g-cloudflare-ai"
-    with open(f"{home}/.tosun-bar/providers/{pid}.json", "w") as f:
+    with open(f"{home}/.aybar/providers/{pid}.json", "w") as f:
         # Its settings too, so Settings shows the token field (left empty).
         json.dump({"profile": {"id": pid, "name": name, "origin": "custom", "links": {}, "look": face},
                    "settings": builtin["settings"],
@@ -198,7 +198,7 @@ settings = {"providers": providers, "app": {
 }}
 if scene == "sessions":
     settings["hook"] = {"enabled": True}
-with open(f"{home}/.tosun-bar/settings.json", "w") as f:
+with open(f"{home}/.aybar/settings.json", "w") as f:
     json.dump(settings, f, indent=2)
 PY
 
@@ -212,13 +212,13 @@ if [[ "${DEMO_SCENE:-}" == "sessions" ]]; then
         title done-1 ai-title aiTitle "Paginate the product search"
         # Each says it runs in iTerm2, so its row is numbered and clickable.
         hook() { curl -s -o /dev/null -X POST "http://127.0.0.1:19847/hook" -H 'Content-Type: application/json' \
-            -H 'X-TosunBar-Env-TERM_PROGRAM: iTerm.app' \
+            -H 'X-AyBar-Env-TERM_PROGRAM: iTerm.app' \
             -d "{\"session_id\":\"$1\",\"hook_event_name\":\"$2\",\"cwd\":\"/Users/demo/code/$3\",\"transcript_path\":\"$DEMO_HOME/transcripts/$1.jsonl\"}"; }
         for _ in $(seq 60); do curl -s -o /dev/null -X POST http://127.0.0.1:19847/hook && break; sleep 1; done
-        hook done-1 Stop catalog; hook done-2 Stop tosun-bar; sleep 2
-        hook done-3 Stop tosun-bar; hook done-4 Stop tosun-bar
-        hook busy UserPromptSubmit tosun-bar; hook busy SubagentStart tosun-bar; hook busy SubagentStart tosun-bar
-        hook busy TaskCompleted tosun-bar; hook busy TaskCompleted tosun-bar; hook busy TaskCompleted tosun-bar
+        hook done-1 Stop catalog; hook done-2 Stop aybar; sleep 2
+        hook done-3 Stop aybar; hook done-4 Stop aybar
+        hook busy UserPromptSubmit aybar; hook busy SubagentStart aybar; hook busy SubagentStart aybar
+        hook busy TaskCompleted aybar; hook busy TaskCompleted aybar; hook busy TaskCompleted aybar
         hook blocked UserPromptSubmit tinyshop; hook blocked Notification tinyshop
     ) &
 fi
@@ -287,9 +287,9 @@ SERVER=$!
 trap 'kill $SERVER 2>/dev/null' EXIT
 
 echo "Demo home: $DEMO_HOME (theme: $THEME)"
-if [[ "${DEMO_SCENE:-}" == "sessions" && "$(cat "$HOME/.claude/tosun-bar-hook-port" 2>/dev/null || echo 19847)" == 19847 ]]; then
+if [[ "${DEMO_SCENE:-}" == "sessions" && "$(cat "$HOME/.claude/aybar-hook-port" 2>/dev/null || echo 19847)" == 19847 ]]; then
     echo "Your own Claude Code sessions will show up too; see DEMO_SCENE=sessions above."
 fi
-echo "Running $APP — quit TosunBar to end the demo."
+echo "Running $APP — quit AyBar to end the demo."
 if [[ "${DEMO_SCENE:-}" == "cloudflare" ]]; then export CLOUDFLARE_API_TOKEN=demo-token; fi
-CFFIXED_USER_HOME="$DEMO_HOME" HOME="$DEMO_HOME" "$APP/Contents/MacOS/TosunBar"
+CFFIXED_USER_HOME="$DEMO_HOME" HOME="$DEMO_HOME" "$APP/Contents/MacOS/AyBar"

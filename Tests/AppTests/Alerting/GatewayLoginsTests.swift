@@ -2,7 +2,7 @@ import Testing
 import AppKit
 import Foundation
 import Domain
-@testable import TosunBar
+@testable import AyBar
 
 /// *Gateway logins*: the login watcher's file, read for broken logins. No
 /// file says nothing, an old file says the watcher stopped, and only a

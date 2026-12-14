@@ -97,7 +97,7 @@ pre.json .k{color:var(--violet)}pre.json .s{color:var(--greenInk)}pre.json .n{co
 <div class="wrap">
   <header>
     <h1>Webhooks</h1>
-    <p class="sub">Journey moment 19a — Mia's team should hear the alerts she already gets. A webhook is a <b>destination</b>: it has no percent of its own, and sends the quota alerts and status alerts TosunBar already decides. Mock data only.</p>
+    <p class="sub">Journey moment 19a — Mia's team should hear the alerts she already gets. A webhook is a <b>destination</b>: it has no percent of its own, and sends the quota alerts and status alerts AyBar already decides. Mock data only.</p>
   </header>
 
   <div class="card demo">
@@ -217,7 +217,7 @@ pre.json .k{color:var(--violet)}pre.json .s{color:var(--greenInk)}pre.json .n{co
 const PROVIDERS = {claude:'Claude', codex:'Codex', gemini:'Gemini'};
 const SEED = [
   {id:1, name:'#ai-quota', url:'https://hooks.slack.com/services/T000/B000/XXXX', channel:'slack', provider:null, quota:true, status:true, on:true, delivery:{kind:'sent', ago:'2m ago'}},
-  {id:2, name:'pause-jobs', url:'http://192.168.1.20:8080/tosun-bar', channel:'json', provider:'claude', quota:false, status:true, on:true, delivery:{kind:'failed', code:'404'}},
+  {id:2, name:'pause-jobs', url:'http://192.168.1.20:8080/aybar', channel:'json', provider:'claude', quota:false, status:true, on:true, delivery:{kind:'failed', code:'404'}},
   {id:3, name:'ops.example.com', url:'https://ops.example.com/hooks/quota', channel:'json', provider:null, quota:true, status:false, on:false, delivery:{kind:'never'}},
 ];
 let hooks = SEED.map(h => ({...h}));
@@ -298,7 +298,7 @@ function sendTest(h){
 function secretNote(){
   $('secretNote').className = 'secret' + (adhoc ? ' warn' : '');
   $('secretNote').innerHTML = adhoc
-    ? '<span>⚠︎</span><span>This build can’t use the Keychain, so the URL is kept in TosunBar’s app credential store instead — not encrypted beyond your account’s file protection. A release build keeps it in the Keychain.</span>'
+    ? '<span>⚠︎</span><span>This build can’t use the Keychain, so the URL is kept in AyBar’s app credential store instead — not encrypted beyond your account’s file protection. A release build keeps it in the Keychain.</span>'
     : '<span>🔒</span><span>Stored in the Keychain — a Slack URL carries a token. Never written to settings.json or a log.</span>';
 }
 
@@ -342,7 +342,7 @@ const NOW = '2026-10-22T09:41:00Z';
 const BODIES = {
   quota: {slack:'Claude · work is below 35% — 34% left', json:{type:'quota', provider:'claude', login:'Claude · work', below:35, left:34, status:null, was:null, sentAt:NOW}},
   status:{slack:'Claude · work is critical — was warning', json:{type:'status', provider:'claude', login:'Claude · work', below:null, left:null, status:'critical', was:'warning', sentAt:NOW}},
-  test:  {slack:'TosunBar test — this webhook works. No quota was judged.', json:{type:'test', provider:null, login:null, below:null, left:null, status:null, was:null, sentAt:NOW}},
+  test:  {slack:'AyBar test — this webhook works. No quota was judged.', json:{type:'test', provider:null, login:null, below:null, left:null, status:null, was:null, sentAt:NOW}},
 };
 function jsonHTML(o){
   const keys = Object.keys(o);
@@ -354,7 +354,7 @@ function jsonHTML(o){
 }
 function renderPreview(){
   const b = BODIES[kind];
-  $('slackPreview').innerHTML = `<div class="av">C</div><div><b>TosunBar</b><span class="app">APP</span><span class="t">9:41</span><div>${b.slack}</div></div>`;
+  $('slackPreview').innerHTML = `<div class="av">C</div><div><b>AyBar</b><span class="app">APP</span><span class="t">9:41</span><div>${b.slack}</div></div>`;
   $('jsonPreview').innerHTML = jsonHTML(b.json);
 }
 $('kind').onclick = e => { if (!e.target.dataset.v) return; kind = e.target.dataset.v;

@@ -5,7 +5,7 @@ import Foundation
 /// environment. The hook passes those values on with every event.
 ///
 /// nil (from `init?(environment:)`) when the environment said nothing usable:
-/// a hook from before TosunBar sent them, or a session outside any terminal.
+/// a hook from before AyBar sent them, or a session outside any terminal.
 public struct SessionTerminal: Sendable, Equatable, Codable {
     /// The names of the environment variables that say where a session runs;
     /// the hook sends each one.
@@ -18,7 +18,7 @@ public struct SessionTerminal: Sendable, Equatable, Codable {
         case tmuxPane = "TMUX_PANE"
     }
 
-    /// The terminal app a session runs in, among those TosunBar can bring
+    /// The terminal app a session runs in, among those AyBar can bring
     /// forward. Any other (an IDE's terminal, Hyper, kitty) is not an app
     /// here, so its row is never a button that does nothing.
     public enum App: Sendable, Hashable, Codable {

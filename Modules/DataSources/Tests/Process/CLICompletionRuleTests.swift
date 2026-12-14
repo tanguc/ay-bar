@@ -36,7 +36,7 @@ struct CLICompletionRuleTests {
     /// unsubmitted in the input box and the SessionStart hooks are still running,
     /// so the Usage tab has not opened at all.
     ///
-    /// Verbatim from the `TosunBar.log` attached to issue #317 — the capture that
+    /// Verbatim from the `AyBar.log` attached to issue #317 — the capture that
     /// logged at `2026-09-23T18:14:45Z`, trimmed to the first frames (the rest was
     /// the hook's own output). The cursor escapes are kept because they are the
     /// point: the CLI writes every word run at its own absolute column, so no
@@ -44,7 +44,7 @@ struct CLICompletionRuleTests {
     static let bootScreen = """
     \u{1B}[1C\u{1B}[1B▐▛███▛█\u{1B}[12GClaude\u{1B}[19GCode\u{1B}[24Gv2.1.273
     \u{1B}[1B▝▜██████▀\u{1B}[12GOpus\u{1B}[17G5\u{1B}[19G(1M\u{1B}[23Gcontext)\u{1B}[32Gwith\u{1B}[37Ghigh\u{1B}[42Geffort\u{1B}[49G·\u{1B}[51GAPI\u{1B}[55GUsage\u{1B}[61GBilling
-    \u{1B}[2C\u{1B}[1B▝▝\u{1B}[6G▝▝\u{1B}[12G~/Library/Application\u{1B}[34GSupport/TosunBar/Probe
+    \u{1B}[2C\u{1B}[1B▝▝\u{1B}[6G▝▝\u{1B}[12G~/Library/Application\u{1B}[34GSupport/AyBar/Probe
     \u{1B}[3B❯\u{1B}[3G/usage
     \u{1B}[38B✢\u{1B}[3GBurrowing…\u{1B}[14G(running\u{1B}[23GSessionStart\u{1B}[36Ghooks…\u{1B}[43G2/5\u{1B}[47G·\u{1B}[49G0s)
     \u{1B}[142C\u{1B}[1B●\u{1B}[145Ghigh\u{1B}[150G·\u{1B}[152G/effort

@@ -155,7 +155,7 @@ word (*week*, *month*) are the App's words for them.
 | Piece | Job | Where |
 |---|---|---|
 | `Recap`, `DateRange.week`, `DateRange.month`, `Days.merged`, `DailyUsageStat +` | the values | `Modules/Quotas/Sources/` |
-| `Recaps` | the lineup's recaps: asks each login for `usageHistory.days(in:)` for every distinct range — last week is this week's before, so six ranges, not eight — by provider (`Days.merged`), and builds a `Recap` per range, carrying its range. Owns when it is read again (`readIfStale`): the ranges it was read for against now, and each login's last read. It cuts no days and picks no unit. Built in `TosunBarApp.init()` over the `QuotaMonitor`'s lineup; tests hand it `RecapLogin`s, a clock and a calendar | `Sources/Domain/UsageHistory/` |
+| `Recaps` | the lineup's recaps: asks each login for `usageHistory.days(in:)` for every distinct range — last week is this week's before, so six ranges, not eight — by provider (`Days.merged`), and builds a `Recap` per range, carrying its range. Owns when it is read again (`readIfStale`): the ranges it was read for against now, and each login's last read. It cuts no days and picks no unit. Built in `AyBarApp.init()` over the `QuotaMonitor`'s lineup; tests hand it `RecapLogin`s, a clock and a calendar | `Sources/Domain/UsageHistory/` |
 | `RecapPeriod` | *week* / *month*: the period holding a day, and the period before it | `Sources/Domain/UsageHistory/` |
 | `RecapRange` | `.this(period)` / `.last(period)`: the range it names, the one it is read against, and its `period` | `Sources/Domain/UsageHistory/` |
 | `RecapRange` words | the chip's name, what it is compared with, its empty note, the period's word | `Sources/App/UsageHistory/RecapRange+Words.swift` |

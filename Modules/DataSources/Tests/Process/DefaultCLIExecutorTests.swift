@@ -75,7 +75,7 @@ struct DefaultCLIExecutorTests {
     func `should fail when the CLI can't be found`() async {
         await #expect(throws: (any Error).self) {
             try await DefaultCLIExecutor(programs: PlatformTerminal.programs, terminal: PlatformTerminal.terminal).execute(
-                binary: "tosun-bar-missing-cli-xyz",
+                binary: "aybar-missing-cli-xyz",
                 args: [],
                 input: "",
                 timeout: 5,
@@ -108,13 +108,13 @@ struct DefaultCLIExecutorTests {
     @Test
     func `should start the CLI with the extra environment values it is given`() async throws {
         let probe = ShellProgram(
-            sh: "test \"$TOSUN_BAR_PROBE\" = 1 && echo marked",
-            powershell: "if ($env:TOSUN_BAR_PROBE -eq 1) { 'marked' }"
+            sh: "test \"$AYBAR_PROBE\" = 1 && echo marked",
+            powershell: "if ($env:AYBAR_PROBE -eq 1) { 'marked' }"
         )
         let result = try await DefaultCLIExecutor(
             programs: PlatformTerminal.programs,
             terminal: PlatformTerminal.terminal,
-            environmentAdditions: ["TOSUN_BAR_PROBE": "1"]
+            environmentAdditions: ["AYBAR_PROBE": "1"]
         ).execute(
             binary: probe.binary,
             args: probe.arguments,

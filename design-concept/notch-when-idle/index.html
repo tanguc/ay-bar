@@ -93,7 +93,7 @@
     document.querySelectorAll('#scen button').forEach(b => b.classList.toggle('on', b.dataset.s === scene));
     let html = null, text;
     if (!on) { text = 'The notch is off.'; }
-    else if (scene === 'working') { html = '<span class="dot"></span>tosun-bar · 2m 14s'; text = 'A session is working: it shows under either choice.'; }
+    else if (scene === 'working') { html = '<span class="dot"></span>aybar · 2m 14s'; text = 'A session is working: it shows under either choice.'; }
     else if (scene === 'low') { html = 'Session 12% <span class="bar"><i style="width:12%;background:#e5484d"></i></span> 1h 05m'; text = 'A quota under 20% shows under either choice.'; }
     else if (choice === 'showQuota') { html = 'Session 62% <span class="bar"><i></i></span> 2h 40m'; text = 'Show the Quota: the glance stays up.'; }
     else { text = 'Hide: nothing to report, so the notch is away.'; }

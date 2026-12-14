@@ -133,7 +133,7 @@ struct GeminiDefinitionTests {
         #expect(try await provider.refreshPlain().quotas.count == 3)
         let run = try #require(seen.runs.first { $0.cli == "gemini" && $0.input == "/quit\n" })
         #expect(run.environment.unset.contains("GEMINI_API_KEY"))
-        // Gemini's own file: TosunBar never writes it.
+        // Gemini's own file: AyBar never writes it.
         let file = try String(contentsOf: home.appendingPathComponent(".gemini/oauth_creds.json"), encoding: .utf8)
         #expect(file == #"{"access_token":"fresh","refresh_token":"r"}"#)
     }

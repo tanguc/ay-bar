@@ -10,7 +10,7 @@ public protocol InUseAnnouncer: Sendable {
 }
 
 /// *In use* news, as an alert carries it: plain values, and the
-/// `tosun-bar://use` link its button opens.
+/// `aybar://use` link its button opens.
 public struct InUseAlert: Sendable, Equatable {
     public enum Kind: Sendable, Equatable {
         /// *Switch when low* moved new sessions — the button undoes it.
@@ -47,7 +47,7 @@ public struct InUseAlert: Sendable, Equatable {
         case let .worthSwitching(from, to): (.worthSwitching, from, to, to)
         }
         var link = URLComponents()
-        link.scheme = "tosun-bar"
+        link.scheme = "aybar"
         link.host = "use"
         link.queryItems = [URLQueryItem(name: "provider", value: provider.id), URLQueryItem(name: "account", value: target.accountId)]
         self.init(kind: kind, providerName: provider.name, from: from.displayName, to: to.displayName,

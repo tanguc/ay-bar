@@ -2,8 +2,8 @@ import Foundation
 import Observation
 import Diagnostics
 
-/// fork: *Gateway logins*: the tosun-gateway logins a separate watcher checks
-/// every few minutes and writes to `status.json`. TosunBar only reads that
+/// fork: *Gateway logins*: the ay-gateway logins a separate watcher checks
+/// every few minutes and writes to `status.json`. AyBar only reads that
 /// file: no network, no keychain. No file means no watcher, and the feature
 /// stays silent.
 struct GatewayLoginReport: Decodable, Equatable {
@@ -113,7 +113,7 @@ final class GatewayLogins {
 
     static var defaultFile: URL {
         FileManager.default.homeDirectoryForCurrentUser
-            .appending(path: "Library/Application Support/tosun-auth-watch/status.json")
+            .appending(path: "Library/Application Support/ay-watch/status.json")
     }
 
     init(file: URL = GatewayLogins.defaultFile, interval: Duration = .seconds(30)) {

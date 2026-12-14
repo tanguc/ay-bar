@@ -10,7 +10,7 @@ Start with [README.md](README.md) for setup and how scripts run. A complete exam
 
 | Field | Required | What it does |
 |---|---|---|
-| `id` | yes | Unique id. TosunBar's provider id becomes `ext-<id>`, so it never clashes with a built-in provider |
+| `id` | yes | Unique id. AyBar's provider id becomes `ext-<id>`, so it never clashes with a built-in provider |
 | `name` | yes | Name shown in the provider pills and Settings |
 | `version` | yes | Any string. Not checked |
 | `description` | no | Subtitle of the config card in Settings |
@@ -28,7 +28,7 @@ Each entry becomes a field in the extension's card in **Settings → Providers**
 
 | Field | Required | What it does |
 |---|---|---|
-| `id` | yes | Field id. `TOSUN_BAR_` plus this in upper snake case is the variable name |
+| `id` | yes | Field id. `AYBAR_` plus this in upper snake case is the variable name |
 | `label` | yes | Field label |
 | `type` | yes | One of the types below |
 | `default` | no | Used until the user enters a value, and passed to scripts |
@@ -39,7 +39,7 @@ Each entry becomes a field in the extension's card in **Settings → Providers**
 
 | `type` | Control | Stored in |
 |---|---|---|
-| `string` | Text field | `~/.tosun-bar/settings.json`, as the provider `ext-<id>`'s setting |
+| `string` | Text field | `~/.aybar/settings.json`, as the provider `ext-<id>`'s setting |
 | `path` | Text field | same |
 | `number` | Text field that takes a number | same, as text |
 | `toggle` | On / Off choice | same, as `"true"` / `"false"` |
@@ -50,10 +50,10 @@ Every value reaches the script as a string.
 
 | Field `id` | Variable |
 |---|---|
-| `apiKey` | `TOSUN_BAR_API_KEY` |
-| `baseUrl` | `TOSUN_BAR_BASE_URL` |
-| `base-url` | `TOSUN_BAR_BASE_URL` |
-| `monthly_budget` | `TOSUN_BAR_MONTHLY_BUDGET` |
+| `apiKey` | `AYBAR_API_KEY` |
+| `baseUrl` | `AYBAR_BASE_URL` |
+| `base-url` | `AYBAR_BASE_URL` |
+| `monthly_budget` | `AYBAR_MONTHLY_BUDGET` |
 
 ## Sections
 
@@ -79,7 +79,7 @@ Every value reaches the script as a string.
   "probe": { "builtIn": "healthCheck", "url": "https://api.example.com/health", "timeout": 5 } }
 ```
 
-TosunBar sends a `HEAD` request to `url` and shows **UP** or **DOWN** with the status code, plus the latency. It's amber for a 4xx answer or a response slower than 2 s, and red for a 5xx answer or no response.
+AyBar sends a `HEAD` request to `url` and shows **UP** or **DOWN** with the status code, plus the latency. It's amber for a 4xx answer or a response slower than 2 s, and red for a 5xx answer or no response.
 
 ## What a script must print
 

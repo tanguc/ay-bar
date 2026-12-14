@@ -3,7 +3,7 @@ import Foundation
 
 /// *Rest when empty* news as a notification: the product rests, with a
 /// *Show anyway* button, and it is back. The button's link comes from the
-/// App, which owns `tosun-bar://` both ways.
+/// App, which owns `aybar://` both ways.
 public final class RestNotifications: RestWhenEmptyAnnouncer, @unchecked Sendable {
     /// The category of *Rest when empty* notifications.
     public static let category = "REST_WHEN_EMPTY"

@@ -8,7 +8,7 @@ struct KeychainCredentialRepositoryTests {
     func `should keep, replace and forget a saved credential`() {
         let key = "credential-\(UUID().uuidString)"
         let repository = KeychainCredentialRepository(
-            service: "com.tanguc.tosun-bar.tests.\(UUID().uuidString)"
+            service: "com.tanguc.aybar.tests.\(UUID().uuidString)"
         )
         defer { _ = repository.delete(forKey: key) }
 
@@ -30,7 +30,7 @@ struct KeychainCredentialRepositoryTests {
     @Test
     func `should report success when forgetting a credential that was never saved`() {
         let repository = KeychainCredentialRepository(
-            service: "com.tanguc.tosun-bar.tests.\(UUID().uuidString)"
+            service: "com.tanguc.aybar.tests.\(UUID().uuidString)"
         )
 
         #expect(repository.delete(forKey: "missing") == true)

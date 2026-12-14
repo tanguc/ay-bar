@@ -66,7 +66,7 @@ public struct LocalAPIResponse: Sendable, Equatable {
     }
 
     /// A JSON answer, pretty-printed with sorted keys — the same shape a
-    /// person reads in `~/.tosun-bar/status.json`.
+    /// person reads in `~/.aybar/status.json`.
     public static func json(_ payload: some Encodable, status: Int = 200) -> LocalAPIResponse {
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.prettyPrinted, .sortedKeys]

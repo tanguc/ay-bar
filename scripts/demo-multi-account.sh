@@ -1,5 +1,5 @@
 #!/bin/bash
-# Runs a Debug TosunBar against a throwaway home with "Acme", a demo provider
+# Runs a Debug AyBar against a throwaway home with "Acme", a demo provider
 # with three accounts, so the multi-account screens can be checked by hand:
 # the popover tab, the account chips and the warning line, the menu bar names,
 # and Settings → Providers → Acme → Accounts (rename, reorder, pin, pause,
@@ -9,20 +9,20 @@
 #   Work — Acme   — warning        (70% / 59% used), pinned to the menu bar
 #   Side Project  — its key fails  (HTTP 401), shown greyed with Re-auth
 #
-# Your real ~/.tosun-bar, Keychain and CLIs are never touched: the app runs
+# Your real ~/.aybar, Keychain and CLIs are never touched: the app runs
 # with CFFIXED_USER_HOME pointing at the demo home, built-in providers off.
 #
-# Usage: scripts/demo-multi-account.sh [path/to/TosunBar.app]
+# Usage: scripts/demo-multi-account.sh [path/to/AyBar.app]
 #        (defaults to the newest Debug build in DerivedData)
 
 set -euo pipefail
 
-APP="${1:-$(ls -td ~/Library/Developer/Xcode/DerivedData/TosunBar-*/Build/Products/Debug/TosunBar.app 2>/dev/null | head -1)}"
-DEMO_HOME="${DEMO_HOME:-${TMPDIR:-/tmp}/tosun-bar-demo}"
+APP="${1:-$(ls -td ~/Library/Developer/Xcode/DerivedData/AyBar-*/Build/Products/Debug/AyBar.app 2>/dev/null | head -1)}"
+DEMO_HOME="${DEMO_HOME:-${TMPDIR:-/tmp}/aybar-demo}"
 PORT="${DEMO_PORT:-47813}"
 
-if [[ ! -x "$APP/Contents/MacOS/TosunBar" ]]; then
-    echo "No Debug TosunBar.app found. Build the TosunBar scheme (Debug) or pass its path." >&2
+if [[ ! -x "$APP/Contents/MacOS/AyBar" ]]; then
+    echo "No Debug AyBar.app found. Build the AyBar scheme (Debug) or pass its path." >&2
     exit 1
 fi
 
@@ -30,13 +30,13 @@ if [[ "$(cd "$(dirname "$DEMO_HOME")" 2>/dev/null && pwd)/$(basename "$DEMO_HOME
     echo "DEMO_HOME must not be your home folder." >&2
     exit 1
 fi
-if pgrep -xq TosunBar; then
-    echo "Quit TosunBar first: two copies share one URL scheme and hook port." >&2
+if pgrep -xq AyBar; then
+    echo "Quit AyBar first: two copies share one URL scheme and hook port." >&2
     exit 1
 fi
 
 rm -rf "$DEMO_HOME"
-mkdir -p "$DEMO_HOME/.tosun-bar/providers"
+mkdir -p "$DEMO_HOME/.aybar/providers"
 
 python3 - "$DEMO_HOME" "$PORT" <<'PY'
 import json, sys
@@ -56,7 +56,7 @@ acme = {
         "form": [{"id": "login", "label": "Login"}],
         "patch": {"api": {"fetch": {"http": {"url": base + "?login={{account.login}}"}}}}},
 }
-json.dump(acme, open(f"{home}/.tosun-bar/providers/custom-acme.json", "w"), indent=2)
+json.dump(acme, open(f"{home}/.aybar/providers/custom-acme.json", "w"), indent=2)
 
 builtins = ("claude codex gemini antigravity zai copilot bedrock ampcode kimi kiro minimax "
             "deepseek cursor mistral opencode-go omp grok commandcode vercel-gateway alibaba").split()
@@ -73,7 +73,7 @@ settings = {"providers": providers, "app": {
     "menuBarPercentageProviderId": "custom-acme",
     "menuBarAdditionalProviderIds": ["custom-acme.work"],
 }}
-json.dump(settings, open(f"{home}/.tosun-bar/settings.json", "w"), indent=2)
+json.dump(settings, open(f"{home}/.aybar/settings.json", "w"), indent=2)
 PY
 
 # The demo API: each login answers its own numbers; "side" is refused.
@@ -96,5 +96,5 @@ SERVER=$!
 trap 'kill $SERVER 2>/dev/null' EXIT
 
 echo "Demo home: $DEMO_HOME"
-echo "Running $APP — quit TosunBar to end the demo."
-CFFIXED_USER_HOME="$DEMO_HOME" HOME="$DEMO_HOME" "$APP/Contents/MacOS/TosunBar"
+echo "Running $APP — quit AyBar to end the demo."
+CFFIXED_USER_HOME="$DEMO_HOME" HOME="$DEMO_HOME" "$APP/Contents/MacOS/AyBar"

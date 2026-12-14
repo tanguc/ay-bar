@@ -1,5 +1,5 @@
 ---
-description: Send TosunBar's quota alerts, status alerts and signed-out alerts to a Slack channel or a URL you own, as a Slack message or a JSON body. Use when wiring quota into Slack, a script or a service, or when a webhook says Failed.
+description: Send AyBar's quota alerts, status alerts and signed-out alerts to a Slack channel or a URL you own, as a Slack message or a JSON body. Use when wiring quota into Slack, a script or a service, or when a webhook says Failed.
 ---
 
 # Webhooks

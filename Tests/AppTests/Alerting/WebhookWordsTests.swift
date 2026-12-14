@@ -1,7 +1,7 @@
 import Testing
 import Foundation
 import Domain
-@testable import TosunBar
+@testable import AyBar
 
 /// What the Webhooks card says, in the person's words.
 @Suite

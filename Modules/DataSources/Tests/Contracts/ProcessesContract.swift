@@ -34,7 +34,7 @@ struct ProcessesContract {
         #expect(FileManager.default.isExecutableFile(atPath: shell))
         let path = try script("answer", Programs.answer)
         #expect(installed.find(path).map(Programs.same) == Programs.same(path))
-        #expect(installed.find("tosun-bar-no-such-cli") == nil)
+        #expect(installed.find("aybar-no-such-cli") == nil)
     }
 
     @Test func `should run a script from its folder with its variables and input, answering what it printed`() async throws {
@@ -52,8 +52,8 @@ struct ProcessesContract {
 
     @Test func `should start a program with a default only where the app has no such variable, and what is set over both`() throws {
         let environment = try processes().launch.environment(for: folder.appendingPathComponent("cli").path, ProcessEnvironment(
-            defaults: ["path": "default-path", "TOSUN_BAR_CONTRACT_DEFAULT": "default", "TOSUN_BAR_CONTRACT_SET": "default"],
-            set: ["TOSUN_BAR_CONTRACT_SET": "set"]
+            defaults: ["path": "default-path", "AYBAR_CONTRACT_DEFAULT": "default", "AYBAR_CONTRACT_SET": "default"],
+            set: ["AYBAR_CONTRACT_SET": "set"]
         ))
 
         let pathNames = environment.keys.filter { $0.uppercased() == "PATH" }
@@ -67,8 +67,8 @@ struct ProcessesContract {
         #expect(Set(pathNames) == ["PATH", "path"])
         #expect(environment["PATH"] != "default-path")
         #endif
-        #expect(environment["TOSUN_BAR_CONTRACT_DEFAULT"] == "default")
-        #expect(environment["TOSUN_BAR_CONTRACT_SET"] == "set")
+        #expect(environment["AYBAR_CONTRACT_DEFAULT"] == "default")
+        #expect(environment["AYBAR_CONTRACT_SET"] == "set")
     }
 
     @Test func `should report the code a script exited with`() async throws {
@@ -81,7 +81,7 @@ struct ProcessesContract {
 
     @Test func `should find no program or script that isn't there`() throws {
         let processes = try processes()
-        #expect(processes.program(named: "tosun-bar-no-such-cli") == nil)
+        #expect(processes.program(named: "aybar-no-such-cli") == nil)
         #expect(processes.script(at: folder.appendingPathComponent("missing").path) == nil)
     }
 
@@ -135,9 +135,9 @@ struct ProcessesContract {
 
     @Test func `should read a variable as the person's login sets it`() async throws {
         let processes = try processes()
-        let login = processes.loginEnvironment(runner: processes.pipes(ProcessEnvironment(set: ["TOSUN_BAR_CONTRACT": "a b"])),
+        let login = processes.loginEnvironment(runner: processes.pipes(ProcessEnvironment(set: ["AYBAR_CONTRACT": "a b"])),
                                                timeout: 30)
-        #expect(await login.value(ofEnvVar: "TOSUN_BAR_CONTRACT") == "a b")
+        #expect(await login.value(ofEnvVar: "AYBAR_CONTRACT") == "a b")
     }
 }
 

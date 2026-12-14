@@ -10,7 +10,7 @@ Shows what your OpenAI API organization spent over the last 30 days, in dollars,
 
 1. In the [OpenAI platform](https://platform.openai.com/settings/organization/admin-keys), create an **Admin key** (organization owners can). Ordinary project keys can't read spend.
 2. Settings → Providers → OpenAI API: turn it on. It's **off by default**.
-3. Paste the Admin key into **ADMIN API KEY**, then **Save & Test Connection**. Or set `OPENAI_ADMIN_KEY` in TosunBar's environment.
+3. Paste the Admin key into **ADMIN API KEY**, then **Save & Test Connection**. Or set `OPENAI_ADMIN_KEY` in AyBar's environment.
 
 ## Multiple accounts
 

@@ -27,7 +27,7 @@
           "cli": "kiro-cli",
           "args": ["acp", "--agent-engine", "v3"],
           "handshake": [
-            { "request": "initialize", "params": { "protocolVersion": 1, "clientCapabilities": {}, "clientInfo": { "name": "tosun-bar", "version": "1.0.0" } } }
+            { "request": "initialize", "params": { "protocolVersion": 1, "clientCapabilities": {}, "clientInfo": { "name": "aybar", "version": "1.0.0" } } }
           ],
           "call": "_kiro/account/getUsage",
           "timeout": 45

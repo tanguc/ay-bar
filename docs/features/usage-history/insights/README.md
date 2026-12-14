@@ -21,7 +21,7 @@ They appear for the same providers that keep local session logs (Claude Code, Mi
 
 ## How the numbers are worked out
 
-- **The year is read once.** The first time the insights appear, a year of the login's logs is read; after that the closed days are kept in `~/.tosun-bar/usage-history/` and only today's logs are read again. The chart's thirty days are the year's last thirty, not a second read.
+- **The year is read once.** The first time the insights appear, a year of the login's logs is read; after that the closed days are kept in `~/.aybar/usage-history/` and only today's logs are read again. The chart's thirty days are the year's last thirty, not a second read.
 - **A day is a cell, always.** Every date of the year gets one — a day with nothing used is an empty cell, never a gap. Its shade is how full it is against the busiest day in the year: darker is fuller.
 - **The unit follows the login.** The insights open in dollars when a day of the login holds a cost, and in tokens when none does (a log that prices nothing, or writes $0 everywhere), never a made-up $0 — the same rule the daily chart keeps.
 - **What caching saved** is the prompt-cache saving summed over the year, shown only when there is one.

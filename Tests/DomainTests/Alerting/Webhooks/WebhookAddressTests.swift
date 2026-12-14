@@ -21,9 +21,9 @@ struct WebhookAddressTests {
     }
 
     @Test(arguments: [
-        "http://localhost:8080/tosun-bar", "http://127.0.0.1/hook", "http://[::1]:9000/hook",
+        "http://localhost:8080/aybar", "http://127.0.0.1/hook", "http://[::1]:9000/hook",
         "http://10.0.0.4/hook", "http://172.16.0.1/hook", "http://172.31.255.1/hook",
-        "http://192.168.1.20:8080/tosun-bar", "http://mac-mini.local/hook",
+        "http://192.168.1.20:8080/aybar", "http://mac-mini.local/hook",
     ])
     func `should take http to this Mac or the person's network`(url: String) {
         #expect(refusal(url) == nil)

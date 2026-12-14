@@ -27,4 +27,4 @@ The default login looks in the environment variable first, then its saved key. A
 
 ## Keys kept before
 
-`ProviderVault`'s `legacyKeys` table moves the default login's key into `provider.vercel-gateway.apiKey` from the Keychain item the old card used (`vercel-ai-gateway-api-key`), or from the older UserDefaults entry `com.tanguc.tosun-bar.credentials.vercel-api-key`. The old copies are removed only after the new one reads back. An added login never inherits them. `JSONSettingsRepository`'s `legacySettingKeys` table does the same for the environment variable's name.
+`ProviderVault`'s `legacyKeys` table moves the default login's key into `provider.vercel-gateway.apiKey` from the Keychain item the old card used (`vercel-ai-gateway-api-key`), or from the older UserDefaults entry `com.tanguc.aybar.credentials.vercel-api-key`. The old copies are removed only after the new one reads back. An added login never inherits them. `JSONSettingsRepository`'s `legacySettingKeys` table does the same for the environment variable's name.

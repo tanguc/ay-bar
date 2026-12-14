@@ -172,7 +172,7 @@ No port, no repository, no setting.
 
 ## 8 · What could go wrong
 
-- **A window first seen mid-cycle** averages over a cycle TosunBar did not
+- **A window first seen mid-cycle** averages over a cycle AyBar did not
   watch from the start. It is still the honest average of what the window
   reports, and it says *at this pace*.
 - **A bursty spender** hides a spike in the average; *Running hot* names it.

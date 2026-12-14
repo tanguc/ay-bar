@@ -16,13 +16,13 @@ It reads the same days the heatmap and the model mix read — nothing new is fet
 
 The card is **off by default**, like the other year sections. Turn it on in Settings → **General** → **Usage in the popover** → **Projects**.
 
-It appears for logins whose tool records the working directory on the log lines TosunBar reads — **Claude Code** does, on every line. Other providers keep no directory on the records read today, so their logins show no projects card rather than a made-up split.
+It appears for logins whose tool records the working directory on the log lines AyBar reads — **Claude Code** does, on every line. Other providers keep no directory on the records read today, so their logins show no projects card rather than a made-up split.
 
 ## How the numbers are worked out
 
 - **A project is where you ran the tool.** Claude Code writes its working directory (`cwd`) on each log line; the folder's last path component is the project's name. Run from `~/code/marron`, the usage reads *marron*.
 - **The parts add up.** The records a log writes without a directory form one unnamed part, shown last, so the card's shares always add up to 100%. A provider that records no directories at all shows no card at all.
-- **The ledger keeps names, never paths.** Closed days are kept in `~/.tosun-bar/usage-history/` with the short project names — no absolute path with your username is ever stored or shown.
+- **The ledger keeps names, never paths.** Closed days are kept in `~/.aybar/usage-history/` with the short project names — no absolute path with your username is ever stored or shown.
 - **Two folders, one name.** Projects are named by their last folder component, so `~/code/marron` and `~/other/marron` read as one *marron* — the price of a name a person can read.
 - **The unit follows the login**: dollars when the login's days hold a cost, tokens when none does — the same rule the model mix keeps.
 

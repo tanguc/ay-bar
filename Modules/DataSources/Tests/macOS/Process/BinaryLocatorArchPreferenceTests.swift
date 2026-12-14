@@ -4,8 +4,8 @@ import Testing
 
 @testable import DataSources
 
-/// Which binary TosunBar picks and spawns (issue #251): an Intel-only CLI or
-/// login shell runs under Rosetta, and macOS names TosunBar — the app that
+/// Which binary AyBar picks and spawns (issue #251): an Intel-only CLI or
+/// login shell runs under Rosetta, and macOS names AyBar — the app that
 /// spawned it — in its "apps for Intel processors" warning.
 @Suite
 struct BinaryLocatorArchPreferenceTests {
@@ -283,7 +283,7 @@ struct BinaryLocatorArchPreferenceTests {
 
     private func withRoot(_ body: (URL) throws -> Void) throws {
         let root = FileManager.default.temporaryDirectory
-            .appendingPathComponent("tosun-bar-locator-\(UUID().uuidString)", isDirectory: true)
+            .appendingPathComponent("aybar-locator-\(UUID().uuidString)", isDirectory: true)
         try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: root) }
         try body(root)

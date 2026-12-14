@@ -1,7 +1,7 @@
 import SwiftUI
 import Testing
 import Domain
-@testable import TosunBar
+@testable import AyBar
 
 /// Platformer's runner: how it moves for each status, and that no other
 /// theme has one.

@@ -33,7 +33,7 @@ public enum SignInError: Error, Equatable, LocalizedError {
         case .cliNotFound(let cli):
             "`\(cli)` wasn't found. Install it, or choose a folder you already signed in to."
         case .folderExists:
-            "That folder already exists, so TosunBar won't sign in there. Try again."
+            "That folder already exists, so AyBar won't sign in there. Try again."
         case .didNotFinish:
             "Sign-in didn't finish. Try again and complete it in your browser."
         case .timedOut:
@@ -49,7 +49,7 @@ public protocol SignInProcess: Sendable {
     func run(executable: String, arguments: [String], environment: [String: String], directory: URL, timeout: TimeInterval) async throws -> Int32
 }
 
-/// Signs in to a vendor's CLI into a NEW folder TosunBar makes (0700). The
+/// Signs in to a vendor's CLI into a NEW folder AyBar makes (0700). The
 /// folder is the whole result: whoever checks it next decides whether it holds
 /// a login. Nothing is left behind when the login does not finish.
 public struct AccountSignIn: Sendable {

@@ -9,26 +9,26 @@ import Sparkle
 #endif
 
 extension Notification.Name {
-    static let hookSettingsChanged = Notification.Name("com.tanguc.tosun-bar.hookSettingsChanged")
+    static let hookSettingsChanged = Notification.Name("com.tanguc.aybar.hookSettingsChanged")
 
     /// Posted by the Local API pane when its switch turns. The composition
     /// root starts or stops the server — the same notification→closure path
     /// the hooks toggle takes.
-    static let localAPISettingsChanged = Notification.Name("com.tanguc.tosun-bar.localAPISettingsChanged")
+    static let localAPISettingsChanged = Notification.Name("com.tanguc.aybar.localAPISettingsChanged")
 
     /// Posted by the composition root once the Local API's socket is ready.
     /// The pane re-reads the port file then — the file the server wrote with
     /// the real number, so the copied commands name the port that answers.
-    static let localAPIPortChanged = Notification.Name("com.tanguc.tosun-bar.localAPIPortChanged")
+    static let localAPIPortChanged = Notification.Name("com.tanguc.aybar.localAPIPortChanged")
 
     /// Posted by the Notify! pane when the device link or a stored surface
     /// handle changes. Those live outside observable state, so nothing the
     /// publish driver watches would otherwise tell it to try again.
-    static let notifySettingsChanged = Notification.Name("com.tanguc.tosun-bar.notifySettingsChanged")
+    static let notifySettingsChanged = Notification.Name("com.tanguc.aybar.notifySettingsChanged")
 }
 
-/// Started by `TosunBarMain` — never while it hosts tests (see `LaunchMode`).
-struct TosunBarApp: App {
+/// Started by `AyBarMain` — never while it hosts tests (see `LaunchMode`).
+struct AyBarApp: App {
     /// The main domain service - monitors all AI providers
     /// This is the single source of truth for providers and their state
     @State private var monitor: QuotaMonitor
@@ -63,7 +63,7 @@ struct TosunBarApp: App {
     /// goes down with `app.notchEnabled`; does nothing until it is turned on.
     private let notchDriver: NotchWindowDriver
 
-    /// Exports quota and menu-bar status to ~/.tosun-bar/status.json for Touch Bar, BTT, and external scripts.
+    /// Exports quota and menu-bar status to ~/.aybar/status.json for Touch Bar, BTT, and external scripts.
     private let statusExportDriver: StatusExportDriver
     /// Publishes quota state to a linked Notify! device. Comes up and goes down
     /// with `notify.enabled`; does nothing until a device is linked.
@@ -77,7 +77,7 @@ struct TosunBarApp: App {
 
     @Environment(\.openWindow) private var openWindow
 
-    /// Receives `tosun-bar://` URLs. Lives outside SwiftUI's scene routing,
+    /// Receives `aybar://` URLs. Lives outside SwiftUI's scene routing,
     /// which cannot reach a MenuBarExtra (see AppDelegate).
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
 
@@ -95,7 +95,7 @@ struct TosunBarApp: App {
     @State private var localAPITask: Task<Void, Never>?
     @State private var sessionSweepTask: Task<Void, Never>?
 
-    /// How often TosunBar checks that each session's Claude Code process still exists.
+    /// How often AyBar checks that each session's Claude Code process still exists.
     private static let sessionSweepInterval: Duration = .seconds(30)
 
     /// This Mac's notifications: a destination for every alert, and the
@@ -115,9 +115,9 @@ struct TosunBarApp: App {
     init() {
         let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0.1.0"
         let build = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "1"
-        AppLog.ui.info("TosunBar v\(version) (\(build)) initializing...")
+        AppLog.ui.info("AyBar v\(version) (\(build)) initializing...")
 
-        // Create the shared settings repository (JSON-backed: ~/.tosun-bar/settings.json)
+        // Create the shared settings repository (JSON-backed: ~/.aybar/settings.json)
         // JSONSettingsRepository implements all sub-protocols:
         // - AppSettingsRepository (app-level display/sync settings)
         // - ProviderSettingsRepository + all provider sub-protocols
@@ -125,7 +125,7 @@ struct TosunBarApp: App {
         let settingsRepository = JSONSettingsRepository.shared
 
         // Every provider is a definition on disk — the bundle, Add Provider's
-        // ~/.tosun-bar/providers and ~/.tosun-bar/extensions — found by the
+        // ~/.aybar/providers and ~/.aybar/extensions — found by the
         // catalog and made on one engine; no line here names a provider
         // (TARGET_ARCHITECTURE §10). The engine is everything that touches
         // this Mac: a definition uses what its cases ask for.
@@ -267,7 +267,7 @@ struct TosunBarApp: App {
             // Reconcile installed hooks so newly-added events (e.g.
             // UserPromptSubmit, which revives a stopped session) register for
             // existing users without re-toggling the setting. install() is
-            // idempotent — it replaces only TosunBar's own matcher entries
+            // idempotent — it replaces only AyBar's own matcher entries
             // per event and preserves hooks from other tools.
             if HookInstaller.isInstalled() {
                 try? HookInstaller.install()
@@ -284,7 +284,7 @@ struct TosunBarApp: App {
         // Note: Notification permission is requested in onAppear, not here
         // Menu bar apps need the run loop to be active before requesting permissions
 
-        AppLog.ui.info("TosunBar initialization complete")
+        AppLog.ui.info("AyBar initialization complete")
     }
 
     /// App settings for theme
@@ -316,10 +316,10 @@ struct TosunBarApp: App {
                 let events = try await hookServer.start()
                 AppLog.hooks.info("Hook server started, listening for events")
                 for await event in events {
-                    // Ignore TosunBar's own background quota probe so routine
+                    // Ignore AyBar's own background quota probe so routine
                     // polling doesn't spam "Claude Code Finished: Probe"
                     // notifications or pollute the recent-sessions list. (issue #172)
-                    guard !event.isTosunBarProbe else { continue }
+                    guard !event.isAyBarProbe else { continue }
                     var event = event
                     if let path = event.transcriptPath {
                         event = event.titled(await sessionTitles.read(transcriptAt: path))
@@ -371,7 +371,7 @@ struct TosunBarApp: App {
     }
 
     @MainActor private func sendSessionNotification(for event: SessionEvent) {
-        // The session by its repo and title; one TosunBar never saw, by its folder.
+        // The session by its repo and title; one AyBar never saw, by its folder.
         let known = sessionMonitor.sessions.first { $0.id == event.sessionId }
             ?? sessionMonitor.recentSessions.first { $0.id == event.sessionId }
         let projectName = known?.repoAndTitle ?? (event.cwd as NSString).lastPathComponent
@@ -387,7 +387,7 @@ struct TosunBarApp: App {
             }
         case .sessionEnd:
             // The session that just ended, not merely the newest in the list:
-            // several can be running, and one TosunBar never saw has no entry.
+            // several can be running, and one AyBar never saw has no entry.
             let ended = sessionMonitor.recentSessions.first { $0.id == event.sessionId }
             let taskCount = ended?.completedTaskCount ?? 0
             let summary = if let duration = ended?.durationDescription {
@@ -427,7 +427,7 @@ struct TosunBarApp: App {
             case .used:
                 break
             case .unknown:
-                AppLog.ui.info("tosun-bar://use names no login that can be used for new sessions")
+                AppLog.ui.info("aybar://use names no login that can be used for new sessions")
             case .waitingForSetup:
                 // The shell lines aren't there yet: the popover shows the setup.
                 monitor.selectedProviderId = providerId
@@ -438,7 +438,7 @@ struct TosunBarApp: App {
             if let product = monitor.providers.provider(id: providerId) {
                 restWhenEmpty.showAnyway(product)
             } else {
-                AppLog.ui.info("tosun-bar://show-anyway names no product")
+                AppLog.ui.info("aybar://show-anyway names no product")
             }
         }
     }
@@ -497,7 +497,7 @@ struct TosunBarApp: App {
         // Standalone Settings window (opened from the popover's gear button).
         // Hidden title bar: the sidebar runs the full window height and the
         // traffic lights overlay its top — see SettingsWindowView.
-        Window("TosunBar Settings", id: "settings") {
+        Window("AyBar Settings", id: "settings") {
             Group {
                 #if ENABLE_SPARKLE
                 SettingsWindowView(monitor: monitor, notifyDriver: notifyDriver, onHookSettingsChanged: { enabled in
@@ -527,7 +527,7 @@ struct TosunBarApp: App {
         .windowResizability(.contentMinSize)
         // Without this, the Settings window is the only window scene and
         // SwiftUI presents it to deliver *every* incoming URL, including
-        // tosun-bar://open. AppDelegate routes every URL, so this window
+        // aybar://open. AppDelegate routes every URL, so this window
         // claims none: an empty set matches nothing.
         .handlesExternalEvents(matching: [])
     }

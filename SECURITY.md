@@ -1,6 +1,6 @@
 # Security Policy
 
-TosunBar reads your AI coding quotas with the CLIs, tokens and sign-ins already on your Mac, so a flaw in how it finds, stores or sends a credential matters. Thank you for reporting one privately.
+AyBar reads your AI coding quotas with the CLIs, tokens and sign-ins already on your Mac, so a flaw in how it finds, stores or sends a credential matters. Thank you for reporting one privately.
 
 ## Supported versions
 
@@ -8,12 +8,12 @@ Only the latest release gets security fixes. Sparkle updates the app for you; ch
 
 ## Reporting a vulnerability
 
-**Don't open a public issue.** Report it privately on GitHub: [**Report a vulnerability**](https://github.com/tanguc/tosun-bar/security/advisories/new) (the Security tab → *Advisories*).
+**Don't open a public issue.** Report it privately on GitHub: [**Report a vulnerability**](https://github.com/tanguc/aybar/security/advisories/new) (the Security tab → *Advisories*).
 
 Please include:
 
 - what an attacker can do, and what they need first (local access, a malicious extension, a crafted API response, …)
-- the TosunBar version and macOS version
+- the AyBar version and macOS version
 - steps or a proof of concept that reproduce it
 
 Leave out real tokens, keys, cookies or usage data. Redact them in logs and screenshots.
@@ -26,6 +26,6 @@ Leave out real tokens, keys, cookies or usage data. Redact them in logs and scre
 
 ## Scope
 
-In scope: the TosunBar app, its provider definitions, how it handles credentials and settings (`~/.tosun-bar/`), its update feed and its release builds.
+In scope: the AyBar app, its provider definitions, how it handles credentials and settings (`~/.aybar/`), its update feed and its release builds.
 
-Out of scope: flaws in the providers' own services or CLIs (report those to the vendor), and extensions you install yourself from `~/.tosun-bar/extensions/`, which run with your user's permissions by design.
+Out of scope: flaws in the providers' own services or CLIs (report those to the vendor), and extensions you install yourself from `~/.aybar/extensions/`, which run with your user's permissions by design.

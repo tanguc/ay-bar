@@ -40,7 +40,7 @@ should <outcome the person / menu bar / login / provider observes> [when <domain
 
 - **Say what the person gets, not which code runs.** The actors are the
   person reading their quotas, the menu bar and its pills, a login, a
-  provider, a CLI or API TosunBar asks. The name never holds a method or
+  provider, a CLI or API AyBar asks. The name never holds a method or
   type name (`refresh`, `UsageSnapshot`), a JSON key (`usedPercent`), or a
   mechanism verb (`returns`, `parses`, `calls`, `maps`, `fires`).
 - **The `when` is a fact about the world**, not a code path: "when the saved
@@ -172,7 +172,7 @@ Tests/
 tuist test Providers         # one module's tests (schemes: Providers, DataSources, Domain, Infrastructure, AppTests, AcceptanceTests)
 tuist test                     # everything
 # tuist caches results; to force a re-run of one suite:
-xcodebuild test -workspace TosunBar.xcworkspace -scheme TosunBar-Workspace \
+xcodebuild test -workspace AyBar.xcworkspace -scheme AyBar \
   -destination 'platform=macOS,arch=arm64' -only-testing:ProvidersTests/ClaudeAPITests
 ```
 

@@ -1,6 +1,6 @@
 # Website
 
-TosunBar's site at **https://github.com/tanguc/tosun-bar**: the landing page. Static files only, served by the `tosun-bar-site` Cloudflare Worker (static assets, so page views cost nothing).
+AyBar's site at **https://github.com/tanguc/aybar**: the landing page. Static files only, served by the `aybar-site` Cloudflare Worker (static assets, so page views cost nothing).
 
 Sparkle's update feed is **not** here: `docs/appcast.xml` stays on GitHub Pages, and `docs/index.html` only points to this site.
 
@@ -10,7 +10,7 @@ Sparkle's update feed is **not** here: `docs/appcast.xml` stays on GitHub Pages,
 | `public/_headers` | The CSP, `nosniff` and caching for every page |
 | `public/404.html` | Not found |
 | `test/` | Checks on the files that ship: the CSP and the provider lineup |
-| `cloudflare.config.ts` | The Worker and its route `github.com/tanguc/tosun-bar/*` |
+| `cloudflare.config.ts` | The Worker and its route `github.com/tanguc/aybar/*` |
 
 ## Files you won't find in git
 

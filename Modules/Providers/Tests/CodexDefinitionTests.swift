@@ -384,7 +384,7 @@ struct CodexDefinitionTests {
         #expect(usage.extensionMetrics == nil)
     }
 
-    // https://github.com/tanguc/tosun-bar/issues/444
+    // https://github.com/tanguc/aybar/issues/444
     @Test
     func `should show no credits when the account has none (#444)`() async throws {
         let stub = try StubbedProvider(dataSourceKind: "api", providerId: "codex")

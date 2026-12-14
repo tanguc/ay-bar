@@ -4,7 +4,7 @@ import Foundation
 import Infrastructure
 import Providers
 import Testing
-@testable import TosunBar
+@testable import AyBar
 
 /// The words of the Accounts card, from the definition — so every provider
 /// that can have accounts gets the same card with no `switch` on its id.
@@ -60,7 +60,7 @@ struct AccountsCardTextTests {
         #expect(text.defaultLoginDescription == "Default account")
         #expect(text.reauthHelp(for: provider.defaultAccount) == "Update the default account's key in Settings, then refresh.")
         #expect(text.reauthHelp(for: provider.accounts[1]) == "Remove this account and add it again with a valid key.")
-        #expect(text.removeMessage(for: provider.accounts[1]) == "Removes Work from TosunBar and deletes its saved keys.")
+        #expect(text.removeMessage(for: provider.accounts[1]) == "Removes Work from AyBar and deletes its saved keys.")
     }
 
     @Test
@@ -79,17 +79,17 @@ struct AccountsCardTextTests {
 
     @Test
     func `should say what goes with an account when the person removes it`() throws {
-        let made = "/Users/me/.tosun-bar/accounts/codex/\(UUID().uuidString.lowercased())"
+        let made = "/Users/me/.aybar/accounts/codex/\(UUID().uuidString.lowercased())"
         let provider = try codex([login("a", folder: made, madeBy: .signIn), login("b", folder: "/Users/me/codex-b", madeBy: .folder)])
         let text = AccountsCardText(provider: provider)
 
-        #expect(text.removeMessage(for: provider.accounts[1]) == "Removes a@example.com from TosunBar and deletes the sign-in TosunBar kept for it.")
-        #expect(text.removeMessage(for: provider.accounts[2]) == "Removes b@example.com from TosunBar. Its login and folder stay where they are.")
+        #expect(text.removeMessage(for: provider.accounts[1]) == "Removes a@example.com from AyBar and deletes the sign-in AyBar kept for it.")
+        #expect(text.removeMessage(for: provider.accounts[2]) == "Removes b@example.com from AyBar. Its login and folder stay where they are.")
     }
 
     @Test
-    func `should sign a login TosunBar made in again from the card, and tell the person how for one they chose`() throws {
-        let made = "/Users/me/.tosun-bar/accounts/codex/\(UUID().uuidString.lowercased())"
+    func `should sign a login AyBar made in again from the card, and tell the person how for one they chose`() throws {
+        let made = "/Users/me/.aybar/accounts/codex/\(UUID().uuidString.lowercased())"
         let provider = try codex([login("a", folder: made, madeBy: .signIn), login("b", folder: "/Users/me/codex-b", madeBy: .folder)])
         let text = AccountsCardText(provider: provider)
 
@@ -104,7 +104,7 @@ struct AccountsCardTextTests {
         let provider = ProviderFactory.make(try ProviderDefinition.parse(Data(json.utf8)), settings: settings, accounts: [account])
         let text = AccountsCardText(provider: provider)
 
-        #expect(text.removeMessage(for: provider.accounts[1]) == "Removes Work from TosunBar. Its login and folder stay where they are.")
+        #expect(text.removeMessage(for: provider.accounts[1]) == "Removes Work from AyBar. Its login and folder stay where they are.")
         #expect(text.reauthHelp(for: provider.accounts[1]) == "Sign in again in /tmp/work profile with your CLI, then refresh.")
     }
 

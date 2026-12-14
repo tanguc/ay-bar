@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Update TosunBar's GitHub Copilot integration to reflect GitHub's new "AI Credits" billing model. Rename user-facing "premium requests" / "requests" terminology to "AI credits", and change the Copilot card title to "Monthly" with a "Resets in Xd" countdown driven by the calendar (1st of next month, UTC).
+**Goal:** Update AyBar's GitHub Copilot integration to reflect GitHub's new "AI Credits" billing model. Rename user-facing "premium requests" / "requests" terminology to "AI credits", and change the Copilot card title to "Monthly" with a "Resets in Xd" countdown driven by the calendar (1st of next month, UTC).
 
 **Architecture:**
 - Quota type becomes `.timeLimit("Monthly")` (reuses existing 30-day `QuotaDuration` precedent; `displayName == "Monthly"`).
@@ -33,7 +33,7 @@ Copilot is `Modules/Providers/Resources/Providers/copilot.json` with `copilot-bi
 
 GitHub Copilot now bills usage as **AI Credits** instead of premium requests (see [usage-based billing docs](https://docs.github.com/en/copilot/concepts/billing/usage-based-billing-for-individuals)). All paid plans (Pro, Pro+, Max) get a monthly allowance measured in credits; one credit ≈ $0.01 of model spend. The previous "premium request" model is gone.
 
-TosunBar currently shows Copilot as a "Session" card with strings like `"10/50 requests"`, `"CURRENT PREMIUM REQUEST USAGE"`, and `"MONTHLY PREMIUM REQUEST LIMIT"`. The card does not show a time-based reset countdown because neither probe populates `resetsAt`.
+AyBar currently shows Copilot as a "Session" card with strings like `"10/50 requests"`, `"CURRENT PREMIUM REQUEST USAGE"`, and `"MONTHLY PREMIUM REQUEST LIMIT"`. The card does not show a time-based reset countdown because neither probe populates `resetsAt`.
 
 This plan renames the user-facing vocabulary and gives the card a proper "Monthly" identity with a "Resets in Xd" countdown.
 
@@ -545,7 +545,7 @@ Expected: every target green.
 - [ ] **Step 2: Run a release build to catch any issues in the App target**
 
 ```bash
-tuist build TosunBar -C Release
+tuist build AyBar -C Release
 ```
 
 Expected: success.
@@ -596,5 +596,5 @@ Facts about the two probes that the plan above takes for granted:
 - **Business/Enterprise can return empty `usageItems`** when the seat is provided by an org. The probe sets a "returned empty" flag, which the Settings card turns into a hint to try Copilot API mode, instead of turning on manual override automatically. "Zero usage" and "the API can't report usage" look the same in the response, so the probe doesn't treat one as the other.
 - **Manual override** accepts a count or a percentage and is cleared when `timePeriod.{month,year}` in the response changes, i.e. when a new billing month starts.
 - **Copilot API mode**: `GET https://api.github.com/copilot_internal/user` with a Classic PAT that has the `copilot` scope. It reads `quota_snapshots.premium_interactions`: `entitlement`, `remaining`, `percent_remaining`, `unlimited`. If there's no `premium_interactions`, it shows 100% "No AI credits quota". This endpoint is internal and undocumented, and it works on every plan type.
-- **Token lookup** in both modes: the environment variable named in settings (from TosunBar's own process environment, not a login shell), then the stored token. The token is kept in `UserDefaults.standard` under `com.tanguc.tosun-bar.credentials.github-copilot-token` and hasn't moved to the Keychain yet.
+- **Token lookup** in both modes: the environment variable named in settings (from AyBar's own process environment, not a login shell), then the stored token. The token is kept in `UserDefaults.standard` under `com.tanguc.aybar.credentials.github-copilot-token` and hasn't moved to the Keychain yet.
 - **Reset date** is always the next 1st of the month at 00:00 UTC (`MonthlyResetDate`), including in Copilot API mode, where the API's own `quotaResetDateUtc` is ignored.

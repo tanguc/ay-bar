@@ -6,7 +6,7 @@ import Mockable
 import Testing
 
 /// *Sign in with browser*: the definition's login runs into a new folder, and
-/// the provider checks it as *Choose Signed-in Folder* does. TosunBar
+/// the provider checks it as *Choose Signed-in Folder* does. AyBar
 /// remembers that it made the folder, so *Remove* takes the folder with it;
 /// a folder the person chose is theirs.
 @MainActor
@@ -82,7 +82,7 @@ struct SignInAccountsTests {
     // MARK: - Which folder goes with an account
 
     @Test
-    func `should remove the folder with its login when TosunBar made it by signing in`() {
+    func `should remove the folder with its login when AyBar made it by signing in`() {
         let folder = SignedInFolder.forSignIn(to: "codex", under: root)
 
         #expect(folder.goesWithAccount)
@@ -96,7 +96,7 @@ struct SignInAccountsTests {
     }
 
     @Test
-    func `should never delete a signed-in folder TosunBar did not name`() {
+    func `should never delete a signed-in folder AyBar did not name`() {
         let renamed = SignedInFolder(url: URL(fileURLWithPath: "/Users/me/.codex"), madeBy: .signIn)
 
         #expect(!renamed.goesWithAccount)
@@ -117,7 +117,7 @@ struct SignInAccountsTests {
     }
 
     @Test
-    func `should delete the folder TosunBar made when its signed-in login is removed`() async throws {
+    func `should delete the folder AyBar made when its signed-in login is removed`() async throws {
         let stub = try StubbedProvider(providerId: "codex")
         defer { stub.cleanUp(); try? FileManager.default.removeItem(at: root) }
         let codex = try stub.makeProvider("codex")
@@ -151,7 +151,7 @@ struct SignInAccountsTests {
     // MARK: - Signing in again
 
     @Test
-    func `should sign in again in the folder TosunBar made and then show fresh usage`() async throws {
+    func `should sign in again in the folder AyBar made and then show fresh usage`() async throws {
         let stub = try StubbedProvider(dataSourceKind: "api", providerId: "codex")
         defer { stub.cleanUp(); try? FileManager.default.removeItem(at: root) }
         stub.answerHTTP(#"{"rate_limit":{"primary_window":{"used_percent":10}}}"#)

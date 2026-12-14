@@ -18,19 +18,19 @@ Bedrock is `Modules/Providers/Resources/Providers/bedrock.json` and `bedrock-cos
 
 ## Overview
 
-Add AWS Bedrock as a new provider to TosunBar, enabling users to monitor their Bedrock usage and costs directly from the menu bar. This provider will query AWS CloudWatch for usage metrics, calculate costs using cached pricing data from the AWS Pricing API, and display budget-focused information with per-model breakdowns.
+Add AWS Bedrock as a new provider to AyBar, enabling users to monitor their Bedrock usage and costs directly from the menu bar. This provider will query AWS CloudWatch for usage metrics, calculate costs using cached pricing data from the AWS Pricing API, and display budget-focused information with per-model breakdowns.
 
 ### Goals
 
 1. **Full Bedrock support** - Track all Bedrock models (Claude, Mistral, Llama, etc.)
 2. **Global community** - Support any AWS account, region, and common auth methods
 3. **Cost visibility** - Show real-time cost estimates with budget tracking
-4. **Pattern compliance** - Match TosunBar's existing architecture and UI patterns exactly
+4. **Pattern compliance** - Match AyBar's existing architecture and UI patterns exactly
 
 ### Non-Goals
 
-- Historical trend analysis (not in current TosunBar)
-- Multi-account switching (not in current TosunBar)
+- Historical trend analysis (not in current AyBar)
+- Multi-account switching (not in current AyBar)
 - Custom pricing agreements (use AWS Pricing API only)
 
 ---
@@ -40,7 +40,7 @@ Add AWS Bedrock as a new provider to TosunBar, enabling users to monitor their B
 ### Provider Hierarchy
 
 ```
-TosunBar Providers
+AyBar Providers
 ├── ClaudeProvider (existing)
 ├── CodexProvider (existing)
 ├── GeminiProvider (existing)
@@ -378,7 +378,7 @@ extension JSONSettingsRepository: BedrockSettingsRepository {
 
 ## BedrockProvider
 
-The main provider class following TosunBar patterns.
+The main provider class following AyBar patterns.
 
 ```swift
 /// AWS Bedrock provider - monitors usage via CloudWatch
@@ -599,7 +599,7 @@ New section in SettingsView for Bedrock configuration:
 │  ┌─────────────────────────────────────────────────────┐   │
 │  │ my-aws-profile                                  ▼   │   │
 │  └─────────────────────────────────────────────────────┘   │
-│  ℹ️ Credentials read from ~/.aws - not stored by TosunBar  │
+│  ℹ️ Credentials read from ~/.aws - not stored by AyBar  │
 │                                                             │
 │  Regions                                                    │
 │  ┌─────────────────────────────────────────────────────┐   │
@@ -813,7 +813,7 @@ targets: [
 ### Phase 3: Provider Integration
 
 1. Create `BedrockProvider` class
-2. Register provider in `TosunBarApp.init()`
+2. Register provider in `AyBarApp.init()`
 3. Add provider icon to Assets
 4. Test basic refresh flow
 

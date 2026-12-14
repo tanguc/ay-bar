@@ -5,7 +5,7 @@ import Domain
 /// Implements all settings protocols: AppSettingsRepository + ProviderSettingsRepository
 /// (including all sub-protocols) + HookSettingsRepository + LocalAPISettingsRepository + NotifySettingsRepository.
 ///
-/// Backed by `JSONSettingsStore` reading/writing `~/.tosun-bar/settings.json`.
+/// Backed by `JSONSettingsStore` reading/writing `~/.aybar/settings.json`.
 /// Notify! credentials use the injected secure store; legacy provider
 /// credentials remain in UserDefaults pending their own migrations.
 public final class JSONSettingsRepository:
@@ -448,7 +448,7 @@ public final class JSONSettingsRepository:
     /// Settings a provider's card kept in UserDefaults; they move to
     /// settings.json the first time they are saved.
     private static let legacyDefaultsKeys = [
-        "copilot.username": "com.tanguc.tosun-bar.credentials.github-username",
+        "copilot.username": "com.tanguc.aybar.credentials.github-username",
     ]
 
     public func setEnabled(_ enabled: Bool, forProvider id: String) {
@@ -712,7 +712,7 @@ public final class JSONSettingsRepository:
     }
 
     /// A word this version does not know falls back to the default rather than
-    /// to nothing, so a settings file written by a newer TosunBar still
+    /// to nothing, so a settings file written by a newer AyBar still
     /// arranges its row.
     public func notifyTileOrder() -> NotifyTileOrder {
         guard let raw: String = store.read(key: "notify.tileOrder") else { return .worstFirst }

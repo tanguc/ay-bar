@@ -1,5 +1,5 @@
 import Testing
-@testable import TosunBar
+@testable import AyBar
 
 @Suite
 struct SettingsSectionSearchTests {

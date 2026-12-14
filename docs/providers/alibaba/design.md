@@ -1,6 +1,6 @@
 # Alibaba: design
 
-Research notes for the Alibaba Coding Plan probe. Written 2026-09 from the code, commit history (2026-03-12) and [#149](https://github.com/tanguc/tosun-bar/issues/149).
+Research notes for the Alibaba Coding Plan probe. Written 2026-09 from the code, commit history (2026-03-12) and [#149](https://github.com/tanguc/aybar/issues/149).
 
 ## As data
 

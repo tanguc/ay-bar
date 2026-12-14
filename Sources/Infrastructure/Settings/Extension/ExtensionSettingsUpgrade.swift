@@ -17,7 +17,7 @@ public enum ExtensionSettingsUpgrade {
             let extensionId = String(definition.id.dropFirst("ext-".count))
             for setting in definition.settings {
                 if setting.kind == .secret {
-                    let key = "com.tanguc.tosun-bar.credentials.ext-\(extensionId)-\(setting.id)"
+                    let key = "com.tanguc.aybar.credentials.ext-\(extensionId)-\(setting.id)"
                     if let value = defaults.string(forKey: key), !value.isEmpty {
                         vault.save(value, setting.id, provider: definition.id)
                         defaults.removeObject(forKey: key)

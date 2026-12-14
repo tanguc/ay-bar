@@ -122,7 +122,7 @@ input[type=radio],input[type=checkbox]{accent-color:var(--violet);width:16px;hei
   <header>
     <div>
       <h1>In use</h1>
-      <p class="sub">Choose which login new <span class="mono">claude</span> / <span class="mono">codex</span> sessions start with, from TosunBar. Running sessions keep theirs. Nothing moves but a folder path: no tokens are copied, nothing goes through TosunBar.</p>
+      <p class="sub">Choose which login new <span class="mono">claude</span> / <span class="mono">codex</span> sessions start with, from AyBar. Running sessions keep theirs. Nothing moves but a folder path: no tokens are copied, nothing goes through AyBar.</p>
     </div>
     <span class="tag">Mockup · sample accounts</span>
   </header>
@@ -141,7 +141,7 @@ input[type=radio],input[type=checkbox]{accent-color:var(--violet);width:16px;hei
       <div class="pop" id="pop">
         <div class="pop-head">
           <div class="logo">AI</div>
-          <div><b>TosunBar</b><div class="hint">AI Usage Monitor</div></div>
+          <div><b>AyBar</b><div class="hint">AI Usage Monitor</div></div>
           <span class="status" id="status">HEALTHY</span>
         </div>
         <div class="tabs"><span class="tab on">Claude</span><span class="tab">Codex</span><span class="tab">Gemini</span></div>
@@ -155,8 +155,8 @@ input[type=radio],input[type=checkbox]{accent-color:var(--violet);width:16px;hei
 
         <div class="scrim" id="scrim">
           <div class="sheet" role="dialog" aria-labelledby="sheetTitle">
-            <h2 id="sheetTitle">Let TosunBar choose the login?</h2>
-            <p class="hint" style="margin:0">One time. TosunBar adds these lines to your shell. Each time you run <span class="mono">claude</span> or <span class="mono">codex</span>, they read the login you chose here. Delete them to turn this off.</p>
+            <h2 id="sheetTitle">Let AyBar choose the login?</h2>
+            <p class="hint" style="margin:0">One time. AyBar adds these lines to your shell. Each time you run <span class="mono">claude</span> or <span class="mono">codex</span>, they read the login you chose here. Delete them to turn this off.</p>
             <div class="seg" id="shellSeg"><button aria-pressed="true" data-shell="zsh">zsh</button><button aria-pressed="false" data-shell="bash">bash</button><button aria-pressed="false" data-shell="fish">fish</button></div>
             <div class="code" id="snippet"></div>
             <div style="display:flex;gap:8px;flex-wrap:wrap">
@@ -185,7 +185,7 @@ input[type=radio],input[type=checkbox]{accent-color:var(--violet);width:16px;hei
           <div class="hint">…new sessions use the ticked login with the most left. Running sessions are never touched.</div>
           <div id="pickRows" style="display:flex;flex-direction:column;gap:4px"></div>
         </div>
-        <div class="hint" id="shellState">Shell: not set up — TosunBar asks the first time you switch.</div>
+        <div class="hint" id="shellState">Shell: not set up — AyBar asks the first time you switch.</div>
       </div>
 
       <p class="section-title" style="margin-top:8px">3 · Notifications</p>
@@ -199,7 +199,7 @@ input[type=radio],input[type=checkbox]{accent-color:var(--violet);width:16px;hei
       <div class="term-actions">
         <button class="btn ghost small" id="runClaude">$ claude</button>
         <button class="btn ghost small" id="runOld">a session already running</button>
-        <button class="btn ghost small" id="catFile">$ cat ~/.tosun-bar/in-use/claude</button>
+        <button class="btn ghost small" id="catFile">$ cat ~/.aybar/in-use/claude</button>
       </div>
     </div>
   </div>
@@ -236,7 +236,7 @@ function useFor(id, how = "you") {
   if (!state.shell) { state.pending = id; render(); return; }
   state.inUse = id; state.dismissed = false;
   state.notes = state.notes.filter((n) => !n.low);
-  say(`TosunBar → ~/.tosun-bar/in-use/claude = ${SAMPLE[id].plain ? "(empty: the plain login)" : SAMPLE[id].folder}`, "dim");
+  say(`AyBar → ~/.aybar/in-use/claude = ${SAMPLE[id].plain ? "(empty: the plain login)" : SAMPLE[id].folder}`, "dim");
   if (how === "auto") state.notes.unshift({ title: `New Claude sessions now use ${id}`, body: `${other(id)} dropped below ${state.threshold}%. Running sessions keep their login.`, acts: [["Undo", () => useFor(other(id))]] });
   render();
 }
@@ -256,11 +256,11 @@ function checkLow() {
 
 function snippet(kind) {
   const c = (t) => h("span", { class: "c" }, t + "\n");
-  if (kind === "fish") return [c("# TosunBar: start claude/codex on the login chosen in TosunBar (delete to turn off)"),
-    "function claude\n  set -l d (cat ~/.tosun-bar/in-use/claude 2>/dev/null)\n  if test -n \"$d\"; CLAUDE_CONFIG_DIR=$d command claude $argv; else; command claude $argv; end\nend\n"];
-  return [c("# TosunBar: start claude/codex on the login chosen in TosunBar (delete to turn off)"),
-    "claude() { local d; d=$(cat ~/.tosun-bar/in-use/claude 2>/dev/null)\n  if [ -n \"$d\" ]; then CLAUDE_CONFIG_DIR=\"$d\" command claude \"$@\"; else command claude \"$@\"; fi; }\n",
-    "codex()  { local d; d=$(cat ~/.tosun-bar/in-use/codex 2>/dev/null)\n  if [ -n \"$d\" ]; then CODEX_HOME=\"$d\" command codex \"$@\"; else command codex \"$@\"; fi; }"];
+  if (kind === "fish") return [c("# AyBar: start claude/codex on the login chosen in AyBar (delete to turn off)"),
+    "function claude\n  set -l d (cat ~/.aybar/in-use/claude 2>/dev/null)\n  if test -n \"$d\"; CLAUDE_CONFIG_DIR=$d command claude $argv; else; command claude $argv; end\nend\n"];
+  return [c("# AyBar: start claude/codex on the login chosen in AyBar (delete to turn off)"),
+    "claude() { local d; d=$(cat ~/.aybar/in-use/claude 2>/dev/null)\n  if [ -n \"$d\" ]; then CLAUDE_CONFIG_DIR=\"$d\" command claude \"$@\"; else command claude \"$@\"; fi; }\n",
+    "codex()  { local d; d=$(cat ~/.aybar/in-use/codex 2>/dev/null)\n  if [ -n \"$d\" ]; then CODEX_HOME=\"$d\" command codex \"$@\"; else command codex \"$@\"; fi; }"];
 }
 
 function render() {
@@ -316,7 +316,7 @@ function render() {
   const pick = $("pickRows"); pick.replaceChildren(h("span", { class: "label" }, "May switch to"));
   for (const id of Object.keys(SAMPLE)) pick.append(h("label", { style: "display:flex;gap:8px;align-items:center;font-weight:700;font-size:13px" },
     h("input", { type: "checkbox", checked: state.pick[id] ? "" : false, onchange: (e) => { state.pick[id] = e.target.checked; render(); } }), id));
-  $("shellState").textContent = state.shell ? `Shell: set up in ${state.shell}. ` : "Shell: not set up — TosunBar asks the first time you switch.";
+  $("shellState").textContent = state.shell ? `Shell: set up in ${state.shell}. ` : "Shell: not set up — AyBar asks the first time you switch.";
   if (state.shell) $("shellState").append(h("a", { href: "#", onclick: (e) => { e.preventDefault(); state.shell = null; state.inUse = "personal"; say("Shell lines removed: claude uses its own login again.", "dim"); render(); } }, "Remove"));
 
   // Notifications
@@ -337,12 +337,12 @@ $("autoSw").onclick = () => { state.auto = !state.auto; checkLow(); render(); };
 $("autoSw").onkeydown = (e) => { if (e.key === " " || e.key === "Enter") { e.preventDefault(); $("autoSw").click(); } };
 $("threshold").onchange = (e) => { state.threshold = parseInt(e.target.value); checkLow(); render(); };
 $("shellSeg").onclick = (e) => { const b = e.target.closest("button"); if (b) { state.shellKind = b.dataset.shell; render(); } };
-$("sheetAdd").onclick = () => { state.shell = state.shellKind === "fish" ? "config.fish" : `~/.${state.shellKind}rc`; const id = state.pending; state.pending = null; say(`TosunBar added 2 functions to ${state.shell}`, "dim"); useFor(id); };
+$("sheetAdd").onclick = () => { state.shell = state.shellKind === "fish" ? "config.fish" : `~/.${state.shellKind}rc`; const id = state.pending; state.pending = null; say(`AyBar added 2 functions to ${state.shell}`, "dim"); useFor(id); };
 $("sheetCopy").onclick = () => { state.shell = "your shell (copied)"; const id = state.pending; state.pending = null; useFor(id); };
 $("sheetCancel").onclick = () => { state.pending = null; render(); };
 $("runClaude").onclick = () => { const s = SAMPLE[state.inUse]; say("claude", "cmd"); say(state.shell ? `Claude Code · logged in as ${s.email}` : `Claude Code · logged in as ${SAMPLE.personal.email}   (no shell lines: the CLI's own login)`); render(); };
 $("runOld").onclick = () => { say("(the session you started earlier keeps its login until you exit it)", "dim"); render(); };
-$("catFile").onclick = () => { say("cat ~/.tosun-bar/in-use/claude", "cmd"); say(!state.shell ? "No such file" : SAMPLE[state.inUse].plain ? "(empty — the plain login)" : SAMPLE[state.inUse].folder.replace("~", "/Users/you")); render(); };
+$("catFile").onclick = () => { say("cat ~/.aybar/in-use/claude", "cmd"); say(!state.shell ? "No such file" : SAMPLE[state.inUse].plain ? "(empty — the plain login)" : SAMPLE[state.inUse].folder.replace("~", "/Users/you")); render(); };
 document.addEventListener("click", () => { if (state.menu) { state.menu = null; render(); } });
 const qs = new URLSearchParams(location.search);
 if (qs.has("low")) { state.left.personal = 8; $("drain").value = 8; $("drainVal").textContent = "8%"; checkLow(); }

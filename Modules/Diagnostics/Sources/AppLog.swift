@@ -4,8 +4,8 @@ import Foundation
 /// of the platform.
 ///
 /// - **The file log**, on every platform, for people:
-///   `~/Library/Logs/TosunBar/TosunBar.log` on the Mac,
-///   `%LOCALAPPDATA%\TosunBar\Logs\TosunBar.log` on Windows. Every level
+///   `~/Library/Logs/AyBar/AyBar.log` on the Mac,
+///   `%LOCALAPPDATA%\AyBar\Logs\AyBar.log` on Windows. Every level
 ///   but `debug`; it rotates at 5 MB. A test run writes a file of its own
 ///   instead, in the temporary folder.
 /// - **OSLog**, on the Mac, for developers: Console.app and `log show`, every level.
@@ -25,7 +25,7 @@ import Foundation
 ///
 /// OSLog, for developers:
 /// ```bash
-/// log show --predicate 'subsystem == "com.tanguc.tosun-bar"' --info --debug --last 1h
+/// log show --predicate 'subsystem == "com.tanguc.aybar"' --info --debug --last 1h
 /// ```
 public enum AppLog {
     /// Logger for quota monitoring operations
@@ -68,24 +68,24 @@ public enum AppLog {
     }()
 
     /// The person's file log or, for a test run, a new one in a folder of its
-    /// own in the temporary folder: `TosunBar-test-log-<run>/TosunBar.log`.
+    /// own in the temporary folder: `AyBar-test-log-<run>/AyBar.log`.
     static func logFileURL(testRun: Bool) -> URL {
         let files = FileManager.default
         let folder: URL
         if testRun {
             folder = files.temporaryDirectory
-                .appending(path: "TosunBar-test-log-\(UUID().uuidString)", directoryHint: .isDirectory)
+                .appending(path: "AyBar-test-log-\(UUID().uuidString)", directoryHint: .isDirectory)
         } else {
             #if os(macOS)
             folder = files.urls(for: .libraryDirectory, in: .userDomainMask)[0]
-                .appending(path: "Logs/TosunBar", directoryHint: .isDirectory)
+                .appending(path: "Logs/AyBar", directoryHint: .isDirectory)
             #else
             // %LOCALAPPDATA% on Windows, where Foundation has no Library folder.
             folder = (files.urls(for: .applicationSupportDirectory, in: .userDomainMask).first ?? files.temporaryDirectory)
-                .appending(path: "TosunBar/Logs", directoryHint: .isDirectory)
+                .appending(path: "AyBar/Logs", directoryHint: .isDirectory)
             #endif
         }
-        return folder.appending(path: "TosunBar.log")
+        return folder.appending(path: "AyBar.log")
     }
 
     /// Makes a test run's log folder before its first line, so only the
@@ -108,7 +108,7 @@ public enum AppLog {
     /// Whether a test runner started this process. Xcode names its test
     /// configuration in `XCTestConfigurationFilePath`; `swift test` names the
     /// `.xctest` bundle on the command line, for XCTest and Swift Testing, on
-    /// every platform. The app, and TosunBar for Windows' app and uploader,
+    /// every platform. The app, and AyBar for Windows' app and uploader,
     /// name neither.
     static func isTestRun(arguments: [String], environment: [String: String]) -> Bool {
         environment["XCTestConfigurationFilePath"] != nil || arguments.contains { argument in
@@ -117,8 +117,8 @@ public enum AppLog {
     }
 
     /// Waits until every line logged so far has reached the file. A process
-    /// that ends at once with `exit`, as TosunBar for Windows' hourly
-    /// `tosun-bar-upload.exe` does after its outcome, calls it first: the file
+    /// that ends at once with `exit`, as AyBar for Windows' hourly
+    /// `aybar-upload.exe` does after its outcome, calls it first: the file
     /// log writes each line on a queue of its own, which ends with the
     /// process, its last lines unwritten.
     public static func flush() {

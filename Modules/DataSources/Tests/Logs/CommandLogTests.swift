@@ -97,7 +97,7 @@ struct CommandLogTests {
         #expect(await log(Self.definition, nil).days(last: 1)[0].isEmpty)
     }
 
-    @Test func `should run a command that asks for TosunBar's own folder in that folder`() async throws {
+    @Test func `should run a command that asks for AyBar's own folder in that folder`() async throws {
         let ran = Where()
         let cli = MockCLIExecutor()
         given(cli).locate(.any).willReturn("/test/acme")

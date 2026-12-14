@@ -9,7 +9,7 @@ struct JSONSettingsRepositoryProviderTests {
 
     private func makeRepository() -> (JSONSettingsRepository, URL) {
         let tempDir = FileManager.default.temporaryDirectory
-            .appendingPathComponent("tosun-bar-test-\(UUID().uuidString)")
+            .appendingPathComponent("aybar-test-\(UUID().uuidString)")
         let fileURL = tempDir.appendingPathComponent("settings.json")
         let store = JSONSettingsStore(fileURL: fileURL)
         let repo = JSONSettingsRepository(store: store)

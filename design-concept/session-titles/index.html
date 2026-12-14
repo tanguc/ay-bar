@@ -82,13 +82,13 @@ const C = {needs:"var(--needs)",agents:"var(--agents)",working:"var(--working)",
 const LABEL = {needs:"Needs you",agents:"Agents working",working:"Working"};
 const COUNT = {needs:"needs you",working:"working",done:"done"};
 const STATES = [
-  {title:"One session", note:"The single-session card puts the title on its own line under the header.", one:["tosun-bar","agents",3,2,"4m 12s","Show session names in the card"]},
-  {title:"Some in play", note:"Two tosun-bar sessions, told apart by their titles. The newest one hasn't had a prompt titled yet, so it keeps one line.",
-   live:[["tinyshop","needs",0,0,"1m 03s","Checkout fails on an empty cart"],["tosun-bar","agents",3,2,"4m 12s","Show session names in the card"],["tosun-bar","working",0,0,"40s"]],
-   done:[["tosun-bar",3,"just now"],["Subtitled",1,"21m ago","Burn subtitles into the export"],["catalog",1,"2h 32m ago","Paginate the product API"]], open:false},
+  {title:"One session", note:"The single-session card puts the title on its own line under the header.", one:["aybar","agents",3,2,"4m 12s","Show session names in the card"]},
+  {title:"Some in play", note:"Two aybar sessions, told apart by their titles. The newest one hasn't had a prompt titled yet, so it keeps one line.",
+   live:[["tinyshop","needs",0,0,"1m 03s","Checkout fails on an empty cart"],["aybar","agents",3,2,"4m 12s","Show session names in the card"],["aybar","working",0,0,"40s"]],
+   done:[["aybar",3,"just now"],["Subtitled",1,"21m ago","Burn subtitles into the export"],["catalog",1,"2h 32m ago","Paginate the product API"]], open:false},
   {title:"Opened", note:"A Done row that stands for one session shows its title. A folded row (×3) stands for several, so it shows none.",
-   live:[["tinyshop","needs",0,0,"1m 03s","Checkout fails on an empty cart"],["tosun-bar","agents",3,2,"4m 12s","Show session names in the card"],["tosun-bar","working",0,0,"40s"]],
-   done:[["tosun-bar",3,"just now"],["Subtitled",1,"21m ago","Burn subtitles into the export"],["catalog",1,"2h 32m ago","Paginate the product API"]], open:true}
+   live:[["tinyshop","needs",0,0,"1m 03s","Checkout fails on an empty cart"],["aybar","agents",3,2,"4m 12s","Show session names in the card"],["aybar","working",0,0,"40s"]],
+   done:[["aybar",3,"just now"],["Subtitled",1,"21m ago","Burn subtitles into the export"],["catalog",1,"2h 32m ago","Paginate the product API"]], open:true}
 ];
 function one([n,p,t,a,time,ti]){
   return `<div class="card"><div class="one" style="--c:${C[p]}"><span class="halo"></span><div class="col"><div class="row"><span class="t">Claude Code</span><span class="ph">${LABEL[p]}</span></div><div class="ti">${ti}</div><div class="row s">${t?`✓ ${t} tasks · `:""}${a?`👥 ${a} agents · `:""}${time}<span class="sp"></span>${n}</div></div></div></div>`;

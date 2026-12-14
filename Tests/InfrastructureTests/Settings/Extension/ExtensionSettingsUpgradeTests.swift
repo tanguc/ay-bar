@@ -33,14 +33,14 @@ struct ExtensionSettingsUpgradeTests {
         let defaults = try #require(UserDefaults(suiteName: suite))
         defer { defaults.removePersistentDomain(forName: suite) }
         store.write(value: "eu", key: "extensions.acme.region")
-        defaults.set("sk-1", forKey: "com.tanguc.tosun-bar.credentials.ext-acme-apiKey")
+        defaults.set("sk-1", forKey: "com.tanguc.aybar.credentials.ext-acme-apiKey")
         let vault = Vault()
 
         ExtensionSettingsUpgrade.run([try definition()], store: store, settings: settings, vault: vault, defaults: defaults)
 
         #expect(settings.value("region", forProvider: "ext-acme") == "eu")
         #expect(vault.secret("apiKey", provider: "ext-acme") == "sk-1")
-        #expect(defaults.string(forKey: "com.tanguc.tosun-bar.credentials.ext-acme-apiKey") == nil)
+        #expect(defaults.string(forKey: "com.tanguc.aybar.credentials.ext-acme-apiKey") == nil)
     }
 
     @Test

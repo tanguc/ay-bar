@@ -3,7 +3,7 @@
 #
 #   scripts/replay-claude-usage-captures.sh                      # committed corpus
 #   scripts/replay-claude-usage-captures.sh --corpus <dir>      # your own captures
-#   scripts/replay-claude-usage-captures.sh --extract <TosunBar.log> --out <dir> [--all]
+#   scripts/replay-claude-usage-captures.sh --extract <AyBar.log> --out <dir> [--all]
 #
 # Compiles the real `CLICompletionRule` together with the driver, so what is
 # measured is the shipping matcher and not a copy of it. Exits non-zero if a

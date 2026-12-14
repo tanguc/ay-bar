@@ -3,9 +3,9 @@ import Domain
 import Infrastructure
 import ServiceManagement
 
-/// Observable settings manager for TosunBar preferences.
+/// Observable settings manager for AyBar preferences.
 /// Thin `@Observable` wrapper around `AppSettingsRepository` for SwiftUI reactivity.
-/// All persistence is delegated to the repository (`~/.tosun-bar/settings.json`).
+/// All persistence is delegated to the repository (`~/.aybar/settings.json`).
 @MainActor
 @Observable
 public final class AppSettings {
@@ -194,7 +194,7 @@ public final class AppSettings {
         }
     }
 
-    /// The name at the top of the popover, *TosunBar* until the person
+    /// The name at the top of the popover, *AyBar* until the person
     /// names it (Settings → Appearance → Popover Title).
     public var popoverTitle: PopoverTitle {
         didSet {

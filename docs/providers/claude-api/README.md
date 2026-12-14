@@ -15,7 +15,7 @@ Anthropic has no endpoint for the credit balance, so what is left is worked out 
 1. Claim the credit if you haven't: on claude.ai, **Settings → Billing → API credits**, link a Console organization.
 2. In the [Claude Console](https://platform.claude.com/settings/admin-keys), create an **Admin API key** (`sk-ant-admin...`). Admins of the organization can. An individual Console account sets up an organization first, under **Settings → Organization**. Ordinary API keys can't read spend.
 3. Settings → Providers → Claude API credits: turn it on. It's **off by default**.
-4. Paste the Admin key into **ADMIN API KEY**, or set `ANTHROPIC_ADMIN_KEY` in TosunBar's environment.
+4. Paste the Admin key into **ADMIN API KEY**, or set `ANTHROPIC_ADMIN_KEY` in AyBar's environment.
 5. Set **PLAN RENEWAL DAY** to the day of the month your plan renews (the Console's **Billing → Promotional credits** shows the expiry date), and **MONTHLY CREDIT** if yours isn't $200.
 
 ## Multiple accounts

@@ -69,7 +69,7 @@ public struct WebhookBody: Sendable, Equatable {
         case .alert(.signedOut(let alert)):
             "\(alert.login) signed out: sign in again" + (alert.hint.map { " — \($0)" } ?? "")
         case .recap(let alert): RecapLine(alert).text
-        case .test: "TosunBar test — this webhook works. No quota was judged."
+        case .test: "AyBar test — this webhook works. No quota was judged."
         }
     }
 }

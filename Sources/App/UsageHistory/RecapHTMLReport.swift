@@ -55,7 +55,7 @@ struct RecapHTMLReport {
         <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
-        <title>\(Self.escape(fileName)) · TosunBar</title>
+        <title>\(Self.escape(fileName)) · AyBar</title>
         <style>\(Self.stylesheet)</style>
         </head>
         <body>
@@ -66,7 +66,7 @@ struct RecapHTMLReport {
         let stamp = Self.escape(written.formatted(.dateTime.month().day().hour().minute()))
         return [
             "<header>",
-            #"  <div class="eyebrow">TosunBar · Usage recap</div>"#,
+            #"  <div class="eyebrow">AyBar · Usage recap</div>"#,
             #"  <h1>\#(Self.escape(range.title))</h1>"#,
             #"  <div class="when">\#(when)</div>"#,
             #"  <div class="stamp">\#(stamp) · written on this Mac</div>"#,
@@ -185,7 +185,7 @@ struct RecapHTMLReport {
     }
 
     private var footer: String {
-        #"  <footer>Written by <strong>TosunBar</strong> from your local usage logs — a read of the \#(range.period.word), never stored.</footer>"#
+        #"  <footer>Written by <strong>AyBar</strong> from your local usage logs — a read of the \#(range.period.word), never stored.</footer>"#
     }
 
     // MARK: - Helpers

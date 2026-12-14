@@ -364,16 +364,16 @@ struct ClaudeSessionTests {
 
     @Test
     func `should name the session after the folder it runs in`() {
-        let session = ClaudeSession(id: "test", cwd: "/Users/me/github/tanguc/tosun-bar")
+        let session = ClaudeSession(id: "test", cwd: "/Users/me/github/tanguc/aybar")
 
-        #expect(session.repoName == "tosun-bar")
+        #expect(session.repoName == "aybar")
     }
 
     @Test
     func `should name the session after its folder even when the path ends in a slash`() {
-        let session = ClaudeSession(id: "test", cwd: "/Users/me/github/tosun-bar/")
+        let session = ClaudeSession(id: "test", cwd: "/Users/me/github/aybar/")
 
-        #expect(session.repoName == "tosun-bar")
+        #expect(session.repoName == "aybar")
     }
 
     @Test
@@ -389,7 +389,7 @@ struct ClaudeSessionTests {
 
     @Test
     func `should title a session by its name over Claude Code's`() {
-        var session = ClaudeSession(id: "test", cwd: "/code/tosun-bar")
+        var session = ClaudeSession(id: "test", cwd: "/code/aybar")
 
         session.titled(TranscriptTitles(named: "Session names", generated: "Pull latest main"))
 
@@ -398,7 +398,7 @@ struct ClaudeSessionTests {
 
     @Test
     func `should title a session by Claude Code's when it has no name`() {
-        var session = ClaudeSession(id: "test", cwd: "/code/tosun-bar")
+        var session = ClaudeSession(id: "test", cwd: "/code/aybar")
 
         session.titled(TranscriptTitles(named: nil, generated: "Pull latest main"))
 
@@ -407,15 +407,15 @@ struct ClaudeSessionTests {
 
     @Test
     func `should have no title before either is known`() {
-        let session = ClaudeSession(id: "test", cwd: "/code/tosun-bar")
+        let session = ClaudeSession(id: "test", cwd: "/code/aybar")
 
         #expect(session.title == nil)
-        #expect(session.repoAndTitle == "tosun-bar")
+        #expect(session.repoAndTitle == "aybar")
     }
 
     @Test
     func `should keep a name it was given when later titles found none`() {
-        var session = ClaudeSession(id: "test", cwd: "/code/tosun-bar")
+        var session = ClaudeSession(id: "test", cwd: "/code/aybar")
         session.titled(TranscriptTitles(named: "Session names", generated: nil))
 
         session.titled(TranscriptTitles(named: nil, generated: nil))
@@ -425,26 +425,26 @@ struct ClaudeSessionTests {
 
     @Test
     func `should name a session by its repo and title`() {
-        var session = ClaudeSession(id: "test", cwd: "/code/tosun-bar")
+        var session = ClaudeSession(id: "test", cwd: "/code/aybar")
 
         session.titled(TranscriptTitles(named: "Session names", generated: nil))
 
-        #expect(session.repoAndTitle == "tosun-bar · Session names")
+        #expect(session.repoAndTitle == "aybar · Session names")
     }
 
     @Test
     func `should be brought forward only once it is known where it runs`() {
-        var session = ClaudeSession(id: "s", cwd: "/code/tosun-bar")
+        var session = ClaudeSession(id: "s", cwd: "/code/aybar")
         #expect(!session.canBringForward)
 
         session.runs(in: SessionTerminal(app: .ghostty))
 
-        #expect(session.place == TerminalPlace(terminal: SessionTerminal(app: .ghostty), folder: "/code/tosun-bar"))
+        #expect(session.place == TerminalPlace(terminal: SessionTerminal(app: .ghostty), folder: "/code/aybar"))
     }
 
     @Test
     func `should not be brought forward when only its tmux pane is known`() {
-        var session = ClaudeSession(id: "s", cwd: "/code/tosun-bar")
+        var session = ClaudeSession(id: "s", cwd: "/code/aybar")
 
         session.runs(in: SessionTerminal(app: nil, tmux: SessionTerminal.TmuxPane(pane: "%3", socket: nil)))
 
@@ -453,7 +453,7 @@ struct ClaudeSessionTests {
 
     @Test
     func `should be brought forward in tmux when the terminal around it is known`() {
-        var session = ClaudeSession(id: "s", cwd: "/code/tosun-bar")
+        var session = ClaudeSession(id: "s", cwd: "/code/aybar")
 
         session.runs(in: SessionTerminal(app: .iTerm2, tmux: SessionTerminal.TmuxPane(pane: "%3", socket: nil)))
 

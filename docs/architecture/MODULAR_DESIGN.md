@@ -1,8 +1,8 @@
 ---
-description: How TosunBar's code is cut into modules — one module per bounded context, the domain at each module's root and its implementations in Internal/, no Infrastructure layer and no vendor modules, one factory per module, the dependency rules, naming, testing, the one package that also builds on Windows and Linux, and what is left to carve; read before adding a file, a type or a module.
+description: How AyBar's code is cut into modules — one module per bounded context, the domain at each module's root and its implementations in Internal/, no Infrastructure layer and no vendor modules, one factory per module, the dependency rules, naming, testing, the one package that also builds on Windows and Linux, and what is left to carve; read before adding a file, a type or a module.
 ---
 
-# TosunBar — the modular design
+# AyBar — the modular design
 
 > **#4 of 5** in [the design](ARCHITECTURE.md) · **Answers:** where the code
 > lives — which module a file goes in, what a module shows and hides, and what
@@ -64,19 +64,19 @@ let monitor  = Monitoring.makeMonitor(providers: catalog.load())
 | `Quotas` | Quota · shared kernel | `UsageSnapshot`, `UsageQuota`, `QuotaType`, `QuotaStatus`, `UsagePace`, `CostUsage`, `BudgetStatus`, `AccountTier`, `UsageError`, `Day` (a day of usage history — today `DailyUsageReport`/`Stat`) — today's shapes; the final kernel is the model's `Usage`, `Quota`, `Left`, `Window`, `Status`, `Pace`, `Cost`, `Budget`, `Plan` | — none: pure values, no I/O |
 | `DataSources` | Data Sources | `DataSource`, `DataSourceDefinition`, `Response`, `DataSourceError`, the closed sums `CredentialLookup` · `Fetch` · `Mapping`, `ConfigField`; `UsageLog` and `UsageLog.Definition` (how a login's usage history is extracted from its logs); the ports `CLIExecutor`, `NetworkClient`, `RPCTransport`, `SecretStore`, `CloudWatchClient`, `PriceCatalog`; the factory `DataSources.make(_:providerId:…)` | the workers — `Lookup/`, `Fetch/`, `Mapping/`, `Logs/` — and the implementations of its own ports — `Process/`, `Network/` (§5); `SingleFlightCache` (`Process/`: one `PATH` or `which` lookup in flight for every login that asks) |
 | `AWSClients` | Data Sources (SDK-backed) | `AWSClients.makeCloudWatch()` → `any CloudWatchClient`, `AWSClients.makePriceCatalog()` → `any PriceCatalog` | the CloudWatch client and the AWS Price List reader; the only module that links AWS |
-| `Providers` | Providers · core | `Provider` (the product), `Account` (a login — today `ProviderAccount`) and its capability handles `usageHistory: UsageHistory?` · `guestPasses` (nil when the definition doesn't offer them), `UsageHistory` (`days(in:)`), `Providers` (the providers you keep: add, delete, order, the lineup), `ProviderFactory`, `ProviderDefinition`, `ProviderCatalog`, `ProviderSettingsRepository`, `CredentialRepository` | definition-file reading, `DayLedger` (closed days, under `~/.tosun-bar/usage-history/`), `Extensions` (a manifest read as a definition) |
+| `Providers` | Providers · core | `Provider` (the product), `Account` (a login — today `ProviderAccount`) and its capability handles `usageHistory: UsageHistory?` · `guestPasses` (nil when the definition doesn't offer them), `UsageHistory` (`days(in:)`), `Providers` (the providers you keep: add, delete, order, the lineup), `ProviderFactory`, `ProviderDefinition`, `ProviderCatalog`, `ProviderSettingsRepository`, `CredentialRepository` | definition-file reading, `DayLedger` (closed days, under `~/.aybar/usage-history/`), `Extensions` (a manifest read as a definition) |
 | `Providers/Resources/Providers/` | — | **the built-in definitions**: `codex.json`, `deepseek.json`, … | |
-| `Monitoring` | Monitoring · conductor | `QuotaMonitor`, `MonitoringEvent`, `RefreshInterval`, `AdaptiveCadence`, `Clock` and `SystemClock`, `PowerStateProvider` and `PowerEvent`, `ProductTab`, `ProviderBadgeState`; `UsageProbe`, the stubbed login the tests build | — none. `SystemPowerStateProvider` (AppKit, IOKit) and the convenience `init` that injects it stay in the Mac app; the menu bar's readouts are `QuotaMonitor+MenuBar` in `Domain/App` ([#648](https://github.com/tanguc/tosun-bar/issues/648)) |
+| `Monitoring` | Monitoring · conductor | `QuotaMonitor`, `MonitoringEvent`, `RefreshInterval`, `AdaptiveCadence`, `Clock` and `SystemClock`, `PowerStateProvider` and `PowerEvent`, `ProductTab`, `ProviderBadgeState`; `UsageProbe`, the stubbed login the tests build | — none. `SystemPowerStateProvider` (AppKit, IOKit) and the convenience `init` that injects it stay in the Mac app; the menu bar's readouts are `QuotaMonitor+MenuBar` in `Domain/App` ([#648](https://github.com/tanguc/aybar/issues/648)) |
 | `Alerting` | Alerting | `QuotaAlerts`, `StatusAlerts`, `Alert`, `AlertDestination`, `Webhooks`, Notify! values, `NotifySettingsRepository`, `WebhookSettingsRepository` | `Notifications`, `SystemAlertSender`, `WebhookClient`, `NotifyGatewayClient` |
 | `Activity` | Activity | `ClaudeSession`, `SessionEvent`, `SessionMonitor`, `NotchActivity`, `HookSettingsRepository` | `HookHTTPServer`, `HookInstaller`, `PortFile` (shared with the local API), `SessionEventParser` |
 | `Storage` | Vault & Settings · generic | `Storage.makeSettings()`, `Storage.makeVault()`, `AppSettingsRepository` | `JSONSettingsRepository`, `JSONSettingsStore`, `KeychainCredentialRepository`, `UserDefaults…`, `SecureCredentialMigration` |
 | `Diagnostics` | — cross-cutting | `AppLog` and its categories, and the file log's place: the person's, or a test run's own | the `LogSink`s: `FileLogSink`, `OSLogSink` (macOS) |
-| `TosunBar` (App) | — the composition root | SwiftUI views, themes, menu-bar label, page state, the Add Provider sheet | — |
+| `AyBar` (App) | — the composition root | SwiftUI views, themes, menu-bar label, page state, the Add Provider sheet | — |
 
 ## 3 · The dependency rules
 
 ```text
-                         TosunBar (App)
+                         AyBar (App)
        ┌────────┬────────┬────┴─────┬──────────┐
        ▼        ▼        ▼          ▼          ▼
   Monitoring Alerting Activity AWSClients  Storage
@@ -191,7 +191,7 @@ Modules/Providers/
 │   ├── Providers.swift                 the factory: makeCatalog(settings:vault:cloudWatch:priceCatalog:)
 │   └── Internal/
 │       ├── DefinitionFiles.swift       reads *.json from Bundle.module or a folder
-│       └── DayLedger · FileLedgerStore closed days kept in ~/.tosun-bar/usage-history/
+│       └── DayLedger · FileLedgerStore closed days kept in ~/.aybar/usage-history/
 │                                         (a log's scans beside them, in scans/)
 ├── Resources/Providers/                codex.json · claude.json · claude-*.js ·
 │                                       claude-prices.json · …   — the vendors
@@ -215,7 +215,7 @@ for that thing, is `@Mockable`, and has its implementation in an `Internal/`.
 | `CloudWatchClient` | DataSources | AWS CloudWatch | `AWSClients` |
 | `PriceCatalog` | DataSources | a cloud's price list (AWS) — a price file a definition ships is data, not a port | `AWSClients` |
 | `SecretStore` | DataSources | the Keychain, for secrets a login saved | `Storage` |
-| `LedgerStore` | Providers | `~/.tosun-bar/usage-history/` | `Providers/Internal` (→ `Storage`) |
+| `LedgerStore` | Providers | `~/.aybar/usage-history/` | `Providers/Internal` (→ `Storage`) |
 | `ProviderSettingsRepository` · `CredentialRepository` | Providers | `settings.json`, the Keychain | `Storage` |
 | `Clock` · `PowerStateProvider` | Monitoring | time, the battery | `SystemClock` in `Monitoring`; `SystemPowerStateProvider` in the Mac app (`Infrastructure/Monitoring`) |
 | `AlertDestination` | Alerting | who hears an alert: this Mac's notifications, the person's webhooks | `Alerting/Internal` |
@@ -255,7 +255,7 @@ so a folder already names its destination:
 
 | Today | Goes to |
 |---|---|
-| `Domain/Monitoring/` (the popover's pages: `Overview`, `PopoverPage`, *When empty*, *Rest when empty*; `ObservationRenderSync`), `Infrastructure/Monitoring/` (`SystemPowerStateProvider`, the `SystemClock` convenience `init`) | stay in the Mac app for now; `QuotaMonitor` and what it needs are `Monitoring` ([#648](https://github.com/tanguc/tosun-bar/issues/648)) |
+| `Domain/Monitoring/` (the popover's pages: `Overview`, `PopoverPage`, *When empty*, *Rest when empty*; `ObservationRenderSync`), `Infrastructure/Monitoring/` (`SystemPowerStateProvider`, the `SystemClock` convenience `init`) | stay in the Mac app for now; `QuotaMonitor` and what it needs are `Monitoring` ([#648](https://github.com/tanguc/aybar/issues/648)) |
 | `Domain/Alerting/`, `Infrastructure/Alerting/`, `App/Alerting/` (its drivers stay in the App) | `Alerting` |
 | `Domain/Activity/`, `Infrastructure/Activity/`, `App/Activity/` (views stay in the App) | `Activity` (`NSScreen+NotchMetrics` → App) |
 | `Domain/InUse/`, `Infrastructure/InUse/` | not decided: beside `InUse` in `Providers`, or a module of its own (§9) |
@@ -287,9 +287,9 @@ under *where the code is still behind*.
 ## 10 · One package, three platforms
 
 **Why.** A member of the Leaderboard who also codes on a Windows PC uses
-*TosunBar for Windows*, the community client in
-[tanguc/tosun-bar-Windows](https://github.com/tanguc/tosun-bar-Windows)
-([#507](https://github.com/tanguc/tosun-bar/issues/507)). The board is only
+*AyBar for Windows*, the community client in
+[tanguc/aybar-Windows](https://github.com/tanguc/aybar-Windows)
+([#507](https://github.com/tanguc/aybar/issues/507)). The board is only
 fair if a day counts the same on both: the same log reading, the same
 `DailyTokens`, the same signing. Two implementations drift, and `vectors.json`
 pins signing, not log reading. So the modules are **one Swift package that
@@ -306,13 +306,13 @@ modules directly. Main's modules import Foundation and each other in all but
 
 ### The porting surface
 
-**Why.** The point of the package is that TosunBar is easy to run on another
+**Why.** The point of the package is that AyBar is easy to run on another
 platform. The measure: *how little must a new platform write, and how much
 runs the same everywhere?* Phase 2's `Platform` grew to one value with 19
 optional fields. Two of them were libraries, not facts about the OS
 (`scriptEngine`, `sqlite`), and they caused 391 of Windows' 413 skipped tests.
 The time zone wasn't in it at all, which is how a KST member's day ended at
-09:00 ([#563](https://github.com/tanguc/tosun-bar/issues/563)).
+09:00 ([#563](https://github.com/tanguc/aybar/issues/563)).
 
 ```text
   Anything that can be a library is a library: ONE copy, the same on every OS.
@@ -321,7 +321,7 @@ The time zone wasn't in it at all, which is how a KST member's day ended at
 ```
 
 ```text
- ┌─────────────────────────────── TosunBarKit ──────────────────────────────────┐
+ ┌─────────────────────────────── AyBarKit ──────────────────────────────────┐
  │  WRITTEN ONCE: every OS                                                       │
  │   Quotas · Providers · DataSources · Leaderboard · Monitoring                 │
  │   Vendor/: QuickJS · SQLite · CLDR       (libraries and data, not OS facts)   │
@@ -354,7 +354,7 @@ there, and the ports whose slice hasn't come (`Secrets`, `LocalNetwork`) are
 - **One JavaScript engine, QuickJS, on the Mac too.** With one engine there
   is nothing to keep in sync: a script reads the same on every OS. A spike
   ran all 2,170 Mac tests green on it
-  ([#563](https://github.com/tanguc/tosun-bar/issues/563#issuecomment-6188010943)).
+  ([#563](https://github.com/tanguc/aybar/issues/563#issuecomment-6188010943)).
   JavaScriptCore goes.
 - **One SQLite, bundled.** The Mac's `SQLite3` goes too, so `ReadOnlyQuery`
   is one file with no `#if`.
@@ -364,12 +364,12 @@ there, and the ports whose slice hasn't come (`Secrets`, `LocalNetwork`) are
 
 | Port | Takes over today's | Mac adapter | Windows adapter | Linux adapter |
 |---|---|---|---|---|
-| `TimeZone` | (new) | `TimeZone.current` | the zone's registry key, through CLDR: built ([#567](https://github.com/tanguc/tosun-bar/pull/567)) | the zone Foundation reads from `/etc/localtime`: built ([#600](https://github.com/tanguc/tosun-bar/pull/600)) |
-| `Processes` | `runCommand` · `rpcTransport` · `binaryLocator` · `scriptCommand` · `loginShellCommand` | the login shell's `PATH`, `sh` for a script, `SIGTERM` then `SIGKILL`, `$SHELL -l -i` | `PATH` + `PATHEXT`, a script run as the file itself, `TerminateProcess`, the PowerShell profile: built ([#580](https://github.com/tanguc/tosun-bar/pull/580)). The OS answers four facts; finding, running, talking and reporting are one neutral copy ([below](#processes-a-program-the-person-has)) | `PATH`, `/bin/sh` for a script, `SIGTERM` then `SIGKILL` after 2 s: built ([#600](https://github.com/tanguc/tosun-bar/pull/600)) |
-| `LocalNetwork` | `localNetwork` · `localServer` · `localServerCommands` · `processList` | `proc_listallpids`, `pgrep`, `lsof`, `URLSession` trusting this machine's certificate | `EnumProcesses`, each process's command line from its process information, the TCP listener table, WinHTTP with the certificate checks off on that request: built ([#588](https://github.com/tanguc/tosun-bar/issues/588)). The OS answers four facts; finding the app and asking it are one neutral copy ([below](#localnetwork-an-apps-own-server)) | not yet: `/proc/<pid>/cmdline` and `/proc/net/tcp` with socket inodes, its own follow-up; `LocalNetworkContract` is skipped, saying why |
-| `Terminal` | `runCLI` · `screenRenderer` | a pty (`openpty`, one at a time), its CLI started and read by `PtySession`; SwiftTerm renders | a pseudo console (ConPTY), the CLI created attached to it in a job that ends its whole tree; SwiftTerm renders: built ([#625](https://github.com/tanguc/tosun-bar/pull/625)). The OS starts the CLI in its terminal; typing, reading until the screen settles and rendering are one neutral copy ([below](#terminal-a-clis-screen)) | a pty (`posix_openpt`) through the same `PtySession`, and SwiftTerm's core |
-| `Secrets` | `keychain` · `browserCookies` · `browserStorage` · `sealed` | `KeychainItems` over the `security` tool; SweetCookieKit; `SafeStorageKeys`: the app's `<app> Safe Storage` item, PBKDF2 and AES-128-CBC (#655) | Credential Manager, an item named `service:account` as go-keyring names it, one call at a time, by every module (`CredentialManager.oneAtATime`, which the leaderboard's key store shares: changed by several threads at once, Credential Manager loses some changes): built ([#640](https://github.com/tanguc/tosun-bar/issues/640)); `SafeStorageKeys`: the key in the app's `Local State`, DPAPI and AES-256-GCM (#655); cookies and storage `Unavailable` in phase 5 | `secret-tool`, the way the leaderboard's key store proved; cookies, storage and `sealed` `Unavailable` |
-| `Places` | `applicationData` · `pathSeparator` | `~/Library/Application Support`, `/` | `APPDATA`, `\` (phase 4) | `$XDG_DATA_HOME`, else `~/.local/share`, `/`: built ([#600](https://github.com/tanguc/tosun-bar/pull/600)) |
+| `TimeZone` | (new) | `TimeZone.current` | the zone's registry key, through CLDR: built ([#567](https://github.com/tanguc/aybar/pull/567)) | the zone Foundation reads from `/etc/localtime`: built ([#600](https://github.com/tanguc/aybar/pull/600)) |
+| `Processes` | `runCommand` · `rpcTransport` · `binaryLocator` · `scriptCommand` · `loginShellCommand` | the login shell's `PATH`, `sh` for a script, `SIGTERM` then `SIGKILL`, `$SHELL -l -i` | `PATH` + `PATHEXT`, a script run as the file itself, `TerminateProcess`, the PowerShell profile: built ([#580](https://github.com/tanguc/aybar/pull/580)). The OS answers four facts; finding, running, talking and reporting are one neutral copy ([below](#processes-a-program-the-person-has)) | `PATH`, `/bin/sh` for a script, `SIGTERM` then `SIGKILL` after 2 s: built ([#600](https://github.com/tanguc/aybar/pull/600)) |
+| `LocalNetwork` | `localNetwork` · `localServer` · `localServerCommands` · `processList` | `proc_listallpids`, `pgrep`, `lsof`, `URLSession` trusting this machine's certificate | `EnumProcesses`, each process's command line from its process information, the TCP listener table, WinHTTP with the certificate checks off on that request: built ([#588](https://github.com/tanguc/aybar/issues/588)). The OS answers four facts; finding the app and asking it are one neutral copy ([below](#localnetwork-an-apps-own-server)) | not yet: `/proc/<pid>/cmdline` and `/proc/net/tcp` with socket inodes, its own follow-up; `LocalNetworkContract` is skipped, saying why |
+| `Terminal` | `runCLI` · `screenRenderer` | a pty (`openpty`, one at a time), its CLI started and read by `PtySession`; SwiftTerm renders | a pseudo console (ConPTY), the CLI created attached to it in a job that ends its whole tree; SwiftTerm renders: built ([#625](https://github.com/tanguc/aybar/pull/625)). The OS starts the CLI in its terminal; typing, reading until the screen settles and rendering are one neutral copy ([below](#terminal-a-clis-screen)) | a pty (`posix_openpt`) through the same `PtySession`, and SwiftTerm's core |
+| `Secrets` | `keychain` · `browserCookies` · `browserStorage` · `sealed` | `KeychainItems` over the `security` tool; SweetCookieKit; `SafeStorageKeys`: the app's `<app> Safe Storage` item, PBKDF2 and AES-128-CBC (#655) | Credential Manager, an item named `service:account` as go-keyring names it, one call at a time, by every module (`CredentialManager.oneAtATime`, which the leaderboard's key store shares: changed by several threads at once, Credential Manager loses some changes): built ([#640](https://github.com/tanguc/aybar/issues/640)); `SafeStorageKeys`: the key in the app's `Local State`, DPAPI and AES-256-GCM (#655); cookies and storage `Unavailable` in phase 5 | `secret-tool`, the way the leaderboard's key store proved; cookies, storage and `sealed` `Unavailable` |
+| `Places` | `applicationData` · `pathSeparator` | `~/Library/Application Support`, `/` | `APPDATA`, `\` (phase 4) | `$XDG_DATA_HOME`, else `~/.local/share`, `/`: built ([#600](https://github.com/tanguc/aybar/pull/600)) |
 
 #### Processes: a program the person has
 
@@ -426,7 +426,7 @@ A `localServer` fetch asks for an app in the person's words: *is it
 running*, *what was it started with*, *where does it listen*, *ask it*.
 The flow (find the app, read its values, try its ports and paths, word the
 failure) is one neutral copy; the OS answers four facts
-([#588](https://github.com/tanguc/tosun-bar/issues/588)):
+([#588](https://github.com/tanguc/aybar/issues/588)):
 
 ```text
 DOMAIN, neutral, one copy
@@ -542,7 +542,7 @@ Vendor/<Library>/          pinned C and data, never hand-edited: QuickJS,
 - **`CryptoKit` becomes `Crypto`** (swift-crypto), which re-exports CryptoKit
   on Apple platforms, so the Mac's signatures and hashes don't change.
 - **SQLite and QuickJS are vendored C targets** on both platforms, not the
-  system's `SQLite3` or JavaScriptCore ([#570](https://github.com/tanguc/tosun-bar/issues/570)).
+  system's `SQLite3` or JavaScriptCore ([#570](https://github.com/tanguc/aybar/issues/570)).
 - **What a platform lacks is not a stub.** A fetch or lookup case with no
   Windows implementation fails as a `DataSourceError` naming the case and the
   platform; a capability with none is `nil`, as when a definition doesn't
@@ -554,7 +554,7 @@ Vendor/<Library>/          pinned C and data, never hand-edited: QuickJS,
   meanwhile inherits and that doesn't let the file be renamed, so the save
   failed with error 32 and was lost; there, a handle no program inherits
   writes the new file and renames it over the old one, waiting up to a second
-  for a program holding that one open ([#692](https://github.com/tanguc/tosun-bar/issues/692)).
+  for a program holding that one open ([#692](https://github.com/tanguc/aybar/issues/692)).
 - **A log folder is listed by `LogFileFinder.listing(under:)`**, each
   platform's own, and a listed file's time is `contentModified(_:)`. On the
   Mac and Linux both are Foundation's enumerator and resource values. On
@@ -564,7 +564,7 @@ Vendor/<Library>/          pinned C and data, never hand-edited: QuickJS,
   took one to three minutes to list. There the folders' own entries
   (`FindFirstFileExW`) name the files, so no file is opened, and a log's time
   comes from its own record (`GetFileAttributesExW`), not the folder's entry,
-  which NTFS leaves at its old time while a writer holds the file open ([#704](https://github.com/tanguc/tosun-bar/issues/704)).
+  which NTFS leaves at its old time while a writer holds the file open ([#704](https://github.com/tanguc/aybar/issues/704)).
 - **The file log adds each line through `LogFile.append`**, Diagnostics' own,
   since it imports nothing: the file is opened to append, made if it isn't
   there, and no program the process starts inherits it (`O_APPEND |
@@ -573,7 +573,7 @@ Vendor/<Library>/          pinned C and data, never hand-edited: QuickJS,
   app's processes write one log (on Windows the app and its hourly upload),
   each in its own order, so the OS puts each line at the end, and none takes
   another's place. A new log's first line went through Foundation's atomic
-  write and was lost on Windows the way #692's saves were ([#696](https://github.com/tanguc/tosun-bar/issues/696)).
+  write and was lost on Windows the way #692's saves were ([#696](https://github.com/tanguc/aybar/issues/696)).
   Starting a new file past 5 MB (the current one becomes `.old.log`) is done
   by one process at a time, under a lock on `<log>.lock` beside it (`flock`;
   `LockFileEx` on Windows), and only if the file is still past its size once
@@ -582,7 +582,7 @@ Vendor/<Library>/          pinned C and data, never hand-edited: QuickJS,
   promise is that no line is lost to the two processes racing. A line that
   can't be written goes to `NSLog`, never nowhere. Each line is written on
   the sink's own queue, so a log call never waits on the disk; a process that
-  ends at once with `exit`, as TosunBar for Windows' hourly upload does after
+  ends at once with `exit`, as AyBar for Windows' hourly upload does after
   its outcome, calls `AppLog.flush()` first, which returns once every line
   logged so far is in the file. Without it the queue ends with the process,
   its last lines unwritten.
@@ -762,27 +762,27 @@ Each phase leaves main shippable and the Mac app unchanged in behaviour.
 
 | # | Phase | Done when |
 |---|---|---|
-| 0 | **Prove the toolchain.** A `windows-latest` job builds and tests `Quotas` with the Swift toolchain, Mockable included | the job is green — built ([#523](https://github.com/tanguc/tosun-bar/pull/523)): Swift 6.3.3 builds and tests `Quotas`, and a `@Mockable` port's mock works there |
-| 1 | **The package.** Root `Package.swift` declares today's modules; Tuist consumes it; no source changes | `tuist test` and the macOS `swift test` are green — built ([#526](https://github.com/tanguc/tosun-bar/pull/526)): `tuist test` runs the same 3,099 tests as before, and `swift test` runs the modules' tests without Tuist |
-| 2 | **The leaderboard slice.** Carve `Leaderboard` (§8); `CryptoKit` → `Crypto` in `UsageLog`, `CLISession`, `ProviderDefinition`, `RequestSigner`, `SigningKey`; Diagnostics behind `LogSink`; the Mac-only files of `DataSources` move to `Internal/macOS/` | `Quotas`, `Diagnostics`, `DataSources`, `Providers` and `Leaderboard` build and pass on Windows, including the log-reading tests and `vectors.json` — the Windows client can start — built ([#527](https://github.com/tanguc/tosun-bar/pull/527), [#528](https://github.com/tanguc/tosun-bar/pull/528), [#529](https://github.com/tanguc/tosun-bar/pull/529), [#537](https://github.com/tanguc/tosun-bar/pull/537)): Windows runs 1,355 of the 1,746 tests and skips the rest, each saying why; the leaderboard's run in full |
-| 3 | **Windows adapters for the slice:** `SigningKeyStore` on Credential Manager, `MachineIdentity` as "Windows PC" (the model Windows reports names a self-built PC's motherboard, so it isn't read; the hardware UUID came with the copied-key check, [#549](https://github.com/tanguc/tosun-bar/pull/549)), `LeaderboardAPI` on `URLSession` as on the Mac | a program on Windows joins, uploads and leaves against the real server through the factories — built ([#547](https://github.com/tanguc/tosun-bar/pull/547)) |
-| 4 | **Paths and shells.** App-data and path separators, shell argv, local-server discovery and the trusted CLI directory are platform facts supplied by the factory. Definitions use `{{platform.appData}}` ([ENGINE_DESIGN](ENGINE_DESIGN.md)); Mac process workers stay in `Internal/macOS/`, and Windows execution remains unavailable until phase 5 | definitions that read local files resolve on Windows — implemented in [#556](https://github.com/tanguc/tosun-bar/pull/556), for review: redirected `APPDATA`, native drive/UNC paths, newest IDE file, and unchanged Mac paths/archived days |
+| 0 | **Prove the toolchain.** A `windows-latest` job builds and tests `Quotas` with the Swift toolchain, Mockable included | the job is green — built ([#523](https://github.com/tanguc/aybar/pull/523)): Swift 6.3.3 builds and tests `Quotas`, and a `@Mockable` port's mock works there |
+| 1 | **The package.** Root `Package.swift` declares today's modules; Tuist consumes it; no source changes | `tuist test` and the macOS `swift test` are green — built ([#526](https://github.com/tanguc/aybar/pull/526)): `tuist test` runs the same 3,099 tests as before, and `swift test` runs the modules' tests without Tuist |
+| 2 | **The leaderboard slice.** Carve `Leaderboard` (§8); `CryptoKit` → `Crypto` in `UsageLog`, `CLISession`, `ProviderDefinition`, `RequestSigner`, `SigningKey`; Diagnostics behind `LogSink`; the Mac-only files of `DataSources` move to `Internal/macOS/` | `Quotas`, `Diagnostics`, `DataSources`, `Providers` and `Leaderboard` build and pass on Windows, including the log-reading tests and `vectors.json` — the Windows client can start — built ([#527](https://github.com/tanguc/aybar/pull/527), [#528](https://github.com/tanguc/aybar/pull/528), [#529](https://github.com/tanguc/aybar/pull/529), [#537](https://github.com/tanguc/aybar/pull/537)): Windows runs 1,355 of the 1,746 tests and skips the rest, each saying why; the leaderboard's run in full |
+| 3 | **Windows adapters for the slice:** `SigningKeyStore` on Credential Manager, `MachineIdentity` as "Windows PC" (the model Windows reports names a self-built PC's motherboard, so it isn't read; the hardware UUID came with the copied-key check, [#549](https://github.com/tanguc/aybar/pull/549)), `LeaderboardAPI` on `URLSession` as on the Mac | a program on Windows joins, uploads and leaves against the real server through the factories — built ([#547](https://github.com/tanguc/aybar/pull/547)) |
+| 4 | **Paths and shells.** App-data and path separators, shell argv, local-server discovery and the trusted CLI directory are platform facts supplied by the factory. Definitions use `{{platform.appData}}` ([ENGINE_DESIGN](ENGINE_DESIGN.md)); Mac process workers stay in `Internal/macOS/`, and Windows execution remains unavailable until phase 5 | definitions that read local files resolve on Windows — implemented in [#556](https://github.com/tanguc/aybar/pull/556), for review: redirected `APPDATA`, native drive/UNC paths, newest IDE file, and unchanged Mac paths/archived days |
 | 5 | **Quotas on Windows**, in the slices below | the Windows client shows quotas, and Windows skips no test |
-| 6 | **Linux, as far as Windows got.** `Internal/Linux/` implements `TimeZone`, `Places` and the log stamps, `Processes` over `/bin/sh` (the running-program listing it had over `/proc` moved to `LocalNetwork`, which Linux doesn't answer yet), and the leaderboard's key store over libsecret with the app's own store behind it; `Package.swift` and a `ubuntu-latest` job build and test the modules there | `swift test` is green on Linux and `ProcessesContract` and `TimeZoneContract` pass there; the ports without a slice (`Terminal`, `Secrets`, `LocalNetwork`) stay `nil`, so their contracts are skipped, saying why — built ([#600](https://github.com/tanguc/tosun-bar/pull/600)): 2,021 tests in 185 suites, 18 skipped with their reasons |
-| 7 | **Terminal on Linux.** `runCLI` and the screen renderer on a pty (`posix_openpt`): the Mac's interactive session — `InteractiveRunner`, `DefaultCLIExecutor`, `TerminalRenderer` — becomes one neutral copy, the pty and the session's environment join the Terminal port as its first facts, and the child's bound end keeps its one copy beside the session ([#615](https://github.com/tanguc/tosun-bar/pull/615)) | the 9 `reads a CLI's screen` tests run on Linux; `TerminalContract` holds the Mac and Linux to one rendered answer; the Mac's tests are unchanged; Linux skips only the local server |
+| 6 | **Linux, as far as Windows got.** `Internal/Linux/` implements `TimeZone`, `Places` and the log stamps, `Processes` over `/bin/sh` (the running-program listing it had over `/proc` moved to `LocalNetwork`, which Linux doesn't answer yet), and the leaderboard's key store over libsecret with the app's own store behind it; `Package.swift` and a `ubuntu-latest` job build and test the modules there | `swift test` is green on Linux and `ProcessesContract` and `TimeZoneContract` pass there; the ports without a slice (`Terminal`, `Secrets`, `LocalNetwork`) stay `nil`, so their contracts are skipped, saying why — built ([#600](https://github.com/tanguc/aybar/pull/600)): 2,021 tests in 185 suites, 18 skipped with their reasons |
+| 7 | **Terminal on Linux.** `runCLI` and the screen renderer on a pty (`posix_openpt`): the Mac's interactive session — `InteractiveRunner`, `DefaultCLIExecutor`, `TerminalRenderer` — becomes one neutral copy, the pty and the session's environment join the Terminal port as its first facts, and the child's bound end keeps its one copy beside the session ([#615](https://github.com/tanguc/aybar/pull/615)) | the 9 `reads a CLI's screen` tests run on Linux; `TerminalContract` holds the Mac and Linux to one rendered answer; the Mac's tests are unchanged; Linux skips only the local server |
 
 Phase 5's slices, each its own issue and PR
-([#563](https://github.com/tanguc/tosun-bar/issues/563)):
+([#563](https://github.com/tanguc/aybar/issues/563)):
 
 | # | Slice | Done when |
 |---|---|---|
-| 0 | **`TimeZone` port.** The person's zone, read through the factory; every `.current` calendar default reads it | a KST test runs on any machine — built ([#567](https://github.com/tanguc/tosun-bar/pull/567)) |
-| 1 | **Vendor QuickJS and SQLite; one engine everywhere.** `QuickJSEngine` replaces JavaScriptCore on the Mac and is the engine on Windows; one `ReadOnlyQuery` on bundled SQLite | Windows no longer skips a test for a script engine or SQLite (−391); the Mac's numbers don't change; release-build timing, the size added to the Mac app, and scripts in definitions people wrote checked — built ([#571](https://github.com/tanguc/tosun-bar/pull/571)) |
-| 2 | **`Processes`**: port, contract, Windows adapter | its tests run on Windows — built ([#580](https://github.com/tanguc/tosun-bar/pull/580)): `command`, `script` and `jsonRpc` fetches, `command` logs and the login-shell lookup run on Windows |
-| 3 | **`LocalNetwork`**, with the localhost-certificate spike | its tests run on Windows — built ([#588](https://github.com/tanguc/tosun-bar/issues/588)): a `localServer` fetch (Antigravity's `local` source) runs on Windows |
-| 4 | **`Terminal`**, with the SwiftTerm-on-Windows spike | its tests run on Windows — built ([#625](https://github.com/tanguc/tosun-bar/pull/625)): `cli` fetches read a CLI's screen through a pseudo console, and the runner's own suites run on all three platforms |
-| 5 | **`Secrets`**: Credential Manager; browser cookies and storage stay `Unavailable` | its tests run on Windows — built ([#640](https://github.com/tanguc/tosun-bar/issues/640)): a `keychain` lookup reads a Credential Manager item, the GitHub CLI's login included, and saves a renewed login back to an unencoded one |
-| 6 | **`Monitoring` into the package**, so no platform rewrites refresh scheduling and alert logic; the menu bar and Notify! stay in the Mac app | its own design review first, since it reshapes the domain's root ([#648](https://github.com/tanguc/tosun-bar/issues/648)) — built ([#661](https://github.com/tanguc/tosun-bar/pull/661)): `QuotaMonitor` is the `Monitoring` library, and its 108 tests in `MonitoringTests` need no platform worker, so Windows skips none; the menu bar's readouts, the popover's pages and the power source stay in the Mac app |
+| 0 | **`TimeZone` port.** The person's zone, read through the factory; every `.current` calendar default reads it | a KST test runs on any machine — built ([#567](https://github.com/tanguc/aybar/pull/567)) |
+| 1 | **Vendor QuickJS and SQLite; one engine everywhere.** `QuickJSEngine` replaces JavaScriptCore on the Mac and is the engine on Windows; one `ReadOnlyQuery` on bundled SQLite | Windows no longer skips a test for a script engine or SQLite (−391); the Mac's numbers don't change; release-build timing, the size added to the Mac app, and scripts in definitions people wrote checked — built ([#571](https://github.com/tanguc/aybar/pull/571)) |
+| 2 | **`Processes`**: port, contract, Windows adapter | its tests run on Windows — built ([#580](https://github.com/tanguc/aybar/pull/580)): `command`, `script` and `jsonRpc` fetches, `command` logs and the login-shell lookup run on Windows |
+| 3 | **`LocalNetwork`**, with the localhost-certificate spike | its tests run on Windows — built ([#588](https://github.com/tanguc/aybar/issues/588)): a `localServer` fetch (Antigravity's `local` source) runs on Windows |
+| 4 | **`Terminal`**, with the SwiftTerm-on-Windows spike | its tests run on Windows — built ([#625](https://github.com/tanguc/aybar/pull/625)): `cli` fetches read a CLI's screen through a pseudo console, and the runner's own suites run on all three platforms |
+| 5 | **`Secrets`**: Credential Manager; browser cookies and storage stay `Unavailable` | its tests run on Windows — built ([#640](https://github.com/tanguc/aybar/issues/640)): a `keychain` lookup reads a Credential Manager item, the GitHub CLI's login included, and saves a renewed login back to an unencoded one |
+| 6 | **`Monitoring` into the package**, so no platform rewrites refresh scheduling and alert logic; the menu bar and Notify! stay in the Mac app | its own design review first, since it reshapes the domain's root ([#648](https://github.com/tanguc/aybar/issues/648)) — built ([#661](https://github.com/tanguc/aybar/pull/661)): `QuotaMonitor` is the `Monitoring` library, and its 108 tests in `MonitoringTests` need no platform worker, so Windows skips none; the menu bar's readouts, the popover's pages and the power source stay in the Mac app |
 
 ### Open
 
@@ -793,7 +793,7 @@ Phase 5's slices, each its own issue and PR
   as far as Windows' do, and the Terminal port begins with its pty. `Secrets`
   is the slice neither platform has; `LocalNetwork` is built on Windows and
   still `nil` on Linux, where `LocalNetworkContract` is skipped, saying why
-  ([#563](https://github.com/tanguc/tosun-bar/issues/563), slices 3–5). What
+  ([#563](https://github.com/tanguc/aybar/issues/563), slices 3–5). What
   Linux answers in its own words: a `secret-tool` key store with the app's own
   store behind it, `~/.local/share` for `{{platform.appData}}`, the zone
   Foundation reads from `/etc/localtime`, and a pty of its own for a CLI
@@ -808,9 +808,9 @@ Phase 5's slices, each its own issue and PR
   itself, so a `.cmd`, `.bat` or `.exe` works and the example's `.sh`
   doesn't. Running a `.ps1` through PowerShell, or a `.sh` through Git for
   Windows' `sh` when it is there, are left for an issue that asks
-  ([#579](https://github.com/tanguc/tosun-bar/issues/579)).
+  ([#579](https://github.com/tanguc/aybar/issues/579)).
 - ~~**The JavaScript engine on Windows.**~~ QuickJS, vendored, on the Mac too
-  ([#570](https://github.com/tanguc/tosun-bar/issues/570)).
+  ([#570](https://github.com/tanguc/aybar/issues/570)).
 - ~~**A script's local time on Windows.**~~ A script's `Date` local time is
   the person's zone, on every platform: the engine takes it from the
   `TimeZone` port. QuickJS asks the OS (libc's zone on the Mac; on Windows,
@@ -820,7 +820,7 @@ Phase 5's slices, each its own issue and PR
   local getters and setters, a date-time text with no zone and `toString()` to
   it. Scripts are plain JavaScript. Its contract test checks five zones
   against Foundation's calendar, every quarter hour around each clock change
-  ([#570](https://github.com/tanguc/tosun-bar/issues/570)).
+  ([#570](https://github.com/tanguc/aybar/issues/570)).
 - **Foundation's differences on Windows** (paths, symlinks, `FileManager`,
   date formats, and APIs it lacks outright, such as `RelativeDateTimeFormatter`)
   are found by running the same tests there, which is why every module's tests
@@ -834,7 +834,7 @@ Phase 5's slices, each its own issue and PR
   `/usr/share/zoneinfo` with the OS's offset, fixed, which is what the C
   library's clock keeps for it, and the TimeZone contract's *should give a zone
   a date can be written in* proves it on every OS (Linux CI runs it in
-  `Asia/Calcutta`) ([#600](https://github.com/tanguc/tosun-bar/pull/600)).
+  `Asia/Calcutta`) ([#600](https://github.com/tanguc/aybar/pull/600)).
 - **Swift's Glibc modulemap carries none of glibc's pty calls.** `posix_openpt`,
   `grantpt`, `unlockpt` and `ptsname` are libc's to answer, but Swift cannot
   import them, so the Linux pty declares the four by name.
@@ -843,5 +843,5 @@ Phase 5's slices, each its own issue and PR
   enough for its copied-key check.~~ It isn't: Windows reads the firmware's
   SMBIOS system UUID instead (`GetSystemFirmwareTable`), which a disk image
   doesn't carry, and keeps no hash on a board whose maker left a placeholder
-  ([#549](https://github.com/tanguc/tosun-bar/pull/549)).
+  ([#549](https://github.com/tanguc/aybar/pull/549)).
 

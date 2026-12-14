@@ -15,4 +15,4 @@ Mistral is `Modules/Providers/Resources/Providers/mistral.json` with `mistral-lo
 
 ## Vibe's logs
 
-Each session is a folder `session_YYYYMMDD_HHMMSS_<id>` with a `meta.json` holding `stats.session_total_llm_tokens` and `stats.session_cost` (Vibe's own cost; TosunBar applies no pricing). The folder name's timestamp is **UTC**: a session counts on the local day its UTC start falls in, so a 5 pm PST session isn't moved to the next day. A folder whose `meta.json` is missing or unreadable is skipped.
+Each session is a folder `session_YYYYMMDD_HHMMSS_<id>` with a `meta.json` holding `stats.session_total_llm_tokens` and `stats.session_cost` (Vibe's own cost; AyBar applies no pricing). The folder name's timestamp is **UTC**: a session counts on the local day its UTC start falls in, so a 5 pm PST session isn't moved to the next day. A folder whose `meta.json` is missing or unreadable is skipped.

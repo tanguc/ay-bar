@@ -57,7 +57,7 @@ public final class RestWhenEmpty {
         state(of: product)?.isResting == true
     }
 
-    /// *Show anyway*: the page's button, the notice's, `tosun-bar://show-anyway`.
+    /// *Show anyway*: the page's button, the notice's, `aybar://show-anyway`.
     /// Drawn as usual until it has had room; saved, so a relaunch keeps it.
     public func showAnyway(_ product: Provider) {
         guard isResting(product) else { return }

@@ -47,7 +47,7 @@ struct InteractiveRunnerTests {
     @Test
     func `should start the CLI without the environment values it is told to drop`() async throws {
         // The app has a value the call drops.
-        let testKey = "TOSUN_BAR_TEST_EXCLUSION_VAR"
+        let testKey = "AYBAR_TEST_EXCLUSION_VAR"
         let runner = InteractiveRunner(
             terminal: PlatformTerminal.terminal,
             programs: PlatformTerminal.programs(appEnvironment: ProcessInfo.processInfo.environment
@@ -62,12 +62,12 @@ struct InteractiveRunnerTests {
             options: .init(timeout: PlatformTerminal.deadline, arguments: env.arguments, environmentExclusions: [testKey])
         ) }
 
-        #expect(!PlatformTerminal.screen(result.output).contains("TOSUN_BAR_TEST_EXCLUSION_VAR=should_be_stripped"))
+        #expect(!PlatformTerminal.screen(result.output).contains("AYBAR_TEST_EXCLUSION_VAR=should_be_stripped"))
     }
 
     @Test
     func `should start the CLI with this app's environment values when none are dropped`() async throws {
-        let testKey = "TOSUN_BAR_TEST_PRESERVE_VAR"
+        let testKey = "AYBAR_TEST_PRESERVE_VAR"
         let runner = InteractiveRunner(
             terminal: PlatformTerminal.terminal,
             programs: PlatformTerminal.programs(appEnvironment: ProcessInfo.processInfo.environment
@@ -82,7 +82,7 @@ struct InteractiveRunnerTests {
             options: .init(timeout: PlatformTerminal.deadline, arguments: env.arguments)
         ) }
 
-        #expect(PlatformTerminal.screen(result.output).contains("TOSUN_BAR_TEST_PRESERVE_VAR=should_be_present"))
+        #expect(PlatformTerminal.screen(result.output).contains("AYBAR_TEST_PRESERVE_VAR=should_be_present"))
     }
 
     // MARK: - Environment additions (issue #222)
@@ -96,14 +96,14 @@ struct InteractiveRunnerTests {
     func `should start the CLI with the extra environment values it is given (#222)`() async throws {
         let runner = InteractiveRunner(terminal: PlatformTerminal.terminal, programs: PlatformTerminal.programs)
 
-        let env = ShellProgram(sh: "env", powershell: "'TOSUN_BAR_PROBE=' + $env:TOSUN_BAR_PROBE")
+        let env = ShellProgram(sh: "env", powershell: "'AYBAR_PROBE=' + $env:AYBAR_PROBE")
         let result = try await onItsOwnThread { try runner.run(
             binary: env.binary,
             input: "",
-            options: .init(timeout: PlatformTerminal.deadline, arguments: env.arguments, environmentAdditions: ["TOSUN_BAR_PROBE": "1"])
+            options: .init(timeout: PlatformTerminal.deadline, arguments: env.arguments, environmentAdditions: ["AYBAR_PROBE": "1"])
         ) }
 
-        #expect(PlatformTerminal.screen(result.output).contains("TOSUN_BAR_PROBE=1"))
+        #expect(PlatformTerminal.screen(result.output).contains("AYBAR_PROBE=1"))
     }
 
     // MARK: - Completion Rule (issue #271)
@@ -156,7 +156,7 @@ struct InteractiveRunnerTests {
         let program = ShellProgram(
             sh: """
             printf 'Opus 5 (1M context) with high effort · API Usage Billing\\n'
-            printf '~/Library/Application Support/TosunBar/Probe\\n'
+            printf '~/Library/Application Support/AyBar/Probe\\n'
             printf '\\xe2\\x9d\\xaf /usage\\n'
             printf '✢ Burrowing… (running SessionStart hooks… 2/5 · 0s)\\n'
             printf ' Esc to cancel\\n'
@@ -165,7 +165,7 @@ struct InteractiveRunnerTests {
             """,
             powershell: """
             'Opus 5 (1M context) with high effort - API Usage Billing'
-            '~\\AppData\\Roaming\\TosunBar\\Probe'
+            '~\\AppData\\Roaming\\AyBar\\Probe'
             '> /usage'
             '* Burrowing... (running SessionStart hooks... 2/5 - 0s)'
             ' Esc to cancel'

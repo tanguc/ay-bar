@@ -20,7 +20,7 @@ public indirect enum CredentialLookup: Sendable, Equatable {
     /// A generic-password Keychain item whose password is JSON (or the token
     /// itself, with `"token": "$"`).
     case keychain(KeychainCredential)
-    /// A key the person gave TosunBar (*API KEY*), kept in its vault.
+    /// A key the person gave AyBar (*API KEY*), kept in its vault.
     case setting(String)
     /// Cookies of a site the person is signed in to in a browser — *COOKIE SOURCE*.
     case browserCookies(BrowserCookieCredential)
@@ -315,12 +315,12 @@ public struct JSONFileCredential: Sendable, Equatable, Codable {
 
 /// How a refused or ageing token is renewed.
 public enum CredentialRefresh: Sendable, Equatable {
-    /// `{ "oauth2": … }` — TosunBar trades the refresh token and writes the
+    /// `{ "oauth2": … }` — AyBar trades the refresh token and writes the
     /// new one back where it was found.
     case oauth2(OAuth2Refresh)
     /// `{ "cli": { "cli": "gemini", "input": "/quit\n" } }` — on a 401, runs
     /// the CLI that owns the credential; it renews its own file, which is
-    /// then read again. TosunBar never writes it.
+    /// then read again. AyBar never writes it.
     case cli(CLICall)
 
     /// What to do when it can no longer renew the token.
@@ -525,7 +525,7 @@ extension CredentialLookup {
         case .environment(let name, let loginShell): [loginShell ? "$\(name) (also your login shell)" : "$\(name)"]
         case .jsonFile(let file): file.path.places
         case .keychain(let item): ["Keychain “\(item.service)”"]
-        case .setting: ["API key saved in TosunBar"]
+        case .setting: ["API key saved in AyBar"]
         case .browserCookies(let cookies): ["Browser cookies for \(cookies.domains.first ?? "the site")"]
         case .browserStorage(let storage): ["Browser storage · \(storage.site)"]
         case .sqlite(let database): database.path.places

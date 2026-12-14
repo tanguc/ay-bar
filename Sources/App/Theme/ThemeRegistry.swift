@@ -117,7 +117,7 @@ public final class ThemeRegistry {
 
     // MARK: - Imported Themes
 
-    /// Load imported themes from ~/.tosun-bar/themes/
+    /// Load imported themes from ~/.aybar/themes/
     private func loadImportedThemes() {
         for (scheme, _) in importedThemeStore.loadAll() {
             let props = TerminalThemeGenerator.generate(from: scheme)

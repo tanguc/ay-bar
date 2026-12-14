@@ -1,7 +1,7 @@
 import Foundation
 import Domain
 
-/// Observes `QuotaMonitor` and `AppSettings` to export the current status to `~/.tosun-bar/status.json`.
+/// Observes `QuotaMonitor` and `AppSettings` to export the current status to `~/.aybar/status.json`.
 ///
 /// This provides a zero-latency, offline integration endpoint for external macOS utilities
 /// like BetterTouchTool (BTT), MTMR, Raycast, SwiftBar, and terminal scripts.
@@ -89,7 +89,7 @@ public final class StatusExportDriver {
             self.fileURL = fileURL
         } else {
             let home = FileManager.default.homeDirectoryForCurrentUser
-            self.fileURL = home.appendingPathComponent(".tosun-bar/status.json")
+            self.fileURL = home.appendingPathComponent(".aybar/status.json")
         }
     }
 
@@ -160,7 +160,7 @@ public final class StatusExportDriver {
         return ExportPayload(
             enabled: true,
             updatedAt: "",
-            menuBarText: label?.text ?? selected.map(monitor.lineupName(of:)) ?? "TosunBar",
+            menuBarText: label?.text ?? selected.map(monitor.lineupName(of:)) ?? "AyBar",
             status: statusString,
             selectedProviderId: monitor.selectedProviderId,
             selectedProviderName: selected.map(monitor.lineupName(of:)),

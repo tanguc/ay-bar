@@ -20,7 +20,7 @@ Shows what you've spent on Bedrock today (since local midnight) as one cost card
 These are AWS IAM permissions, not macOS ones:
 
 - `cloudwatch:ListMetrics` and `cloudwatch:GetMetricStatistics` in each configured region.
-- `pricing:GetProducts` (optional). Without it, costs use prices bundled with TosunBar.
+- `pricing:GetProducts` (optional). Without it, costs use prices bundled with AyBar.
 
 ## Gotchas
 

@@ -7,7 +7,7 @@ import Foundation
 @Suite
 struct JSONSettingsRepositorySettingValueTests {
     private func make() -> (JSONSettingsStore, JSONSettingsRepository, URL) {
-        let directory = FileManager.default.temporaryDirectory.appendingPathComponent("tosun-bar-test-\(UUID().uuidString)")
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent("aybar-test-\(UUID().uuidString)")
         let store = JSONSettingsStore(fileURL: directory.appendingPathComponent("settings.json"))
         return (store, JSONSettingsRepository(store: store), directory)
     }
@@ -76,17 +76,17 @@ struct JSONSettingsRepositorySettingValueTests {
 
     @Test
     func `should keep a value an old card saved in UserDefaults, and move it to settings.json when changed`() {
-        let directory = FileManager.default.temporaryDirectory.appendingPathComponent("tosun-bar-test-\(UUID().uuidString)")
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent("aybar-test-\(UUID().uuidString)")
         defer { try? FileManager.default.removeItem(at: directory) }
         let store = JSONSettingsStore(fileURL: directory.appendingPathComponent("settings.json"))
-        let defaults = UserDefaults(suiteName: "tosun-bar-test-\(UUID().uuidString)")!
-        defaults.set("octocat", forKey: "com.tanguc.tosun-bar.credentials.github-username")
+        let defaults = UserDefaults(suiteName: "aybar-test-\(UUID().uuidString)")!
+        defaults.set("octocat", forKey: "com.tanguc.aybar.credentials.github-username")
         let repository = JSONSettingsRepository(store: store, credentials: defaults)
 
         #expect(repository.value("username", forProvider: "copilot") == "octocat")
 
         repository.setValue("hubot", "username", forProvider: "copilot")
         #expect(store.read(key: "copilot.username") as String? == "hubot")
-        #expect(defaults.string(forKey: "com.tanguc.tosun-bar.credentials.github-username") == nil)
+        #expect(defaults.string(forKey: "com.tanguc.aybar.credentials.github-username") == nil)
     }
 }

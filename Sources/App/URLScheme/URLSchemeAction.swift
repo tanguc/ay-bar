@@ -1,13 +1,13 @@
 import Foundation
 
-/// What a `tosun-bar://` URL asks the app to do.
+/// What an `aybar://` URL asks the app to do.
 ///
-/// Only the exact documented URLs are actions: `tosun-bar://open`,
-/// `tosun-bar://refresh`, `tosun-bar://settings`, and their three-slash
-/// spelling (`tosun-bar:///open`). The URL is compared as a whole string, so
+/// Only the exact documented URLs are actions: `aybar://open`,
+/// `aybar://refresh`, `aybar://settings`, and their three-slash
+/// spelling (`aybar:///open`). The URL is compared as a whole string, so
 /// anything else, whether a parameter, a fragment, a user, a port or an extra
-/// path, is not an action. `tosun-bar://use?provider=claude&account=work` and
-/// `tosun-bar://show-anyway?provider=claude` are the ones with parameters:
+/// path, is not an action. `aybar://use?provider=claude&account=work` and
+/// `aybar://show-anyway?provider=claude` are the ones with parameters:
 /// exactly the documented ones, each once. See docs/features/app/url-schemes/README.md.
 enum URLSchemeAction: Equatable, Sendable {
     case open
@@ -19,7 +19,7 @@ enum URLSchemeAction: Equatable, Sendable {
     /// *Rest when empty* — draw a resting `provider` as usual, one click.
     case showAnyway(provider: String)
 
-    static let scheme = "tosun-bar"
+    static let scheme = "aybar"
 
     private static let plain: [String: URLSchemeAction] = ["open": .open, "refresh": .refresh, "settings": .settings]
 
@@ -45,7 +45,7 @@ enum URLSchemeAction: Equatable, Sendable {
         self = parameterised
     }
 
-    /// `tosun-bar://use?provider=<id>&account=<name>`, and nothing more.
+    /// `aybar://use?provider=<id>&account=<name>`, and nothing more.
     private static func use(_ string: String) -> URLSchemeAction? {
         let prefixes = ["\(scheme)://use?", "\(scheme):///use?"]
         guard let prefix = prefixes.first(where: { string.lowercased().hasPrefix($0) }),
@@ -72,7 +72,7 @@ enum URLSchemeAction: Equatable, Sendable {
         return components.url!
     }
 
-    /// `tosun-bar://show-anyway?provider=<id>`, and nothing more — *Rest when
+    /// `aybar://show-anyway?provider=<id>`, and nothing more — *Rest when
     /// empty*'s one click. The id's shape is checked loosely — built-in,
     /// custom and extension ids differ, so only the unsafe is refused; the
     /// handler resolves the name against the registered products.

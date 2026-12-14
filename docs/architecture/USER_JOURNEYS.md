@@ -1,8 +1,8 @@
 ---
-description: Who uses TosunBar and what they ask — the people, the moments from glancing at the menu bar, fixing and adding a provider, to switching logins, following a session and looking back, the words each screen prints and the command each lands on; read first, before any design change.
+description: Who uses AyBar and what they ask — the people, the moments from glancing at the menu bar, fixing and adding a provider, to switching logins, following a session and looking back, the words each screen prints and the command each lands on; read first, before any design change.
 ---
 
-# TosunBar — user journeys
+# AyBar — user journeys
 
 > **#1 of 5** in [the design](ARCHITECTURE.md) · **Answers:** who is asking,
 > and what · **Builds on:** nothing — every other document answers this one ·
@@ -21,7 +21,7 @@ description: Who uses TosunBar and what they ask — the people, the moments fro
 |---|---|---|
 | **Mia** — Claude Code and Codex all day | to know, without opening anything, whether she can keep going | *Glance* |
 | **Raj** — Codex stopped updating | the app to say what is wrong and where to fix it, in one place | *Fix* |
-| **Ken** — pays for a gateway TosunBar doesn't ship (OpenRouter) | to track its credits without writing a script | *Add* |
+| **Ken** — pays for a gateway AyBar doesn't ship (OpenRouter) | to track its credits without writing a script | *Add* |
 | **Lin** — runs the team's internal LLM gateway | her team to get the provider without anyone retyping it | *Share* |
 | **Mia**, again — a personal and a work login | the next `claude` to start on the one with room, without signing out | *Switch* |
 | **Ana** — long Claude Code sessions, often in another window | to know when Claude needs her, or is done, without watching the terminal | *Follow* |
@@ -60,15 +60,15 @@ the command that lands on the domain, and the node that answers.
 | # | Moment | Sees | Does | Command | Node |
 |---|---|---|---|---|---|
 | 12 | Mia's work login runs low in the terminal | the popover: *IN USE* on *work*'s chip, *Use* on *me*'s; below 20%, *Use for New Sessions*, and a notification with the same button | clicks *Use* | `newSessions.use(account)` → `provider.inUse.use(account)` | `InUse` — the terminal's choice, not the monitor's |
-| 13 | Mia's first switch | the lines TosunBar will add to her shell; *Add to ~/.zshrc* · *Copy — I'll Add It* | adds them | `newSessions.setUp()` | `NewSessions` · `ShellSetup` |
+| 13 | Mia's first switch | the lines AyBar will add to her shell; *Add to ~/.zshrc* · *Copy — I'll Add It* | adds them | `newSessions.setUp()` | `NewSessions` · `ShellSetup` |
 | 14 | Mia turns on *Switch when low* | below the threshold, new sessions move to the ticked login with the most left; a notification with *Undo* | nothing more | `inUse.switchWhenLow.isOn` | `SwitchWhenLow` |
 | 15 | Ana's session waits for a permission | the notch: ⚠︎ *Needs you* and the prompt text; it never times out; in the popover's Claude Code card the row, numbered | clicks the row (or presses its number), then answers in the terminal it brings forward | `sessionFocus.bringForward(session)` → `session.place` | Activity: `SessionMonitor` → `NotchActivityResolver`; `SessionFocus` over the `TerminalFocus` port |
 | 16 | Ana's turn ends | ✓, the repo, the task count and duration; *Claude Code Finished: project — Completed 3 tasks in 12m* | nothing | — | Activity; a destination for the notification |
 | 17 | Tom opens the popover | *TODAY'S USAGE*: *Cost Usage*, *Token Usage*, *Working Time*, each *Vs* yesterday; *Daily usage — last 30 days*; once turned on in Settings, *Usage — last year* as a heatmap, *Model Mix — last year*, and *Projects — last year* | hovers a bar or a cell | `account.usageHistory?.days(in:)` | `UsageHistory` — the login's, read when the popover opens |
-| 18 | Mia glances at her phone | the Lock Screen *TosunBar* Live Activity: the worst quota first, *% left*, the reset countdown | nothing | — (published on refresh) | a destination: Notify! |
+| 18 | Mia glances at her phone | the Lock Screen *AyBar* Live Activity: the worst quota first, *% left*, the reset countdown | nothing | — (published on refresh) | a destination: Notify! |
 | 19 | Mia wants warning sooner than 20% | Settings → Sync & Alerts: *Quota alerts*, *Alert me below 35%*; later a notification: *Claude · work is below 35% — 34% left* | adds 35%, keeps working | `quotaAlerts.add(35)`; after a refresh `quotaAlerts.review(login)` | `QuotaAlerts` — a destination, outside the monitor |
 | 19a | Mia's team should hear it too | Settings → Sync & Alerts → *Webhooks*: *Add Webhook*, *Slack · JSON*, *Every login*, *Quota alerts · Status alerts*, *Send a test*, *Sent 2m ago*; in Slack: *Claude · work is below 35% — 34% left* | pastes the team's Slack URL, sends a test | `webhooks.add(url:…)` · `sendTest(_:)`; each alert → `webhooks.announce(alert)` | `Webhooks` — a destination; `QuotaAlerts` and `StatusAlerts` decide |
-| 20 | Mia's Claude plan empties for the afternoon | Claude's pill and menu-bar readout dimmed; its page opens on *RESTING · since 2:14 PM* with *Show anyway*; a notification: *Claude is resting*; the row in Settings reads *Resting until the reset*; later, *Claude is back* | usually nothing; *Show anyway* when she wants the numbers | `restWhenEmpty.turn(_:product:)` to ask; `restWhenEmpty.showAnyway(product)` · `tosun-bar://show-anyway?provider=…` | `RestWhenEmpty` follows refreshes, outside the Monitor; the switch stays hers |
+| 20 | Mia's Claude plan empties for the afternoon | Claude's pill and menu-bar readout dimmed; its page opens on *RESTING · since 2:14 PM* with *Show anyway*; a notification: *Claude is resting*; the row in Settings reads *Resting until the reset*; later, *Claude is back* | usually nothing; *Show anyway* when she wants the numbers | `restWhenEmpty.turn(_:product:)` to ask; `restWhenEmpty.showAnyway(product)` · `aybar://show-anyway?provider=…` | `RestWhenEmpty` follows refreshes, outside the Monitor; the switch stays hers |
 | 21 | Mia's agent asks before it starts | nothing on screen: the agent reads *62% left · healthy* from `quota_status` — the quota the *All* page leads with, each product by its login with the most room — and which login is *best* and *IN USE*; Settings → *Local API* shows the `claude mcp add` line | turns *Local API* on once, then nothing: the agent starts, or switches login first | `GET /status` · `tools/call quota_status` → `Overview(monitor)` | a destination, asked rather than told: the [local API](../features/alerting/local-api/design.md) reads `Overview` and decides nothing |
 
 ## 3 · What the journeys found

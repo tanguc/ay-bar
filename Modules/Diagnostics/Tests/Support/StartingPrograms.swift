@@ -68,11 +68,11 @@ extension Trait where Self == ConditionTrait {
     /// Starts programs while it saves. On Windows each program inherits every
     /// file the test process has open, another test's half-written one too,
     /// and would make that test's save fail; so there these tests run alone,
-    /// in the Windows job's own step, which sets `TOSUN_BAR_TESTS_ALONE`.
+    /// in the Windows job's own step, which sets `AYBAR_TESTS_ALONE`.
     static var startsPrograms: Self {
         #if os(Windows)
-        .enabled(if: ProcessInfo.processInfo.environment["TOSUN_BAR_TESTS_ALONE"] == "1",
-                 "starts programs, which on Windows inherit the other tests' open files: runs alone, with TOSUN_BAR_TESTS_ALONE=1")
+        .enabled(if: ProcessInfo.processInfo.environment["AYBAR_TESTS_ALONE"] == "1",
+                 "starts programs, which on Windows inherit the other tests' open files: runs alone, with AYBAR_TESTS_ALONE=1")
         #else
         .enabled(if: true)
         #endif

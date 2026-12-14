@@ -4,8 +4,8 @@ import Foundation
 
 /// Where definitions live, and the one place they are found
 /// (TARGET_ARCHITECTURE §10): the app bundle, the providers people make in
-/// `~/.tosun-bar/providers/<id>.json` (origin **custom**), and extensions in
-/// `~/.tosun-bar/extensions`. A definition on disk is a provider; no Swift
+/// `~/.aybar/providers/<id>.json` (origin **custom**), and extensions in
+/// `~/.aybar/extensions`. A definition on disk is a provider; no Swift
 /// lists one. Keys never live here — a definition names a key
 /// (`"setting": "apiKey"`), the vault holds it.
 public struct ProviderCatalog: Sendable {
@@ -35,10 +35,10 @@ public struct ProviderCatalog: Sendable {
             .sorted { ($0.order ?? .max, $0.profile.name.lowercased(), $0.id) < ($1.order ?? .max, $1.profile.name.lowercased(), $1.id) }
     }
 
-    /// `~/.tosun-bar/providers`.
+    /// `~/.aybar/providers`.
     public static var userDirectory: URL {
         FileManager.default.homeDirectoryForCurrentUser
-            .appendingPathComponent(".tosun-bar", isDirectory: true)
+            .appendingPathComponent(".aybar", isDirectory: true)
             .appendingPathComponent("providers", isDirectory: true)
     }
 

@@ -14,21 +14,21 @@ Some products sit empty for hours: a Claude plan spent by noon, a Codex pool wai
 
 - When every counted login of the product is **depleted** (0%), the product **rests**: its pill and its menu-bar readout are dimmed, and its page starts with **RESTING** · *since 2:14 PM* and a **Show anyway** button. You get one notification, *"<product> is resting"*, with the same button.
 - The row in Settings → Providers reads **Resting until the reset**.
-- TosunBar keeps refreshing it as usual. At the first refresh that shows room again, it stops resting and you get *"<product> is back"*.
+- AyBar keeps refreshing it as usual. At the first refresh that shows room again, it stops resting and you get *"<product> is back"*.
 
 The product's own switch is never touched. A product you turned off stays off, and a resting product is still on.
 
-Paused logins don't count: if you paused a login yourself, it stays out of the judgement, as everywhere in TosunBar. A login with no data (not set up, or a fetch that failed) is never counted as empty either.
+Paused logins don't count: if you paused a login yourself, it stays out of the judgement, as everywhere in AyBar. A login with no data (not set up, or a fetch that failed) is never counted as empty either.
 
 ## Seeing it anyway
 
-**Show anyway**, on the page or in the notification, or `open "tosun-bar://show-anyway?provider=claude"` ([URL schemes](../../app/url-schemes/README.md)), draws it as usual again. It won't rest again until it has had room and emptied again, and that survives a relaunch.
+**Show anyway**, on the page or in the notification, or `open "aybar://show-anyway?provider=claude"` ([URL schemes](../../app/url-schemes/README.md)), draws it as usual again. It won't rest again until it has had room and emptied again, and that survives a relaunch.
 
 **Turning the setting off** forgets it all: the product is drawn as usual.
 
 ## Gotchas
 
-- **The reset is observed, not predicted.** TosunBar doesn't guess from a reset time; it waits for a refresh that shows room. A failing API delays the return.
+- **The reset is observed, not predicted.** AyBar doesn't guess from a reset time; it waits for a refresh that shows room. A failing API delays the return.
 - **A relaunch doesn't forget.** Resting, and *Show anyway*, are saved.
 - **Alerts still fire.** Resting changes the look, not the numbers: the status alert for the product running out still arrives, and the menu-bar icon's colour still counts it.
 - Rest news is a notification on this Mac. Webhooks hear quota and status alerts, not this.

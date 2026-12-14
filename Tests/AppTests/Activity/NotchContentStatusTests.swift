@@ -1,7 +1,7 @@
 import Testing
 import Foundation
 import Domain
-@testable import TosunBar
+@testable import AyBar
 
 /// The notch paints a quota by the person's status policy, the same one the
 /// menu bar and the cards read. Painting it by the absolute bands put a red

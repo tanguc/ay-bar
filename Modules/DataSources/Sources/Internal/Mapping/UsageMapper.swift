@@ -1,7 +1,7 @@
 import Foundation
 import Quotas
 
-/// `usage` — TosunBar's own documented output, read as extensions always
+/// `usage` — AyBar's own documented output, read as extensions always
 /// were: a quota's `type` says its kind, its window is the kind's
 /// conventional one, and `costUsage` is money spent against a budget.
 struct UsageMapper: Reading {
@@ -11,7 +11,7 @@ struct UsageMapper: Reading {
         let decoder = JSONDecoder()
         decoder.dateDecodingStrategy = .iso8601
         guard let output = try? decoder.decode(Output.self, from: response.body) else {
-            throw UsageError.parseFailed("Output is not TosunBar's usage JSON")
+            throw UsageError.parseFailed("Output is not AyBar's usage JSON")
         }
         guard output.quotas != nil || output.costUsage != nil else {
             throw UsageError.parseFailed("Output has neither quotas nor costUsage")

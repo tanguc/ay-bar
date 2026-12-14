@@ -4,7 +4,7 @@ Contributor research for `meta-muse`. User setup is in [README.md](README.md).
 
 ## Source
 
-Muse has no usage API. TosunBar runs only `muse usage --json` through the existing `command` fetch, using the Meta login Muse keeps on this Mac. There is no HTTP source, API key, credential lookup or API fallback. TosunBar does not read or copy Muse's credentials.
+Muse has no usage API. AyBar runs only `muse usage --json` through the existing `command` fetch, using the Meta login Muse keeps on this Mac. There is no HTTP source, API key, credential lookup or API fallback. AyBar does not read or copy Muse's credentials.
 
 The default macOS installation is `~/.local/bin/muse`. The existing `BinaryLocator` searches `~/.local/bin`, so the definition keeps the portable name `muse` without a hardcoded user path or a login-shell workaround. The missing-binary test checks that an absent executable reports `cliNotFound("muse")`.
 
@@ -34,7 +34,7 @@ The text form names the same three values: Tier, Window and Weekly. No account i
 - Map `window` to Session and `weekly` to Weekly. Convert `resetsAtMs` into epoch seconds by dividing by 1000. A missing or null reset means an unknown reset; reject a supplied nonnumeric or negative timestamp.
 - State the weekly length as seven days with `windowSeconds: 604800`. The capture gives neither the session's start nor its length. Leave its `windowSeconds` absent so pace calculations do not assume five hours, and so `QuotaLabel` prints *Session* rather than *5h* in the menu bar, notch and Touch Bar (CANONICAL_MODEL §5).
 - Preserve a nonblank `allowance.tier` as a custom plan badge, including its spelling. Do not add a vendor case to `AccountTier`. Leave the badge absent if Muse supplies no tier.
-- `asOfMs` and `source` describe Muse's allowance capture. TosunBar keeps its own refresh time and does not infer token usage or cost from either field.
+- `asOfMs` and `source` describe Muse's allowance capture. AyBar keeps its own refresh time and does not infer token usage or cost from either field.
 
 ### Why a mapping script
 
@@ -46,7 +46,7 @@ Only the successful capture above came from a live account. Failure envelopes in
 
 ## Accounts and appearance
 
-The definition offers only the default login on this Mac. Without a documented Muse mechanism for isolating a login, TosunBar does not offer Add Account or accept a pasted key. The generic account-read rules leave this machine's command out of any added login.
+The definition offers only the default login on this Mac. Without a documented Muse mechanism for isolating a login, AyBar does not offer Add Account or accept a pasted key. The generic account-read rules leave this machine's command out of any added login.
 
 `profile.look` carries the blue palette, SF Symbol fallback and `MetaMuseIcon` asset name. The icon uses the official Meta symbol sourced from Meta's brand site (https://www.meta.com/brand/resources/meta/company-brand/), rendered as a blue gradient loop on a white rounded square per the icon guide. Muse Code runs through the official Muse CLI (https://dev.meta.ai/products/muse-code). Meta holds all trademark rights in the Meta and Muse marks; this use is nominative to identify the provider and requires Meta permission, which has not been sought. Maintainers may reject or replace the mark.
 

@@ -4,7 +4,7 @@ import Domain
 @testable import Infrastructure
 
 /// The shell lines behind *In use*: each `claude` / `codex` reads the login
-/// chosen in TosunBar and starts on its folder. Written once between
+/// chosen in AyBar and starts on its folder. Written once between
 /// markers, removable without touching anything else in the file.
 @Suite(.serialized)
 struct ShellSetupTests {
@@ -28,7 +28,7 @@ struct ShellSetupTests {
     func `should write each shell's lines to that shell's own startup file`() {
         #expect(setup.file(for: .zsh).path == home.appendingPathComponent(".zshrc").path)
         #expect(setup.file(for: .bash).path == home.appendingPathComponent(".bash_profile").path)
-        #expect(setup.file(for: .fish).path == home.appendingPathComponent(".config/fish/conf.d/tosun-bar-in-use.fish").path)
+        #expect(setup.file(for: .fish).path == home.appendingPathComponent(".config/fish/conf.d/aybar-in-use.fish").path)
     }
 
     @Test
@@ -44,7 +44,7 @@ struct ShellSetupTests {
         let lines = setup.lines(for: .zsh)
 
         #expect(lines.components(separatedBy: "function claude {").count == 2)
-        #expect(lines.contains("# TosunBar → In use: new claude and codex sessions"))
+        #expect(lines.contains("# AyBar → In use: new claude and codex sessions"))
     }
 
     // MARK: - Install and remove
@@ -70,7 +70,7 @@ struct ShellSetupTests {
     }
 
     @Test
-    func `should take out only TosunBar's block when removed`() throws {
+    func `should take out only AyBar's block when removed`() throws {
         try write(".zshrc", "alias ll='ls -l'\n")
         try setup.install(.zsh)
         try append(".zshrc", "export EDITOR=vim\n")
@@ -85,7 +85,7 @@ struct ShellSetupTests {
     func `should give fish a file of its own and delete it when removed`() throws {
         try setup.install(.fish)
         #expect(setup.isInstalled(.fish))
-        #expect(try read(".config/fish/conf.d/tosun-bar-in-use.fish").contains("function claude"))
+        #expect(try read(".config/fish/conf.d/aybar-in-use.fish").contains("function claude"))
 
         try setup.remove(.fish)
 
@@ -95,7 +95,7 @@ struct ShellSetupTests {
     // MARK: - What the lines do, run in the real shells
 
     @Test(arguments: [LoginShell.zsh, .bash])
-    func `should start a new session on the folder chosen in TosunBar`(shell: LoginShell) throws {
+    func `should start a new session on the folder chosen in AyBar`(shell: LoginShell) throws {
         try setup.install(shell)
         try record("claude", "/Users/you/.claude-work")
 
@@ -137,7 +137,7 @@ struct ShellSetupTests {
     }
 
     private func record(_ providerId: String, _ folder: String) throws {
-        try write(".tosun-bar/in-use/\(providerId)", folder)
+        try write(".aybar/in-use/\(providerId)", folder)
     }
 
     /// A stand-in CLI that prints the variable it was started with.

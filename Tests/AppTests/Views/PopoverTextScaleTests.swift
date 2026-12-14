@@ -2,7 +2,7 @@ import Testing
 import Foundation
 import SwiftUI
 import Domain
-@testable import TosunBar
+@testable import AyBar
 
 /// The popover's text scale is the whole feature: every popover font goes
 /// through `popoverFont`, so these assertions are what make the secondary text

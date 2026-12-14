@@ -7,7 +7,7 @@ import Domain
 /// since the reference date so a relaunch inside the week sends again never.
 @Suite
 struct JSONSettingsRepositoryRecapSentTests {
-    private let directory = FileManager.default.temporaryDirectory.appendingPathComponent("tosun-bar-test-\(UUID().uuidString)")
+    private let directory = FileManager.default.temporaryDirectory.appendingPathComponent("aybar-test-\(UUID().uuidString)")
     private var file: URL { directory.appendingPathComponent("settings.json") }
 
     private func repository() -> JSONSettingsRepository {

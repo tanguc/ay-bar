@@ -10,12 +10,12 @@ struct LogsPane: View {
     var body: some View {
         SettingsPane(
             title: "Logs",
-            subtitle: "~/Library/Logs/TosunBar/TosunBar.log · rotates at 5 MB"
+            subtitle: "~/Library/Logs/AyBar/AyBar.log · rotates at 5 MB"
         ) {
             SettingsCard {
                 SettingsRow(
                     title: "Application Log",
-                    subtitle: "Opens TosunBar.log in TextEdit. Attach it when reporting issues."
+                    subtitle: "Opens AyBar.log in TextEdit. Attach it when reporting issues."
                 ) {
                     Button {
                         NSWorkspace.shared.open(AppLog.logFileURL)

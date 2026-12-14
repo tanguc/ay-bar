@@ -127,7 +127,7 @@ public final class NewSessions {
         apply(account)
     }
 
-    /// What `tosun-bar://use?provider=…&account=…` did.
+    /// What `aybar://use?provider=…&account=…` did.
     public enum LinkOutcome: Equatable {
         case used
         case waitingForSetup
@@ -135,7 +135,7 @@ public final class NewSessions {
         case unknown
     }
 
-    /// `tosun-bar://use` — the login a link names, by its product's id and its name.
+    /// `aybar://use` — the login a link names, by its product's id and its name.
     public func use(providerId: String, account name: String) -> LinkOutcome {
         guard let product = product(providerId), let account = product.accounts.named(name), product.inUse?.canBeInUse(account) == true else {
             return .unknown
@@ -160,7 +160,7 @@ public final class NewSessions {
             if let waiting { apply(waiting) }
             waiting = nil
         } catch {
-            problem = "TosunBar couldn't write \(file.path): \(error.localizedDescription)"
+            problem = "AyBar couldn't write \(file.path): \(error.localizedDescription)"
         }
     }
 
@@ -185,7 +185,7 @@ public final class NewSessions {
                 try? product.inUse?.use(product.defaultAccount)
             }
         } catch {
-            problem = "TosunBar couldn't change \(file.path): \(error.localizedDescription)"
+            problem = "AyBar couldn't change \(file.path): \(error.localizedDescription)"
         }
     }
 

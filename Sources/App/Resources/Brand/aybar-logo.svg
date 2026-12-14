@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
-  <!-- tosun-bar in-app logo, full bleed (the views clip it to a circle or rounded rect): a young bull's horns and brow over three rising usage bars.
-       render: rsvg-convert -w <size> -h <size> tosun-bar-logo.svg -o out.png -->
+  <!-- aybar in-app logo, full bleed (the views clip it to a circle or rounded rect): a young bull's horns and brow over three rising usage bars.
+       render: rsvg-convert -w <size> -h <size> aybar-logo.svg -o out.png -->
   <rect x="0" y="0" width="1024" height="1024" fill="#F2A33A"/>
   <g fill="#18202D">
     <g transform="translate(0 10)">

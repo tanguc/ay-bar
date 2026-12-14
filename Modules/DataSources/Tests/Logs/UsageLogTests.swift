@@ -198,7 +198,7 @@ struct UsageLogTests {
 
     // MARK: - The record's project (quota-by-project design §3)
 
-    /// TosunBar's word for where a record was spent: the shape names the
+    /// AyBar's word for where a record was spent: the shape names the
     /// field of the working directory, read like the model.
     @Test func `should attribute each record to the project its log names`() async throws {
         let withDirectory = UsageLog.Definition(

@@ -2,13 +2,13 @@ import AppKit
 import Infrastructure
 import UserNotifications
 
-/// Receives `tosun-bar://` URLs for the app's whole lifetime.
+/// Receives `aybar://` URLs for the app's whole lifetime.
 ///
 /// SwiftUI delivers a URL to a window scene and then to the `.onOpenURL`
 /// views inside it. A `MenuBarExtra` is not a window scene, so a handler on
 /// the popover's content never sees the URL. Worse, SwiftUI presents the only
 /// window scene it has, the Settings window, to deliver it, which is how
-/// `tosun-bar://open` used to open Settings. AppKit hands URLs to the
+/// `aybar://open` used to open Settings. AppKit hands URLs to the
 /// application delegate before any of that, so the routing lives here.
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
@@ -35,12 +35,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     /// Fork: a clean exit says so, so a log that ends without this line
     /// ended in a crash (its report is in ~/Library/Logs/DiagnosticReports).
     func applicationWillTerminate(_ notification: Notification) {
-        AppLog.ui.info("TosunBar quitting normally")
+        AppLog.ui.info("AyBar quitting normally")
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         // A notification's button (In use: *Use for New Sessions*, *Undo*)
-        // opens its `tosun-bar://` link through the routing above.
+        // opens its `aybar://` link through the routing above.
         if Bundle.main.bundleIdentifier != nil {
             UNUserNotificationCenter.current().delegate = self
         }

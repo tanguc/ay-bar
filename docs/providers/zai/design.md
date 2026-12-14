@@ -1,6 +1,6 @@
 # Z.ai: design
 
-Research notes for Z.ai (GLM Coding Plan), from the code, [#22](https://github.com/tanguc/tosun-bar/pull/22), [#181](https://github.com/tanguc/tosun-bar/pull/181) and [#240](https://github.com/tanguc/tosun-bar/pull/240).
+Research notes for Z.ai (GLM Coding Plan), from the code, [#22](https://github.com/tanguc/aybar/pull/22), [#181](https://github.com/tanguc/aybar/pull/181) and [#240](https://github.com/tanguc/aybar/pull/240).
 
 ## Source
 

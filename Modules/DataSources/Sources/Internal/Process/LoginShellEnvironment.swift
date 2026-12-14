@@ -23,8 +23,8 @@ public struct LoginShellEnvironment: Sendable {
     }
 
     /// Delimiters keep shell-profile output from being mistaken for the value.
-    static let beginMarker = "@@TOSUN_BAR_BEGIN@@"
-    static let endMarker = "@@TOSUN_BAR_END@@"
+    static let beginMarker = "@@AYBAR_BEGIN@@"
+    static let endMarker = "@@AYBAR_END@@"
 
     /// Reads an environment variable from the user's login shell.
     /// Returns nil when the name is invalid, the lookup fails, or the variable is unset or empty.

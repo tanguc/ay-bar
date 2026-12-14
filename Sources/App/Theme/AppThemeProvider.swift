@@ -164,7 +164,7 @@ public protocol AppThemeProvider {
     /// The font of a status badge's words.
     func badgeFont(size: CGFloat) -> Font
 
-    /// The line under TosunBar's name in the popover header; `nil` for the
+    /// The line under AyBar's name in the popover header; `nil` for the
     /// default "AI Usage Monitor".
     var tagline: String? { get }
 
@@ -323,7 +323,7 @@ public enum ThemeTextStyle: String, CaseIterable, Identifiable, Sendable {
 
 /// What heads the popover.
 public enum HeaderStyle: Equatable, Sendable {
-    /// TosunBar's name and the status pill.
+    /// AyBar's name and the status pill.
     case standard
     /// A game's score line above the name, and a ? block in place of the
     /// status pill (whose word moves into the score line). The ? block

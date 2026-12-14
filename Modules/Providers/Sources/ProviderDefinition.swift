@@ -153,7 +153,7 @@ public struct ProviderDefinition: Sendable, Equatable, Codable {
     /// default one, which is signed in on this Mac. Each runs the SAME
     /// definition read for it — its values filling `{{account.<name>}}`, and
     /// nothing of this Mac reached. A key or a folder given on the form is an
-    /// account-scope setting and needs nothing here; a folder TosunBar
+    /// account-scope setting and needs nothing here; a folder AyBar
     /// checks, a sign-in, and how the vendor's CLI runs for an added account
     /// are said once, here.
     public struct Accounts: Sendable, Equatable, Codable {
@@ -161,7 +161,7 @@ public struct ProviderDefinition: Sendable, Equatable, Codable {
         /// signed in to it.
         public static let folderValue = "folder"
         public static let accountIdValue = "accountId"
-        /// Fork: the login's account on the local gateway (a tosun-gateway auth
+        /// Fork: the login's account on the local gateway (an ay-gateway auth
         /// file name). A usage history reads it as `{{account.gatewayAuth}}`,
         /// usually hashed to match the gateway usage file's `auth_ref`. An
         /// added login keeps it in its probe config, the plain login under
@@ -579,7 +579,7 @@ public struct ProviderProfile: Sendable, Equatable, Codable {
         case builtIn
         /// "Custom" — made in *Add Provider*, copied or imported.
         case custom
-        /// "Extension" — a manifest in `~/.tosun-bar/extensions/`.
+        /// "Extension" — a manifest in `~/.aybar/extensions/`.
         case `extension`
     }
 

@@ -101,7 +101,7 @@ struct SubprocessSupportTests {
     func `should fail when the program does not exist`() async {
         await #expect(throws: (any Error).self) {
             try await SubprocessSupport.run(
-                executablePath: "/nonexistent/tosun-bar-not-a-binary",
+                executablePath: "/nonexistent/aybar-not-a-binary",
                 arguments: []
             )
         }

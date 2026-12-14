@@ -6,7 +6,7 @@ description: Show quota percentage and reset countdown for up to three providers
 
 The menu bar item can show a live readout for up to three providers, so you can check a quota without opening the popover. With the readout off, it shows a status icon tinted by the selected provider's overall status.
 
-Apple calls an app's item on the right of the menu bar a **menu bar extra** (in AppKit code, an `NSStatusItem`). What TosunBar draws in it is its **label**: one readout per selected provider, like `5h 81% · 2:58 | Fable 100% · 16:58`.
+Apple calls an app's item on the right of the menu bar a **menu bar extra** (in AppKit code, an `NSStatusItem`). What AyBar draws in it is its **label**: one readout per selected provider, like `5h 81% · 2:58 | Fable 100% · 16:58`.
 
 ## Quick start
 
@@ -92,7 +92,7 @@ The duration is the time until the quota window resets:
 | Under a minute | `soon` |
 | Unknown | `—` |
 
-While a duration is shown the countdown refreshes itself, and in the `H:MM` range the colon pulses so you can see it's live. Label redraws are coalesced to at most one per second, so the pulse beats at 1 Hz — a limit that keeps a stream of tiny updates from overwhelming the system's status-item service ([#281](https://github.com/tanguc/tosun-bar/issues/281)). The design is in [countdown-colon.md](countdown-colon.md).
+While a duration is shown the countdown refreshes itself, and in the `H:MM` range the colon pulses so you can see it's live. Label redraws are coalesced to at most one per second, so the pulse beats at 1 Hz — a limit that keeps a stream of tiny updates from overwhelming the system's status-item service ([#281](https://github.com/tanguc/aybar/issues/281)). The design is in [countdown-colon.md](countdown-colon.md).
 
 ## Several providers
 

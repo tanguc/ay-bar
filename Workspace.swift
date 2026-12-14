@@ -1,12 +1,12 @@
 import ProjectDescription
 
-// The app's Tuist project lives in App/ because the repository root holds TosunBarKit's
+// The app's Tuist project lives in App/ because the repository root holds AyBarKit's
 // Package.swift, and Tuist maps one project per folder (tuist/tuist#4624). Generating from
-// here still writes TosunBar.xcworkspace at the root.
+// here still writes AyBar.xcworkspace at the root.
 //
 // Every scheme is declared here: some run tests from both projects, the app's (App/) and
-// TosunBarKit's, which Tuist generates at the root from Package.swift. The app project's
-// automatic schemes are off, so none duplicates the TosunBar scheme.
+// AyBarKit's, which Tuist generates at the root from Package.swift. The app project's
+// automatic schemes are off, so none duplicates the AyBar scheme.
 
 let app: Path = "App"
 let kit: Path = "."
@@ -19,7 +19,7 @@ let appSchemes: [(name: String, builds: String, tests: String)] = [
     ("AcceptanceTests", "AcceptanceTests", "AcceptanceTests"),
 ]
 
-// The modules, in TosunBarKit. Each gets a scheme of its own name, as when they were targets
+// The modules, in AyBarKit. Each gets a scheme of its own name, as when they were targets
 // of the app's project, so `tuist test Providers` runs ProvidersTests.
 let modules: [(name: String, tests: String)] = [
     ("DataSources", "DataSourcesTests"),
@@ -30,10 +30,10 @@ let modules: [(name: String, tests: String)] = [
     ("Monitoring", "MonitoringTests"),
 ]
 
-let tosunBar: Scheme = .scheme(
-    name: "TosunBar",
+let ayBar: Scheme = .scheme(
+    name: "AyBar",
     shared: true,
-    buildAction: .buildAction(targets: [.project(path: app, target: "TosunBar")]),
+    buildAction: .buildAction(targets: [.project(path: app, target: "AyBar")]),
     testAction: .targets(
         [
             .testableTarget(target: .project(path: app, target: "AcceptanceTests")),
@@ -43,16 +43,16 @@ let tosunBar: Scheme = .scheme(
         ] + modules.map { .testableTarget(target: .project(path: kit, target: $0.tests)) },
         configuration: .debug
     ),
-    runAction: .runAction(configuration: .debug, executable: .project(path: app, target: "TosunBar")),
+    runAction: .runAction(configuration: .debug, executable: .project(path: app, target: "AyBar")),
     archiveAction: .archiveAction(configuration: .release),
-    profileAction: .profileAction(configuration: .release, executable: .project(path: app, target: "TosunBar")),
+    profileAction: .profileAction(configuration: .release, executable: .project(path: app, target: "AyBar")),
     analyzeAction: .analyzeAction(configuration: .debug)
 )
 
 let workspace = Workspace(
-    name: "TosunBar",
+    name: "AyBar",
     projects: [app],
-    schemes: [tosunBar]
+    schemes: [ayBar]
         + appSchemes.map { scheme in
             .scheme(
                 name: scheme.name,

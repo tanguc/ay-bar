@@ -214,7 +214,7 @@ struct MenuContentView: View {
         .background(keyboardShortcuts)
         .background(PopoverKeyWindowAccessor())
         .touchBar {
-            TosunBarNativeTouchBar(monitor: monitor)
+            AyBarNativeTouchBar(monitor: monitor)
         }
         .onReceive(NotificationCenter.default.publisher(for: .hookSettingsChanged)) { notification in
             let enabled = notification.userInfo?["enabled"] as? Bool ?? false
@@ -255,7 +255,7 @@ struct MenuContentView: View {
         .onChange(of: selectedProviderId) {
             // Refresh immediately when the user switches provider while the
             // dropdown is open. Periodic background refresh is owned by the
-            // app-lifetime loop in TosunBarApp, which restarts itself when the
+            // app-lifetime loop in AyBarApp, which restarts itself when the
             // selected or menu-bar provider changes.
             Task { await refreshPage() }
         }
@@ -396,7 +396,7 @@ struct MenuContentView: View {
         }
         let index = tabs.firstIndex { $0.contains(selectedProviderId) } ?? 0
         return ScoreLine(
-            providerName: tabs.indices.contains(index) ? settings.shown(tabs[index].name) : "TosunBar",
+            providerName: tabs.indices.contains(index) ? settings.shown(tabs[index].name) : "AyBar",
             status: statusText,
             quotas: selectedLogin?.snapshot?.quotas ?? [],
             tab: index + 1
@@ -1639,7 +1639,7 @@ struct MenuContentView: View {
                 }
             }
             .buttonStyle(.plain)
-            .help("Quit TosunBar (⌘Q)")
+            .help("Quit AyBar (⌘Q)")
             .keyboardShortcut("q")
         }
         .opacity(animateIn ? 1 : 0)

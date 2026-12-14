@@ -63,7 +63,7 @@ extension EnvironmentValues {
     }
 }
 
-// MARK: - TosunBar App Theme
+// MARK: - AyBar App Theme
 // Adaptive purple-pink gradients with glassmorphism
 // Distinct aesthetics for light and dark modes
 

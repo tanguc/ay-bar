@@ -4,8 +4,8 @@
 > a notification at the percentage the person cares about, sooner than the
 > built-in 20%. The laws are the model's
 > ([CANONICAL §5](../../../architecture/CANONICAL_MODEL.md#5--the-laws-on-the-node-that-owns-them));
-> this says which piece keeps them. Issue [#68](https://github.com/tanguc/tosun-bar/issues/68),
-> first built in [#447](https://github.com/tanguc/tosun-bar/pull/447).
+> this says which piece keeps them. Issue [#68](https://github.com/tanguc/aybar/issues/68),
+> first built in [#447](https://github.com/tanguc/aybar/pull/447).
 >
 > **Status: BUILT.** Mockup: [design-concept/quota-alerts](../../../../design-concept/quota-alerts/index.html).
 
@@ -25,7 +25,7 @@ It follows a refresh, so it is not the Monitor's: it observes through
 |---|---|---|
 | `QuotaAlerts` (`Domain`) ◆ | the person's percentages (`add`, `remove`, `percents`), and `review(_:named:provider:usage:)` after each refresh: which percentages the login just fell below | the rule for when to say it changes |
 | `QuotaAlertSettingsRepository` (port, `Domain`) · `JSONSettingsRepository` | the percentages, kept as `alerts.thresholds`: `[35, 60]` | where they are kept changes |
-| `AlertDestination` (port, `Domain`) · `Notifications` (`Infrastructure`) · `Webhooks` | tell the person — the macOS notifications TosunBar already sends, and their [webhooks](../webhooks/design.md) — each `.quota(QuotaAlert)` | the wording or the channel changes |
+| `AlertDestination` (port, `Domain`) · `Notifications` (`Infrastructure`) · `Webhooks` | tell the person — the macOS notifications AyBar already sends, and their [webhooks](../webhooks/design.md) — each `.quota(QuotaAlert)` | the wording or the channel changes |
 | `QuotaAlerts.follow(monitor)` | `monitor.onRefreshed { login in review(login.id, named: monitor.lineupName(of: login), provider: login.providerId, usage: monitor.usage(of: login)) }` | never for quota alerts |
 
 `monitor.usage(of:)` is the usage with the person's hidden quotas already left

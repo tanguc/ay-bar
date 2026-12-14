@@ -66,7 +66,7 @@ h1{margin:0;font-size:clamp(28px,5vw,40px);font-weight:800;letter-spacing:-.02em
           <span class="hint" id="count"></span>
         </div>
         <div class="refuse" id="refuse" role="status"></div>
-        <div class="hint">TosunBar already alerts at 20% and when a quota is empty.</div>
+        <div class="hint">AyBar already alerts at 20% and when a quota is empty.</div>
       </div>
     </div>
 
@@ -115,7 +115,7 @@ function render() {
 function add() {
   const v = Number(input.value.replace('%', '').trim());
   if (!Number.isInteger(v) || v < 1 || v > 99) { refuse.textContent = 'Enter a whole percent from 1 to 99.'; return; }
-  if (BUILTIN.includes(v)) { refuse.textContent = 'Already alerted — TosunBar tells you at ' + v + '%.'; return; }
+  if (BUILTIN.includes(v)) { refuse.textContent = 'Already alerted — AyBar tells you at ' + v + '%.'; return; }
   if (percents.includes(v)) { refuse.textContent = v + '% is already on the list.'; return; }
   if (percents.length >= MAX) { refuse.textContent = 'Up to five.'; return; }
   percents.push(v); input.value = ''; refuse.textContent = ''; render();

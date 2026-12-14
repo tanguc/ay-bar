@@ -2,7 +2,7 @@ import Testing
 import Foundation
 import SwiftUI
 import Domain
-@testable import TosunBar
+@testable import AyBar
 
 /// A range's heatmap lays every date of it out as one cell — an empty day an
 /// empty cell, never a gap — so a view can draw it without deciding anything.

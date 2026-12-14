@@ -56,7 +56,7 @@ struct InUseStrip: View {
     }
 }
 
-/// The one-time setup: the lines TosunBar adds to the shell, shown before
+/// The one-time setup: the lines AyBar adds to the shell, shown before
 /// they are written.
 struct InUseSetupCard: View {
     @Environment(NewSessions.self) private var sessions
@@ -65,10 +65,10 @@ struct InUseSetupCard: View {
     var body: some View {
         @Bindable var sessions = sessions
         VStack(alignment: .leading, spacing: 8) {
-            Text("Let TosunBar choose the login?")
+            Text("Let AyBar choose the login?")
                 .font(theme.font(size: 13, weight: .bold))
                 .foregroundStyle(theme.textPrimary)
-            Text("One time: TosunBar adds these lines to your shell. Each time you run \(sessions.commands.formatted(.list(type: .or))), they start on the login you chose here. Delete them to turn this off.")
+            Text("One time: AyBar adds these lines to your shell. Each time you run \(sessions.commands.formatted(.list(type: .or))), they start on the login you chose here. Delete them to turn this off.")
                 .font(theme.font(size: 11))
                 .foregroundStyle(theme.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -146,7 +146,7 @@ struct InUseSettingsSection: View {
             HStack(alignment: .center, spacing: 12) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Switch when low").foregroundStyle(theme.textPrimary)
-                    Text("New sessions move to the ticked login with the most left, and TosunBar tells you each time.")
+                    Text("New sessions move to the ticked login with the most left, and AyBar tells you each time.")
                         .font(.caption).foregroundStyle(theme.textSecondary)
                 }
                 Spacer(minLength: 0)

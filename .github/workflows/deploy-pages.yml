@@ -1,7 +1,7 @@
 name: Deploy Pages
 
 # Publishes docs/ to GitHub Pages whenever it changes on main: Sparkle's appcast,
-# and an index that points to the site at github.com/tanguc/tosun-bar (website/).
+# and an index that points to the site at github.com/tanguc/aybar (website/).
 #
 # Previously the site only deployed as a step inside release.yml, so any landing
 # page edit sat unpublished until the next release.
@@ -42,7 +42,7 @@ jobs:
 
       - name: Preserve the live appcast
         run: |
-          LIVE="https://tanguc.github.io/tosun-bar/appcast.xml"
+          LIVE="https://tanguc.github.io/aybar/appcast.xml"
 
           if ! curl -fsSL --retry 3 --retry-delay 2 "$LIVE" -o /tmp/appcast.xml; then
             echo "::error::Could not fetch the live appcast from $LIVE."

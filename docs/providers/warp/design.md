@@ -22,4 +22,4 @@ bonusGrants + workspaces[].bonusGrantsInfo.grants → model "Add-on" (remaining/
 - Warp's edge answers **429 "Rate exceeded"** without `User-Agent: Warp/1.0`.
 - A refused key comes back as **HTTP 200 with `errors: [{message: "Unauthorized"}]`**; the script turns that into `sessionExpired`, and any other message into `executionFailed("Warp: …")`.
 - Numbers and booleans sometimes arrive as text (`"15"`, `"true"`).
-- Warp's app also sends `x-warp-os-version`; TosunBar has no OS-version template, so it leaves the header out.
+- Warp's app also sends `x-warp-os-version`; AyBar has no OS-version template, so it leaves the header out.

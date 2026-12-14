@@ -36,10 +36,10 @@ struct VercelCredentialMigrationTests {
     func `should move a Vercel key saved before the Keychain into the default login too`() {
         let (defaults, credentials, cleanUp) = stores()
         defer { cleanUp() }
-        defaults.set("older", forKey: "com.tanguc.tosun-bar.credentials.vercel-api-key")
+        defaults.set("older", forKey: "com.tanguc.aybar.credentials.vercel-api-key")
         let vault = ProviderVault(credentials: credentials, legacyStore: defaults)
 
         #expect(vault.secret("apiKey", provider: "vercel-gateway") == "older")
-        #expect(defaults.object(forKey: "com.tanguc.tosun-bar.credentials.vercel-api-key") == nil)
+        #expect(defaults.object(forKey: "com.tanguc.aybar.credentials.vercel-api-key") == nil)
     }
 }

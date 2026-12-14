@@ -8,7 +8,7 @@ import Testing
 import FoundationNetworking
 #endif
 
-/// A Claude login's API credit read from tosun-gateway's
+/// A Claude login's API credit read from ay-gateway's
 /// /v1/claude/credits by `claude-console-credits.js`: the Console's own
 /// figures, nothing estimated, nothing for a login with no Console account.
 @MainActor @Suite

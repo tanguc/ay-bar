@@ -3,7 +3,7 @@ import DataSources
 import Providers
 import Foundation
 
-/// Turns quota readings into the tile and gauge TosunBar publishes to Notify!.
+/// Turns quota readings into the tile and gauge AyBar publishes to Notify!.
 ///
 /// This is the whole decision layer of the feature and it is deliberately pure:
 /// no clock of its own, no network, no settings lookups. What to show, in what
@@ -22,7 +22,7 @@ import Foundation
 /// 4. Labels drop the provider name when every reading comes from the same
 ///    provider, so a single provider tile reads "5h  7d" rather than
 ///    "Claude 5h  Claude 7d".
-/// 5. Percentages are remaining, not used. Every TosunBar surface reads that
+/// 5. Percentages are remaining, not used. Every AyBar surface reads that
 ///    way, and a full bar meaning a full quota is the only intuitive mapping
 ///    a gauge has.
 public struct NotifyPayloadBuilder: Sendable {
@@ -30,7 +30,7 @@ public struct NotifyPayloadBuilder: Sendable {
     /// current quota: the gateway treats a title as an identity, and a widget
     /// that renamed itself whenever the user switched provider would be
     /// unrecognizable in the phone's widget picker.
-    public static let defaultTitle = "TosunBar"
+    public static let defaultTitle = "AyBar"
 
     /// What a cell shows while the window it stands for is not reporting.
     ///
@@ -60,7 +60,7 @@ public struct NotifyPayloadBuilder: Sendable {
 
         let cells = Self.cells(ordered: ordered, order: tileOrder, keeping: previousSlots)
 
-        // The name is dropped when everything TosunBar knows about comes from
+        // The name is dropped when everything AyBar knows about comes from
         // one provider, not when the cells that fit happen to be one
         // provider's: a row that names its provider stays a row that names it,
         // whether the row is a ranking or a fixed arrangement.

@@ -67,14 +67,14 @@ struct NotchActivityResolverTests {
 
     @Test
     func `should show a running session as working`() {
-        let result = resolver.resolve(sessions: [running("tosun-bar")], quotas: [], headlineQuota: nil, now: now)
+        let result = resolver.resolve(sessions: [running("aybar")], quotas: [], headlineQuota: nil, now: now)
 
-        #expect(result == .working(running("tosun-bar")))
+        #expect(result == .working(running("aybar")))
     }
 
     @Test
     func `should show a session with a running subagent as agents working`() {
-        var session = running("tosun-bar")
+        var session = running("aybar")
         session.subagentStarted()
 
         let result = resolver.resolve(sessions: [session], quotas: [], headlineQuota: nil, now: now)
@@ -85,7 +85,7 @@ struct NotchActivityResolverTests {
 
     @Test
     func `should show a blocked session as awaiting input, with its pending prompt`() {
-        var session = running("tosun-bar")
+        var session = running("aybar")
         session.awaitInput("Bash · rm -rf build/", at: now)
 
         let result = resolver.resolve(sessions: [session], quotas: [], headlineQuota: nil, now: now)
@@ -98,7 +98,7 @@ struct NotchActivityResolverTests {
 
     @Test
     func `should show the blocked session over any number of working sessions`() {
-        var blocked = running("tosun-bar", startedAt: now.addingTimeInterval(-10))
+        var blocked = running("aybar", startedAt: now.addingTimeInterval(-10))
         blocked.awaitInput("Write · Package.swift", at: now)
 
         var busy = running("asc")
@@ -107,19 +107,19 @@ struct NotchActivityResolverTests {
 
         let result = resolver.resolve(sessions: [busy, running("billfold"), blocked], quotas: [], headlineQuota: nil, now: now)
 
-        #expect(result?.session?.id == "tosun-bar")
+        #expect(result?.session?.id == "aybar")
     }
 
     @Test
     func `should show a critical quota over a working session`() {
-        let result = resolver.resolve(sessions: [running("tosun-bar")], quotas: [quota(5)], headlineQuota: nil, now: now)
+        let result = resolver.resolve(sessions: [running("aybar")], quotas: [quota(5)], headlineQuota: nil, now: now)
 
         #expect(result == .quotaThreshold(quota(5)))
     }
 
     @Test
     func `should show a blocked session over a critical quota`() {
-        var blocked = running("tosun-bar")
+        var blocked = running("aybar")
         blocked.awaitInput("Bash · git push", at: now)
 
         let result = resolver.resolve(sessions: [blocked], quotas: [quota(0)], headlineQuota: nil, now: now)
@@ -141,21 +141,21 @@ struct NotchActivityResolverTests {
 
     @Test
     func `should show the longest-running blocked session when several are blocked`() {
-        var early = running("tosun-bar", startedAt: now.addingTimeInterval(-600))
+        var early = running("aybar", startedAt: now.addingTimeInterval(-600))
         early.awaitInput("Bash · make", at: now)
         var late = running("asc", startedAt: now.addingTimeInterval(-30))
         late.awaitInput("Bash · ls", at: now)
 
         let result = resolver.resolve(sessions: [late, early], quotas: [], headlineQuota: nil, now: now)
 
-        #expect(result?.session?.id == "tosun-bar")
+        #expect(result?.session?.id == "aybar")
     }
 
     // MARK: - The idle glance
 
     @Test
     func `should show the headline quota at a glance when nothing is happening`() {
-        // TosunBar is a quota monitor. With no session running, how much is
+        // AyBar is a quota monitor. With no session running, how much is
         // left is still the thing the user came for.
         let headline = quota(86)
 
@@ -184,13 +184,13 @@ struct NotchActivityResolverTests {
         let headline = quota(86)
 
         let result = resolver.resolve(
-            sessions: [running("tosun-bar")],
+            sessions: [running("aybar")],
             quotas: [headline],
             headlineQuota: headline,
             now: now
         )
 
-        #expect(result == .working(running("tosun-bar")))
+        #expect(result == .working(running("aybar")))
     }
 
     @Test
@@ -235,14 +235,14 @@ struct NotchActivityResolverTests {
         let headline = quota(86)
 
         let result = resolver.resolve(
-            sessions: [running("tosun-bar")],
+            sessions: [running("aybar")],
             quotas: [headline],
             headlineQuota: headline,
             whenIdle: .hide,
             now: now
         )
 
-        #expect(result == .working(running("tosun-bar")))
+        #expect(result == .working(running("aybar")))
     }
 
     @Test
@@ -263,7 +263,7 @@ struct NotchActivityResolverTests {
 
     @Test
     func `should still flash a finished session when the person chose to hide the notch when idle`() {
-        var session = running("tosun-bar")
+        var session = running("aybar")
         session.stop(at: now.addingTimeInterval(-1))
 
         let result = resolver.resolve(sessions: [session], quotas: [], headlineQuota: quota(86), whenIdle: .hide, now: now)
@@ -280,7 +280,7 @@ struct NotchActivityResolverTests {
 
     @Test
     func `should show a session that just stopped as finished`() {
-        var session = running("tosun-bar")
+        var session = running("aybar")
         session.stop(at: now.addingTimeInterval(-1))
 
         let result = resolver.resolve(sessions: [session], quotas: [], headlineQuota: nil, now: now)
@@ -290,7 +290,7 @@ struct NotchActivityResolverTests {
 
     @Test
     func `should show an ended session as finished for four seconds`() {
-        var session = running("tosun-bar")
+        var session = running("aybar")
         session.end(at: now.addingTimeInterval(-3))
 
         #expect(resolver.resolve(sessions: [session], quotas: [], headlineQuota: nil, now: now) == .finished(session))
@@ -298,7 +298,7 @@ struct NotchActivityResolverTests {
 
     @Test
     func `should stop showing finished once four seconds have passed`() {
-        var session = running("tosun-bar")
+        var session = running("aybar")
         session.end(at: now.addingTimeInterval(-5))
 
         #expect(resolver.resolve(sessions: [session], quotas: [], headlineQuota: nil, now: now) == nil)
@@ -306,7 +306,7 @@ struct NotchActivityResolverTests {
 
     @Test
     func `should show the next working session once the finished flash has passed`() {
-        var done = running("tosun-bar")
+        var done = running("aybar")
         done.end(at: now.addingTimeInterval(-30))
         let stillGoing = running("asc")
 
@@ -317,24 +317,24 @@ struct NotchActivityResolverTests {
 
     @Test
     func `should briefly show a just-finished session over one still working`() {
-        var done = running("tosun-bar")
+        var done = running("aybar")
         done.end(at: now.addingTimeInterval(-1))
 
         let result = resolver.resolve(sessions: [done, running("asc")], quotas: [], headlineQuota: nil, now: now)
 
-        #expect(result?.session?.id == "tosun-bar")
+        #expect(result?.session?.id == "aybar")
     }
 
     @Test
     func `should show a blocked session over a finished flash`() {
         var done = running("asc")
         done.end(at: now)
-        var blocked = running("tosun-bar")
+        var blocked = running("aybar")
         blocked.awaitInput("Bash · rm", at: now)
 
         let result = resolver.resolve(sessions: [done, blocked], quotas: [], headlineQuota: nil, now: now)
 
-        #expect(result?.session?.id == "tosun-bar")
+        #expect(result?.session?.id == "aybar")
     }
 
     // MARK: - Work left running in the background

@@ -5,7 +5,7 @@ import Quotas
 import Testing
 
 /// Claude's usage history as data: `claude.json`'s `usageHistory` read on the
-/// gateway's usage file (one line per request through tosun-gateway, written by
+/// gateway's usage file (one line per request through ay-gateway, written by
 /// llm-archive), priced with `claude-prices.json`. Each login keeps the lines
 /// of its own gateway account.
 @MainActor

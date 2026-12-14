@@ -203,7 +203,7 @@ struct DailyUsageStatTests {
         #expect(stat.cachedSavings == 0)
     }
 
-    /// A ledger page is a cache; days kept by an older TosunBar must keep
+    /// A ledger page is a cache; days kept by an older AyBar must keep
     /// decoding when a field is added.
     @Test func `should decode a day kept before per-model lines existed`() throws {
         let json = #"{"date":760000000,"totalCost":1.5,"totalTokens":1200,"workingTime":600,"sessionCount":2,"inputTokens":1000,"outputTokens":200,"cacheCreationTokens":0,"cacheReadTokens":0,"cachedSavings":0}"#

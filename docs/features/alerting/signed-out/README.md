@@ -1,11 +1,11 @@
 ---
-description: The notification TosunBar sends once a login is signed out — "Claude · work signed out" with what to run — and how a webhook can send it too. Use when a sign-out arrives twice, never, or keeps coming back.
+description: The notification AyBar sends once a login is signed out — "Claude · work signed out" with what to run — and how a webhook can send it too. Use when a sign-out arrives twice, never, or keeps coming back.
 ---
 
 # Signed out
 
 A CLI login is a sign-in, and sign-ins end: `claude` or `codex` asks you to
-log in again, usually mid-run. When TosunBar's own refresh is refused
+log in again, usually mid-run. When AyBar's own refresh is refused
 because the sign-in ended, it tells you once, right away: *Claude · work
 signed out — Run `claude` in terminal to log in again.*
 
@@ -19,7 +19,7 @@ signed out — Run `claude` in terminal to log in again.*
   sign-out is told again.
 - A **paused** login is never refreshed, so it is never told.
 
-TosunBar can't warn *before* a sign-in ends: no tool writes down when that
+AyBar can't warn *before* a sign-in ends: no tool writes down when that
 will be. The expiry some credential files carry is the access token's, which
 renews itself every few hours.
 
@@ -31,7 +31,7 @@ nothing until you tick it.
 
 ## Gotchas
 
-- **Nothing arrives**: allow TosunBar in **System Settings → Notifications**.
+- **Nothing arrives**: allow AyBar in **System Settings → Notifications**.
 - **Told again after a restart**: a login still signed out is told once more
   after a relaunch — what was told lives in memory.
 - **"Not signed in" never tells**: a login that was never signed in, or has no

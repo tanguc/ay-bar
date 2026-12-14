@@ -129,7 +129,7 @@ struct SessionMonitorTests {
     }
 
     @Test
-    func `should pick up a session that was running before TosunBar started from its next event`() {
+    func `should pick up a session that was running before AyBar started from its next event`() {
         let monitor = SessionMonitor()
 
         monitor.processEvent(makeEvent(sessionId: "older", eventName: .userPromptSubmit, cwd: "/tmp/older"))
@@ -286,11 +286,11 @@ struct SessionMonitorTests {
     func `should fold done sessions in the same repo into one, with the latest finish`() {
         let monitor = SessionMonitor()
         let start = Date()
-        monitor.processEvent(makeEvent(sessionId: "a", eventName: .stop, cwd: "/code/tosun-bar", receivedAt: start))
-        monitor.processEvent(makeEvent(sessionId: "b", eventName: .stop, cwd: "/code/tosun-bar", receivedAt: start.addingTimeInterval(60)))
-        monitor.processEvent(makeEvent(sessionId: "c", eventName: .userPromptSubmit, cwd: "/code/tosun-bar", receivedAt: start.addingTimeInterval(90)))
+        monitor.processEvent(makeEvent(sessionId: "a", eventName: .stop, cwd: "/code/aybar", receivedAt: start))
+        monitor.processEvent(makeEvent(sessionId: "b", eventName: .stop, cwd: "/code/aybar", receivedAt: start.addingTimeInterval(60)))
+        monitor.processEvent(makeEvent(sessionId: "c", eventName: .userPromptSubmit, cwd: "/code/aybar", receivedAt: start.addingTimeInterval(90)))
 
-        #expect(monitor.doneByRepo == [DoneRepo(repoName: "tosun-bar", count: 2, lastFinishedAt: start.addingTimeInterval(60), place: nil)])
+        #expect(monitor.doneByRepo == [DoneRepo(repoName: "aybar", count: 2, lastFinishedAt: start.addingTimeInterval(60), place: nil)])
     }
 
     @Test
@@ -298,9 +298,9 @@ struct SessionMonitorTests {
         let monitor = SessionMonitor()
         let start = Date()
         monitor.processEvent(makeEvent(sessionId: "a", eventName: .stop, cwd: "/code/catalog", receivedAt: start))
-        monitor.processEvent(makeEvent(sessionId: "b", eventName: .stop, cwd: "/code/tosun-bar", receivedAt: start.addingTimeInterval(60)))
+        monitor.processEvent(makeEvent(sessionId: "b", eventName: .stop, cwd: "/code/aybar", receivedAt: start.addingTimeInterval(60)))
 
-        #expect(monitor.doneByRepo.map(\.repoName) == ["tosun-bar", "catalog"])
+        #expect(monitor.doneByRepo.map(\.repoName) == ["aybar", "catalog"])
     }
 
     @Test
@@ -326,9 +326,9 @@ struct SessionMonitorTests {
     func `should show no title for a repo's folded done sessions`() {
         let monitor = SessionMonitor()
         let start = Date()
-        monitor.processEvent(makeEvent(sessionId: "a", eventName: .stop, cwd: "/code/tosun-bar", receivedAt: start,
+        monitor.processEvent(makeEvent(sessionId: "a", eventName: .stop, cwd: "/code/aybar", receivedAt: start,
                                        titles: TranscriptTitles(named: "Session names", generated: nil)))
-        monitor.processEvent(makeEvent(sessionId: "b", eventName: .stop, cwd: "/code/tosun-bar", receivedAt: start,
+        monitor.processEvent(makeEvent(sessionId: "b", eventName: .stop, cwd: "/code/aybar", receivedAt: start,
                                        titles: TranscriptTitles(named: nil, generated: "Pull latest main")))
 
         #expect(monitor.doneByRepo.first?.count == 2)
@@ -678,12 +678,12 @@ struct SessionMonitorTests {
         let start = Date(timeIntervalSince1970: 1_000)
         let ghostty = SessionTerminal(app: .ghostty)
 
-        monitor.processEvent(makeEvent(sessionId: "early", eventName: .stop, cwd: "/code/tosun-bar", receivedAt: start,
+        monitor.processEvent(makeEvent(sessionId: "early", eventName: .stop, cwd: "/code/aybar", receivedAt: start,
                                        terminal: SessionTerminal(app: .iTerm2, iTermSessionId: "ABC")))
-        monitor.processEvent(makeEvent(sessionId: "late", eventName: .stop, cwd: "/code/tosun-bar",
+        monitor.processEvent(makeEvent(sessionId: "late", eventName: .stop, cwd: "/code/aybar",
                                        receivedAt: start.addingTimeInterval(60), terminal: ghostty))
 
-        #expect(monitor.doneByRepo.first?.place == TerminalPlace(terminal: ghostty, folder: "/code/tosun-bar"))
+        #expect(monitor.doneByRepo.first?.place == TerminalPlace(terminal: ghostty, folder: "/code/aybar"))
     }
 
     @Test

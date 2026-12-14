@@ -1,7 +1,7 @@
 ---
 name: add-provider
 description: |
-  Add an AI provider to TosunBar as a JSON definition run by the one generic
+  Add an AI provider to AyBar as a JSON definition run by the one generic
   Provider and DataSource. Use this skill when:
   (1) Adding a new AI assistant provider (like Antigravity, Cursor, etc.)
   (2) A provider needs a setting, an added account, or an old saved key kept working
@@ -9,11 +9,11 @@ description: |
   (4) User asks "how do I add a new provider" or "create a provider for X"
 ---
 
-# Add a Provider to TosunBar
+# Add a Provider to AyBar
 
 A provider is **data**: one file, `Modules/Providers/Resources/Providers/<id>.json`.
 **The app finds it** — `ProviderCatalog.detect()` reads every definition in the
-bundle (and in `~/.tosun-bar/providers`, `~/.tosun-bar/extensions`) and makes
+bundle (and in `~/.aybar/providers`, `~/.aybar/extensions`) and makes
 each on one shared `Engine` ([TARGET_ARCHITECTURE §10](../../../docs/architecture/TARGET_ARCHITECTURE.md#10--a-definition-on-disk-is-a-provider)).
 There is no registration step and no Swift line that names it.
 It is an abstraction layer that answers three questions, each once: **who the
@@ -89,7 +89,7 @@ the user to confirm before writing code.
 
 | Sum | Cases |
 |---|---|
-| `credential` | `environment` (`"loginShell": true` also asks the person's login shell) · `browserStorage` (a site's local storage, one browser profile) · `setting` (a key pasted into TosunBar, in the Keychain) · `jsonFile` (paths `$.a.b`, or a list — the first that answers; `~` and `${VAR:-default}`; `record`, `defaults`) · `keychain` (`account`, `encoding: "goKeyringBase64"`) · `browserCookies` (`format: "value"\|"header"`) · `sqlite` · `firstOf` — any of them refined with `match` (a value must fit a pattern, or no key), `with` (values added) and `cookies` (named cookies read out of a Cookie header); plus `"refresh": { "oauth2": … }` or `"refresh": { "cli": … }` (the CLI renews its own file) |
+| `credential` | `environment` (`"loginShell": true` also asks the person's login shell) · `browserStorage` (a site's local storage, one browser profile) · `setting` (a key pasted into AyBar, in the Keychain) · `jsonFile` (paths `$.a.b`, or a list — the first that answers; `~` and `${VAR:-default}`; `record`, `defaults`) · `keychain` (`account`, `encoding: "goKeyringBase64"`) · `browserCookies` (`format: "value"\|"header"`) · `sqlite` · `firstOf` — any of them refined with `match` (a value must fit a pattern, or no key), `with` (values added) and `cookies` (named cookies read out of a Cookie header); plus `"refresh": { "oauth2": … }` or `"refresh": { "cli": … }` (the CLI renews its own file) |
 | `fetch` | `http` (`{{token}}`, `{{x#host}}`, `{{x#jwt.claim}}`, `{{system.timeZone}}`) or `"http": { "steps": [ … ] }` (`keep`, `optional`, `unless`, `attempts`, `dropEmpty`) · `jsonRpc` · `cli` — a terminal, for a TUI (`input`, `inputDelay`, `autoResponses`, `readyWhen`, `screen: "rendered"`; Mac, Linux and Windows) · `command` — pipes, exit code reported (Mac and Windows, like `jsonRpc` and `script`) · `file` · `directory` · `sqlite` (rows of an app's own database, read-only) · `localServer` (an app's server on 127.0.0.1, found through its process, on every platform; a test hands the stubbed `make` its `running:` programs) · `cloudWatch` (cloud metrics through a port, priced from a `PriceCatalog`) |
 | `mapping` | `json` (below) · `text` (error phrases, then label + regex for % left/used) · `script` (a `.js` file in QuickJS, no I/O, no `Intl`; host `humanDate()`, `jsonDecimal()`, `decimalCents()`, `decimalAdd()`, `decimalMultiply()`; `Date`'s local time is the person's zone on every platform; `context.values` from `"values"`; returns `quotas` (with `group`), `notes`, `plan`, `cost` (with `lines`), `account`, or `error`) |
 
@@ -138,7 +138,7 @@ through what the person gave it: a key, a folder, or both. Write every read
 |---|---|
 | as a **key** the person can paste (API key, session token, cookie) | an account-scope `secret` setting, and `{ "setting": "<id>" }` somewhere in the lookup chain (append it; keep the default account's order). **No `accounts` block** |
 | in a **folder** the person names on the form | an account-scope `path` setting with the vendor's default folder (`"default": "~/.grok"`), reads under `{{account.<id>}}`; `accounts.cli` only if a CLI must be pointed at it |
-| in a **folder TosunBar checks** (Choose Signed-in Folder, Sign in with browser) | `accounts.folder` and `accounts.signIn`, reads under `{{account.folder}}`, and `accounts.cli` |
+| in a **folder AyBar checks** (Choose Signed-in Folder, Sign in with browser) | `accounts.folder` and `accounts.signIn`, reads under `{{account.folder}}`, and `accounts.cli` |
 | as a key the **CLI** takes | two data sources: one with the account's key handed to the CLI (`{{token}}` in its environment), falling back on `authenticationRequired` to one that runs the CLI as its own login, which is this Mac's (`ampcode.json`) |
 
 ```jsonc

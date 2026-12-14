@@ -1,7 +1,7 @@
 import Testing
 import Foundation
 import Domain
-@testable import TosunBar
+@testable import AyBar
 
 /// The one spelling of a usage number in the popover.
 @Suite

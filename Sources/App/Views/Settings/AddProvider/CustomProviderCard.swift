@@ -43,7 +43,7 @@ struct CustomProviderCard: View {
 
     private func export() {
         let panel = NSSavePanel()
-        panel.nameFieldStringValue = "\(provider.name).tosun-bar-provider.json"
+        panel.nameFieldStringValue = "\(provider.name).aybar-provider.json"
         panel.allowedContentTypes = [.json]
         panel.begin { result in
             guard result == .OK, let url = panel.url else { return }

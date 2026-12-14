@@ -203,7 +203,7 @@ public struct ClaudeSession: Sendable, Equatable, Identifiable {
     }
 
     /// The repository the session is running in — the last path component of
-    /// `cwd`. This is how users refer to a session ("the tosun-bar one"), so it
+    /// `cwd`. This is how users refer to a session ("the aybar one"), so it
     /// belongs here rather than being re-derived by each view.
     public var repoName: String {
         ((cwd as NSString).standardizingPath as NSString).lastPathComponent
@@ -215,7 +215,7 @@ public struct ClaudeSession: Sendable, Equatable, Identifiable {
         named ?? generated
     }
 
-    /// The repo, then the title when there is one: *tosun-bar · Session names*.
+    /// The repo, then the title when there is one: *aybar · Session names*.
     public var repoAndTitle: String {
         title.map { "\(repoName) · \($0)" } ?? repoName
     }

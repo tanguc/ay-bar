@@ -68,7 +68,7 @@ jobs:
           ./scripts/fix-swiftterm-metal.sh
 
       - name: Build Debug
-        run: xcodebuild build -scheme TosunBar -workspace TosunBar.xcworkspace -destination 'platform=macOS,arch=arm64' -derivedDataPath .derivedData
+        run: xcodebuild build -scheme AyBar -workspace AyBar.xcworkspace -destination 'platform=macOS,arch=arm64' -derivedDataPath .derivedData
 
       - name: Build Release
-        run: xcodebuild build -scheme TosunBar -workspace TosunBar.xcworkspace -destination 'platform=macOS,arch=arm64' -configuration Release -derivedDataPath .derivedData
+        run: xcodebuild build -scheme AyBar -workspace AyBar.xcworkspace -destination 'platform=macOS,arch=arm64' -configuration Release -derivedDataPath .derivedData

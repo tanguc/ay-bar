@@ -2,7 +2,7 @@ import Testing
 import Foundation
 import SwiftUI
 import Domain
-@testable import TosunBar
+@testable import AyBar
 
 /// When no usage text is shown, the menu bar draws the theme's status icon,
 /// and while a Claude Code session is working it draws a filled terminal glyph

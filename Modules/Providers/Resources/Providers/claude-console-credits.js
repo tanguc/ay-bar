@@ -1,6 +1,6 @@
 // The monthly API credit of a Claude login's Console organization, as the
-// Console itself reports it, read from tosun-gateway's
-// GET /v1/claude/credits (the tanguc/tosun-gateway fork). Nothing is estimated:
+// Console itself reports it, read from ay-gateway's
+// GET /v1/claude/credits (the tanguc/ay-gateway fork). Nothing is estimated:
 // what is left, the grant and its expiry are the Console's own figures. A
 // login with no Console account named shows nothing; an account the gateway
 // can't read says why.

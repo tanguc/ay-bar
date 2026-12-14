@@ -18,7 +18,7 @@ test("every page has a strict policy: its own scripts, and nothing else to talk 
 });
 
 test("Sparkle's feed stays on GitHub Pages", () => {
-  assert.match(pages.landing, /https:\/\/tanguc\.github\.io\/tosun-bar\/appcast\.xml/);
+  assert.match(pages.landing, /https:\/\/tanguc\.github\.io\/aybar\/appcast\.xml/);
 });
 
 // The built-in providers, as the app finds them: every definition in the bundle, in lineup order.

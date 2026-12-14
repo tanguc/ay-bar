@@ -30,11 +30,11 @@ The console session uses a pasted **Console Cookie** first, then the browser's.
 
 ## Permissions
 
-- **The browser's console session** reads browser cookie stores. Safari's store needs **Full Disk Access** for TosunBar; Chromium browsers (Chrome, Edge, Brave, Arc…) make macOS ask for access to the browser's "Safe Storage" Keychain item. An API key or a pasted cookie needs neither.
+- **The browser's console session** reads browser cookie stores. Safari's store needs **Full Disk Access** for AyBar; Chromium browsers (Chrome, Edge, Brave, Arc…) make macOS ask for access to the browser's "Safe Storage" Keychain item. An API key or a pasted cookie needs neither.
 
 ## Gotchas
 
-- **"Session expired. Re-authenticate in Alibaba Cloud console."** ([#149](https://github.com/tanguc/tosun-bar/issues/149), still open). The console answered with a "log in" response, or TosunBar couldn't find a `sec_token` for the session. What to try, in order:
+- **"Session expired. Re-authenticate in Alibaba Cloud console."** ([#149](https://github.com/tanguc/aybar/issues/149), still open). The console answered with a "log in" response, or AyBar couldn't find a `sec_token` for the session. What to try, in order:
   1. Check that **Region** matches the console you signed in to.
   2. Sign in to the console again in your browser.
   3. Paste a fresh cookie header, copied from a console request in the Network tab, into **Console Cookie**.

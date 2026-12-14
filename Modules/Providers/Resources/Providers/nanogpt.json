@@ -16,7 +16,7 @@
   "settings": [
     { "id": "apiKey", "label": "API key", "kind": "secret", "scope": "account" },
     { "id": "authEnvVar", "label": "Environment variable", "default": "NANOGPT_API_KEY" },
-    { "id": "keyFile", "label": "Key file (JSON with the key at $.api_key)", "default": "~/.config/tosun-bar/nanogpt.json" }
+    { "id": "keyFile", "label": "Key file (JSON with the key at $.api_key)", "default": "~/.config/aybar/nanogpt.json" }
   ],
   "defaultDataSource": "api",
   "dataSources": [

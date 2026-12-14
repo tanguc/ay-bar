@@ -255,12 +255,12 @@ struct UsageHistoryTests {
     // MARK: - A custom provider's own logs (the demo home)
 
     /// `scripts/demo-screenshots.sh` writes a custom provider into the demo
-    /// home's `~/.tosun-bar/providers`, with a `usageHistory` over thirty-one
+    /// home's `~/.aybar/providers`, with a `usageHistory` over thirty-one
     /// days of sample logs — the definition, not a built-in, is what says
     /// where they are. Written as a value, not as text: the folder is a
     /// Windows path there, and a backslash in a JSON string is an escape.
     private func writeDemoProvider() throws {
-        let dir = home.appendingPathComponent(".tosun-bar/providers")
+        let dir = home.appendingPathComponent(".aybar/providers")
         try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         let profile: [String: Any] = ["id": "custom-a-claude", "name": "Claude", "origin": "custom",
                                       "links": [String: Any](), "look": [String: Any]()]
@@ -309,7 +309,7 @@ struct UsageHistoryTests {
     /// The demo home's own history, made the way the factory makes one.
     private func demoHistory() throws -> UsageHistory {
         try writeDemoProvider()
-        let found = try #require(ProviderCatalog(directory: home.appendingPathComponent(".tosun-bar/providers"))
+        let found = try #require(ProviderCatalog(directory: home.appendingPathComponent(".aybar/providers"))
             .custom().first { $0.id == "custom-a-claude" })
         return UsageHistory(try #require(found.usageHistory), login: "custom-a-claude",
                             log: { DataSources.makeUsageLog($0, environment: { _ in nil }, homeDirectory: home) },

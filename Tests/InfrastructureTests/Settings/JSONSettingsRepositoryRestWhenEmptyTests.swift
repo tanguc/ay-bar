@@ -7,7 +7,7 @@ import Domain
 /// `providers.<id>.restWhenEmpty` in `settings.json`.
 @Suite
 struct JSONSettingsRepositoryRestWhenEmptyTests {
-    private let directory = FileManager.default.temporaryDirectory.appendingPathComponent("tosun-bar-test-\(UUID().uuidString)")
+    private let directory = FileManager.default.temporaryDirectory.appendingPathComponent("aybar-test-\(UUID().uuidString)")
     private var file: URL { directory.appendingPathComponent("settings.json") }
 
     private func repository() -> JSONSettingsRepository {

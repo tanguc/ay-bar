@@ -42,7 +42,7 @@
           "environment": {
             "unset": ["CLAUDE_CODE_OAUTH_TOKEN"],
             "set": {
-              "TOSUN_BAR_PROBE": "1"
+              "AYBAR_PROBE": "1"
             }
           },
           "readyWhen": [
@@ -61,8 +61,8 @@
             "Yes, I trust this folder": "\r"
           },
           "session": {
-            "id": { "stable": "TosunBar Probe" },
-            "create": ["--session-id", "{{id}}", "--name", "TosunBar Probe"],
+            "id": { "stable": "AyBar Probe" },
+            "create": ["--session-id", "{{id}}", "--name", "AyBar Probe"],
             "resume": ["--resume", "{{id}}"],
             "resumeOn": ["already in use"],
             "recreateOn": ["no conversation found", "no session found"],
@@ -110,7 +110,7 @@
           "environment": {
             "unset": ["CLAUDE_CODE_OAUTH_TOKEN"],
             "set": {
-              "TOSUN_BAR_PROBE": "1"
+              "AYBAR_PROBE": "1"
             }
           },
           "screen": "rendered",
@@ -122,8 +122,8 @@
             "Yes, I trust this folder": "\r"
           },
           "session": {
-            "id": { "stable": "TosunBar Probe" },
-            "create": ["--session-id", "{{id}}", "--name", "TosunBar Probe"],
+            "id": { "stable": "AyBar Probe" },
+            "create": ["--session-id", "{{id}}", "--name", "AyBar Probe"],
             "resume": ["--resume", "{{id}}"],
             "resumeOn": ["already in use"],
             "recreateOn": ["no conversation found", "no session found"],
@@ -213,7 +213,7 @@
             "Accept": "application/json",
             "Content-Type": "application/json",
             "anthropic-beta": "oauth-2025-04-20",
-            "User-Agent": "TosunBar"
+            "User-Agent": "AyBar"
           },
           "timeout": 15
         }
@@ -367,7 +367,7 @@
     {
       "kind": "apiCredits",
       "label": "API credits",
-      "summary": "The monthly API credit of the plan's Console organization, as the Console reports it, read from tosun-gateway's /v1/claude/credits",
+      "summary": "The monthly API credit of the plan's Console organization, as the Console reports it, read from ay-gateway's /v1/claude/credits",
       "companion": true,
       "credential": { "jsonFile": { "path": "{{setting.gatewayKeyFile}}", "token": "$.api_key" } },
       "fetch": {
@@ -386,13 +386,13 @@
       },
       "errors": {
         "http.401": { "sessionExpired": "The gateway refused the key in the gateway key file." },
-        "http.404": { "executionFailed": "The gateway has no /v1/claude/credits: it needs the tanguc/tosun-gateway build." }
+        "http.404": { "executionFailed": "The gateway has no /v1/claude/credits: it needs the tanguc/ay-gateway build." }
       }
     }
   ],
   "setup": {
     "title": "See your session and weekly limits",
-    "text": "TosunBar reads your plan's limits through Claude Code. Install it and sign in once; Claude Desktop keeps working as it is.",
+    "text": "AyBar reads your plan's limits through Claude Code. Install it and sign in once; Claude Desktop keeps working as it is.",
     "url": "https://claude.ai/code",
     "button": "Set up Claude Code"
   },
@@ -465,7 +465,7 @@
     },
     {
       "id": "gatewayURL",
-      "label": "tosun-gateway",
+      "label": "ay-gateway",
       "default": "http://127.0.0.1:8317",
       "for": ["apiCredits"],
       "kind": { "text": { "pattern": "^https?://.+[^/]$" } }
@@ -473,7 +473,7 @@
     {
       "id": "gatewayKeyFile",
       "label": "Gateway key file (JSON with the client key at $.api_key)",
-      "default": "~/.config/tosun-bar/gateway.json",
+      "default": "~/.config/aybar/gateway.json",
       "for": ["apiCredits"],
       "kind": "path"
     }

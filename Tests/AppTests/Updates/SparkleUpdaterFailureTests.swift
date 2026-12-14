@@ -1,7 +1,7 @@
 #if ENABLE_SPARKLE
 import Foundation
 import Testing
-@testable import TosunBar
+@testable import AyBar
 
 /// Sparkle reports a healthy "no update found" (`SUNoUpdateError`) and the
 /// user declining an install (`SUInstallationCanceledError`) as NSError codes

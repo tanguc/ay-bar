@@ -2,7 +2,7 @@ import Testing
 import Foundation
 import Domain
 import Infrastructure
-@testable import TosunBar
+@testable import AyBar
 
 @Suite @MainActor
 struct AppSettingsStatusColorTests {

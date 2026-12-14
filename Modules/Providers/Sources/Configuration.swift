@@ -126,7 +126,7 @@ public final class Configuration {
         var entry = SettingEntry()
         if let kept { found.keep(kept, in: &entry, paths: paths) }
         guard entry.secrets.isEmpty || vault != nil else {
-            throw UsageError.executionFailed("TosunBar can't keep this key securely here.")
+            throw UsageError.executionFailed("AyBar can't keep this key securely here.")
         }
         settings.setValue(entry.values[setting], setting, forProvider: id)
         if entry.secrets.isEmpty {
@@ -149,7 +149,7 @@ public final class Configuration {
                     vault?.delete(name, provider: login)
                     if let previous { vault?.save(previous, name, provider: login) }
                 }
-                throw UsageError.executionFailed("TosunBar couldn't keep this key securely.")
+                throw UsageError.executionFailed("AyBar couldn't keep this key securely.")
             }
         }
     }
@@ -174,7 +174,7 @@ public final class Configuration {
         let trimmed = (path ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
         let chosen = trimmed.isEmpty ? nil : NSString(string: trimmed).expandingTildeInPath
         if let chosen, !isExecutable(chosen) {
-            throw UsageError.executionFailed("\(chosen) isn't a program TosunBar can run. Choose the \(definition.cli ?? name) executable itself.")
+            throw UsageError.executionFailed("\(chosen) isn't a program AyBar can run. Choose the \(definition.cli ?? name) executable itself.")
         }
         running = try definition.runningCLI(chosen ?? installedCLI() ?? "")
         cliPath = chosen

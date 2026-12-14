@@ -1,6 +1,6 @@
 import Foundation
 
-/// The vault — keys a person gave TosunBar for a provider (*API KEY*). A
+/// The vault — keys a person gave AyBar for a provider (*API KEY*). A
 /// definition names a key (`"credential": { "setting": "apiKey" }`); the key
 /// itself lives here, never in a definition, `settings.json`, a log line or an
 /// exported file.
@@ -9,7 +9,7 @@ public protocol SecretStore: Sendable {
     func secret(_ name: String, provider: String) -> String?
 }
 
-/// The vault TosunBar writes to as well as reads from — a key typed into
+/// The vault AyBar writes to as well as reads from — a key typed into
 /// *Add Account*'s form is saved here, and forgotten on *Remove*.
 public protocol SecretVault: SecretStore {
     func save(_ value: String, _ name: String, provider: String)

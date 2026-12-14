@@ -78,7 +78,7 @@ final class SafeStorage: @unchecked Sendable {
 
     private static func unreadable(_ app: String, at place: String) -> UsageError {
         .executionFailed("\(app) keeps its sign-in sealed, and its key (\(place)) couldn't be read. "
-            + "Allow TosunBar to read it when asked, then refresh in a minute.")
+            + "Allow AyBar to read it when asked, then refresh in a minute.")
     }
 
     private static func unopened(_ app: String) -> UsageError {

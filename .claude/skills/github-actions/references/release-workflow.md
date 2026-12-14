@@ -77,13 +77,13 @@ git tag v1.2.0-beta.1 && git push origin v1.2.0-beta.1
 ## What Gets Published
 
 Each release produces:
-- `TosunBar-X.Y.Z.zip` — notarized + stapled app (for Sparkle)
-- `TosunBar-X.Y.Z.zip.sha256` — checksum
-- `TosunBar-X.Y.Z.dmg` — signed DMG (for manual download)
-- `TosunBar-X.Y.Z.dmg.sha256` — checksum
+- `AyBar-X.Y.Z.zip` — notarized + stapled app (for Sparkle)
+- `AyBar-X.Y.Z.zip.sha256` — checksum
+- `AyBar-X.Y.Z.dmg` — signed DMG (for manual download)
+- `AyBar-X.Y.Z.dmg.sha256` — checksum
 - `docs/appcast.xml` — Sparkle feed (deployed to GitHub Pages)
 
-Homebrew Cask (`brew install --cask tosun-bar`) updates automatically via BrewTestBot within ~3 hours of a GitHub release.
+Homebrew Cask (`brew install --cask aybar`) updates automatically via BrewTestBot within ~3 hours of a GitHub release.
 
 ---
 

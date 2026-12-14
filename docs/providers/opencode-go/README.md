@@ -12,11 +12,11 @@ Shows how much of your OpenCode Go plan is left in its three windows: the rollin
 2. Settings → Providers → OpenCode Go → make sure the switch is on (it is on by default).
 3. A second OpenCode Go account: **Accounts → Add Account** asks for that account's API key, kept in your Keychain. It always uses the API, never this Mac's database.
 
-There are no OpenCode-specific settings. TosunBar picks its source automatically.
+There are no OpenCode-specific settings. AyBar picks its source automatically.
 
 ## Data sources
 
-TosunBar chooses the mode itself; there is no switch.
+AyBar chooses the mode itself; there is no switch.
 
 | Mode | Needs | Used when |
 |---|---|---|
@@ -30,9 +30,9 @@ With Daily Usage Cards on (Settings → General), OpenCode Go shows today's toke
 ## Gotchas
 
 - **Local-database numbers are an estimate.** They only count opencode-go messages sent from this Mac, and show what's left of fixed limits in dollars ($12 per 5 hours, $30 per week, $60 per month). Sign in to Zen so the API mode is used if you work on more than one machine.
-- **A rejected key doesn't fall back.** Once a key is found, TosunBar uses the API only. "Session expired" means the key was rejected (HTTP 401): run `opencode auth login` and pick OpenCode Zen again. "Subscription required" means the key has no Go subscription (HTTP 403).
-- **`OPENCODE_API_KEY` must be in TosunBar's environment**, not only your shell profile. TosunBar reads its own process environment, so a variable exported in `~/.zshrc` is not seen when the app is started from Finder or at login. The `auth.json` entry always works.
-- **Nothing shows and there's no error:** no key was found and this Mac has no opencode database (`~/.local/share/opencode/opencode.db`), so TosunBar skips the provider.
+- **A rejected key doesn't fall back.** Once a key is found, AyBar uses the API only. "Session expired" means the key was rejected (HTTP 401): run `opencode auth login` and pick OpenCode Zen again. "Subscription required" means the key has no Go subscription (HTTP 403).
+- **`OPENCODE_API_KEY` must be in AyBar's environment**, not only your shell profile. AyBar reads its own process environment, so a variable exported in `~/.zshrc` is not seen when the app is started from Finder or at login. The `auth.json` entry always works.
+- **Nothing shows and there's no error:** no key was found and this Mac has no opencode database (`~/.local/share/opencode/opencode.db`), so AyBar skips the provider.
 - In local-database mode the weekly window runs Monday to Monday in UTC, and the monthly window starts on the day of your first opencode-go message, matching the dashboard.
 
 ## See also

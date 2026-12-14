@@ -15,7 +15,7 @@ public struct SessionTally: Sendable, Equatable {
     }
 }
 
-/// The Done sessions in one repo, folded into one row: *tosun-bar ×3*.
+/// The Done sessions in one repo, folded into one row: *aybar ×3*.
 public struct DoneRepo: Sendable, Equatable, Identifiable {
     public let repoName: String
     public let count: Int

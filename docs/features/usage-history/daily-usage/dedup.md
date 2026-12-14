@@ -2,8 +2,8 @@
 
 **Status:** Implemented
 **Date:** 2026-06-09
-**Issue:** [#207](https://github.com/tanguc/tosun-bar/issues/207) — Daily Usage cost & token cards overcount ~4×
-**Follow-up:** [#190](https://github.com/tanguc/tosun-bar/issues/190) — locally served models billed at Anthropic rates (§11)
+**Issue:** [#207](https://github.com/tanguc/aybar/issues/207) — Daily Usage cost & token cards overcount ~4×
+**Follow-up:** [#190](https://github.com/tanguc/aybar/issues/190) — locally served models billed at Anthropic rates (§11)
 **Affected code:** written for `Sources/Infrastructure/Providers/`, which is now data (UH2,
 [daily-usage design](design.md)).
 The rules below hold unchanged; their homes moved:
@@ -249,7 +249,7 @@ Fixtures live as inline JSONL strings fed to `SessionJSONLParser.parse(content:)
 | 7 | Regression: known fixture → expected deduped cost/token totals | exact match |
 | 8 | Working-time/session-count unaffected by dedup of same-timestamp dups | stable value |
 
-Run: `xcodebuild test -scheme TosunBar-Workspace -workspace TosunBar.xcworkspace
+Run: `xcodebuild test -scheme AyBar -workspace AyBar.xcworkspace
 -destination 'platform=macOS,arch=arm64'` (bypass Tuist test caching).
 
 ---
@@ -351,7 +351,7 @@ the case that would otherwise have been guessed wrong in both directions.
 
 `ClaudeLocalInferenceDetector` reads `~/.claude.json` — `env.ANTHROPIC_BASE_URL`, or the
 `providers` array when that key is absent — and reports whether the active base URL resolves to a loopback host
-(`localhost`, `127.0.0.1`, `::1`, `0.0.0.0`, `*.localhost`). `TosunBarApp` passes
+(`localhost`, `127.0.0.1`, `::1`, `0.0.0.0`, `*.localhost`). `AyBarApp` passes
 `isLocallyServed: { ClaudeLocalInferenceDetector.isLocallyServed() }` into
 `ClaudeDailyUsageAnalyzer`; the analyzer's default is `{ false }` so tests never read
 the developer's own config, matching `ClaudeUsageProbe`'s no-op resolver.
@@ -450,7 +450,7 @@ same stamp-plus-guard checks.
 
 ## References
 
-- Issue [#207](https://github.com/tanguc/tosun-bar/issues/207)
+- Issue [#207](https://github.com/tanguc/aybar/issues/207)
 - [Anthropic Agent SDK — Track cost and usage](https://code.claude.com/docs/en/agent-sdk/cost-tracking)
 - ccusage dedup rationale — [ryoppippi/ccusage#389](https://github.com/ryoppippi/ccusage/issues/389)
 - claude-code [#6805](https://github.com/anthropics/claude-code/issues/6805) (3–8× stream-json over-count)

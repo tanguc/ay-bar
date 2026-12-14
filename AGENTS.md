@@ -2,7 +2,7 @@
 
 Rules for AI coding agents (Claude Code, Codex, Cursor, …) in this repo. This is the only agent-instructions file; there is no `CLAUDE.md`. Everything else is one link away: [docs index](docs/README.md) · [architecture](docs/architecture/ARCHITECTURE.md) · [contributing](CONTRIBUTING.md) · [docs design](docs/documentation-design/README.md).
 
-ClaudeBar is a macOS menu bar app that shows AI coding quotas. It reads them from CLIs, APIs and local files for 30 built-in providers, plus user extensions from `~/.claudebar/extensions/`. The code is moving from three layers to modules ([MODULAR_DESIGN.md](docs/architecture/MODULAR_DESIGN.md)). Every built-in provider is a JSON definition in `Modules/Providers/Resources/Providers/`, found by `ProviderCatalog.detect()` (no Swift lists one) and run by one generic `Provider` on one shared `Engine`; what one needs that the engine can't say yet becomes a general rule in `DataSources`.
+AyBar is a macOS menu bar app that shows AI coding quotas. It reads them from CLIs, APIs and local files for 30 built-in providers, plus user extensions from `~/.aybar/extensions/`. The code is moving from three layers to modules ([MODULAR_DESIGN.md](docs/architecture/MODULAR_DESIGN.md)). Every built-in provider is a JSON definition in `Modules/Providers/Resources/Providers/`, found by `ProviderCatalog.detect()` (no Swift lists one) and run by one generic `Provider` on one shared `Engine`; what one needs that the engine can't say yet becomes a general rule in `DataSources`.
 
 ## Build & test
 
@@ -10,14 +10,14 @@ ClaudeBar is a macOS menu bar app that shows AI coding quotas. It reads them fro
 tuist install && tuist generate          # generated *.xcodeproj / *.xcworkspace are git-ignored
 tuist test                               # every target: module tests, DomainTests, InfrastructureTests, AppTests, AcceptanceTests
 tuist test Providers                     # one scheme (Providers, DataSources, Domain, Infrastructure, AppTests, AcceptanceTests)
-xcodebuild test -workspace ClaudeBar.xcworkspace -scheme ClaudeBar-Workspace \
+xcodebuild test -workspace AyBar.xcworkspace -scheme AyBar \
   -destination 'platform=macOS,arch=arm64' -only-testing:DomainTests   # bypasses Tuist's result cache
 swift test                               # the modules alone, from the root Package.swift
 ```
 
 - `tuist test` caches results; use `xcodebuild test` when you need a test to really run.
 - SourceKit "No such module" errors in the editor are expected; modules resolve at build time.
-- The modules are `ClaudeBarKit`, the root `Package.swift`, which takes every file in a module's `Sources/`. The app and its layers are targets in `App/Project.swift`, with `**` globs; the schemes are in `Workspace.swift`. New subfolders are picked up without edits.
+- The modules are `AyBarKit`, the root `Package.swift`, which takes every file in a module's `Sources/`. The app and its layers are targets in `App/Project.swift`, with `**` globs; the schemes are in `Workspace.swift`. New subfolders are picked up without edits.
 - Tuist 4.209 or later: the modules' tests reach `tuist test` through `includeLocalPackageTestTargets` in `Tuist/Package.swift`, and 4.209 is the first release that lets them use products from other packages (Mockable).
 - `swift test` builds SwiftTerm's Metal shader, which needs Xcode's Metal Toolchain once (`xcodebuild -downloadComponent MetalToolchain`); the Tuist build leaves the shader out.
 
@@ -40,7 +40,7 @@ swift test                               # the modules alone, from the root Pack
 - **Modules never `import Domain`**, and no module's Swift names a vendor or uses `Probe`: a provider is data, and what it needs becomes a generic rule in `DataSources` → [TARGET_ARCHITECTURE.md](docs/architecture/TARGET_ARCHITECTURE.md).
 
 - **`QuotaMonitor` is the single source of truth** for provider state. No ViewModel or AppState layer; views consume the domain.
-- **Settings**: a provider's settings are its definition's `settings`, read with the generic `value`/`dataSourceKind`/`isOn` of `ProviderSettingsRepository`; a value an old card saved elsewhere is read through the compatibility tables in `JSONSettingsRepository` and `ProviderVault`. All settings persist through `JSONSettingsRepository` to `~/.claudebar/settings.json` → [docs/settings.md](docs/settings.md).
+- **Settings**: a provider's settings are its definition's `settings`, read with the generic `value`/`dataSourceKind`/`isOn` of `ProviderSettingsRepository`; a value an old card saved elsewhere is read through the compatibility tables in `JSONSettingsRepository` and `ProviderVault`. All settings persist through `JSONSettingsRepository` to `~/.aybar/settings.json` → [docs/settings.md](docs/settings.md).
 - **Notify! and session hooks are destinations, not providers**: they get standalone repositories beside `HookSettingsRepository`, never under `ProviderSettingsRepository` → [features/notify/design.md](docs/features/alerting/notify/design.md).
 - **Themes** implement `AppThemeProvider` and register in `ThemeRegistry` → [themes design](docs/features/app/themes/design.md). Card backgrounds use `theme.cardGradient` / `theme.glassBorder`.
 - The design is five documents read in order, journeys first: [ARCHITECTURE.md](docs/architecture/ARCHITECTURE.md) maps them.
@@ -67,18 +67,18 @@ UI changes come with a mockup in `design-concept/<feature>/` first, and, once bu
 
 ## Logging
 
-- Use `AppLog.<category>` (`monitor`, `providers`, `probes`, `network`, `credentials`, `ui`, `notifications`, `updates`). `debug` goes to OSLog only; `info` and above also go to `~/Library/Logs/ClaudeBar/ClaudeBar.log`. A test run (`swift test`, `xcodebuild test`) writes its own file, `ClaudeBar-test-log-<run>/ClaudeBar.log` in the temporary folder, never the person's.
+- Use `AppLog.<category>` (`monitor`, `providers`, `probes`, `network`, `credentials`, `ui`, `notifications`, `updates`). `debug` goes to OSLog only; `info` and above also go to `~/Library/Logs/AyBar/AyBar.log`. A test run (`swift test`, `xcodebuild test`) writes its own file, `AyBar-test-log-<run>/AyBar.log` in the temporary folder, never the person's.
 - **Never log a token, key, cookie or credential**: the file log has no privacy redaction. Log that something happened, not its value.
 - Where users find logs and what errors mean: [docs/troubleshooting.md](docs/troubleshooting.md).
 
 ## Gotchas
 
-- CLI fetches run in a dedicated working directory (`ClaudeBar/Probe`, a name kept because CLIs already trust it) so folder-trust prompts don't block them → [providers/claude/design.md](docs/providers/claude/design.md)
+- CLI fetches run in a dedicated working directory (`AyBar/Probe`) so folder-trust prompts don't block them → [providers/claude/design.md](docs/providers/claude/design.md)
 - Codex RPC: keep `resetsAt` and `windowDurationMins`; the primary window can be the weekly one → [providers/codex/design.md](docs/providers/codex/design.md)
 - An empty `pgrep` result surfaces as a runner timeout, not "not found" → [providers/antigravity/design.md](docs/providers/antigravity/design.md)
 - A key exported only in the user's shell profile is invisible when the app starts from Finder or at login → provider Gotchas
 - Local builds are ad-hoc signed and the Keychain can refuse them; code that stores secrets needs a fallback (Notify! has one, Vercel doesn't) → [docs/settings.md](docs/settings.md), [providers/vercel-gateway](docs/providers/vercel-gateway/README.md)
-- AppTests run inside the ClaudeBar app; launched that way it starts nothing (`LaunchMode.testHost` → an empty `TestHostApp`), so tests never ask for the Keychain or read real usage. Keep new startup work in `ClaudeBarApp.init()`, never in `ClaudeBarMain`
+- AppTests run inside the AyBar app; launched that way it starts nothing (`LaunchMode.testHost` → an empty `TestHostApp`), so tests never ask for the Keychain or read real usage. Keep new startup work in `AyBarApp.init()`, never in `AyBarMain`
 - `docs/appcast.xml` is Sparkle's live update feed URL. Never move or hand-edit it
 
 ## Changes that touch docs

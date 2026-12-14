@@ -71,7 +71,7 @@ h1{font:clamp(18px,3.4vw,26px)/1.4 "Press Start 2P",monospace;margin:12px 0}
   <div class="grid" id="grid"></div>
   <ul class="notes">
     <li>The small number before each row is its key. Rows behind <i>+N more</i>, and sessions that haven't yet said where they run, get no number and don't react to a click (dimmed here).</li>
-    <li>A folded Done row (<i>tosun-bar ×3</i>) brings forward the one that finished last.</li>
+    <li>A folded Done row (<i>aybar ×3</i>) brings forward the one that finished last.</li>
     <li>tmux: the pane is selected first, then iTerm2's tab. Ghostty: the terminal open in the session's folder. Terminal, Warp and WezTerm: the app comes forward. Any other terminal: not clickable.</li>
     <li>The notch's open panel does the same on click, with no number keys.</li>
   </ul>
@@ -82,14 +82,14 @@ const LABEL={needs:"Needs you",agents:"Agents working",working:"Working"};
 // [repo, phase, tasks, agents, time, title, terminal tab label | null when unknown]
 const LIVE=[
   ["tinyshop","needs",0,0,"1m 03s","Checkout fails on an empty cart","iTerm2 · tinyshop"],
-  ["tosun-bar","agents",3,2,"4m 12s","Show session names in the card","iTerm2 · tosun-bar (tmux 2)"],
-  ["tosun-bar","working",0,0,"40s",null,"Ghostty · tosun-bar"],
+  ["aybar","agents",3,2,"4m 12s","Show session names in the card","iTerm2 · aybar (tmux 2)"],
+  ["aybar","working",0,0,"40s",null,"Ghostty · aybar"],
   ["catalog","working",0,0,"12s",null,null],
 ];
 // [repo, count, ago, title, tab]
-const DONE=[["tosun-bar",3,"just now",null,"iTerm2 · tosun-bar (latest)"],["Subtitled",1,"21m ago","Burn subtitles into the export","Terminal (app only)"]];
+const DONE=[["aybar",3,"just now",null,"iTerm2 · aybar (latest)"],["Subtitled",1,"21m ago","Burn subtitles into the export","Terminal (app only)"]];
 const STATES=[
-  {title:"Some in play",note:"Each clickable row has its number. catalog started before TosunBar's new hook, so it is dimmed until its next event.",open:false},
+  {title:"Some in play",note:"Each clickable row has its number. catalog started before AyBar's new hook, so it is dimmed until its next event.",open:false},
   {title:"Done group opened",note:"Numbers carry on into the Done rows as drawn.",open:true},
 ];
 function build(st){

@@ -136,7 +136,7 @@ private struct WinHTTPRequest {
         var target = components.percentEncodedPath.isEmpty ? "/" : components.percentEncodedPath
         if let query = components.percentEncodedQuery { target += "?" + query }
 
-        guard let session = WinHttpOpen(Self.wide("TosunBar"), DWORD(WINHTTP_ACCESS_TYPE_NO_PROXY), nil, nil, 0) else { throw Self.failure() }
+        guard let session = WinHttpOpen(Self.wide("AyBar"), DWORD(WINHTTP_ACCESS_TYPE_NO_PROXY), nil, nil, 0) else { throw Self.failure() }
         defer { WinHttpCloseHandle(session) }
         let timeout = Int32(max(1, min(request.timeoutInterval, 600)) * 1000)
         _ = WinHttpSetTimeouts(session, timeout, timeout, timeout, timeout)

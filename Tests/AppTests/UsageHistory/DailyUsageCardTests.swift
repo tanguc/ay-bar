@@ -2,7 +2,7 @@ import Testing
 import Foundation
 import SwiftUI
 import Domain
-@testable import TosunBar
+@testable import AyBar
 
 /// The daily usage cards sit two to a row, so a big day's number has half the
 /// popover to fit in. It shrinks to fit; it never wraps onto a second line.

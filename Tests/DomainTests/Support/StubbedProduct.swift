@@ -42,7 +42,7 @@ func kept(_ products: [Provider], settings: (any ProviderSettingsRepository)? = 
 }
 
 /// The stubbed connection: answers each request with the probe's usage, as
-/// TosunBar's own usage JSON (`Mapping.usage`).
+/// AyBar's own usage JSON (`Mapping.usage`).
 private struct ProbeAnswers: NetworkClient {
     let probe: any UsageProbe
 

@@ -12,7 +12,7 @@ Shows how many of this month's Warp AI credits you've used and when they refresh
 2. Settings → Providers → Warp: turn it on. It's **off by default**.
 3. Paste the key into **API KEY**, then **Save & Test Connection**.
 
-Instead of pasting, you can set `WARP_API_KEY` (or `WARP_TOKEN`) in TosunBar's environment.
+Instead of pasting, you can set `WARP_API_KEY` (or `WARP_TOKEN`) in AyBar's environment.
 
 ## Multiple accounts
 

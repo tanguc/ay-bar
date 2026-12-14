@@ -1,7 +1,7 @@
 import Testing
 import Foundation
 import Domain
-@testable import TosunBar
+@testable import AyBar
 
 /// Where a report leaves the app: a write that lands holds the whole page, and
 /// one that fails is kept for the card to say.

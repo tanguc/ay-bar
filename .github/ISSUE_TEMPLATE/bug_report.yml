@@ -1,18 +1,18 @@
 name: Bug report
-description: TosunBar shows something wrong, or doesn't do what it says.
+description: AyBar shows something wrong, or doesn't do what it says.
 labels: ["bug"]
 body:
   - type: markdown
     attributes:
       value: |
         Thanks for reporting. **What you saw and what you expected** help most — please don't only suggest a fix; the cause is often somewhere else.
-        Before filing, [Troubleshooting](https://github.com/tanguc/tosun-bar/blob/main/docs/troubleshooting.md) covers the common errors and where the log is.
+        Before filing, [Troubleshooting](https://github.com/tanguc/aybar/blob/main/docs/troubleshooting.md) covers the common errors and where the log is.
 
   - type: textarea
     id: did
     attributes:
       label: What did you do?
-      description: Steps, from opening TosunBar. Which provider, account and data source (CLI, API, …)?
+      description: Steps, from opening AyBar. Which provider, account and data source (CLI, API, …)?
       placeholder: "1. Open the popover\n2. Select Claude → work\n3. …"
     validations:
       required: true
@@ -37,8 +37,8 @@ body:
   - type: input
     id: version
     attributes:
-      label: TosunBar version and macOS version
-      placeholder: "TosunBar 0.5.3 · macOS 15.4"
+      label: AyBar version and macOS version
+      placeholder: "AyBar 0.5.3 · macOS 15.4"
     validations:
       required: true
 
@@ -46,7 +46,7 @@ body:
     id: log
     attributes:
       label: Log lines (optional)
-      description: From `~/Library/Logs/TosunBar/TosunBar.log`, around the time it happened. TosunBar never logs keys, but check before pasting.
+      description: From `~/Library/Logs/AyBar/AyBar.log`, around the time it happened. AyBar never logs keys, but check before pasting.
       render: text
 
   - type: checkboxes

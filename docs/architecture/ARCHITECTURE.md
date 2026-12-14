@@ -1,12 +1,12 @@
 ---
-description: The map of TosunBar's design — five documents read in order, from the person's question to how each case runs, why that order, and which one to open for a change; start here before any design or code change.
+description: The map of AyBar's design — five documents read in order, from the person's question to how each case runs, why that order, and which one to open for a change; start here before any design or code change.
 ---
 
-# TosunBar — architecture
+# AyBar — architecture
 
-TosunBar is a macOS menu bar app that shows how much of each AI coding
+AyBar is a macOS menu bar app that shows how much of each AI coding
 quota is left. Its modules are one Swift package that also builds on Windows,
-for the community's *TosunBar for Windows*
+for the community's *AyBar for Windows*
 ([MODULAR_DESIGN §10](MODULAR_DESIGN.md#10--one-package-three-platforms)).
 Its design is five documents. **Each answers a question that
 only exists once the one before it is answered**, so they are read in order,

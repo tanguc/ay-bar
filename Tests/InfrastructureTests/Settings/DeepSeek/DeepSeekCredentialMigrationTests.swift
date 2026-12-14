@@ -21,12 +21,12 @@ struct DeepSeekCredentialMigrationTests {
             legacy.removePersistentDomain(forName: suite)
             secure.removePersistentDomain(forName: suite + ".secure")
         }
-        legacy.set("old-key", forKey: "com.tanguc.tosun-bar.credentials.deepseek-api-key")
+        legacy.set("old-key", forKey: "com.tanguc.aybar.credentials.deepseek-api-key")
         let credentials = UserDefaultsCredentialRepository(defaults: secure)
         let vault = ProviderVault(credentials: credentials, legacyStore: legacy)
         #expect(vault.secret("apiKey", provider: "deepseek") == "old-key")
         #expect(credentials.get(forKey: "provider.deepseek.apiKey") == "old-key")
-        #expect(legacy.object(forKey: "com.tanguc.tosun-bar.credentials.deepseek-api-key") == nil)
+        #expect(legacy.object(forKey: "com.tanguc.aybar.credentials.deepseek-api-key") == nil)
         #expect(vault.secret("apiKey", provider: "deepseek.work") == nil)
         vault.save("work-key", "apiKey", provider: "deepseek.work")
         #expect(vault.secret("apiKey", provider: "deepseek.work") == "work-key")
@@ -40,11 +40,11 @@ struct DeepSeekCredentialMigrationTests {
         let suite = "DeepSeekFailedMigration.\(UUID())"
         let legacy = UserDefaults(suiteName: suite)!
         defer { legacy.removePersistentDomain(forName: suite) }
-        legacy.set("old-key", forKey: "com.tanguc.tosun-bar.credentials.deepseek-api-key")
+        legacy.set("old-key", forKey: "com.tanguc.aybar.credentials.deepseek-api-key")
         let vault = ProviderVault(credentials: RefusingStore(), legacyStore: legacy)
         #expect(vault.secret("apiKey", provider: "deepseek") == "old-key")
         #expect(vault.secret("apiKey", provider: "deepseek.work") == nil)
         #expect(vault.delete("apiKey", provider: "deepseek") == false)
-        #expect(legacy.string(forKey: "com.tanguc.tosun-bar.credentials.deepseek-api-key") == "old-key")
+        #expect(legacy.string(forKey: "com.tanguc.aybar.credentials.deepseek-api-key") == "old-key")
     }
 }

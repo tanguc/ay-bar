@@ -264,7 +264,7 @@ struct SessionEventParserTests {
     @Test
     func `should read a question Claude asks`() {
         let json = """
-        {"session_id": "s", "hook_event_name": "PreToolUse", "cwd": "/code/tosun-bar", "tool_name": "AskUserQuestion",
+        {"session_id": "s", "hook_event_name": "PreToolUse", "cwd": "/code/aybar", "tool_name": "AskUserQuestion",
          "tool_input": {"questions": [
            {"question": "Which design should we build?", "header": "Design", "multiSelect": false, "options": []},
            {"question": "Which branch?", "header": "Branch", "multiSelect": false, "options": []}
@@ -280,7 +280,7 @@ struct SessionEventParserTests {
     @Test
     func `should read a question answered`() {
         let json = """
-        {"session_id": "s", "hook_event_name": "PostToolUse", "cwd": "/code/tosun-bar", "tool_name": "AskUserQuestion",
+        {"session_id": "s", "hook_event_name": "PostToolUse", "cwd": "/code/aybar", "tool_name": "AskUserQuestion",
          "tool_input": {"questions": [{"question": "Which design should we build?"}]}, "tool_response": {}}
         """
 

@@ -14,7 +14,7 @@ What was missing was anything to *cause* a draw on a time basis. `StatusItemLabe
 |---|---|
 | Probe snapshot / settings / session-phase change | `currentLabelContent()` |
 | Background refresh tick | `restartMonitoring`'s stream consumer |
-| Claude Code hook event → `sessionMonitor.activeSession` mutation | `TosunBarApp.startHookServer` |
+| Claude Code hook event → `sessionMonitor.activeSession` mutation | `AyBarApp.startHookServer` |
 | System wake | `NSWorkspace.didWakeNotification` |
 | Dropdown open/close | `reassertPresentation()` |
 
@@ -26,7 +26,7 @@ A stale-but-plausible countdown is worse than an obviously missing one: nothing 
 
 - A **1s tick** runs whenever a duration is shown (`menuBarDurationEnabled`). Every tick re-reads the label, so the countdown lands within about a second of the true minute boundary regardless of probe activity, hook traffic, or background-refresh setting.
 - When the countdown is in **H:MM** range, the `:` fades to **25% alpha** on alternate seconds and back — a slow pulse that still reads as live.
-- Actual status-item writes are coalesced to **at most one per second** (with a trailing flush), so the pulse beats at 1 Hz. The tick rate matches the write gate on purpose: a 0.5s tick under a 1s gate would replace the bright phase with the dim one inside every window, leaving the colon permanently dimmed. The gate exists because rapid renders must not stream straight into the system's status-item service — on macOS 26 that service aborts under the load and the item disappears ([#281](https://github.com/tanguc/tosun-bar/issues/281)).
+- Actual status-item writes are coalesced to **at most one per second** (with a trailing flush), so the pulse beats at 1 Hz. The tick rate matches the write gate on purpose: a 0.5s tick under a 1s gate would replace the bright phase with the dim one inside every window, leaving the colon permanently dimmed. The gate exists because rapid renders must not stream straight into the system's status-item service — on macOS 26 that service aborts under the load and the item disappears ([#281](https://github.com/tanguc/aybar/issues/281)).
 - Both menu bar layouts pulse: the single-line label and each line of the stacked dual-window label (both share one phase, so the two colons pulse together rather than drifting).
 - No new setting. The pulse rides on the existing "Show duration" toggle.
 
@@ -100,7 +100,7 @@ For a `2d` or `45m` label the flag stays constant, so `LabelContent` compares eq
 
 ### Writes coalesce to at most one per second
 
-The blink originally painted straight through: every changed `LabelContent` composed an image and re-set the button's tooltip and accessibility label, twice a second for an H:MM countdown. That is a stream of updates into the Control Center status-items XPC service, and on macOS 26.6 that service can abort inside its own serializer under exactly such a stream — the app dies four times a day and the menu bar item vanishes ([#281](https://github.com/tanguc/tosun-bar/issues/281)).
+The blink originally painted straight through: every changed `LabelContent` composed an image and re-set the button's tooltip and accessibility label, twice a second for an H:MM countdown. That is a stream of updates into the Control Center status-items XPC service, and on macOS 26.6 that service can abort inside its own serializer under exactly such a stream — the app dies four times a day and the menu bar item vanishes ([#281](https://github.com/tanguc/aybar/issues/281)).
 
 `StatusItemWriteGate` sits between `render()` and the button: the first write goes out immediately, renders landing inside the one-second window only replace the pending content, and a single trailing flush publishes the latest content when the window closes. The tick rate matches the gate (1s), so each blink phase lands on a window boundary and the phases keep alternating; a 0.5s tick under this gate would replace the bright phase with the dim one inside every window and leave the colon permanently dimmed. Tooltip and accessibility text are skipped entirely when unchanged, which removes the remaining per-tick string writes. The Apple-side abort itself cannot be reproduced in a unit test; the tests pin the update-rate reduction.
 

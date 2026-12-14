@@ -1,17 +1,17 @@
 ---
-description: Contributor design for Rest when empty — the per-product opt-in that dims a product while every one of its logins is depleted, without touching its switch, and tells the person when it rests and when it is back. Read before touching RestWhenEmpty, WhenEmpty, the product status read, or the tosun-bar://show-anyway link.
+description: Contributor design for Rest when empty — the per-product opt-in that dims a product while every one of its logins is depleted, without touching its switch, and tells the person when it rests and when it is back. Read before touching RestWhenEmpty, WhenEmpty, the product status read, or the aybar://show-anyway link.
 ---
 
 # Rest when empty: design
 
 User guide: [README.md](README.md). Mockup: [design-concept/rest-when-empty](../../../../design-concept/rest-when-empty/index.html).
 
-**Status: BUILT.** The opt-in card (Settings → Providers), the saved `WhenEmpty`, the dimmed pill, page and menu-bar readout, the two notices, and the `tosun-bar://show-anyway` link.
+**Status: BUILT.** The opt-in card (Settings → Providers), the saved `WhenEmpty`, the dimmed pill, page and menu-bar readout, the two notices, and the `aybar://show-anyway` link.
 
 | For | Read |
 |---|---|
 | The product switch, pause, two facts | [multiple accounts](../../../features/providers/multi-account/design.md) |
-| `tosun-bar://` routing | [URL schemes](../../../features/app/url-schemes/README.md) |
+| `aybar://` routing | [URL schemes](../../../features/app/url-schemes/README.md) |
 | The notice's shape | [In use](../../../features/in-use/design.md), the same port-and-announcer pattern |
 
 ## The one sentence
@@ -22,7 +22,7 @@ Rest is a look, not a switch. `Provider.isEnabled` stays the person's alone ([CA
 
 ```
  Settings card · popover page · notification button       (render and tell, decide nothing)
-        │ restWhenEmpty.turn(_, product:) · showAnyway(product) · tosun-bar://show-anyway
+        │ restWhenEmpty.turn(_, product:) · showAnyway(product) · aybar://show-anyway
         ▼
  RestWhenEmpty (Domain) ── review(login) on every onRefreshed
         │   state(of: product) ─▶ WhenEmpty.after(monitor.status(of: product), now:) ─▶ saved
@@ -74,7 +74,7 @@ QuotaMonitor.status(of product:) -> QuotaStatus?    min over the unpaused logins
                                                     overallStatus and selectedTabStatus read it
 
 RestNotice · resting | back · productName · providerId           plain values, no link
-tosun-bar://show-anyway?provider=<id>               URLSchemeAction: builds the link and parses it
+aybar://show-anyway?provider=<id>               URLSchemeAction: builds the link and parses it
 ```
 
 The transition, every case:
@@ -85,7 +85,7 @@ The transition, every case:
 | `.resting(since:)` | unchanged | unchanged | `.watching` |
 | `.shownAnyway` | `.shownAnyway` | `.shownAnyway` | `.watching` |
 
-Saved under `providers.<id>.restWhenEmpty` in `~/.tosun-bar/settings.json` ([docs/settings.md](../../../settings.md)), one value per product. Absent means the person never asked, or turned the card off.
+Saved under `providers.<id>.restWhenEmpty` in `~/.aybar/settings.json` ([docs/settings.md](../../../settings.md)), one value per product. Absent means the person never asked, or turned the card off.
 
 | Saved | Reads as |
 |---|---|
@@ -110,7 +110,7 @@ Saved under `providers.<id>.restWhenEmpty` in `~/.tosun-bar/settings.json` ([doc
 restWhenEmpty.isOn(product)                  // the card's switch (bound through turn)
 restWhenEmpty.isResting(product)             // the pill, the page, the readout, the row
 restWhenEmpty.state(of: product)             // the page's *since*
-restWhenEmpty.showAnyway(product)            // the button, and tosun-bar://show-anyway
+restWhenEmpty.showAnyway(product)            // the button, and aybar://show-anyway
 restWhenEmpty.follow(monitor)                // the composition root, once
 URLSchemeAction.showAnywayLink(provider: id) // the notice's button
 ```
@@ -130,7 +130,7 @@ Views never read settings.json and never compare statuses: they render `isRestin
 | Recovery is observed, never inferred: a refresh must show room. A failed fetch neither recovers nor empties | `WhenEmpty.after` |
 | A resting product is dimmed and labelled, never hidden: its pill, its page and its readout stay | the App, from `isResting` |
 | The person is told when it rests and when it is back from resting, never for *Show anyway* or the card's switch | `RestWhenEmpty.review` → `RestWhenEmptyAnnouncer` |
-| The `tosun-bar://show-anyway` link has one owner, which builds it and parses it | `URLSchemeAction` |
+| The `aybar://show-anyway` link has one owner, which builds it and parses it | `URLSchemeAction` |
 | What follows a refresh is never the Monitor's | `QuotaMonitor.onRefreshed` |
 
 ## 6 · Open questions

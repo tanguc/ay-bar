@@ -1,7 +1,7 @@
 import Foundation
 import Infrastructure
 
-/// Persists imported terminal color schemes as JSON files in `~/.tosun-bar/themes/`.
+/// Persists imported terminal color schemes as JSON files in `~/.aybar/themes/`.
 ///
 /// On load, the stored ``TerminalColorScheme`` values are re-generated into themes
 /// by ``TerminalThemeGenerator``, ensuring imported themes benefit from future mapping improvements.
@@ -11,7 +11,7 @@ public final class ImportedThemeStore {
     private let themesDirectory: URL
 
     /// Create a store backed by a directory.
-    /// - Parameter directory: Override for the themes directory. Defaults to `~/.tosun-bar/themes/`.
+    /// - Parameter directory: Override for the themes directory. Defaults to `~/.aybar/themes/`.
     public init(directory: URL? = nil) {
         self.themesDirectory = directory ?? Self.defaultDirectory()
     }
@@ -51,7 +51,7 @@ public final class ImportedThemeStore {
 
     private static func defaultDirectory() -> URL {
         FileManager.default.homeDirectoryForCurrentUser
-            .appendingPathComponent(".tosun-bar")
+            .appendingPathComponent(".aybar")
             .appendingPathComponent("themes")
     }
 

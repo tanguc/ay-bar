@@ -9,7 +9,7 @@ description: Contributor design for the local API and MCP server — a loopback-
 > the notch answer Mia's glance; this answers the question an **agent** asks
 > before it starts working. Users: [README.md](README.md).
 >
-> **Status: BUILT** ([#618](https://github.com/tanguc/tosun-bar/pull/618)).
+> **Status: BUILT** ([#618](https://github.com/tanguc/aybar/pull/618)).
 
 ## The person and the moment
 
@@ -21,7 +21,7 @@ What is missing is a door: a way for another process on this Mac to ask.
 
 Raycast, a shell script and a launcher ask the same thing, in plainer words.
 [status.json](../../alerting/touch-bar/README.md) answers push-shaped needs
-(a file, rewritten); an ask-shaped need wants a question, and `tosun-bar://`
+(a file, rewritten); an ask-shaped need wants a question, and `aybar://`
 [URL schemes](../../app/url-schemes/README.md) mutate or open windows. What
 nobody has yet is **read**.
 
@@ -68,7 +68,7 @@ system.
 | which login has the most left (`best`) and which one new sessions start with (`inUse`) are the product's answers, repeated | `Accounts.best` · `InUse` (read into `OverviewCard`) |
 | a quota with no share reports no percentage — a balance with no ceiling is never dressed as 100%, and two currencies are never divided | `UsageQuota.percentLeft` · `isBalance` |
 | **read-only**: the route table is closed and holds no mutation; pause, switch, refresh and settings stay behind the person's hands (URL schemes, the Settings window) | `LocalAPIRouter` |
-| the socket exists only while the person's switch is on; off means no listener, not a quiet one | `LocalAPISettingsRepository` · the composition root (`TosunBarApp`) |
+| the socket exists only while the person's switch is on; off means no listener, not a quiet one | `LocalAPISettingsRepository` · the composition root (`AyBarApp`) |
 | **loopback only**: the listener binds `127.0.0.1`, and a connection whose peer is not a loopback address is cancelled before a byte is read; a request whose `Host` or `Origin` names another host is refused with *403* — a rebinding browser may not read | `LocalAPIServer` · `LocalAPIRouter` |
 | only GET and POST are served; anything else is refused with *405* and an `Allow` header. Bodies are capped (1 MiB) and header blocks (64 KiB) — an oversized or unparseable request is refused, never half-served | `LocalAPIRequestParser` · `LocalAPIRouter` |
 | one MCP tool per question, and each tool answers with the same payload its HTTP route answers — the tool list is the route list | `LocalAPIRouter` (the tool table it hands `MCPKernel`) |
@@ -80,7 +80,7 @@ A window onto the Monitor is safe to hand to any local process: the worst it
 can leak is what the menu bar already shows. A window that could pause a
 login, switch the folder new sessions start on, or kick a refresh would let
 any script change Mia's setup with no confirmation — that is what
-`tosun-bar://` is for, and it asks nothing less than a person clicking. So
+`aybar://` is for, and it asks nothing less than a person clicking. So
 the door opens one way, and the design doc is where that is said, not a
 comment in a handler.
 
@@ -99,24 +99,24 @@ on is a deliberate act by the person who will be asked about it.
 
 One fixed, documented default: **19848** (`LocalAPIServer.defaultPort`),
 with `127.0.0.1` understood.
-Chosen to sit beside the hook server's **19847** — TosunBar's two local
+Chosen to sit beside the hook server's **19847** — AyBar's two local
 ports are neighbours, one number apart, and a person who has typed one can
 guess the other. Not 3000/8080/9000: the memorable low ports are the ones
 every other dev tool already fights over, and losing that fight on a random
 machine would make the documented URL lie.
 
-If 19848 is taken (a second TosunBar — a debug copy beside the installed
+If 19848 is taken (a second AyBar — a debug copy beside the installed
 app — or any other process), the server does **not** move silently to a port
 no URL names: it takes an auto-assigned port, writes the real number to
-`~/.tosun-bar/api-port`, and the Settings pane builds its `claude mcp add`
+`~/.aybar/api-port`, and the Settings pane builds its `claude mcp add`
 line from the port file, so the line it prints is the line that works. A
 launcher that wants the real port reads the file, as the hook installer's
 scripts do. The file is written on every start — default port or not — and
 removed on stop, so a file that exists never lies and a pane never prints a
 line for a server that is off. It is the same decision the hook server
 already made, so both use one type: `PortFile`, a path with write, read and
-remove (`PortFile.hooks` is `~/.claude/tosun-bar-hook-port`,
-`PortFile.localAPI` is `~/.tosun-bar/api-port`). The two listeners stay two
+remove (`PortFile.hooks` is `~/.claude/aybar-hook-port`,
+`PortFile.localAPI` is `~/.aybar/api-port`). The two listeners stay two
 for now; one listener can follow when the hooks next change.
 
 ## The words (the JSON contract)
@@ -182,7 +182,7 @@ wrong method: `405` + `Allow`. Only GET and POST exist.
 | `LocalAPIServer` | same | the only socket: bind loopback, peer check, receive → answer → send → close; the default port | the transport changes |
 | `PortFile` | `Infrastructure` | a port number in a file a script reads — the hooks' and the API's | where a port is told changes |
 | `LocalAPIPane` | `App/Views/SettingsWindow` | the switch, and the lines to copy while it is on | the copy changes |
-| `TosunBarApp` | `App` | the composition root: starts and stops the server with the switch, hands the router `{ Overview(monitor) }` | never, for a route |
+| `AyBarApp` | `App` | the composition root: starts and stops the server with the switch, hands the router `{ Overview(monitor) }` | never, for a route |
 
 There is no port between the router and the Monitor: the router is handed a
 closure that reads the Overview on the main actor, and its tests hand it an
@@ -197,10 +197,10 @@ a value → `LocalAPIRouter` looks the route up → it hops to the main actor an
 reads `Overview(monitor)` → the payload encodes it → `LocalAPIResponseSerializer`
 makes bytes → send, close. One request per connection; no keep-alive to time out.
 
-**`claude mcp add --transport http tosun-bar http://127.0.0.1:19848/mcp`.**
+**`claude mcp add --transport http aybar http://127.0.0.1:19848/mcp`.**
 The client POSTs `initialize` → `MCPKernel` answers
 `protocolVersion` (`2025-06-18`, echoed when the client names one we serve),
-`capabilities: {tools: {}}`, `serverInfo: {name: "tosun-bar"}`. The client's
+`capabilities: {tools: {}}`, `serverInfo: {name: "aybar"}`. The client's
 `notifications/initialized` carries no id — a notification gets `202 Accepted`
 and nothing else. `tools/list` names the four tools; `tools/call` runs the
 same payload builders and returns `content: [{type: "text", text: <the JSON>}]`.
@@ -282,7 +282,7 @@ Swift Testing, Chicago school:
   a login with no numbers *healthy*. The question is the *All* page's, so the
   answer is `Overview`'s.
 - **MCP over stdio.** `claude mcp add --transport http` was the named
-  moment, and a stdio child process would put a second TosunBar-shaped
+  moment, and a stdio child process would put a second AyBar-shaped
   process on Mia's machine for every client.
 
 ## Is it easy to change?
@@ -292,4 +292,4 @@ Swift Testing, Chicago school:
 | a new read (say, cost this month) | the fact on `Overview` if it isn't there, a payload value, a route row and one tool row |
 | auth for out-of-process callers | the deferred token: one check at the top of `answer(_:)` |
 | SSE for tool progress | a second response path in the server behind the same kernel |
-| the same API for TosunBar for Windows | the kernels are Foundation-only; only `LocalAPIServer` is platform work |
+| the same API for AyBar for Windows | the kernels are Foundation-only; only `LocalAPIServer` is platform work |

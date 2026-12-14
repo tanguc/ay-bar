@@ -2,7 +2,7 @@ import Domain
 import Foundation
 
 /// *In use* news as a notification — one button, which opens the alert's
-/// `tosun-bar://use` link: *Use for New Sessions*, or *Undo* after a switch.
+/// `aybar://use` link: *Use for New Sessions*, or *Undo* after a switch.
 public final class InUseNotifications: InUseAnnouncer, @unchecked Sendable {
     /// The category of *In use* notifications.
     public static let category = "IN_USE"

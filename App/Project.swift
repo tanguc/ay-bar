@@ -1,10 +1,10 @@
 import ProjectDescription
 
 let project = Project(
-    name: "TosunBar",
+    name: "AyBar",
     options: .options(
         // Every scheme is declared in ../Workspace.swift; an automatic one for the app target
-        // would duplicate the workspace's TosunBar scheme.
+        // would duplicate the workspace's AyBar scheme.
         automaticSchemesOptions: .disabled,
         defaultKnownRegions: ["en"],
         developmentRegion: "en"
@@ -29,7 +29,7 @@ let project = Project(
             name: "Domain",
             destinations: .macOS,
             product: .staticFramework,
-            bundleId: "com.tanguc.tosun-bar.domain",
+            bundleId: "com.tanguc.aybar.domain",
             deploymentTargets: .macOS("15.0"),
             sources: ["../Sources/Domain/**"],
             dependencies: [
@@ -51,7 +51,7 @@ let project = Project(
             name: "Infrastructure",
             destinations: .macOS,
             product: .staticFramework,
-            bundleId: "com.tanguc.tosun-bar.infrastructure",
+            bundleId: "com.tanguc.aybar.infrastructure",
             deploymentTargets: .macOS("15.0"),
             sources: ["../Sources/Infrastructure/**"],
             dependencies: [
@@ -72,10 +72,10 @@ let project = Project(
 
         // MARK: - Main Application
         .target(
-            name: "TosunBar",
+            name: "AyBar",
             destinations: .macOS,
             product: .app,
-            bundleId: "com.tanguc.tosun-bar",
+            bundleId: "com.tanguc.aybar",
             deploymentTargets: .macOS("15.0"),
             infoPlist: .file(path: "../Sources/App/Info.plist"),
             sources: ["../Sources/App/**"],
@@ -100,7 +100,7 @@ let project = Project(
                     "ENABLE_PREVIEWS": "YES",
                     "CODE_SIGN_IDENTITY": "-",
                     "ASSETCATALOG_COMPILER_APPICON_NAME": "AppIcon",
-                    "PRODUCT_BUNDLE_IDENTIFIER": "com.tanguc.tosun-bar",
+                    "PRODUCT_BUNDLE_IDENTIFIER": "com.tanguc.aybar",
                 ],
                 debug: [
                     "SWIFT_ACTIVE_COMPILATION_CONDITIONS": "DEBUG",
@@ -108,7 +108,7 @@ let project = Project(
                     // bundle ID: Sparkle's installer watches only the first
                     // running app with it, so a running debug build can break
                     // the installed app's update handshake (issue #450).
-                    "PRODUCT_BUNDLE_IDENTIFIER": "com.tanguc.tosun-bar.debug",
+                    "PRODUCT_BUNDLE_IDENTIFIER": "com.tanguc.aybar.debug",
                 ],
                 release: [:]
             )
@@ -119,7 +119,7 @@ let project = Project(
             name: "DomainTests",
             destinations: .macOS,
             product: .unitTests,
-            bundleId: "com.tanguc.tosun-bar.domain-tests",
+            bundleId: "com.tanguc.aybar.domain-tests",
             deploymentTargets: .macOS("15.0"),
             sources: ["../Tests/DomainTests/**"],
             dependencies: [
@@ -145,7 +145,7 @@ let project = Project(
             name: "InfrastructureTests",
             destinations: .macOS,
             product: .unitTests,
-            bundleId: "com.tanguc.tosun-bar.infrastructure-tests",
+            bundleId: "com.tanguc.aybar.infrastructure-tests",
             deploymentTargets: .macOS("15.0"),
             sources: ["../Tests/InfrastructureTests/**"],
             dependencies: [
@@ -174,11 +174,11 @@ let project = Project(
             name: "AppTests",
             destinations: .macOS,
             product: .unitTests,
-            bundleId: "com.tanguc.tosun-bar.app-tests",
+            bundleId: "com.tanguc.aybar.app-tests",
             deploymentTargets: .macOS("15.0"),
             sources: ["../Tests/AppTests/**"],
             dependencies: [
-                .target(name: "TosunBar"),
+                .target(name: "AyBar"),
                 .target(name: "Domain"),
                 .target(name: "Infrastructure"),
             ]
@@ -189,7 +189,7 @@ let project = Project(
             name: "AcceptanceTests",
             destinations: .macOS,
             product: .unitTests,
-            bundleId: "com.tanguc.tosun-bar.acceptance-tests",
+            bundleId: "com.tanguc.aybar.acceptance-tests",
             deploymentTargets: .macOS("15.0"),
             sources: ["../Tests/AcceptanceTests/**"],
             dependencies: [
@@ -212,6 +212,6 @@ let project = Project(
             )
         ),
     ]
-    // The TosunBar scheme and the modules' schemes are in ../Workspace.swift: they also run
-    // tests from the TosunBarKit project, which a project's own scheme can't reference.
+    // The AyBar scheme and the modules' schemes are in ../Workspace.swift: they also run
+    // tests from the AyBarKit project, which a project's own scheme can't reference.
 )

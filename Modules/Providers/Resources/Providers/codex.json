@@ -31,7 +31,7 @@
     {
       "kind": "rpc",
       "label": "RPC",
-      "summary": "Uses codex app-server via JSON-RPC. Default, works with any auth. TosunBar never starts the Codex login itself.",
+      "summary": "Uses codex app-server via JSON-RPC. Default, works with any auth. AyBar never starts the Codex login itself.",
       "fetch": {
         "jsonRpc": {
           "cli": "codex",
@@ -42,7 +42,7 @@
               "request": "initialize",
               "params": {
                 "clientInfo": {
-                  "name": "tosun-bar",
+                  "name": "aybar",
                   "version": "1.0.0"
                 }
               }

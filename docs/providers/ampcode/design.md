@@ -14,7 +14,7 @@ Amp is `Modules/Providers/Resources/Providers/ampcode.json` and `amp-usage.js`, 
 
 ## Source
 
-`amp usage --no-color`, located through the login-shell PATH, 8-second timeout. A non-zero exit code is an error; stdout is parsed line by line. There is no API call and TosunBar stores no Amp credential: the CLI's own sign-in is used.
+`amp usage --no-color`, located through the login-shell PATH, 8-second timeout. A non-zero exit code is an error; stdout is parsed line by line. There is no API call and AyBar stores no Amp credential: the CLI's own sign-in is used.
 
 ## Output format
 

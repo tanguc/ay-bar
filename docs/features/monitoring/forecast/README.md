@@ -44,7 +44,7 @@ The forecast and the Pace badge read one rate: how fast the quota is spent again
 
 ## Good to know
 
-- **A window first seen mid-cycle** averages over a cycle TosunBar did not watch from the start. The line is still the honest average of what the window reports.
+- **A window first seen mid-cycle** averages over a cycle AyBar did not watch from the start. The line is still the honest average of what the window reports.
 - **A bursty spender** hides a spike inside the average; the *Running hot* badge beside it names that case.
 - **An idle window** lowers the average, so the line can read *Lasts until it resets* — true at that moment, and it moves as soon as work resumes.
 

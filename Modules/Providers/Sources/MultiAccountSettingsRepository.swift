@@ -110,7 +110,7 @@ public struct ProviderAccountConfig: Sendable, Equatable, Codable {
 }
 
 /// How a login was added: *Choose Signed-in Folder*, *Sign in with browser*
-/// (into a folder TosunBar made), or the account's form.
+/// (into a folder AyBar made), or the account's form.
 public enum AccountOrigin: String, Sendable, Equatable, Codable {
     case folder, signIn, form
 }

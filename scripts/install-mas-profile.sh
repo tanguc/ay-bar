@@ -7,7 +7,7 @@
 
 set -euo pipefail
 
-BUNDLE_ID="${BUNDLE_ID:-com.tanguc.tosun-bar}"
+BUNDLE_ID="${BUNDLE_ID:-com.tanguc.aybar}"
 WORK_DIR=$(mktemp -d)
 trap 'rm -rf "$WORK_DIR"' EXIT
 

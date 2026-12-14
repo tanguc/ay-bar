@@ -1,19 +1,19 @@
 ---
-description: The red dot and the dropdown card that tell you a tosun-gateway login is broken, read from the login watcher's status file. Use when the dot shows, never shows, or the card says the watcher is not reporting.
+description: The red dot and the dropdown card that tell you an ay-gateway login is broken, read from the login watcher's status file. Use when the dot shows, never shows, or the card says the watcher is not reporting.
 ---
 
 # Gateway logins
 
-A tosun-gateway login can break without anything in TosunBar going red: a
+An ay-gateway login can break without anything in AyBar going red: a
 refresh token is revoked, an account is signed out, the gateway answers
 `503 auth_unavailable`. A separate login watcher checks every login every few
 minutes and writes what it found to:
 
 ```
-~/Library/Application Support/tosun-auth-watch/status.json
+~/Library/Application Support/ay-watch/status.json
 ```
 
-TosunBar reads that file every 30 seconds. It never calls the gateway or the
+AyBar reads that file every 30 seconds. It never calls the gateway or the
 providers for this, and never reads the Keychain.
 
 ## What you see
@@ -35,5 +35,5 @@ are masked, in the dropdown and in the tooltip.
 
 - **The dot stays after a fix**: the file only changes at the watcher's next
   check, a few minutes later.
-- **Never anything**: the file is missing. TosunBar stays silent on purpose;
+- **Never anything**: the file is missing. AyBar stays silent on purpose;
   start the watcher.

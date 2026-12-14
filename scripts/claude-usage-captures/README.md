@@ -17,10 +17,10 @@ finished Usage tab has.
 
 ## Provenance and redaction
 
-Extracted from a user's `TosunBar.log` with
+Extracted from a user's `AyBar.log` with
 
 ```bash
-scripts/replay-claude-usage-captures.sh --extract <TosunBar.log> --out <dir> --all
+scripts/replay-claude-usage-captures.sh --extract <AyBar.log> --out <dir> --all
 ```
 
 and redacted by the same script, which replaces credentials, authorization
@@ -30,7 +30,7 @@ Patterns are matched against a copy of the capture in which every escape sequenc
 is blanked, so a value the CLI wrote across a cursor jump is still found.
 
 Not redacted, because none of it identifies a person: the probe's own working
-directory (`~/Library/Application Support/TosunBar/Probe`, the same on every
+directory (`~/Library/Application Support/AyBar/Probe`, the same on every
 machine and part of the boot screen), the CLI's version banner and release-note
 text, and the output of whatever plugins the account runs.
 

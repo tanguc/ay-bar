@@ -10,8 +10,8 @@ struct DefaultCLIExecutorMissingTests {
     func `should report the CLI as not found when it isn't installed`() async throws {
         let executor = DefaultCLIExecutor(programs: PlatformTerminal.programs, terminal: PlatformTerminal.terminal)
 
-        await #expect(throws: UsageError.cliNotFound("tosun-bar-no-such-cli")) {
-            _ = try await executor.execute(binary: "tosun-bar-no-such-cli", args: [], input: nil, timeout: 1,
+        await #expect(throws: UsageError.cliNotFound("aybar-no-such-cli")) {
+            _ = try await executor.execute(binary: "aybar-no-such-cli", args: [], input: nil, timeout: 1,
                                            workingDirectory: nil, autoResponses: [:])
         }
     }

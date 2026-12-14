@@ -58,7 +58,7 @@ public struct InteractiveRunner: Sendable {
         /// Environment variables to set on the subprocess, on top of the
         /// inherited environment. Applied after exclusions and after the
         /// terminal defaults, so additions always win. Fetches mark their
-        /// sessions with `TOSUN_BAR_PROBE=1` so TosunBar's installed hook
+        /// sessions with `AYBAR_PROBE=1` so AyBar's installed hook
         /// command can recognize and skip them (issue #222).
         public var environmentAdditions: [String: String]
         /// Optional rule that tells the runner when the screen has settled.

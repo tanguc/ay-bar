@@ -10,7 +10,7 @@ import Observation
 ///
 /// Several sessions can run at once (one per terminal), and each is tracked on
 /// its own. A session is picked up from whichever of its events arrives first,
-/// not only `SessionStart`: one that was already running when TosunBar
+/// not only `SessionStart`: one that was already running when AyBar
 /// launched sent its `SessionStart` before anything was listening.
 @MainActor
 @Observable
@@ -78,7 +78,7 @@ public final class SessionMonitor {
         case .notification:
             // A permission prompt: nothing says when it is answered, so it
             // leaves the session as it is (session-hooks design, *A question
-            // Claude asks*). Only a hook an older TosunBar installed still sends it.
+            // Claude asks*). Only a hook an older AyBar installed still sends it.
             break
         case .preToolUse:
             sessions[index].awaitInput(event.message, at: event.receivedAt)
@@ -183,7 +183,7 @@ public final class SessionMonitor {
     /// its prompt. One picked up mid-flight starts out stopped too unless the
     /// event itself shows a turn underway — a late `SubagentStop` or
     /// `TaskCompleted` says nothing about that, and claiming "Working" would
-    /// stick until the next prompt — and its `startedAt` is when TosunBar
+    /// stick until the next prompt — and its `startedAt` is when AyBar
     /// first heard from it, not when it really began.
     private func indexOfSession(for event: SessionEvent) -> Int {
         if let index = sessions.firstIndex(where: { $0.id == event.sessionId }) {

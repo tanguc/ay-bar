@@ -2,8 +2,8 @@ import Foundation
 
 /// *Signed-in Folder* — where an added login lives: the folder its CLI keeps
 /// its key in, and who made it. A folder the person chose is theirs, and
-/// their terminal may still use it; a folder TosunBar made for *Sign in
-/// with browser* is TosunBar's, and only the person's terminal uses it
+/// their terminal may still use it; a folder AyBar made for *Sign in
+/// with browser* is AyBar's, and only the person's terminal uses it
 /// besides, once they put it *in use* (docs/features/in-use/design.md).
 public struct SignedInFolder: Sendable, Equatable {
     public let url: URL
@@ -11,7 +11,7 @@ public struct SignedInFolder: Sendable, Equatable {
 
     /// Where *Sign in with browser* makes its folders: `<provider>/<uuid>`.
     public static let signInRoot = FileManager.default.homeDirectoryForCurrentUser
-        .appendingPathComponent(".tosun-bar/accounts", isDirectory: true)
+        .appendingPathComponent(".aybar/accounts", isDirectory: true)
 
     public init(url: URL, madeBy: AccountOrigin) {
         self.url = url.standardizedFileURL
@@ -27,7 +27,7 @@ public struct SignedInFolder: Sendable, Equatable {
         )
     }
 
-    /// Whether *Remove* takes the folder with the account: only one TosunBar
+    /// Whether *Remove* takes the folder with the account: only one AyBar
     /// made by signing in, named as it names them. A live refresh token left
     /// behind would be a login nobody can see.
     public var goesWithAccount: Bool {

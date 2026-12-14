@@ -15,7 +15,7 @@ public struct DefaultCLIExecutor: CLIExecutor {
     private let environmentExclusions: [String]
 
     /// Environment variables to set on the subprocess (after exclusions and
-    /// terminal defaults). Probes pass `TOSUN_BAR_PROBE=1` so TosunBar's
+    /// terminal defaults). Probes pass `AYBAR_PROBE=1` so AyBar's
     /// installed hook command can skip the sessions it spawns itself (#222).
     private let environmentAdditions: [String: String]
 
@@ -101,7 +101,7 @@ public struct DefaultCLIExecutor: CLIExecutor {
     /// Dedicated queue for blocking PTY runs, kept off the Swift cooperative
     /// pool. Concurrent so providers still refresh in parallel.
     private static let executionQueue = DispatchQueue(
-        label: "com.tanguc.tosun-bar.cli-execution",
+        label: "com.tanguc.aybar.cli-execution",
         qos: .utility,
         attributes: .concurrent
     )

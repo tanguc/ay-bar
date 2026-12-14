@@ -2,7 +2,7 @@ import DataSources
 import Domain
 import Foundation
 import Testing
-@testable import TosunBar
+@testable import AyBar
 
 /// What the popover prints about a refresh: which data source answered, and
 /// which step failed — because each sends the person somewhere different

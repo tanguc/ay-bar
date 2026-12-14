@@ -28,7 +28,7 @@ Amounts arrive as strings; a number is tolerated and read through `String()` bef
 
 The default login looks in the environment variable first, then its saved key. An added account's patch drops the environment variable, so it only ever uses its own key. Clearing the variable's name leaves its template unfilled, so no variable is read — the saved key alone answers.
 
-The old probe read its key from UserDefaults (`com.tanguc.tosun-bar.credentials.openrouter-api-key`) and its variable's name from `openrouter.authEnvVar`, but it never shipped, so there is nothing to migrate: no `legacyKeys` rows.
+The old probe read its key from UserDefaults (`com.tanguc.aybar.credentials.openrouter-api-key`) and its variable's name from `openrouter.authEnvVar`, but it never shipped, so there is nothing to migrate: no `legacyKeys` rows.
 
 ## What it doesn't read
 

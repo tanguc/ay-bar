@@ -126,7 +126,7 @@ struct ClaudeCostScreenTests {
         let beforeThePanel = """
         Claude Code v2.1.274
         Opus 5 (1M context) with high effort · API Usage Billing
-        ~/Library/Application Support/TosunBar/Probe
+        ~/Library/Application Support/AyBar/Probe
          Esc to cancel
         """
 

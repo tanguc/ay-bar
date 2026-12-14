@@ -14,7 +14,7 @@ description: Contributor design for SignedOutAlerts — the one owner of "a logi
 
 ## The person and the moment
 
-Mia is mid-run when `claude` answers *please run /login*. TosunBar knew an
+Mia is mid-run when `claude` answers *please run /login*. AyBar knew an
 hour earlier: its own refresh was refused because the sign-in had ended, and
 the card said *Session expired. Run `claude` in terminal to log in again.* But
 the card is only read when the popover opens. She wants to be told once, when

@@ -30,7 +30,7 @@ enum WebhookWords {
     static let signedOutAlerts = "Signed-out alerts"
     static let signedOutAlertsHint = "When a login's sign-in ends: sign in again"
     static let inKeychain = "Stored in the Keychain — a Slack URL carries a token. Never written to settings.json or a log."
-    static let outsideKeychain = "This build can’t use the Keychain, so the URL is kept in TosunBar’s app credential store instead — not encrypted beyond your account’s file protection. A release build keeps it in the Keychain."
+    static let outsideKeychain = "This build can’t use the Keychain, so the URL is kept in AyBar’s app credential store instead — not encrypted beyond your account’s file protection. A release build keeps it in the Keychain."
     static let listOutsideKeychain = "This build can’t use the Keychain, so these URLs are kept in the app credential store."
 
     static func editTitle(_ name: String) -> String { "Edit \(name)" }
@@ -86,7 +86,7 @@ enum WebhookWords {
         case .status(401), .status(403): "The URL refused it — its token may be revoked."
         case .timedOut: "No answer within 10 seconds."
         case .unreachable: "The host couldn’t be reached."
-        case .redirectedAway: "The URL sent it to another site, which TosunBar never follows."
+        case .redirectedAway: "The URL sent it to another site, which AyBar never follows."
         case .noURL: "Its URL is no longer kept — edit it and paste the URL again."
         case .status: "The last send didn’t arrive."
         }

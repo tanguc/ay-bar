@@ -1,7 +1,7 @@
 ---
 name: implement-feature
 description: |
-  Guide for implementing features in TosunBar following architecture-first design, TDD, rich domain models, and Swift 6.2 patterns. Use this skill when:
+  Guide for implementing features in AyBar following architecture-first design, TDD, rich domain models, and Swift 6.2 patterns. Use this skill when:
   (1) Adding new functionality to the app
   (2) Creating domain models that follow user's mental model
   (3) Building SwiftUI views that consume domain models directly
@@ -9,7 +9,7 @@ description: |
   (5) Implementing any feature that spans modules (DataSources, Providers, Quotas) and the App
 ---
 
-# Implement Feature in TosunBar
+# Implement Feature in AyBar
 
 Implement features using architecture-first design, TDD, rich domain models, and Swift 6.2 patterns.
 
@@ -238,7 +238,7 @@ behaviour lives on before you change it:
 | `Modules/AWSClients` | the AWS SDK behind DataSources' `CloudWatchClient` and `PriceCatalog` ports | `Modules/AWSClients/Tests/` |
 | `Sources/Domain` | `QuotaMonitor`, Notify!, sessions, In use's `NewSessions` | `Tests/DomainTests/` |
 | `Sources/Infrastructure` | storage, notifications, hooks, the shell environment, Claude's guest-pass runner | `Tests/InfrastructureTests/` |
-| `Sources/App` | SwiftUI views reading the domain directly; `TosunBarApp.init`, the composition root, which builds the `Engine` and names no provider | `Tests/AppTests/`, `Tests/AcceptanceTests/` |
+| `Sources/App` | SwiftUI views reading the domain directly; `AyBarApp.init`, the composition root, which builds the `Engine` and names no provider | `Tests/AppTests/`, `Tests/AcceptanceTests/` |
 
 Inside `Sources/Domain`, `Infrastructure`, `App` and their tests, put a new file in the folder of the context that owns its question ([CANONICAL_MODEL §7](../../../docs/architecture/CANONICAL_MODEL.md#7--the-contexts-and-the-modules-that-implement-them)): a session rule in `Activity/`, a destination in `Alerting/`, a refresh rule in `Monitoring/`. The feature's docs go in `docs/features/<context>/<x>/`. A file that fits no context's question is a sign the design is missing a word; ask before inventing a folder.
 
@@ -317,17 +317,17 @@ struct FeatureServiceTests {
 
 ### Phase 3: Integration
 
-Create the views. `TosunBarApp.init` is the composition root: it builds the
+Create the views. `AyBarApp.init` is the composition root: it builds the
 `Engine` (the ports every provider shares) and calls `ProviderCatalog().detect()`.
 A provider is never wired there; a new **port** is a new `Engine` field, built
-once in `init` (keep startup work there, never in `TosunBarMain`). Acceptance
+once in `init` (keep startup work there, never in `AyBarMain`). Acceptance
 specs in `Tests/AcceptanceTests/` compose real modules with stubbed ports.
 
 ```bash
 tuist test Providers         # one module's tests while working (schemes: Providers, DataSources, Domain, Infrastructure, AppTests, AcceptanceTests)
 # tuist caches results; the final check, and a forced re-run of one suite, use xcodebuild:
-xcodebuild test -workspace TosunBar.xcworkspace -scheme TosunBar-Workspace -destination 'platform=macOS,arch=arm64'
-xcodebuild test -workspace TosunBar.xcworkspace -scheme TosunBar-Workspace \
+xcodebuild test -workspace AyBar.xcworkspace -scheme AyBar -destination 'platform=macOS,arch=arm64'
+xcodebuild test -workspace AyBar.xcworkspace -scheme AyBar \
   -destination 'platform=macOS,arch=arm64' -only-testing:ProvidersTests/ClaudeAPITests
 ```
 

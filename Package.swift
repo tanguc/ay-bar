@@ -1,7 +1,7 @@
 // swift-tools-version: 6.0
 import PackageDescription
 
-// TosunBarKit: TosunBar's modules as one Swift package, at the repository root so a client
+// AyBarKit: AyBar's modules as one Swift package, at the repository root so a client
 // can depend on this repo by URL (docs/architecture/MODULAR_DESIGN.md §10). The Mac app stays
 // a Tuist target and consumes these products through Tuist/Package.swift.
 //
@@ -44,10 +44,10 @@ let vendored: [Target] = [
 
 #if os(macOS)
 let package = Package(
-    name: "TosunBarKit",
+    name: "AyBarKit",
     platforms: [.macOS(.v15)],
     products: [
-        .library(name: "TosunBarKit", targets: ["Quotas", "Diagnostics", "DataSources", "Providers", "Monitoring", "AWSClients"]),
+        .library(name: "AyBarKit", targets: ["Quotas", "Diagnostics", "DataSources", "Providers", "Monitoring", "AWSClients"]),
         .library(name: "Quotas", targets: ["Quotas"]),
         .library(name: "Diagnostics", targets: ["Diagnostics"]),
         .library(name: "DataSources", targets: ["DataSources"]),
@@ -165,9 +165,9 @@ let package = Package(
 // Quotas, Diagnostics, DataSources, Providers and Monitoring. SwiftTerm's core
 // builds everywhere and carries the Terminal port; SweetCookieKit and the AWS SDK are the Mac's.
 let package = Package(
-    name: "TosunBarKit",
+    name: "AyBarKit",
     products: [
-        .library(name: "TosunBarKit", targets: ["Quotas", "Diagnostics", "DataSources", "Providers", "Monitoring"]),
+        .library(name: "AyBarKit", targets: ["Quotas", "Diagnostics", "DataSources", "Providers", "Monitoring"]),
         .library(name: "Quotas", targets: ["Quotas"]),
         .library(name: "Diagnostics", targets: ["Diagnostics"]),
         .library(name: "DataSources", targets: ["DataSources"]),

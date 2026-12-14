@@ -7,19 +7,19 @@ Thanks for helping. This page covers building, testing and getting a PR merged. 
 Needs macOS 15+, Xcode with Swift 6.2+, and [Tuist](https://tuist.io) 4.209 or later (`brew install tuist`, or `brew upgrade tuist` for an older one).
 
 ```bash
-git clone https://github.com/tanguc/tosun-bar.git && cd TosunBar
+git clone https://github.com/tanguc/aybar.git && cd AyBar
 tuist install                  # resolve dependencies
-tuist generate                 # generate and open TosunBar.xcworkspace; ⌘R runs the app
+tuist generate                 # generate and open AyBar.xcworkspace; ⌘R runs the app
 tuist test                     # all tests (DomainTests, InfrastructureTests, AppTests, AcceptanceTests)
 tuist test DomainTests         # one target
-tuist build TosunBar -C Release
+tuist build AyBar -C Release
 ```
 
-- `tuist test` caches results and skips targets it thinks are unchanged. To force a real run: `xcodebuild test -workspace TosunBar.xcworkspace -scheme TosunBar-Workspace -destination 'platform=macOS,arch=arm64'`.
+- `tuist test` caches results and skips targets it thinks are unchanged. To force a real run: `xcodebuild test -workspace AyBar.xcworkspace -scheme AyBar -destination 'platform=macOS,arch=arm64'`.
 - Coverage: `tuist test --result-bundle-path TestResults.xcresult -- -enableCodeCoverage YES`.
 - SwiftUI previews work in Xcode (`⌘⌥↩`); the project sets `ENABLE_DEBUG_DYLIB` for them.
 - "No such module" errors from SourceKit in your editor are expected; modules resolve when Tuist builds.
-- The modules are also a Swift package, `TosunBarKit`, in the root `Package.swift`: `swift test` runs their tests without Tuist. It builds SwiftTerm's Metal shader, so it needs Xcode's Metal Toolchain once (`xcodebuild -downloadComponent MetalToolchain`).
+- The modules are also a Swift package, `AyBarKit`, in the root `Package.swift`: `swift test` runs their tests without Tuist. It builds SwiftTerm's Metal shader, so it needs Xcode's Metal Toolchain once (`xcodebuild -downloadComponent MetalToolchain`).
 
 ## How code is organised
 
@@ -34,7 +34,7 @@ Ask your agent to "add a new provider for X" to load the `add-provider` skill (`
 - **Start from the problem.** An issue or PR says what someone was doing and what got in the way before it proposes a fix: a request for a solution hides the real need (the [XY problem](https://xyproblem.info)). The issue and PR templates ask in that order; the design follows the problem, in the design docs ([AGENTS.md](AGENTS.md#design-docs-are-the-source-of-truth)).
 - **Test first.** Chicago-school TDD with Swift Testing and `@Mockable`: assert on resulting state, not on calls. Bugs get a failing test before the fix (`fix-bug` skill).
 - Follow the layering and naming in [AGENTS.md](AGENTS.md).
-- By opening a pull request you agree that your contribution is licensed under the [Apache License 2.0](LICENSE), like the rest of TosunBar.
+- By opening a pull request you agree that your contribution is licensed under the [Apache License 2.0](LICENSE), like the rest of AyBar.
 - **One CHANGELOG line** under `## [Unreleased]` for anything a user would notice. It is shown in Sparkle's update dialog, so write the effect in the user's words, ≤300 characters, and end with an absolute issue or PR link. `Added` and `Changed` lines also link their doc (`→ [docs](…)`), and each kind of change has one heading, in the order `Removed` → `Changed` → `Fixed` → `Added`; past minors live in [docs/changelog/](docs/changelog/).
 
 ## Docs

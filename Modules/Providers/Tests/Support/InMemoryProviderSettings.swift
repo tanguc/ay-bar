@@ -3,7 +3,7 @@ import Quotas
 import Foundation
 
 /// A settings repository that keeps everything in memory — the real behaviour
-/// a `Provider` relies on, without touching `~/.tosun-bar/settings.json`.
+/// a `Provider` relies on, without touching `~/.aybar/settings.json`.
 final class InMemoryProviderSettings: MultiAccountSettingsRepository, @unchecked Sendable {
     private var accountConfigs: [String: [ProviderAccountConfig]] = [:]
     private var defaultLabels: [String: String] = [:]

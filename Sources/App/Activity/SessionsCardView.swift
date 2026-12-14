@@ -291,7 +291,7 @@ struct SessionsCardView: View {
         }
     }
 
-    /// One repo's Done sessions: *tosun-bar ×3 · just now*, with the
+    /// One repo's Done sessions: *aybar ×3 · just now*, with the
     /// session's title when the row stands for one.
     private func doneRow(_ repo: DoneRepo, now: Date) -> some View {
         VStack(alignment: .leading, spacing: 1) {
@@ -363,7 +363,7 @@ struct SessionsCardView: View {
 }
 
 /// Whether the Claude Code card shows its Done sessions. Kept while
-/// TosunBar runs, so closing and reopening the popover leaves it as it was;
+/// AyBar runs, so closing and reopening the popover leaves it as it was;
 /// closed at launch, and never a setting.
 @MainActor
 @Observable

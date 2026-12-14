@@ -2,7 +2,7 @@
 description: How a provider runs — a provider as a JSON definition, one DataSource type that fetches for every provider through single-job workers, the product and its roles, the runtime from definition to popover, testing; read before changing the lifecycle, a role or a flow.
 ---
 
-# TosunBar — the target architecture
+# AyBar — the target architecture
 
 > **#3 of 5** in [the design](ARCHITECTURE.md) · **Answers:** how a provider
 > runs — from a JSON file, through one `DataSource`, to the popover ·
@@ -26,7 +26,7 @@ paths, field names, client ids, CLI arguments — is data.
 
 ```text
   codex.json  ─────────────────────────────────────────────────┐   DATA
-  deepseek.json · ~/.tosun-bar/providers/*.json · extensions   │   (what Codex IS)
+  deepseek.json · ~/.aybar/providers/*.json · extensions   │   (what Codex IS)
                                                                ▼
 ┌──────────────────────────────────────────────────────────────────────────┐
 │ ProviderCatalog      reads files → [ProviderDefinition]                  │
@@ -125,7 +125,7 @@ Providers  ◆                    THE PROVIDERS YOU KEEP — the Providers pane:
   silently. Only the watched ones reach an aggregate (`ProductTab.watched`);
   turning the switch off is what takes the tab away.
 - `selectedProviderId` keeps its name and value (a login's id): the status
-  export and `tosun-bar://` links carry it.
+  export and `aybar://` links carry it.
 
 ## 3 · Codex, as data
 
@@ -153,7 +153,7 @@ example of a definition; the file itself is the truth.
         "cli": "codex", "args": ["-s", "read-only", "-a", "never", "app-server"],
         "workingDirectory": "probe",
         "handshake": [
-          { "request": "initialize", "params": { "clientInfo": { "name": "tosun-bar", "version": "1.0.0" } } },
+          { "request": "initialize", "params": { "clientInfo": { "name": "aybar", "version": "1.0.0" } } },
           { "notify": "initialized" } ],
         "call": "account/rateLimits/read" } },
       "mapping": { "json": {
@@ -337,7 +337,7 @@ answered (`source: kind` — *via RPC*).
 ### 4.2 · Flows
 
 **Launch.** `ProviderCatalog` reads the definitions (bundled, then
-`~/.tosun-bar/providers/`, then extensions) → `ProviderFactory.make` builds one
+`~/.aybar/providers/`, then extensions) → `ProviderFactory.make` builds one
 `Provider` each, its data sources made live by `DataSources.make` →
 `QuotaMonitor` receives them. A file that fails to decode — an unknown tag
 included, since the sums are closed — is logged by file name and left out;
@@ -371,7 +371,7 @@ existing one with a new id. *Connect* edits its `fetch` and `credential`;
 `Response`, and the preview card is `mapping.read(response)` on every change,
 with no second fetch. *Save* validates the definition (§3's laws, plus: at
 least one quota or a cost read from the last `Response`), writes
-`~/.tosun-bar/providers/<id>.json`, stores secrets in the vault, and hands the
+`~/.aybar/providers/<id>.json`, stores secrets in the vault, and hands the
 new `Provider` to the Monitor — no restart.
 
 **Export · Import** (moments 10–11). `definition.exported()` writes the JSON
@@ -433,7 +433,7 @@ reproduce its output, quota for quota, before the Swift goes.
   the default account is signed in on this Mac; an added one runs the
   definition read for it (`definition.forAccount(values)`), where a read that
   names nothing of the account is left out, and its CLI runs under `accounts.cli`
-  ([#577](https://github.com/tanguc/tosun-bar/issues/577), replacing
+  ([#577](https://github.com/tanguc/aybar/issues/577), replacing
   `accounts.patch`). The rest is designed in
   [features/multi-account/design.md](../features/providers/multi-account/design.md).
 - **A `command` fetch from the UI** — see [CANONICAL_MODEL §9](CANONICAL_MODEL.md#9--open).
@@ -455,9 +455,9 @@ added logins are folders and whose sign-in names that variable has In use.
 | `InUse` (`Providers`) | which login new sessions start with: `login`, `logins`, `use`, `worthSwitching(reading:)`, `review(reading:)` | the rule for choosing changes |
 | `SwitchWhenLow` (`Providers`) | the opt-in policy: is it on, below what, which logins it may pick | the policy changes |
 | `LoginsInUse` (port, `Providers`) · `DiskLoginsInUse` | the record: one file per **CLI** (`in-use/claude`), the folder or empty — the shell starts a CLI, not a product | where the shell reads it changes |
-| `NewSessions` (`Domain`) | a choice waits for the shell lines; set up, by hand, cancel, turn off; the strip's state; `tosun-bar://use`; reviews each refresh | how a choice reaches the shell changes |
+| `NewSessions` (`Domain`) | a choice waits for the shell lines; set up, by hand, cancel, turn off; the strip's state; `aybar://use`; reviews each refresh | how a choice reaches the shell changes |
 | `ShellLines` (port, `Domain`) · `ShellSetup` (`Infrastructure`) | the lines per shell, between markers; an alias for the CLI replaced | a shell's syntax changes |
-| `InUseAnnouncer` (port, `Domain`) · `InUseNotifications` (`Infrastructure`) | tell the person: worth switching, or switched — one button, a `tosun-bar://use` link | the wording or the channel changes |
+| `InUseAnnouncer` (port, `Domain`) · `InUseNotifications` (`Infrastructure`) | tell the person: worth switching, or switched — one button, an `aybar://use` link | the wording or the channel changes |
 | `QuotaMonitor.onRefreshed` | the Monitor's one extension point | never for In use |
 
 **Flows.** *Choose* — a view tells `newSessions.use(login)`; with the lines in
@@ -482,14 +482,14 @@ switching, once per low) → `InUseAnnouncer`. *A link* —
 > definitions; the composition root now does exactly that.
 
 *Adding a provider is writing its definition.* It used to be editing
-`TosunBarApp.init` too: 27 `Self.builtIn("<id>", …)` calls, a hand-ordered
+`AyBarApp.init` too: 27 `Self.builtIn("<id>", …)` calls, a hand-ordered
 list, and five things the App knew about particular providers. The rule now
 true: **a definition in one of three folders is a provider, and no Swift
 names one.**
 
 ### 10.1 · What the App still knows, and where each goes
 
-| Was, in `TosunBarApp.init` | Is |
+| Was, in `AyBarApp.init` | Is |
 |---|---|
 | `Self.builtIn("warp", …)`, once per provider | nothing — the file being there is enough |
 | its place in `[claude, codex, gemini, …]` | `"order": 70` in its definition; none → after the rest, by name |
@@ -506,8 +506,8 @@ names one.**
  three folders of definitions, one detector
  ┌───────────────────────────────────────────────┐
  │ app bundle      Resources/Providers/*.json    │  origin: builtIn    (ships with the app)
- │ ~/.tosun-bar/providers/*.json                 │  origin: custom     (Add Provider)
- │ ~/.tosun-bar/extensions/*/                    │  origin: extension  (the person's scripts)
+ │ ~/.aybar/providers/*.json                 │  origin: custom     (Add Provider)
+ │ ~/.aybar/extensions/*/                    │  origin: extension  (the person's scripts)
  └────────────────────┬──────────────────────────┘
                       ▼
        ProviderCatalog.detect()
@@ -538,7 +538,7 @@ names one.**
 ```
 
 ```text
- TosunBarApp.init — before                      after
+ AyBarApp.init — before                      after
  ┌──────────────────────────────────────┐        ┌──────────────────────────────────────┐
  │ let claude = Self.builtIn("claude",  │        │ let engine = Engine(settings: …,     │
  │   guestPasses: …)                    │        │   vault: ProviderVault(),            │
@@ -558,7 +558,7 @@ names one.**
 | `ProviderDefinition.order` | where the product sits by default | that product's place changes |
 | `Engine` (`Providers`) | the ports every provider shares, built once | a port is added |
 | `ProviderFactory.make(_:engine)` | definition + engine → `Provider` | a port is wired differently |
-| `TosunBarApp.init` (`App`) | builds the `Engine` from Infrastructure and AWSClients | a port's implementation changes — never for a provider |
+| `AyBarApp.init` (`App`) | builds the `Engine` from Infrastructure and AWSClients | a port's implementation changes — never for a provider |
 
 ### 10.3 · What adding a provider is
 
@@ -595,9 +595,9 @@ guest passes are declared in `claude.json`, their one runner
    their existing tests keep passing.
 3. `Engine`, with the cloud ports made on first use — Bedrock's tests keep
    passing.
-4. `TosunBarApp.init` builds the `Engine` and calls `detect()`; the custom
+4. `AyBarApp.init` builds the `Engine` and calls `detect()`; the custom
    and extension loops fold into it.
-5. The `add-provider` skill loses *Register in TosunBarApp*; AGENTS.md and
+5. The `add-provider` skill loses *Register in AyBarApp*; AGENTS.md and
    §2's chart follow.
 
 **Left for later:** watching the folders so a dropped file appears without a

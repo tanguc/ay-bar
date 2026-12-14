@@ -1,7 +1,7 @@
 import Domain
 import Foundation
 import Testing
-@testable import TosunBar
+@testable import AyBar
 
 /// The words a quota line prints, on the ring card and the *Bars* page alike.
 @Suite

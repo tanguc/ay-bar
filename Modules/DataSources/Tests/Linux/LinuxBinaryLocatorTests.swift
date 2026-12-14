@@ -72,7 +72,7 @@ struct LinuxBinaryLocatorTests {
         try FileManager.default.setAttributes([.posixPermissions: 0o644], ofItemAtPath: plain.path)
 
         let locator = locator(path: [root.path])
-        #expect(locator.locate("tosun-bar-no-such-cli") == nil)
+        #expect(locator.locate("aybar-no-such-cli") == nil)
         #expect(locator.locate("plain") == nil)
         #expect(locator.locate(plain.path) == nil)
     }

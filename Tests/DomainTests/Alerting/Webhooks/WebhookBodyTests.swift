@@ -42,7 +42,7 @@ struct WebhookBodyTests {
     }
 
     @Test func `should label a test as a test in Slack`() throws {
-        #expect(try slackText(.test) == "TosunBar test — this webhook works. No quota was judged.")
+        #expect(try slackText(.test) == "AyBar test — this webhook works. No quota was judged.")
     }
 
     // MARK: - JSON

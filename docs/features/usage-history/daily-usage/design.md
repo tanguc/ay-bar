@@ -349,18 +349,18 @@ natural unit to keep:
 - **A day closes** a fixed while after its midnight (late lines from a
   session that ran past midnight still land). A closed day is summed once
   and kept in a **`DayLedger`** — per login, one small JSON file under
-  `~/.tosun-bar/usage-history/`, a few hundred bytes a day.
+  `~/.aybar/usage-history/`, a few hundred bytes a day.
 - **Open days** (today, and yesterday until it closes) are read from the logs
   every time — incrementally, as today, so a popover open reads only what
   was appended.
 - **What a scan read outlives the process.** `JSONLinesReader` keeps each
   file's records, where it stopped and a SHA-256 of the read prefix's edges
-  in `~/.tosun-bar/usage-history/scans/`, one file a log, named by its
+  in `~/.aybar/usage-history/scans/`, one file a log, named by its
   fingerprint and the person's zone. A new process (the app relaunched, the
   Windows client's hourly uploader) starts from it, so today's files are read
   only from where the last process stopped: on a PC with 3 GB of sessions
   that was each process reading every session file touched today from its
-  first byte ([TosunBar-Windows#11](https://github.com/tanguc/tosun-bar-Windows/issues/11)).
+  first byte ([AyBar-Windows#11](https://github.com/tanguc/aybar-Windows/issues/11)).
   The file holds what the last scan kept, nothing older, and is checked as
   memory is; one that can't be read is read past. A file no scan wrote for 7
   days is deleted, the one a changed fingerprint or zone left behind among

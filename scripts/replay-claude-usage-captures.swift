@@ -13,7 +13,7 @@
 //
 //   scripts/replay-claude-usage-captures.sh                    # committed corpus
 //   scripts/replay-claude-usage-captures.sh --corpus <dir>     # some other captures
-//   scripts/replay-claude-usage-captures.sh --extract <TosunBar.log> --out <dir> [--all]
+//   scripts/replay-claude-usage-captures.sh --extract <AyBar.log> --out <dir> [--all]
 //
 // `--extract` splits a log into redacted capture files (see `redact`); pass
 // `--all` to keep every capture instead of the balanced subset the repo carries.
@@ -138,7 +138,7 @@ enum Replay {
 
     // MARK: - Corpus extraction
 
-    /// Splits a `TosunBar.log` into one file per `/usage` capture.
+    /// Splits an `AyBar.log` into one file per `/usage` capture.
     ///
     /// The log is the only place these captures exist, and they are the
     /// evidence every claim about the rule rests on, so the split ships as a

@@ -10,7 +10,7 @@ The notch is a **view**, not a new source of truth. `QuotaMonitor` and `SessionM
 
 ## The problem
 
-TosunBar already knows everything worth knowing about a running session. `SessionMonitor` consumes a live hook stream (`SessionStart`, `UserPromptSubmit`, `SubagentStart/Stop`, `TaskCompleted`, `Notification`, `Stop`, `SessionEnd`) and keeps a `ClaudeSession` with `phase`, `activeSubagentCount`, `completedTaskCount` and elapsed time. `QuotaMonitor` holds every provider's remaining quota and reset window.
+AyBar already knows everything worth knowing about a running session. `SessionMonitor` consumes a live hook stream (`SessionStart`, `UserPromptSubmit`, `SubagentStart/Stop`, `TaskCompleted`, `Notification`, `Stop`, `SessionEnd`) and keeps a `ClaudeSession` with `phase`, `activeSubagentCount`, `completedTaskCount` and elapsed time. `QuotaMonitor` holds every provider's remaining quota and reset window.
 
 Before the notch, all of it reached the user through surfaces that are wrong for ambient state:
 
@@ -43,11 +43,11 @@ Rules that follow (the resolver's are pinned by `NotchActivityResolverTests`):
 - **"Done" briefly interrupts ambient state without ever hiding a blocked session.** It ranks above a quota alert but below `awaitingInput`, and after 4 s it gives way to whatever is next.
 - **Ties go to the session waiting longest** (earliest `startedAt`).
 - **Only `.critical` and `.depleted` take over the notch.** `.warning` is real but not urgent, and a notch that lights up at half a tank stops meaning anything.
-- **The resting state is the person's choice; the quota by default.** What the notch shows when nothing louder is happening is `NotchWhenIdle`, saved as `app.notchWhenIdle` (**Settings → General → When Nothing's Happening**). `.showQuota`, the default, keeps the glance: for most people a notch that goes blank between sessions has no reason to be on screen. `.hide` is for someone who wants the notch only while work is going on ([#627](https://github.com/tanguc/tosun-bar/issues/627)): the resolver drops the `quotaGlance` candidate, so the notch hides until a session, a *Done* flash or a quota under its threshold has something to say. The owner is `NotchActivityResolver`, which takes the choice in `resolve(…, whenIdle:)`; the driver passes the saved value and decides nothing. The session states still carry the headline quota as a small gauge on the right, under either choice.
+- **The resting state is the person's choice; the quota by default.** What the notch shows when nothing louder is happening is `NotchWhenIdle`, saved as `app.notchWhenIdle` (**Settings → General → When Nothing's Happening**). `.showQuota`, the default, keeps the glance: for most people a notch that goes blank between sessions has no reason to be on screen. `.hide` is for someone who wants the notch only while work is going on ([#627](https://github.com/tanguc/aybar/issues/627)): the resolver drops the `quotaGlance` candidate, so the notch hides until a session, a *Done* flash or a quota under its threshold has something to say. The owner is `NotchActivityResolver`, which takes the choice in `resolve(…, whenIdle:)`; the driver passes the saved value and decides nothing. The session states still carry the headline quota as a small gauge on the right, under either choice.
 
 ### Scoped to the selected provider
 
-Since [10381ca](https://github.com/tanguc/tosun-bar/commit/10381ca), the glance, the threshold check, the panel's quota cards and today's usage all come from `monitor.selectedLogin`. Before that, the notch reported the menu bar's chosen quota and the panel mixed the most depleted quotas of every provider, and switching provider in the popover changed nothing. The cost: a quota past its threshold on a provider that isn't selected no longer takes over the notch. The menu bar and notifications still cover that case. **Refresh quotas** refreshes the selected provider only, because refreshing all of them to update one reading was work nobody asked for, and the loader stopped while others were still fetching.
+Since [10381ca](https://github.com/tanguc/aybar/commit/10381ca), the glance, the threshold check, the panel's quota cards and today's usage all come from `monitor.selectedLogin`. Before that, the notch reported the menu bar's chosen quota and the panel mixed the most depleted quotas of every provider, and switching provider in the popover changed nothing. The cost: a quota past its threshold on a provider that isn't selected no longer takes over the notch. The menu bar and notifications still cover that case. **Refresh quotas** refreshes the selected provider only, because refreshing all of them to update one reading was work nobody asked for, and the loader stopped while others were still fetching.
 
 ### Driver-level rules
 
@@ -75,9 +75,9 @@ A full menu bar and HUD replacement: media controls, calendar, battery, file she
 
 *Fixed window, animated content.* The window is a constant canvas at the top centre and is never resized. The notch shape is drawn and animated *inside* it, because resizing an `NSWindow` every frame is visibly janky.
 
-*`NotchShape`.* A SwiftUI `Shape` with inverted top corners built from quad curves, whose `animatableData` covers both corner radii so the corners round out as the notch expands. It descends from MrKai77/DynamicNotchKit. TosunBar adopted it.
+*`NotchShape`.* A SwiftUI `Shape` with inverted top corners built from quad curves, whose `animatableData` covers both corner radii so the corners round out as the notch expands. It descends from MrKai77/DynamicNotchKit. AyBar adopted it.
 
-*`sharingType = .none`*, which hides the notch from screen recordings with one line of public API. TosunBar **hasn't adopted this yet**, so the notch shows up in recordings.
+*`sharingType = .none`*, which hides the notch from screen recordings with one line of public API. AyBar **hasn't adopted this yet**, so the notch shows up in recordings.
 
 **What we don't copy: private API, used extensively.** `CGSSpace(level: Int32.max)` (through `@_silgen_name` into `CGSSpaceCreate`) puts the window in its own top-level Space so it floats above full-screen apps. `dlopen` of SkyLight lets it draw on the lock screen. Both are undocumented, both break across macOS releases, and both rule out a Mac App Store build.
 
@@ -87,17 +87,17 @@ Newer and better factored, and the more useful reference for *architecture* rath
 
 **The content model is the takeaway.** Content sources don't come from one view switching on a mode enum. They're values that conform to a protocol and compete by priority (`id`, `stackID`, `priority`, `isExpandable`, sizes, corner radii, `makeView`/`makeExpandedView`). A `NotchState` distinguishes `showLiveActivity` from `showTemporaryNotification(duration:)`, and a registry lists descriptors with priorities (`nowPlaying`, `download.active`, `focus.on`…).
 
-This maps directly onto TosunBar's problem. Session activity, quota alerts and permission prompts are independent sources competing for one strip of glass. The live-versus-temporary split is the "attention states persist, Done flashes for 4 s" rule. TosunBar kept the idea and simplified it: one `NotchActivity` enum with a severity, and one pure resolver instead of a registry.
+This maps directly onto AyBar's problem. Session activity, quota alerts and permission prompts are independent sources competing for one strip of glass. The live-versus-temporary split is the "attention states persist, Done flashes for 4 s" rule. AyBar kept the idea and simplified it: one `NotchActivity` enum with a severity, and one pure resolver instead of a registry.
 
-*Panel setup* is clean, and both projects landed on the same settings: `NSPanel`, `[.borderless, .nonactivatingPanel]`, `level = .mainMenu + 3`, `collectionBehavior = [.canJoinAllSpaces, .stationary, .ignoresCycle, .fullScreenAuxiliary]`, transparent, no shadow, no animation behaviour. TosunBar uses exactly this.
+*Panel setup* is clean, and both projects landed on the same settings: `NSPanel`, `[.borderless, .nonactivatingPanel]`, `level = .mainMenu + 3`, `collectionBehavior = [.canJoinAllSpaces, .stationary, .ignoresCycle, .fullScreenAuxiliary]`, transparent, no shadow, no animation behaviour. AyBar uses exactly this.
 
-**Where it differs, and why we side with boring.notch:** DynamicNotch's panel overrides `canBecomeKey`/`canBecomeMain` to `true`, so the notch takes keyboard focus. That in turn needs a global click monitor and a 151-line outside-click handler to dismiss it. boring.notch returns `false` and never steals focus. TosunBar's notch has no text entry, so `false` is right: **the notch must never pull focus from the terminal the user is working in.**
+**Where it differs, and why we side with boring.notch:** DynamicNotch's panel overrides `canBecomeKey`/`canBecomeMain` to `true`, so the notch takes keyboard focus. That in turn needs a global click monitor and a 151-line outside-click handler to dismiss it. boring.notch returns `false` and never steals focus. AyBar's notch has no text entry, so `false` is right: **the notch must never pull focus from the terminal the user is working in.**
 
 DynamicNotch also uses SkyLight and `CGShieldingWindowLevel()` for the lock screen. Same exclusion as above.
 
 ### Comparison
 
-| | boring.notch | DynamicNotch | **TosunBar** |
+| | boring.notch | DynamicNotch | **AyBar** |
 |---|---|---|---|
 | Window | `NSPanel` `.mainMenu + 3` | `NSPanel` `.mainMenu + 3` | same |
 | Canvas | fixed 640 × 210 | fixed 1000 × 1000 | fixed 900 × 420 |
@@ -114,11 +114,11 @@ DynamicNotch also uses SkyLight and `CGShieldingWindowLevel()` for the lock scre
 
 Declining `CGSSpace` and SkyLight costs two capabilities: the notch won't float over a full-screen app in the way a max-level Space does, and it won't appear on the lock screen. That's the right trade here, for three reasons that don't apply to either reference project:
 
-1. **`Sources/App/entitlements.mas.plist` exists.** TosunBar targets the Mac App Store, where `dlopen` into a private framework gets the app rejected in review.
+1. **`Sources/App/entitlements.mas.plist` exists.** AyBar targets the Mac App Store, where `dlopen` into a private framework gets the app rejected in review.
 2. **Sparkle auto-updates raise the cost of breakage.** A private-API change in a macOS point release becomes a support burden across every installed copy.
-3. **The use case doesn't need it.** TosunBar's user is in a terminal and an editor, not a full-screen game. `.fullScreenAuxiliary` covers the current full-screen Space, which is the case that actually happens.
+3. **The use case doesn't need it.** AyBar's user is in a terminal and an editor, not a full-screen game. `.fullScreenAuxiliary` covers the current full-screen Space, which is the case that actually happens.
 
-Both reference apps replace the HUD, and that only works if they're always on top of everything. TosunBar's notch is a second view onto a menu bar app's existing state. The premise is different, and so is how much risk it can afford. (The Touch Bar feature made the opposite choice, because no public API can keep a Touch Bar up for a background app. See [touch-bar/design.md](../../alerting/touch-bar/design.md#why-private-api).)
+Both reference apps replace the HUD, and that only works if they're always on top of everything. AyBar's notch is a second view onto a menu bar app's existing state. The premise is different, and so is how much risk it can afford. (The Touch Bar feature made the opposite choice, because no public API can keep a Touch Bar up for a background app. See [touch-bar/design.md](../../alerting/touch-bar/design.md#why-private-api).)
 
 ## Architecture
 
@@ -138,12 +138,12 @@ The canvas is far larger than the drawn notch and sits over the menu bar. **`hit
 
 ### Theming
 
-Both reference apps force `darkAqua`. TosunBar's notch region is always black, because it copies physical glass and a light-themed notch makes no sense. Status colours come from `theme.statusColor(for:)`, so custom status colours and High Contrast apply.
+Both reference apps force `darkAqua`. AyBar's notch region is always black, because it copies physical glass and a light-themed notch makes no sense. Status colours come from `theme.statusColor(for:)`, so custom status colours and High Contrast apply.
 
 ## Dead ends and lessons
 
-- **Starting inside `App.init()`** ([0c39f66](https://github.com/tanguc/tosun-bar/commit/0c39f66)). Creating the panel's `NSWindow` before SwiftUI had built a scene left `MenuBarExtra`'s popover at about twice its content size (400 × 671 around 300 pt of cards) for the whole process, and turning the notch off afterwards didn't undo it. The driver now waits for `didFinishLaunchingNotification`.
-- **GlowEffectKit for the refresh state** ([dc36ebe](https://github.com/tanguc/tosun-bar/commit/dc36ebe)). Its sweep is driven by `TimelineView(.animation)`, which doesn't advance in a window that's never key in an app that's never frontmost. Both are deliberate here, so the glow rendered one frame and froze. The dot-matrix loader in place of the quota bar says "refreshing" without an animation that has to be coaxed into running. Watch for the same trap with any `TimelineView` or animation-driven effect in the notch.
+- **Starting inside `App.init()`** ([0c39f66](https://github.com/tanguc/aybar/commit/0c39f66)). Creating the panel's `NSWindow` before SwiftUI had built a scene left `MenuBarExtra`'s popover at about twice its content size (400 × 671 around 300 pt of cards) for the whole process, and turning the notch off afterwards didn't undo it. The driver now waits for `didFinishLaunchingNotification`.
+- **GlowEffectKit for the refresh state** ([dc36ebe](https://github.com/tanguc/aybar/commit/dc36ebe)). Its sweep is driven by `TimelineView(.animation)`, which doesn't advance in a window that's never key in an app that's never frontmost. Both are deliberate here, so the glow rendered one frame and froze. The dot-matrix loader in place of the quota bar says "refreshing" without an animation that has to be coaxed into running. Watch for the same trap with any `TimelineView` or animation-driven effect in the notch.
 - **Drop a folder on the notch to start a session there.** Both reference apps have a file shelf, so it's the obvious thing to copy. It was cut:
   - *Wrong category.* Every other state answers "what is Claude doing?", and this one answers "start Claude". A notch that sometimes means status and sometimes means drop zone is a notch you have to think about.
   - *Cost is out of proportion.* It needs a drag monitor on each screen and staggered re-registration to survive Space transitions.
@@ -155,6 +155,6 @@ Both reference apps force `darkAqua`. TosunBar's notch region is always black, b
 - **Multiple live sessions**: see [One session, not many](#one-session-not-many).
 - **Hide from screen recordings** with `sharingType = .none`. It's one line; the open part is whether it should be the default or a setting.
 - **Focusing a session's terminal** from the panel needs Accessibility permission, which a sandboxed MAS build can't have. Keep it an optional non-MAS extra, not something the feature depends on.
-- **Recently spending as something happening** ([#627](https://github.com/tanguc/tosun-bar/issues/627)). Someone using agents without session hooks (Codex, Gemini…) gets no session states, so under *Hide* the notch shows only a quota under its threshold. The idea: show the glance while the headline quota went down in the last N minutes. The one owner of how fast a quota is spent is `UsageQuota.rate` (`SpendRate`, CANONICAL §5), but it is the window's average, used share over window gone; it can't say *spent in the last N minutes*. That needs the previous reading of the same quota and when it was read, and the app keeps only each login's latest snapshot. Open: whether a login (or its `UsageQuota`) should keep its last change, and then whether that is a third choice (`showWhileSpending`) or what *Hide* means.
+- **Recently spending as something happening** ([#627](https://github.com/tanguc/aybar/issues/627)). Someone using agents without session hooks (Codex, Gemini…) gets no session states, so under *Hide* the notch shows only a quota under its threshold. The idea: show the glance while the headline quota went down in the last N minutes. The one owner of how fast a quota is spent is `UsageQuota.rate` (`SpendRate`, CANONICAL §5), but it is the window's average, used share over window gone; it can't say *spent in the last N minutes*. That needs the previous reading of the same quota and when it was read, and the app keeps only each login's latest snapshot. Open: whether a login (or its `UsageQuota`) should keep its last change, and then whether that is a third choice (`showWhileSpending`) or what *Hide* means.
 - **Refresh faster while the notch is live.** Also from #627: while it shows, quotas could refresh more often. That is Monitoring's refresh interval, not the notch's, so it waits for a change there.
 - **Menu bar auto-hide.** Whether the notch should stay when the menu bar hides. Proposal: yes while an activity is live, otherwise no.

@@ -1,14 +1,14 @@
 ---
 name: fix-bug
 description: |
-  Guide for fixing bugs in TosunBar following Chicago School TDD and rich domain design. Use this skill when:
+  Guide for fixing bugs in AyBar following Chicago School TDD and rich domain design. Use this skill when:
   (1) User reports a bug or unexpected behavior
   (2) Fixing a defect in existing functionality
   (3) User asks "fix this bug" or "this doesn't work correctly"
   (4) Correcting behavior that violates the user's mental model
 ---
 
-# Fix Bug in TosunBar
+# Fix Bug in AyBar
 
 Fix bugs using Chicago School TDD, root cause analysis, and rich domain design.
 
@@ -52,7 +52,7 @@ Fix bugs using Chicago School TDD, root cause analysis, and rich domain design.
 4. **Root cause**: WHY it's happening (code analysis)
 
 For a provider that shows the wrong thing or fails:
-- **The log**: `~/Library/Logs/TosunBar/TosunBar.log` (`info` and above) — which data source answered, which step failed (lookup · fetch · mapping); `debug` goes to OSLog only ([troubleshooting](../../../docs/troubleshooting.md)).
+- **The log**: `~/Library/Logs/AyBar/AyBar.log` (`info` and above) — which data source answered, which step failed (lookup · fetch · mapping); `debug` goes to OSLog only ([troubleshooting](../../../docs/troubleshooting.md)).
 - **The failed step**: `account.lastFailedStep` and `lastError` say whether the key, the request or the reading broke — fix that piece.
 - **The real response**: capture the CLI's or API's actual answer, **redacted** (no token, email, name or real usage), as the test's fixture. Never log a token, key or cookie while investigating.
 
@@ -91,7 +91,7 @@ one map (where each thing lives, and where its tests go).
 
 A bug or improvement in a provider is made in its JSON (or its mapping
 script), or generically in `DataSources` — never with vendor-named Swift, and
-never with a line in `TosunBarApp` that names it (providers are found by
+never with a line in `AyBarApp` that names it (providers are found by
 `ProviderCatalog.detect()`). Modules never `import Domain`.
 
 ### Domain Invariants
@@ -151,9 +151,9 @@ provider, add the captured response to its golden tests in
 ```bash
 tuist test Providers         # one module's tests while working (schemes: Providers, DataSources, Domain, Infrastructure, AppTests, AcceptanceTests)
 # tuist caches results; one suite for real, and the final check of everything:
-xcodebuild test -workspace TosunBar.xcworkspace -scheme TosunBar-Workspace \
+xcodebuild test -workspace AyBar.xcworkspace -scheme AyBar \
   -destination 'platform=macOS,arch=arm64' -only-testing:ProvidersTests/ClaudeAPITests
-xcodebuild test -workspace TosunBar.xcworkspace -scheme TosunBar-Workspace -destination 'platform=macOS,arch=arm64'
+xcodebuild test -workspace AyBar.xcworkspace -scheme AyBar -destination 'platform=macOS,arch=arm64'
 ```
 
 ## Phase 3: Fix & Verify (Green)

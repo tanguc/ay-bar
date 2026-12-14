@@ -16,13 +16,13 @@ struct MiniMaxCredentialMigrationTests {
             secure.removePersistentDomain(forName: name + ".secure")
         }
         let credentials = UserDefaultsCredentialRepository(defaults: secure)
-        defaults.set("old", forKey: "com.tanguc.tosun-bar.credentials.minimax-api-key")
+        defaults.set("old", forKey: "com.tanguc.aybar.credentials.minimax-api-key")
         let vault = ProviderVault(credentials: credentials, legacyStore: defaults)
 
         #expect(vault.secret("apiKey", provider: "minimax.work") == nil)
         #expect(vault.secret("apiKey", provider: "minimax") == "old")
         #expect(credentials.get(forKey: "provider.minimax.apiKey") == "old")
-        #expect(defaults.object(forKey: "com.tanguc.tosun-bar.credentials.minimax-api-key") == nil)
+        #expect(defaults.object(forKey: "com.tanguc.aybar.credentials.minimax-api-key") == nil)
         #expect(vault.delete("apiKey", provider: "minimax"))
         #expect(vault.secret("apiKey", provider: "minimax") == nil)
     }

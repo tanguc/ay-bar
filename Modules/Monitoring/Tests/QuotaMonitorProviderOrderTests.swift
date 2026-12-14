@@ -30,7 +30,7 @@ struct QuotaMonitorProviderOrderTests {
         return mock
     }
 
-    /// Registration order [claude, codex, gemini], as TosunBarApp registers
+    /// Registration order [claude, codex, gemini], as AyBarApp registers
     /// them; the order is `Providers`' (TARGET §2.1) and the
     /// Monitor shows it.
     private func makeProviders(settings: any ProviderSettingsRepository) -> Providers {

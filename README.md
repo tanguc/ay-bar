@@ -1,12 +1,12 @@
-# TosunBar
+# AyBar
 
 A macOS menu bar app that shows usage, quotas, reset times and cost for your AI subscriptions. It covers several providers and several accounts per provider, side by side.
 
-## The tosun stack
-- [tosun-gateway](https://github.com/tanguc/tosun-gateway): one local endpoint for all your AI providers
-- [tosun-bar](https://github.com/tanguc/tosun-bar): menu bar usage and quotas across every account
-- [tosun-logbook](https://github.com/tanguc/tosun-logbook): durable archive of every request and response
-- [tosun-bulkhead](https://github.com/tanguc/tosun-bulkhead): keeps one set of accounts sealed off from another inside a gateway
+## The AyStack
+- [ay-gateway](https://github.com/tanguc/ay-gateway): one local endpoint for all your AI providers
+- [AyBar](https://github.com/tanguc/aybar): menu bar usage and quotas across every account
+- [ay-logbook](https://github.com/tanguc/ay-logbook): durable archive of every request and response
+- [ay-bulkhead](https://github.com/tanguc/ay-bulkhead): keeps one set of accounts sealed off from another inside a gateway
 
 ## What it shows
 
@@ -19,9 +19,9 @@ Other parts of the app:
 - **Daily usage**: today's tokens and cost next to yesterday's, a 30-day chart, and a weekly recap. Shown for providers whose usage can be read per request (see below).
 - **Alerts**: a notification when a quota reaches warning, critical or depleted. Optional webhooks (Slack or a URL of yours).
 - **Claude Code sessions**: hooks report sessions as they start, wait for you and finish. They show in the popover and in the MacBook notch.
-- **Local API**: quotas over HTTP on `127.0.0.1` and as an MCP server, plus `~/.tosun-bar/status.json` for scripts and Touch Bar tools.
-- **Your own providers**: add an API provider from Settings, or write an extension (a manifest and a script) in `~/.tosun-bar/extensions/`.
-- **URL scheme**: `tosun-bar://open`, `tosun-bar://refresh`, `tosun-bar://settings`.
+- **Local API**: quotas over HTTP on `127.0.0.1` and as an MCP server, plus `~/.aybar/status.json` for scripts and Touch Bar tools.
+- **Your own providers**: add an API provider from Settings, or write an extension (a manifest and a script) in `~/.aybar/extensions/`.
+- **URL scheme**: `aybar://open`, `aybar://refresh`, `aybar://settings`.
 
 ## Providers
 
@@ -29,7 +29,7 @@ Other parts of the app:
 
 | Provider | What it shows | Reads from |
 |---|---|---|
-| Claude | 5-hour and weekly limits, per-model limits, extra usage, the plan's monthly API credit | `claude` CLI, OAuth usage API, tosun-gateway |
+| Claude | 5-hour and weekly limits, per-model limits, extra usage, the plan's monthly API credit | `claude` CLI, OAuth usage API, ay-gateway |
 | Codex | 5-hour and weekly limits, credits | `codex app-server`, API, `codex` CLI |
 | Gemini | Code Assist quota per model | API, with the `gemini` CLI's login |
 | Antigravity | Gemini and Claude pools, 5-hour and weekly | the local language server, cloud API |
@@ -65,11 +65,11 @@ Other parts of the app:
 
 ## How it reads data
 
-TosunBar has three kinds of source:
+AyBar has three kinds of source:
 
 - **Provider APIs.** The key comes from the provider's own CLI login, an environment variable, a browser sign-in, or a key you save in the app.
-- **Local CLIs and files.** Some providers are read through their CLI (for example `claude`, `codex app-server`, `kiro-cli acp`), run in a dedicated folder, `~/Library/Application Support/TosunBar/Probe`. Others are read from files and databases the tools keep on disk: Codex and Oh My Pi session logs, Mistral Vibe logs, opencode's database, Windsurf's and JetBrains' local state.
-- **tosun-gateway.** Requests that go through the gateway are written one line each to its usage file, by default in `~/.local/share/llm-archive/usage/*.jsonl` (override with `LLM_ARCHIVE_USAGE`). Claude, Copilot and NanoGPT read their daily usage and cost there, per gateway account. A Claude login can also show its plan's monthly API credit from the gateway's `GET /v1/claude/credits` (address `http://127.0.0.1:8317` and key file `~/.config/tosun-bar/gateway.json` by default).
+- **Local CLIs and files.** Some providers are read through their CLI (for example `claude`, `codex app-server`, `kiro-cli acp`), run in a dedicated folder, `~/Library/Application Support/AyBar/Probe`. Others are read from files and databases the tools keep on disk: Codex and Oh My Pi session logs, Mistral Vibe logs, opencode's database, Windsurf's and JetBrains' local state.
+- **ay-gateway.** Requests that go through the gateway are written one line each to its usage file, by default in `~/.local/share/llm-archive/usage/*.jsonl` (override with `LLM_ARCHIVE_USAGE`). Claude, Copilot and NanoGPT read their daily usage and cost there, per gateway account. A Claude login can also show its plan's monthly API credit from the gateway's `GET /v1/claude/credits` (address `http://127.0.0.1:8317` and key file `~/.config/aybar/gateway.json` by default).
 
 A provider can have several sources. You pick one in Settings, and some fall back to the next when it fails.
 
@@ -87,26 +87,26 @@ You need macOS 15 or later, Xcode with Swift 6.2 or later (built here with Xcode
 
 ```bash
 brew install tuist
-git clone git@github.com:tanguc/tosun-bar.git
-cd tosun-bar
+git clone git@github.com:tanguc/aybar.git
+cd aybar
 tuist install
 tuist generate --no-open
 xcodebuild build \
-  -workspace TosunBar.xcworkspace \
-  -scheme TosunBar \
+  -workspace AyBar.xcworkspace \
+  -scheme AyBar \
   -configuration Release \
   -destination 'platform=macOS' \
   -derivedDataPath build/dd
 ```
 
-The app is at `build/dd/Build/Products/Release/TosunBar.app`, signed ad hoc. If `xcode-select` points at the Command Line Tools, prefix the Tuist and `xcodebuild` commands with `DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer`.
+The app is at `build/dd/Build/Products/Release/AyBar.app`, signed ad hoc. If `xcode-select` points at the Command Line Tools, prefix the Tuist and `xcodebuild` commands with `DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer`.
 
 Run the tests:
 
 ```bash
 xcodebuild test \
-  -workspace TosunBar.xcworkspace \
-  -scheme TosunBar \
+  -workspace AyBar.xcworkspace \
+  -scheme AyBar \
   -destination 'platform=macOS' \
   -derivedDataPath build/dd
 ```
@@ -117,20 +117,22 @@ xcodebuild test \
 
 | Path | Holds |
 |---|---|
-| `~/.tosun-bar/settings.json` | Every setting, written by the app ([reference](docs/settings.md)) |
-| `~/.tosun-bar/credentials.json` | Keys you save in the app, mode 0600 |
-| `~/.tosun-bar/accounts/` | Folders of logins added from the app |
-| `~/.tosun-bar/providers/`, `~/.tosun-bar/extensions/` | API providers you added, and extensions |
-| `~/.tosun-bar/usage-history/` | Cached daily usage |
-| `~/.config/tosun-bar/gateway.json` | The tosun-gateway client key, at `$.api_key` |
-| `~/.config/tosun-bar/nanogpt.json` | The NanoGPT key, at `$.api_key` |
-| `~/Library/Logs/TosunBar/TosunBar.log` | The log, rotated at 5 MB |
+| `~/.aybar/settings.json` | Every setting, written by the app ([reference](docs/settings.md)) |
+| `~/.aybar/credentials.json` | Keys you save in the app, mode 0600 |
+| `~/.aybar/accounts/` | Folders of logins added from the app |
+| `~/.aybar/providers/`, `~/.aybar/extensions/` | API providers you added, and extensions |
+| `~/.aybar/usage-history/` | Cached daily usage |
+| `~/.config/aybar/gateway.json` | The ay-gateway client key, at `$.api_key` |
+| `~/.config/aybar/nanogpt.json` | The NanoGPT key, at `$.api_key` |
+| `~/Library/Logs/AyBar/AyBar.log` | The log, rotated at 5 MB |
 
-The bundle id is `com.tanguc.tosun-bar`. Troubleshooting is in [docs/troubleshooting.md](docs/troubleshooting.md), and every doc is listed in [docs/README.md](docs/README.md).
+The bundle id is `com.tanguc.aybar`.
+
+Troubleshooting is in [docs/troubleshooting.md](docs/troubleshooting.md), and every doc is listed in [docs/README.md](docs/README.md).
 
 ## Versioning
 
-TosunBar follows [Semantic Versioning](https://semver.org), starting at 0.1.0. The version is set in `Sources/App/Info.plist` (`CFBundleShortVersionString`, with the build number in `CFBundleVersion`). Changes are listed in [CHANGELOG.md](CHANGELOG.md).
+AyBar follows [Semantic Versioning](https://semver.org), starting at 0.1.0. The version is set in `Sources/App/Info.plist` (`CFBundleShortVersionString`, with the build number in `CFBundleVersion`). Changes are listed in [CHANGELOG.md](CHANGELOG.md).
 
 ## License
 

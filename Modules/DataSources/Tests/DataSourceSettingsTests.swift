@@ -32,14 +32,14 @@ struct DataSourceSettingsTests {
 
     @Test func `should read a key a script is handed as a secret`() {
         let script = source(fetch: .script(ScriptCall(run: "./probe.sh", folder: "/tmp/acme",
-                                                       secrets: ["TOSUN_BAR_API_KEY": "apiKey"])))
+                                                       secrets: ["AYBAR_API_KEY": "apiKey"])))
 
         #expect(script.settingsRead == ["apiKey"])
     }
 
     @Test func `should not read a setting it never names`() {
         let script = source(fetch: .script(ScriptCall(run: "./probe.sh", folder: "/tmp/acme",
-                                                       secrets: ["TOSUN_BAR_API_KEY": "apiKey"])))
+                                                       secrets: ["AYBAR_API_KEY": "apiKey"])))
 
         #expect(!script.settingsRead.contains("region"))
         #expect(!script.settingsRead.contains("api"))

@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
 <style>
-/* TosunBar — provider user journeys, outside in.
+/* AyBar — provider user journeys, outside in.
    Single dark theme, like docs/mockups/notch-live-activity.html: the subject
    is a menu-bar app on a dark desktop. Every colour is painted explicitly. */
 :root{
@@ -134,7 +134,7 @@ code,.mono{font-family:var(--mono);font-size:.86em}
 <body>
 <div class="stage">
   <header>
-    <div class="eyebrow">TosunBar · Outside in</div>
+    <div class="eyebrow">AyBar · Outside in</div>
     <h1>Provider journeys, <em>from the screen to the model</em></h1>
     <p class="lede">Four people, eleven moments. Each moment shows what is on screen, the words it prints, what the person does, the command that lands on the domain, and the node that answers. The words printed here are the words the model uses. The findings are where the journey changed the model.</p>
   </header>
@@ -160,7 +160,7 @@ code,.mono{font-family:var(--mono);font-size:.86em}
 const personas = [
   { id:"mia", tag:"Glances", name:"Mia — uses Claude Code and Codex all day", line:"Wants to know, without opening anything, whether she can keep going." },
   { id:"raj", tag:"Fixes", name:"Raj — Codex stopped updating", line:"Wants the app to tell him what is wrong and how to fix it, in one place." },
-  { id:"ken", tag:"Adds", name:"Ken — pays for a gateway TosunBar doesn't ship", line:"Wants to track OpenRouter credits without writing a script." },
+  { id:"ken", tag:"Adds", name:"Ken — pays for a gateway AyBar doesn't ship", line:"Wants to track OpenRouter credits without writing a script." },
   { id:"lin", tag:"Shares", name:"Lin — runs the team's internal LLM gateway", line:"Wants her team to get the provider Ken made, without anyone retyping it." }
 ];
 
@@ -207,7 +207,7 @@ const moments = [
       <div class="h">Codex <span class="badge">Built in</span></div>
       <div class="label">Data source</div>
       <div><span class="seg"><span>RPC</span><span class="on">API</span></span></div>
-      <div class="sub">Calls ChatGPT API directly. If it fails, TosunBar tries the terminal.</div>
+      <div class="sub">Calls ChatGPT API directly. If it fails, AyBar tries the terminal.</div>
       <div class="label">Key lookup order</div>
       <div class="row"><span class="grow">1 · <code>~/.codex/auth.json</code></span><span class="badc">expired</span></div>
       <div class="sub">Refreshed automatically every 8 days. This one can't be refreshed — log in again with <code>codex</code>.</div>
@@ -219,7 +219,7 @@ const moments = [
   { who:"ken", title:"Add Provider: start from", mb:["38%","warn"],
     screen:() => `<div class="screen center" style="padding:0;width:100%">${win("Providers",`
       <div class="h">Add Provider</div>${steps(0)}
-      <div class="sub">Where does TosunBar read your usage from?</div>
+      <div class="sub">Where does AyBar read your usage from?</div>
       <div class="choices">
         <div class="choice on"><b>API</b><span>A URL that returns JSON</span></div>
         <div class="choice"><b>CLI</b><span>A command that prints usage</span></div>

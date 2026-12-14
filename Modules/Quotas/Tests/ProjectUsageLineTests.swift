@@ -8,7 +8,7 @@ import Testing
 @Suite
 struct ProjectUsageLineTests {
     @Test func `should name a project by the working directory's last path component`() {
-        #expect(ProjectUsageLine.name(of: "/Users/me/workspaces/TosunBar/marron") == "marron")
+        #expect(ProjectUsageLine.name(of: "/Users/me/workspaces/AyBar/marron") == "marron")
         #expect(ProjectUsageLine.name(of: "~/code/api") == "api")
     }
 

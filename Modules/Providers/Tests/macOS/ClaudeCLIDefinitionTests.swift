@@ -61,9 +61,9 @@ struct ClaudeCLIDefinitionTests {
     // MARK: - Probe session marking (issue #222)
 
     @Test
-    func `should mark the Claude sessions TosunBar starts as its own (#222)`() throws {
-        #expect(try call("cli").environment.set["TOSUN_BAR_PROBE"] == "1")
-        #expect(try call("cliCost").environment.set["TOSUN_BAR_PROBE"] == "1")
+    func `should mark the Claude sessions AyBar starts as its own (#222)`() throws {
+        #expect(try call("cli").environment.set["AYBAR_PROBE"] == "1")
+        #expect(try call("cliCost").environment.set["AYBAR_PROBE"] == "1")
     }
 
     // MARK: - Setup Token Environment Exclusion
@@ -135,7 +135,7 @@ struct ClaudeCLIDefinitionTests {
     // MARK: - Working directory
 
     @Test
-    func `should run both commands in TosunBar's dedicated folder`() throws {
+    func `should run both commands in AyBar's dedicated folder`() throws {
         #expect(try call("cli").workingDirectory == .dedicated)
         #expect(try call("cliCost").workingDirectory == .dedicated)
     }
@@ -143,7 +143,7 @@ struct ClaudeCLIDefinitionTests {
     // MARK: - One shared probe session (issue #132)
 
     @Test
-    func `should run both commands in one named TosunBar session, the same id every time (#132)`() throws {
+    func `should run both commands in one named AyBar session, the same id every time (#132)`() throws {
         let usage = try call("cli").session
         let cost = try call("cliCost").session
 
@@ -152,9 +152,9 @@ struct ClaudeCLIDefinitionTests {
         // a CLI that kept the session says it is already in use.
         for session in [usage, cost] {
             let session = try #require(session)
-            #expect(session.id == .stable("TosunBar Probe"))
+            #expect(session.id == .stable("AyBar Probe"))
             #expect(session.resumeOn == ["already in use"])
-            #expect(session.create == ["--session-id", "{{id}}", "--name", "TosunBar Probe"])
+            #expect(session.create == ["--session-id", "{{id}}", "--name", "AyBar Probe"])
             #expect(session.resume == ["--resume", "{{id}}"])
             #expect(session.recreateOn == ["no conversation found", "no session found"])
             #expect(session.unsupportedOn.contains("unknown option '--session-id'"))
@@ -165,10 +165,10 @@ struct ClaudeCLIDefinitionTests {
     }
 
     @Test
-    func `should create the dedicated folder under TosunBar's application support`() {
+    func `should create the dedicated folder under AyBar's application support`() {
         let url = CLIWorkingDirectory.resolve()
 
-        #expect(url.path.contains("TosunBar/Probe"))
+        #expect(url.path.contains("AyBar/Probe"))
         #expect(FileManager.default.fileExists(atPath: url.path))
     }
 
@@ -388,13 +388,13 @@ struct ClaudeCLIDefinitionTests {
 
     private func trust(in config: [String: Any], home: URL) -> Any? {
         let projects = config["projects"] as? [String: Any]
-        let folder = home.appendingPathComponent("Library/Application Support/TosunBar/Probe").path
+        let folder = home.appendingPathComponent("Library/Application Support/AyBar/Probe").path
         let entry = projects?[folder] as? [String: Any]
         return entry?["hasTrustDialogAccepted"]
     }
 
     @Test
-    func `should trust TosunBar's folder, keep the rest of the config and show the usage when the CLI asks`() async throws {
+    func `should trust AyBar's folder, keep the rest of the config and show the usage when the CLI asks`() async throws {
         let claude = try ClaudeHarness()
         defer { claude.cleanUp() }
         try claude.writeClaudeConfig(email: "user@example.com", extra: ["numStartups": 3])
@@ -411,7 +411,7 @@ struct ClaudeCLIDefinitionTests {
     }
 
     @Test
-    func `should keep the other trusted projects when TosunBar's folder is trusted`() async throws {
+    func `should keep the other trusted projects when AyBar's folder is trusted`() async throws {
         let claude = try ClaudeHarness()
         defer { claude.cleanUp() }
         try claude.writeClaudeConfig(extra: ["projects": ["/Users/test/project": ["hasTrustDialogAccepted": true]]])
@@ -440,7 +440,7 @@ struct ClaudeCLIDefinitionTests {
     func `should report folder trust as needed, not retry forever, when the folder is already trusted`() async throws {
         let claude = try ClaudeHarness()
         defer { claude.cleanUp() }
-        let folder = claude.home.appendingPathComponent("Library/Application Support/TosunBar/Probe").path
+        let folder = claude.home.appendingPathComponent("Library/Application Support/AyBar/Probe").path
         try claude.writeClaudeConfig(extra: ["projects": [folder: ["hasTrustDialogAccepted": true]]])
         given(claude.cli).execute(binary: .any, args: .any, input: .any, timeout: .any, workingDirectory: .any, autoResponses: .any)
             .willReturn(CLIResult(output: Self.trustPrompt, exitCode: 0))

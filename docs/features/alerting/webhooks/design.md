@@ -1,5 +1,5 @@
 ---
-description: Contributor design for Webhooks — a destination that POSTs the alerts TosunBar already decides (quota alerts, status alerts) to Slack or a URL the person owns. Covers the words, the laws and their owners, the pieces, the flows and privacy.
+description: Contributor design for Webhooks — a destination that POSTs the alerts AyBar already decides (quota alerts, status alerts) to Slack or a URL the person owns. Covers the words, the laws and their owners, the pieces, the flows and privacy.
 ---
 
 # Webhooks — design
@@ -165,7 +165,7 @@ webhook hears of it.
 ### Send a test
 
 `Webhooks.sendTest(id)` posts `WebhookBody(.test, channel)` — in Slack
-*TosunBar test — this webhook works. No quota was judged.*, as JSON
+*AyBar test — this webhook works. No quota was judged.*, as JSON
 `{"type":"test", …}` — and records the delivery like any other. It works
 on a webhook that is off, since it is how the person checks one before
 turning it on.

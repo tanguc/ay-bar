@@ -14,14 +14,14 @@ Kimi is `Modules/Providers/Resources/Providers/kimi.json` with `kimi-cli.js` and
 
 ## CLI mode: interactive `kimi` + `/usage`
 
-TosunBar starts `kimi` with no arguments in a PTY (the TUI needs a terminal), waits for a "ready" marker, types `/usage`, and parses the captured output. Timeout: 15 s.
+AyBar starts `kimi` with no arguments in a PTY (the TUI needs a terminal), waits for a "ready" marker, types `/usage`, and parses the captured output. Timeout: 15 s.
 
 ### Ready markers
 
 | CLI | Marker | Why |
 |---|---|---|
 | Before 0.36 | `💫` prompt | Shown when the prompt accepts input |
-| 0.36+ | `context:` (the status footer, e.g. `context: N% ...`) | 0.36 dropped the `💫` prompt, so the probe never typed `/usage` ([#289](https://github.com/tanguc/tosun-bar/pull/289)) |
+| 0.36+ | `context:` (the status footer, e.g. `context: N% ...`) | 0.36 dropped the `💫` prompt, so the probe never typed `/usage` ([#289](https://github.com/tanguc/aybar/pull/289)) |
 
 Both are registered as auto-responses. Each fires at most once, so older CLIs are unaffected by the second one.
 
@@ -73,7 +73,7 @@ Parsing rules, line by line:
 ### Typing `/usage` without losing it
 
 The probe runs the CLI in a dedicated directory
-(`~/Library/Application Support/TosunBar/Probe`, same one the Claude probe
+(`~/Library/Application Support/AyBar/Probe`, same one the Claude probe
 uses). Inheriting the app's cwd is not safe: the CLI shows a one-time
 **"Trust this folder?"** prompt per folder (project MCP trust), the typed
 `/usage` lands in that prompt instead of the input box, and the probe reports

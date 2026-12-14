@@ -9,7 +9,7 @@ Provider, DataSource, Fetch, Mapping, Usage, Quota, Plan, Cost.
 
 ```
 ┌──────────────────────────────────────────────────────────────────────┐
-│ TosunBar (App) — TosunBarApp builds the Engine (no provider named),│
+│ AyBar (App) — AyBarApp builds the Engine (no provider named),│
 │ SwiftUI views                                                        │
 └──────────┬──────────────────────────────┬────────────────────────────┘
            │                              │

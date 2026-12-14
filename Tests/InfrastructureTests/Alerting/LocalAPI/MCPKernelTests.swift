@@ -9,7 +9,7 @@ import Foundation
 @Suite
 struct MCPKernelTests {
 
-    private let info = MCPServerInfo(name: "tosun-bar", version: "9.9.9")
+    private let info = MCPServerInfo(name: "aybar", version: "9.9.9")
 
     /// Two stub tools: one plain, one taking `n`, so arguments are observable
     /// in the answer.
@@ -154,7 +154,7 @@ struct MCPKernelTests {
         let reply = await MCPKernel.handle(id: id, method: method, params: params, serverInfo: info, tools: tools)
         let value = result(reply)
 
-        #expect(value?["serverInfo"]?["name"]?.stringValue == "tosun-bar")
+        #expect(value?["serverInfo"]?["name"]?.stringValue == "aybar")
         #expect(value?["serverInfo"]?["version"]?.stringValue == "9.9.9")
         #expect(value?["capabilities"]?["tools"] == .emptyObject)
     }

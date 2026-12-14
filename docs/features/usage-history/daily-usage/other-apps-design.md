@@ -7,7 +7,7 @@ description: Contributor design for showing another app's daily tokens, such as 
 User guide: [README.md](README.md) · Mockup: [design-concept/claude-desktop-tokens](../../../../design-concept/claude-desktop-tokens/index.html)
 
 **Status: BUILT, slices 1–8.** Built on 2026-10-04 in place of
-[PR #446](https://github.com/tanguc/tosun-bar/pull/446), which adds the same file
+[PR #446](https://github.com/tanguc/aybar/pull/446), which adds the same file
 as a third Claude data source; its fixtures are the tests here. Built:
 `UsageLog.At.formatted`, whole non-negative counts, `UsageLog.OtherApp` and
 `Definition.otherApps`, `UsageHistory.label` / `otherApps` / `usedOtherApps`,
@@ -82,7 +82,7 @@ where usage histories go.
 |---|---|---|
 | **Usage history** | What one login used, day by day, read from its tool's logs on this Mac (*exists*: `UsageHistory`) | a **limit**: nothing in it is left or judged |
 | **Other app** | Another app on this Mac that uses the same plan and keeps its own count, such as Claude Desktop. Declared as `usageHistory.otherApps[]` | a **data source**: an other app never answers "how much is left" and never replaces CLI or API |
-| **Usual login** | The provider's default login, the one TosunBar finds without being told (*exists*: `Account.isDefault`) | an **added login**, which reads its own folder |
+| **Usual login** | The provider's default login, the one AyBar finds without being told (*exists*: `Account.isDefault`) | an **added login**, which reads its own folder |
 | **Today / Vs** | The local calendar day, compared with the day before (*exists*: `DailyUsageReport`) | the 5-hour **session** window |
 | **Closed day** | A day kept in the ledger once it is over (*exists*: `DayLedger`) | a day still being read from the file |
 
@@ -229,7 +229,7 @@ Each slice is test-first and green before the next.
 ## 5 · Open questions
 
 1. ~~**What the limits area says without Claude Code.**~~ The definition's
-   `setup`: "See your session and weekly limits. TosunBar reads your plan's
+   `setup`: "See your session and weekly limits. AyBar reads your plan's
    limits through Claude Code…", with a *Set up Claude Code* button to
    claude.ai/code (slice 7). Settled by asking what the #198 user expects: to see
    what can be read now, and to be told plainly what more takes. Add Account's
@@ -253,6 +253,6 @@ Each slice is test-first and green before the next.
 7. **Limits without Claude Code.** A Desktop user's next question is how
    close they are to their limit, and Desktop's token count doesn't answer it.
    Limits need a claude.ai sign-in, which today only Claude Code provides.
-   TosunBar signing in itself would answer it, if Anthropic allows that
+   AyBar signing in itself would answer it, if Anthropic allows that
    outside Claude Code. Not part of #198, which asks for the token count; not
    filed yet.

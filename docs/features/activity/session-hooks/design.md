@@ -19,11 +19,11 @@ Ana keeps several terminals open ([USER_JOURNEYS](../../../architecture/USER_JOU
  1 needs you · 2 working · 5 done
  ─────────────────────────────────────────────────────────────────
  ● tinyshop   [Needs you]                              1m 03s         ← a row per session in play,
- ● tosun-bar  [Agents working]           ✓ 3  👥 2     4m 12s           most pressing first
+ ● aybar  [Agents working]           ✓ 3  👥 2     4m 12s           most pressing first
  5 done ›                                                             ← opens the Done group
  ── opened ──────────────────────────────────────────────────────
  DONE
- ● tosun-bar ×3                                        just now       ← Done sessions, one row per repo,
+ ● aybar ×3                                        just now       ← Done sessions, one row per repo,
  ● Subtitled                                           21m ago          the latest finish first
  ● catalog                                             2h 32m ago
 ```
@@ -38,27 +38,27 @@ Ana keeps several terminals open ([USER_JOURNEYS](../../../architecture/USER_JOU
 - **The strip** has a square per session in its phase colour, in prominence order. Past twelve squares it stops and the count line carries the rest.
 - **The count line** sits under the title and counts three kinds, most pressing first: *needs you · working · done*. *Working* counts Working and Agents working together (the rows tell them apart). A kind with none is left out.
 - **A Done row's time** is how long ago it finished: the latest finish in its repo (`finishedAt`), or when it started for a session idle since it opened.
-- **Open or closed** is kept while TosunBar runs, so closing and reopening the popover keeps it. Closed at launch; not a setting.
+- **Open or closed** is kept while AyBar runs, so closing and reopening the popover keeps it. Closed at launch; not a setting.
 - **The card's outline** is the theme's, like every card beside it. The phase colours live in the squares, the count line and the badges, never the border.
 
 ## Session titles
 
 **Status:** BUILT on `feat/session-names`.
 
-Two terminals in one repo give two rows that read *tosun-bar*. Each session's title tells them apart, on a second line under the repo, in `textTertiary`, one line, truncated at the tail:
+Two terminals in one repo give two rows that read *aybar*. Each session's title tells them apart, on a second line under the repo, in `textTertiary`, one line, truncated at the tail:
 
 ```
- ● tosun-bar  [Agents working]           ✓ 3  👥 2     4m 12s
+ ● aybar  [Agents working]           ✓ 3  👥 2     4m 12s
    Show session names in the card                                      ← its title
- ● tosun-bar  [Working]                                   40s          ← no title yet: one line
+ ● aybar  [Working]                                   40s          ← no title yet: one line
 ```
 
 - **The title** is the name the person gave the session (`/rename`), else the title Claude Code wrote for it. A session with neither, one that hasn't had a prompt yet, keeps its single line.
 - **Where it comes from**: every hook event carries `transcript_path`, the session's JSONL transcript. Claude Code appends `{"type":"custom-title","customTitle":…}` when the session is renamed and `{"type":"ai-title","aiTitle":…}` for its own title, and re-appends both as the session goes on. The latest of each kind counts.
 - **When it changes**: `/rename` fires no hook, so a new name shows at the session's next event (the next prompt, or the end of the turn).
 - **Cost**: the reader keeps where it stopped in each transcript and reads only the bytes appended since, so a long session's transcript is read once, then in small steps.
-- **Rows**: every row for one session shows its title, in play or Done. A folded Done row (*tosun-bar ×3*) stands for several sessions and shows none. The single-session card puts it on its own line under *Claude Code*.
-- **Notifications** name the session by its repo, then its title: *tosun-bar · Show session names*, then the summary as before. A new session has no title yet; one resumed with `claude --resume` already has one.
+- **Rows**: every row for one session shows its title, in play or Done. A folded Done row (*aybar ×3*) stands for several sessions and shows none. The single-session card puts it on its own line under *Claude Code*.
+- **Notifications** name the session by its repo, then its title: *aybar · Show session names*, then the summary as before. A new session has no title yet; one resumed with `claude --resume` already has one.
 - **The notch**: its open panel's session list puts the title under the repo, like the card. The closed bar beside the cutout keeps the repo alone: a title doesn't fit there.
 - **Not here**: the menu bar.
 
@@ -71,7 +71,7 @@ Two terminals in one repo give two rows that read *tosun-bar*. Each session's ti
 | A session takes the titles its events carry; an event that found none leaves them as they were | `SessionMonitor.processEvent` |
 | A session's name in a notification: its repo, then its title when it has one | `ClaudeSession.repoAndTitle` (new) |
 | A Done row's title: the session's, when the row stands for one session | `DoneRepo.title` (new), set by `SessionMonitor.doneByRepo` |
-| Reading the titles for each event before the monitor sees it, off the main actor | `TosunBarApp`'s hook loop (the composition root) |
+| Reading the titles for each event before the monitor sees it, off the main actor | `AyBarApp`'s hook loop (the composition root) |
 
 ## Bring a session forward
 
@@ -84,13 +84,13 @@ Ana sees *tinyshop · Needs you* in the card. Today she then hunts through iTerm
  1 needs you · 2 working · 5 done
  ─────────────────────────────────────────────────────────────────
  1 ● tinyshop   [Needs you]                              1m 03s     ← click, or press 1: iTerm2 shows this tab
- 2 ● tosun-bar  [Agents working]           ✓ 3  👥 2     4m 12s
+ 2 ● aybar  [Agents working]           ✓ 3  👥 2     4m 12s
      Show session names in the card
- 3 ● tosun-bar  [Working]                                   40s
+ 3 ● aybar  [Working]                                   40s
  5 done ›
  ── opened ──────────────────────────────────────────────────────
  DONE
- 4 ● tosun-bar ×3                                      just now     ← the one that finished last
+ 4 ● aybar ×3                                      just now     ← the one that finished last
  5 ● Subtitled                                         21m ago
 ```
 
@@ -103,16 +103,16 @@ Ana sees *tinyshop · Needs you* in the card. Today she then hunts through iTerm
 | tmux, inside another terminal | Nothing: the row is not clickable and has no number. tmux sets `TERM_PROGRAM` to `tmux`, so the terminal around it is unknown, and selecting the pane alone would leave that terminal where it is. Only iTerm2 says itself through tmux, in `LC_TERMINAL` |
 | Ghostty | Focuses the Ghostty terminal whose folder is the session's, then brings Ghostty to the front |
 | Terminal, Warp, WezTerm | Brings that app to the front; none has a way to name a tab from outside |
-| Any other (an IDE's terminal: VS Code and Cursor say `vscode`, Zed `zed`; Hyper; kitty and Alacritty, which set no `TERM_PROGRAM`), hooks from before this change, nothing said | Nothing: the row is not clickable and has no number. A row is a button only when TosunBar knows the app by its bundle ID, so a click never does nothing |
+| Any other (an IDE's terminal: VS Code and Cursor say `vscode`, Zed `zed`; Hyper; kitty and Alacritty, which set no `TERM_PROGRAM`), hooks from before this change, nothing said | Nothing: the row is not clickable and has no number. A row is a button only when AyBar knows the app by its bundle ID, so a click never does nothing |
 
-- **What tells TosunBar where it runs**: the hook runs inside Claude Code's environment, so it sends what the terminal set there, in headers beside the process ID it sends today: `TERM_PROGRAM`, `LC_TERMINAL` (iTerm2 sets it, and it survives tmux), `ITERM_SESSION_ID`, `TMUX` and `TMUX_PANE`. A session takes the place it runs from its latest event that said one. Existing installs get the new hook at the next launch: TosunBar reinstalls its hooks when they are already on.
+- **What tells AyBar where it runs**: the hook runs inside Claude Code's environment, so it sends what the terminal set there, in headers beside the process ID it sends today: `TERM_PROGRAM`, `LC_TERMINAL` (iTerm2 sets it, and it survives tmux), `ITERM_SESSION_ID`, `TMUX` and `TMUX_PANE`. A session takes the place it runs from its latest event that said one. Existing installs get the new hook at the next launch: AyBar reinstalls its hooks when they are already on.
 - **Sessions already running** say nothing until their next event (the next prompt or the end of a turn). Until then their row is not clickable.
 - **A tab that has gone** (closed since): iTerm2 is brought to the front on whatever tab it shows, rather than nothing happening.
-- **A folded Done row** (*tosun-bar ×3*) brings forward the session in that repo that finished last.
+- **A folded Done row** (*aybar ×3*) brings forward the session in that repo that finished last.
 - **The popover closes** once a row is clicked or its number pressed: the person is on their way to the terminal.
 - **The number keys**: plain **1**–**9** pick the card's rows top to bottom as drawn: rows in play, then the Done rows when the group is open. **0** is the tenth. A row hidden behind *+N more* has no number. **⌘0**–**⌘9** stay the provider pills. The one-session card answers **1**. A number shows beside each clickable row in `textTertiary`.
 - **The notch**: clicking a session in its open panel does the same. No number keys there: it never takes the keyboard.
-- **The first time**, macOS asks whether TosunBar may control iTerm2 (or Ghostty). Declined, the row still brings the app to the front.
+- **The first time**, macOS asks whether AyBar may control iTerm2 (or Ghostty). Declined, the row still brings the app to the front.
 - **The App Store build** is sandboxed: it can neither run `tmux` nor script iTerm2 or Ghostty without entitlements App Review questions. There a click brings the terminal app to the front, nothing more.
 - **Not here**: opening a new tab for a session whose tab is gone; IDE sessions (VS Code, Zed, JetBrains); a global hotkey.
 
@@ -121,9 +121,9 @@ Ana sees *tinyshop · Needs you* in the card. Today she then hunts through iTerm
 | Law | Owner |
 |---|---|
 | Where a session runs: which terminal, its iTerm2 session, its tmux pane and server, from what the terminal set in Claude Code's environment; nothing when it said nothing | `SessionTerminal` (Activity, new): built from the raw values by `SessionTerminal(environment:)`. iTerm2 when `LC_TERMINAL` is `iTerm2` or `TERM_PROGRAM` is `iTerm.app`; the iTerm2 ID is the UUID after `:` and only `[A-Za-z0-9-]`, else none |
-| Where an event says its session runs | `SessionEvent.terminal` (new): the hook's `X-TosunBar-Env-<VARIABLE>` headers (`HookConstants.environmentHeader`), read by `HookHTTPServer`, turned into a `SessionTerminal` by `SessionEventParser` |
+| Where an event says its session runs | `SessionEvent.terminal` (new): the hook's `X-AyBar-Env-<VARIABLE>` headers (`HookConstants.environmentHeader`), read by `HookHTTPServer`, turned into a `SessionTerminal` by `SessionEventParser` |
 | A session takes the place its latest event names; an event that names none leaves it as it was | `ClaudeSession.terminal` (new), set in `SessionMonitor.processEvent` |
-| Where a click brings a session: its terminal, when that names an app TosunBar brings forward, and its folder; nil otherwise, and then the row is no button | `ClaudeSession.place` (new) · `canBringForward` (`place != nil`) |
+| Where a click brings a session: its terminal, when that names an app AyBar brings forward, and its folder; nil otherwise, and then the row is no button | `ClaudeSession.place` (new) · `canBringForward` (`place != nil`) |
 | Where a folded Done row goes: the place of its session that finished last | `DoneRepo.place` (new) · `canBringForward`, set by `SessionMonitor.doneByRepo` |
 | Bringing a session forward | `SessionFocus` (Activity, new): `bringForward(_ session:)`, `bringForward(_ repo:)` hand the row's own `place` to the `TerminalFocus` port; it decides nothing itself |
 | Telling the OS: tmux, then the terminal's tab or terminal, then the app; or the app alone when sandboxed | `TerminalFocus` port (Domain, `@Mockable`), `ScriptedTerminalFocus` (Infrastructure, new): AppleScript for iTerm2 and Ghostty, `tmux` by `Process`, `NSRunningApplication.activate()` |
@@ -149,7 +149,7 @@ Ana sees *tinyshop · Needs you* in the card. Today she then hunts through iTerm
 
 **Status:** BUILT on `feat/session-background-tasks`. Mockup: [design-concept/session-background/index.html](../../../../design-concept/session-background/index.html).
 
-Ana asks Claude to rerun 96 replays. Claude starts them as a background shell, says *I'll compare them when they finish*, and ends its turn. Today `Stop` makes the session **Done**: its row leaves the rows in play and joins the Done group, and the notch flashes it finished. But nothing is done. Claude wakes up by itself when the shell ends, and iTerm2's own Claude Code integration shows the tab as *working · 1 background task running*. TosunBar says the opposite of the terminal beside it.
+Ana asks Claude to rerun 96 replays. Claude starts them as a background shell, says *I'll compare them when they finish*, and ends its turn. Today `Stop` makes the session **Done**: its row leaves the rows in play and joins the Done group, and the notch flashes it finished. But nothing is done. Claude wakes up by itself when the shell ends, and iTerm2's own Claude Code integration shows the tab as *working · 1 background task running*. AyBar says the opposite of the terminal beside it.
 
 ```
  ■■■□□ Claude Code                                            ▾
@@ -158,11 +158,11 @@ Ana asks Claude to rerun 96 replays. Claude starts them as a background shell, s
  1 ● tinyshop   [Needs you]                              1m 03s
  2 ● airy-poc   [In background]          1 shell         3m 24s     ← turn over, its shell still running
      Gateway provisioning guide steps 3+
- 3 ● tosun-bar  [Working]                                   40s
+ 3 ● aybar  [Working]                                   40s
  3 done ›
 ```
 
-- **What tells TosunBar**: Claude Code's `Stop` hook input carries `background_tasks`, one entry per task still running when the turn ended, each with an `id`, a `type` (`shell`, `subagent`, `monitor`, `workflow`, …), a `status` and a `description`. Claude Code's reference says it is there so a hook can tell *"session is done"* from *"session is paused waiting for background work to wake it back up"*. The hook already sends `Stop`'s whole input; only the parser ignores the field. iTerm2's integration reads the same field.
+- **What tells AyBar**: Claude Code's `Stop` hook input carries `background_tasks`, one entry per task still running when the turn ended, each with an `id`, a `type` (`shell`, `subagent`, `monitor`, `workflow`, …), a `status` and a `description`. Claude Code's reference says it is there so a hook can tell *"session is done"* from *"session is paused waiting for background work to wake it back up"*. The hook already sends `Stop`'s whole input; only the parser ignores the field. iTerm2's integration reads the same field.
 - **The phase**: a turn that ends with background tasks leaves the session **In background**, not Done. It is in play: it keeps its row, the count line counts it under *working*, and the menu bar glyph shows as for Working. It ranks below Working and above Done.
 - **The row**: the badge *In background*, and beside it what is running: *1 shell*, *2 shells*, *1 agent*, or *3 tasks* when they are of several types. In the notch's panel: *1 shell running*.
 - **When it ends**: when the work finishes, Claude Code wakes the session for a turn of its own, and that turn's `Stop` comes with no background tasks: the session is Done then, and the notch flashes it finished then, not before. A new prompt from the person makes it Working as any prompt does.
@@ -197,21 +197,21 @@ Ana asks Claude to rerun 96 replays. Claude starts them as a background shell, s
 
 **Status:** BUILT on `feat/session-background-tasks`.
 
-Claude asks Ana to choose between three designs (`AskUserQuestion`) and waits. iTerm2's tab says *waiting*; TosunBar says **Working** until she answers. TosunBar's log for such a session shows only `UserPromptSubmit`, then nothing, while the question was open. *Needs you* is the phase for exactly this. TosunBar never installed `Notification`, and a question sends none anyway: Claude Code sends one for permission prompts and dialogs, not for `AskUserQuestion`.
+Claude asks Ana to choose between three designs (`AskUserQuestion`) and waits. iTerm2's tab says *waiting*; AyBar says **Working** until she answers. AyBar's log for such a session shows only `UserPromptSubmit`, then nothing, while the question was open. *Needs you* is the phase for exactly this. AyBar never installed `Notification`, and a question sends none anyway: Claude Code sends one for permission prompts and dialogs, not for `AskUserQuestion`.
 
-- **What tells TosunBar**: `PreToolUse` fires as Claude calls the tool, with `tool_name` `AskUserQuestion` and the questions in `tool_input.questions`, each with its `question` text. `PostToolUse` fires once she has answered. iTerm2's integration listens to `PreToolUse` too.
-- **The hooks**: the installer registers every `EventName` that has a matcher: `PreToolUse` and `PostToolUse` match `AskUserQuestion`, so Claude Code calls the hook for that tool only, never for every `Bash` or `Read`; every other event `.*`; `Notification` none, so it isn't installed (below). Installing also takes TosunBar's hook off an event it no longer listens to. Existing installs get the hooks at the next launch, as TosunBar reinstalls them when they are on.
+- **What tells AyBar**: `PreToolUse` fires as Claude calls the tool, with `tool_name` `AskUserQuestion` and the questions in `tool_input.questions`, each with its `question` text. `PostToolUse` fires once she has answered. iTerm2's integration listens to `PreToolUse` too.
+- **The hooks**: the installer registers every `EventName` that has a matcher: `PreToolUse` and `PostToolUse` match `AskUserQuestion`, so Claude Code calls the hook for that tool only, never for every `Bash` or `Read`; every other event `.*`; `Notification` none, so it isn't installed (below). Installing also takes AyBar's hook off an event it no longer listens to. Existing installs get the hooks at the next launch, as AyBar reinstalls them when they are on.
 - **The phase**: `PreToolUse` for a question makes the session **Needs you**, its prompt the first question's text (*Which design should we build?*). The notch shows the question; the card's row keeps the session's title. `PostToolUse` makes it Working again.
 - **Not here: permission prompts.** `Notification` (`permission_prompt`) would make the session Needs you, but nothing says when the person answers: Claude Code sends no event on approval, `PermissionDenied` fires only for auto mode's denials, and `PermissionRequest` carries no `tool_use_id` to match the approved tool's `PostToolUse`. The session would stay Needs you until the turn ends, the approved command running meanwhile. A permission prompt shows Working, as before: `SessionMonitor` leaves a session as it is on `Notification`, so a hook 0.5.27 installed, still sent by a session started before the upgrade, changes nothing. Following it needs its own design. Plan approval (`ExitPlanMode`) too.
 
 | Law | Owner |
 |---|---|
 | A question opened, with its text; a question answered | `SessionEvent.EventName` `.preToolUse`, `.postToolUse` (new), `SessionEvent.message` the first question's text, parsed by `SessionEventParser` |
-| The hooks: every event TosunBar reads that has a matcher; its hook taken off any other | `HookInstaller.matcher(for:)`: `AskUserQuestion` for the tool events, none for `Notification`, `.*` for the rest |
+| The hooks: every event AyBar reads that has a matcher; its hook taken off any other | `HookInstaller.matcher(for:)`: `AskUserQuestion` for the tool events, none for `Notification`, `.*` for the rest |
 | A question opened makes the session Needs you; answered, Working | `SessionMonitor.processEvent` → `awaitInput(_:at:)` · `resume()` (exist) |
 | A permission prompt leaves the session as it is | `SessionMonitor.processEvent`: `.notification` changes nothing |
 
-`SessionEventParserTests`: should read a question Claude asks · should read a question answered. `SessionMonitorTests`: should need you while Claude waits on its question · should work again once the question is answered · should keep working when Claude Code asks for permission, as nothing says when it is answered. `HookInstallerTests`: should listen to every session event TosunBar reads but permission prompts · should call the hook for questions only on tool events · should not listen to permission prompts, as nothing says when one is answered · should install each event with its own matcher · should take its hook off an event it no longer listens to, leaving other tools' hooks.
+`SessionEventParserTests`: should read a question Claude asks · should read a question answered. `SessionMonitorTests`: should need you while Claude waits on its question · should work again once the question is answered · should keep working when Claude Code asks for permission, as nothing says when it is answered. `HookInstallerTests`: should listen to every session event AyBar reads but permission prompts · should call the hook for questions only on tool events · should not listen to permission prompts, as nothing says when one is answered · should install each event with its own matcher · should take its hook off an event it no longer listens to, leaving other tools' hooks.
 
 ## Phase colours
 

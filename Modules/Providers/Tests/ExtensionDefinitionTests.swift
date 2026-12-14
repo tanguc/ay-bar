@@ -80,8 +80,8 @@ struct ExtensionDefinitionTests {
         }
         #expect(call.run == "./probe-quota.sh")
         #expect(call.folder == folder.path)
-        #expect(call.secrets == ["TOSUN_BAR_API_KEY": "apiKey"])
-        #expect(call.environment["TOSUN_BAR_BASE_URL"] == "{{setting.baseUrl}}")
+        #expect(call.secrets == ["AYBAR_API_KEY": "apiKey"])
+        #expect(call.environment["AYBAR_BASE_URL"] == "{{setting.baseUrl}}")
         #expect(definition.dataSources[0].mapping == .usage(UsageMapping()))
     }
 
@@ -144,7 +144,7 @@ struct ExtensionDefinitionTests {
     }
 
     @Test
-    func `should hand each setting to the script under a TOSUN_BAR_ name built from its id`() throws {
+    func `should hand each setting to the script under an AYBAR_ name built from its id`() throws {
         let definition = try Extensions.definition(manifest: Data("""
         {"id":"names","name":"Names","version":"1",
          "config":[{"id":"apiKey","label":"Key","type":"secret"},{"id":"port","label":"Port","type":"number"},
@@ -153,7 +153,7 @@ struct ExtensionDefinitionTests {
         """.utf8), folder: root)
         guard case .script(let call) = definition.dataSources[0].fetch else { Issue.record("a script"); return }
 
-        #expect(Set(call.secrets.keys) == ["TOSUN_BAR_API_KEY"])
-        #expect(Set(call.environment.keys) == ["TOSUN_BAR_PORT", "TOSUN_BAR_BASE_URL", "TOSUN_BAR_MONTHLY_BUDGET"])
+        #expect(Set(call.secrets.keys) == ["AYBAR_API_KEY"])
+        #expect(Set(call.environment.keys) == ["AYBAR_PORT", "AYBAR_BASE_URL", "AYBAR_MONTHLY_BUDGET"])
     }
 }

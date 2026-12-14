@@ -5,14 +5,14 @@ import Testing
 struct PopoverTitleTests {
 
     @Test
-    func `should say TosunBar when the person never named it`() {
-        #expect(PopoverTitle("").shown == "TosunBar")
+    func `should say AyBar when the person never named it`() {
+        #expect(PopoverTitle("").shown == "AyBar")
         #expect(PopoverTitle("").isDefault)
     }
 
     @Test
-    func `should say TosunBar when the name is only spaces`() {
-        #expect(PopoverTitle("   \n ").shown == "TosunBar")
+    func `should say AyBar when the name is only spaces`() {
+        #expect(PopoverTitle("   \n ").shown == "AyBar")
         #expect(PopoverTitle("   \n ").isDefault)
     }
 

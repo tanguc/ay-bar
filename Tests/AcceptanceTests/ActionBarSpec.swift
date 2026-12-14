@@ -95,7 +95,7 @@ struct ActionBarSpec {
         }
 
         @Test
-        func `should offer Claude guest passes only when TosunBar can read them (#25)`() throws {
+        func `should offer Claude guest passes only when AyBar can read them (#25)`() throws {
             let settings = isolatedSettings()
             let withoutPasses = try ProviderFactory.make("claude", settings: settings).defaultAccount
             let withPasses = try ProviderFactory.make("claude", settings: settings, guestPasses: Self.passes()).defaultAccount

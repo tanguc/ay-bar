@@ -26,7 +26,7 @@ struct BinaryLocatorCachingTests {
 
     @Test
     func `should keep finding nothing for a CLI that isn't installed`() {
-        let name = "tosun-bar-definitely-not-a-real-binary"
+        let name = "aybar-definitely-not-a-real-binary"
 
         #expect(BinaryLocator.which(name) == nil)
         #expect(BinaryLocator.which(name) == nil)
@@ -52,7 +52,7 @@ struct BinaryLocatorCachingTests {
     @Test
     func `should find nothing at a full path that isn't runnable or isn't there`() {
         #expect(BinaryLocator.which("/etc/hosts") == nil)
-        #expect(BinaryLocator.which("/bin/tosun-bar-not-here") == nil)
+        #expect(BinaryLocator.which("/bin/aybar-not-here") == nil)
     }
 
     @Test

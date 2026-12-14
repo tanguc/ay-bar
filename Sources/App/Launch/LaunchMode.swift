@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// How TosunBar was started: by the person, or by Xcode to host AppTests.
+/// How AyBar was started: by the person, or by Xcode to host AppTests.
 ///
 /// Hosting tests, the app starts nothing — no providers, no Keychain, no
 /// refreshes, no menu bar. A local build is ad-hoc signed, so every touch of
@@ -19,10 +19,10 @@ enum LaunchMode: Equatable {
 
 /// The entry point: the menu bar app, or an empty app while hosting tests.
 @main
-enum TosunBarMain {
+enum AyBarMain {
     static func main() {
         switch LaunchMode.current {
-        case .menuBarApp: TosunBarApp.main()
+        case .menuBarApp: AyBarApp.main()
         case .testHost: TestHostApp.main()
         }
     }

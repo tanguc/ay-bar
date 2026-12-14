@@ -13,7 +13,7 @@ struct ShellEnvironmentTests {
         given(executor).execute(binary: .any, args: .any, input: .any, timeout: .any, workingDirectory: .any, autoResponses: .any)
             .willProduce { _, _, _, _, _, _ in
                 calls.count += 1
-                return CLIResult(output: "@@TOSUN_BAR_BEGIN@@\(value ?? "")@@TOSUN_BAR_END@@", exitCode: 0)
+                return CLIResult(output: "@@AYBAR_BEGIN@@\(value ?? "")@@AYBAR_END@@", exitCode: 0)
             }
         return executor
     }

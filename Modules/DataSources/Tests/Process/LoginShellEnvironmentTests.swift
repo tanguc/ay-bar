@@ -116,7 +116,7 @@ struct LoginShellEnvironmentTests {
     }
 
     @Test
-    func `should find no key when the shell's answer is not the one TosunBar asked for`() async {
+    func `should find no key when the shell's answer is not the one AyBar asked for`() async {
         let shell = makeShell(makeExecutor(output: "shell-token\n"))
         #expect(await shell.value(ofEnvVar: "GLM_TOKEN") == nil)
     }

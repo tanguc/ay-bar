@@ -24,7 +24,7 @@ public final class QuotaAlerts {
         public var errorDescription: String? {
             switch self {
             case .notAPercent: "Enter a whole percent from 1 to 99."
-            case .alreadyAlerted(let percent): "Already alerted — TosunBar tells you at \(percent)%."
+            case .alreadyAlerted(let percent): "Already alerted — AyBar tells you at \(percent)%."
             case .alreadyListed(let percent): "\(percent)% is already on the list."
             case .full: "Up to \(QuotaAlerts.most) percentages."
             }

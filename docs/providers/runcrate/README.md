@@ -17,15 +17,15 @@ Shows your remaining [Runcrate](https://runcrate.ai) credits as a dollar balance
 
 ## Permissions
 
-- The pasted key is stored in the macOS **Keychain**, not in `~/.tosun-bar/settings.json`. **Clear** deletes it from the Keychain.
+- The pasted key is stored in the macOS **Keychain**, not in `~/.aybar/settings.json`. **Clear** deletes it from the Keychain.
 - The key is sent only to `api.runcrate.ai`.
 
 ## Gotchas
 
 - **The balance never changes the status color.** There is no total to measure it against, so the card always counts as healthy and no low-balance notification fires. Keep an eye on the number itself.
 - **"Authentication required"** means Runcrate answered 401 or 403. A brand-new key can take a moment to become active; wait and test again before replacing it.
-- **The environment variable must be in TosunBar's environment**, not only your shell profile. TosunBar reads its own process environment, so a variable exported in `~/.zshrc` isn't seen when the app starts from Finder or at login. Paste the key instead.
-- **"Authentication required" right after pasting a key** can mean neither the variable nor a saved key was found. On a TosunBar you built yourself a locally built copy is ad-hoc signed and the Keychain can refuse it. Use the environment variable, or the released app.
+- **The environment variable must be in AyBar's environment**, not only your shell profile. AyBar reads its own process environment, so a variable exported in `~/.zshrc` isn't seen when the app starts from Finder or at login. Paste the key instead.
+- **"Authentication required" right after pasting a key** can mean neither the variable nor a saved key was found. On an AyBar you built yourself a locally built copy is ad-hoc signed and the Keychain can refuse it. Use the environment variable, or the released app.
 
 ## See also
 

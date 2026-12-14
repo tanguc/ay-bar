@@ -4,7 +4,7 @@ import Providers
 import Testing
 
 /// A definition on disk is a provider (TARGET_ARCHITECTURE §10): the bundle,
-/// `~/.tosun-bar/providers` and `~/.tosun-bar/extensions` are read the same
+/// `~/.aybar/providers` and `~/.aybar/extensions` are read the same
 /// way, ordered by each definition's own `order`, and no Swift lists one.
 @Suite
 struct DetectionTests {

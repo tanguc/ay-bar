@@ -3,7 +3,7 @@ import Foundation
 import AppKit
 import Domain
 import Infrastructure
-@testable import TosunBar
+@testable import AyBar
 
 @Suite @MainActor
 struct TouchBarQuotaSyncTests {

@@ -32,9 +32,9 @@ public enum Fetch: Sendable, Equatable {
     case script(ScriptCall)
 }
 
-/// `"script": { "run": "./probe.sh", "folder": "/Users/you/.tosun-bar/extensions/acme",
-/// "environment": { "TOSUN_BAR_REGION": "{{setting.region}}" },
-/// "secrets": { "TOSUN_BAR_API_KEY": "apiKey" }, "timeout": 10 }` — runs `run`
+/// `"script": { "run": "./probe.sh", "folder": "/Users/you/.aybar/extensions/acme",
+/// "environment": { "AYBAR_REGION": "{{setting.region}}" },
+/// "secrets": { "AYBAR_API_KEY": "apiKey" }, "timeout": 10 }` — runs `run`
 /// with the platform's shell from `folder`. `environment` is filled like any definition
 /// string; each of `secrets` is a setting read from the login's vault, so a
 /// script may take several keys (a `command` reaches one, as `{{token}}`).
@@ -464,10 +464,10 @@ public struct CommandCall: Sendable, Equatable, Codable {
     }
 }
 
-/// Where a CLI runs. `dedicated` is TosunBar's own trusted directory, so a
+/// Where a CLI runs. `dedicated` is AyBar's own trusted directory, so a
 /// CLI's folder-trust prompt never blocks a fetch.
 public enum WorkingDirectory: String, Sendable, Equatable, Codable {
-    /// TosunBar's own folder, so a CLI's folder-trust prompt never blocks it.
+    /// AyBar's own folder, so a CLI's folder-trust prompt never blocks it.
     case dedicated
 }
 
@@ -728,7 +728,7 @@ extension CLICall {
         /// How the session's id is chosen. Without one, a random id the worker
         /// remembers for its lifetime.
         public enum ID: Sendable, Equatable, Codable {
-            /// `{ "stable": "TosunBar Probe" }` — a UUID derived from this text
+            /// `{ "stable": "AyBar Probe" }` — a UUID derived from this text
             /// and the call's environment: one per login, the same forever.
             case stable(String)
 

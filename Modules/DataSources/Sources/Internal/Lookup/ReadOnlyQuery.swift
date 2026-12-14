@@ -32,7 +32,7 @@ enum ReadOnlyQuery {
         }
         defer { sqlite3_finalize(statement) }
         guard sqlite3_stmt_readonly(statement) != 0 else {
-            throw UsageError.executionFailed("TosunBar may only read \(name)")
+            throw UsageError.executionFailed("AyBar may only read \(name)")
         }
         var rows: [[String: String]] = []
         while limit.map({ rows.count < $0 }) ?? true {

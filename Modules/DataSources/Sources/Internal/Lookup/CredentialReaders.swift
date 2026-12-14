@@ -268,7 +268,7 @@ extension Credential {
     }
 }
 
-/// `setting` — a key the person gave TosunBar, read from its vault.
+/// `setting` — a key the person gave AyBar, read from its vault.
 struct SettingReader: CredentialFinding {
     let name: String
     let providerId: String

@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
-  <!-- tosun-bar app icon: a young bull's horns and brow over three rising usage bars.
+  <!-- aybar app icon: a young bull's horns and brow over three rising usage bars.
        macOS icon grid: 824 px rounded square centered on a 1024 canvas.
-       render: rsvg-convert -w <size> -h <size> tosun-bar.svg -o out.png -->
+       render: rsvg-convert -w <size> -h <size> aybar.svg -o out.png -->
   <rect x="100" y="100" width="824" height="824" rx="185" fill="#F2A33A"/>
   <g fill="#18202D">
     <g transform="translate(0 10)">

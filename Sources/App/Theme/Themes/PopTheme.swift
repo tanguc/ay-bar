@@ -5,7 +5,7 @@ import Domain
 
 /// A chunky, friendly theme: cream dotted paper, thick ink outlines, hard
 /// offset shadows, candy-coloured status, and big numbers in Lilita One.
-/// Design: design-concept/tosun-bar-pop-theme.html.
+/// Design: design-concept/aybar-pop-theme.html.
 public struct PopTheme: AppThemeProvider {
     // MARK: - Identity
 

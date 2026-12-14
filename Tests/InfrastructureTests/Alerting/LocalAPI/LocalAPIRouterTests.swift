@@ -59,7 +59,7 @@ struct LocalAPIRouterTests {
 
         #expect(response.status == 200)
         let index = try object(response)
-        #expect(index["name"] as? String == "tosun-bar")
+        #expect(index["name"] as? String == "aybar")
         #expect(index["version"] as? String == "9.9.9")
         #expect(index["mcp"] as? String == "/mcp")
         #expect(index["endpoints"] as? [String] == ["/status", "/providers", "/forecast", "/usage/days?n=30"])

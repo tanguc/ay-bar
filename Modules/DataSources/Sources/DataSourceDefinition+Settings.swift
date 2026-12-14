@@ -1,7 +1,7 @@
 import Foundation
 
 extension CredentialLookup {
-    /// The keys the person gave TosunBar that this lookup reads, however it
+    /// The keys the person gave AyBar that this lookup reads, however it
     /// is wrapped — `{ "setting": "apiKey" }` inside a `firstOf`, a refresh or
     /// a refinement.
     public var settings: [String] {

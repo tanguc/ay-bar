@@ -8,7 +8,7 @@ import FoundationNetworking
 #endif
 
 /// A login file owned by a CLI is renewed by running that CLI once the token
-/// is refused: the CLI writes its own file, which is read again — TosunBar
+/// is refused: the CLI writes its own file, which is read again — AyBar
 /// never writes it.
 @Suite
 struct CLIRefreshTests {

@@ -22,7 +22,7 @@ permissions:
 
 jobs:
   kit:
-    name: TosunBarKit on Linux
+    name: AyBarKit on Linux
     runs-on: ubuntu-latest
     # The official image, so the Swift is pinned here and not by the runner's
     # own toolchain, and the version is the one the macOS jobs' Xcode carries.

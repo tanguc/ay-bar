@@ -36,13 +36,13 @@ struct SessionFocusTests {
         let monitor = SessionMonitor()
         let start = Date(timeIntervalSince1970: 1_000)
         let ghostty = SessionTerminal(app: .ghostty)
-        monitor.processEvent(SessionEvent(sessionId: "early", eventName: .stop, cwd: "/code/tosun-bar", receivedAt: start, terminal: iTerm))
-        monitor.processEvent(SessionEvent(sessionId: "late", eventName: .stop, cwd: "/code/tosun-bar", receivedAt: start.addingTimeInterval(60), terminal: ghostty))
+        monitor.processEvent(SessionEvent(sessionId: "early", eventName: .stop, cwd: "/code/aybar", receivedAt: start, terminal: iTerm))
+        monitor.processEvent(SessionEvent(sessionId: "late", eventName: .stop, cwd: "/code/aybar", receivedAt: start.addingTimeInterval(60), terminal: ghostty))
         let shown = Shown()
 
         await focus(showing: shown).bringForward(monitor.doneByRepo[0])?.value
 
-        #expect(shown.places == [TerminalPlace(terminal: ghostty, folder: "/code/tosun-bar")])
+        #expect(shown.places == [TerminalPlace(terminal: ghostty, folder: "/code/aybar")])
     }
 
     @Test

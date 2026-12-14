@@ -2,12 +2,12 @@ import Foundation
 import Testing
 
 /// The test program started again, as a second process of the app writing the
-/// same log: on Windows the app and its hourly `tosun-bar-upload.exe` both
-/// write `TosunBar.log`. The second process runs one test, named for it, which
+/// same log: on Windows the app and its hourly `aybar-upload.exe` both
+/// write `AyBar.log`. The second process runs one test, named for it, which
 /// reads its job from its environment.
 enum SecondProcess {
     /// Write `lines` tagged lines in each of `rounds` rounds, each round to
-    /// `<folder>/<round>/TosunBar.log`, starting a new file past
+    /// `<folder>/<round>/AyBar.log`, starting a new file past
     /// `maxFileSize`. In each round's folder the process says it is ready
     /// (`ready-<tag>`) and waits for the first process to say go (`go`), so
     /// both write at once.
@@ -18,12 +18,12 @@ enum SecondProcess {
         var rounds = 1
         var maxFileSize = 5 * 1024 * 1024
 
-        func log(_ round: Int) -> URL { folder.appending(path: "\(round)/TosunBar.log") }
+        func log(_ round: Int) -> URL { folder.appending(path: "\(round)/AyBar.log") }
         func ready(_ round: Int) -> URL { folder.appending(path: "\(round)/ready-\(tag)") }
         func go(_ round: Int) -> URL { folder.appending(path: "\(round)/go") }
     }
 
-    private static let key = "TOSUN_BAR_SECOND_PROCESS"
+    private static let key = "AYBAR_SECOND_PROCESS"
 
     /// The test program, where it is a program of its own, as `swift test`
     /// builds it on Linux and Windows. On the Mac the tests run inside a host

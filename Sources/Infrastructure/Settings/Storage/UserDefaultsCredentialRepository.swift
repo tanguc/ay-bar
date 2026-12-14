@@ -10,10 +10,10 @@ public final class UserDefaultsCredentialRepository: CredentialRepository, @unch
     /// Creates a credential repository with the specified UserDefaults instance.
     /// - Parameters:
     ///   - defaults: The UserDefaults instance to use (defaults to .standard)
-    ///   - keyPrefix: A prefix for all keys to avoid collisions (defaults to "com.tanguc.tosun-bar.credentials.")
+    ///   - keyPrefix: A prefix for all keys to avoid collisions (defaults to "com.tanguc.aybar.credentials.")
     public init(
         defaults: UserDefaults = .standard,
-        keyPrefix: String = "com.tanguc.tosun-bar.credentials."
+        keyPrefix: String = "com.tanguc.aybar.credentials."
     ) {
         self.defaults = defaults
         self.keyPrefix = keyPrefix

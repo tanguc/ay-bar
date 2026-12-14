@@ -27,8 +27,8 @@ permissions:
   id-token: write
 
 env:
-  APP_NAME: TosunBar
-  BUNDLE_ID: com.tanguc.tosun-bar
+  APP_NAME: AyBar
+  BUNDLE_ID: com.tanguc.aybar
 
 jobs:
   release:
@@ -111,7 +111,7 @@ jobs:
           tuist generate --no-open
           ./scripts/fix-swiftterm-metal.sh
           echo "=== Available schemes ==="
-          xcodebuild -workspace TosunBar.xcworkspace -list
+          xcodebuild -workspace AyBar.xcworkspace -list
 
       - name: Build Universal App Bundle
         run: |
@@ -358,7 +358,7 @@ jobs:
         uses: softprops/action-gh-release@v3
         with:
           tag_name: v${{ steps.version.outputs.version }}
-          name: TosunBar v${{ steps.version.outputs.version }}
+          name: AyBar v${{ steps.version.outputs.version }}
           draft: false
           prerelease: ${{ steps.version.outputs.is_prerelease }}
           files: |
@@ -377,19 +377,19 @@ jobs:
 
             **Option 1: DMG (Recommended)**
             1. Download `${{ env.DMG_FILE }}`
-            2. Open the DMG and drag TosunBar.app to Applications
+            2. Open the DMG and drag AyBar.app to Applications
             3. Launch from Applications folder
 
             **Option 2: ZIP**
             1. Download `${{ env.NOTARIZED_ZIP }}`
-            2. Unzip and move TosunBar.app to Applications
+            2. Unzip and move AyBar.app to Applications
             3. Launch from Applications folder
 
             ## Verification
 
             SHA256 checksums are provided. Verify with:
             ```bash
-            shasum -a 256 -c TosunBar-${{ steps.version.outputs.version }}.zip.sha256
+            shasum -a 256 -c AyBar-${{ steps.version.outputs.version }}.zip.sha256
             ```
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

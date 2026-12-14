@@ -10,7 +10,7 @@ Shows what's left of your Amp credit: the **Free** allowance as a percentage (e.
 
 1. Install the Amp CLI so `amp` is on your PATH, and sign in with it. Check that `amp usage` prints your balance in Terminal.
 2. Settings → Providers → Amp. It is on by default and has nothing to configure; it shows data as soon as `amp` is found.
-3. A second Amp account: **Accounts → Add Account** asks for that account's own access token, kept in your Keychain. TosunBar runs `amp usage` with it as `AMP_API_KEY`; your own sign-in is never used for it.
+3. A second Amp account: **Accounts → Add Account** asks for that account's own access token, kept in your Keychain. AyBar runs `amp usage` with it as `AMP_API_KEY`; your own sign-in is never used for it.
 
 ## Gotchas
 

@@ -204,7 +204,7 @@ struct MiniMaxDefinitionTests {
     }
 
     @Test func `should show in Settings where the key is looked for, naming the person's own variable`() throws {
-        #expect(try make().configuration.definitionAsRun.dataSource("api")?.credential?.lookupOrder == ["$MINIMAX_API_KEY", "API key saved in TosunBar"])
+        #expect(try make().configuration.definitionAsRun.dataSource("api")?.credential?.lookupOrder == ["$MINIMAX_API_KEY", "API key saved in AyBar"])
         #expect(try make(authEnvVar: "MY_MINIMAX_KEY").configuration.definitionAsRun.dataSource("api")?.credential?.lookupOrder.first == "$MY_MINIMAX_KEY")
     }
 

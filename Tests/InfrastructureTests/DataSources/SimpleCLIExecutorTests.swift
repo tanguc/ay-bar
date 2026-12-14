@@ -83,9 +83,9 @@ struct SimpleCLIExecutorTests {
 
     @Test
     func `should say the CLI is not found when it is not installed`() async {
-        await #expect(throws: UsageError.cliNotFound("tosun-bar-not-a-real-cli")) {
+        await #expect(throws: UsageError.cliNotFound("aybar-not-a-real-cli")) {
             try await SimpleCLIExecutor().execute(
-                binary: "tosun-bar-not-a-real-cli",
+                binary: "aybar-not-a-real-cli",
                 args: [],
                 input: nil,
                 timeout: 10,

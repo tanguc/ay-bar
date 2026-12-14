@@ -11,7 +11,7 @@ import Foundation
 final class FileLogSink: LogSink, @unchecked Sendable {
     let fileURL: URL
     private let maxFileSize: Int
-    private let queue = DispatchQueue(label: "com.tanguc.tosun-bar.FileLogSink")
+    private let queue = DispatchQueue(label: "com.tanguc.aybar.FileLogSink")
 
     init(fileURL: URL, maxFileSize: Int = 5 * 1024 * 1024) {
         self.fileURL = fileURL

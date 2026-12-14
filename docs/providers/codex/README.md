@@ -27,21 +27,21 @@ RPC mode starts `codex app-server` for each refresh and asks it for your rate li
 
 ## CLI location
 
-With only the Codex desktop app installed, TosunBar runs the `codex` inside it (`/Applications` or `~/Applications`); no separate CLI install is needed. A `codex` on your `PATH` comes first.
+With only the Codex desktop app installed, AyBar runs the `codex` inside it (`/Applications` or `~/Applications`); no separate CLI install is needed. A `codex` on your `PATH` comes first.
 
-If TosunBar can't find the `codex` program, or finds a different one than you use, set **Settings → Providers → Codex → Configuration → CLI location**. Use **Choose…** to pick the program, or type its full path and press Return. The change takes effect immediately, for every account and for Add Account's sign-in. **Reset** goes back to finding `codex` on its own.
+If AyBar can't find the `codex` program, or finds a different one than you use, set **Settings → Providers → Codex → Configuration → CLI location**. Use **Choose…** to pick the program, or type its full path and press Return. The change takes effect immediately, for every account and for Add Account's sign-in. **Reset** goes back to finding `codex` on its own.
 
-A shell alias or function (`alias c=…`) can't be used: TosunBar starts a program, not a shell. Run `which c` (or `type c`) in a terminal to see what the alias runs, and choose that. An alias that only points `codex` at another config folder is a second account, not a different program: add that folder in **Accounts → Add Account**.
+A shell alias or function (`alias c=…`) can't be used: AyBar starts a program, not a shell. Run `which c` (or `type c`) in a terminal to see what the alias runs, and choose that. An alias that only points `codex` at another config folder is a second account, not a different program: add that folder in **Accounts → Add Account**.
 
 ## Gotchas
 
-- **Codex login kept in the Keychain** (`cli_auth_credentials_store = "keyring"`): RPC mode works; click Refresh once after starting TosunBar. API mode needs `~/.codex/auth.json`, so it can't read a Keychain login ([#525](https://github.com/tanguc/tosun-bar/issues/525)).
+- **Codex login kept in the Keychain** (`cli_auth_credentials_store = "keyring"`): RPC mode works; click Refresh once after starting AyBar. API mode needs `~/.codex/auth.json`, so it can't read a Keychain login ([#525](https://github.com/tanguc/aybar/issues/525)).
 - **Sign in with ChatGPT, not an API key.** API mode reads only the OAuth tokens in `~/.codex/auth.json`. `OPENAI_API_KEY` isn't used. If the pane says "No OAuth credentials found", run `codex` and sign in.
 - **"No rate limits available yet - make some API calls first"** means Codex hasn't reported a window for this account yet. Use Codex once, then refresh. Free plans without limits show 100% with "Free plan".
-- **No countdown after a fallback.** When `app-server` fails and TosunBar reads the `/status` screen instead, it gets percentages but no reset times. Check the log for "Codex RPC failed".
-- **Only a Weekly card on Pro.** Pro plans have no 5-hour limit, so Codex reports one window, a week long. TosunBar calls it Weekly; through 0.5.24 it was labelled Session. If you pinned or hid that Session quota, pin or hide Weekly instead.
-- **Usage limit resets** is how many saved resets Codex says your account has. TosunBar only shows the count; you use a reset in Codex. No card means Codex didn't send a count.
-- **"Could not find usage limits in Codex output" on TosunBar before 0.4.84.** Newer Codex CLIs removed the `untrusted` approval policy that older TosunBar versions passed, so both paths failed ([#259](https://github.com/tanguc/tosun-bar/issues/259)). Update TosunBar.
+- **No countdown after a fallback.** When `app-server` fails and AyBar reads the `/status` screen instead, it gets percentages but no reset times. Check the log for "Codex RPC failed".
+- **Only a Weekly card on Pro.** Pro plans have no 5-hour limit, so Codex reports one window, a week long. AyBar calls it Weekly; through 0.5.24 it was labelled Session. If you pinned or hid that Session quota, pin or hide Weekly instead.
+- **Usage limit resets** is how many saved resets Codex says your account has. AyBar only shows the count; you use a reset in Codex. No card means Codex didn't send a count.
+- **"Could not find usage limits in Codex output" on AyBar before 0.4.84.** Newer Codex CLIs removed the `untrusted` approval policy that older AyBar versions passed, so both paths failed ([#259](https://github.com/tanguc/aybar/issues/259)). Update AyBar.
 - **"Session expired. Run `codex` in terminal to log in again."** (API mode) means the refresh token was expired, reused or revoked. Sign in again with `codex`.
 
 ## See also

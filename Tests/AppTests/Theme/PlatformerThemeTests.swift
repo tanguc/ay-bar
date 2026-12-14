@@ -1,7 +1,7 @@
 import SwiftUI
 import Testing
 import Domain
-@testable import TosunBar
+@testable import AyBar
 
 /// Platformer: a Super Mario–style 8-bit theme. Blue sky, ink outlines with
 /// hard shadows, quota bars as a row of ten blocks, big numbers in a pixel
@@ -68,7 +68,7 @@ struct PlatformerThemeTests {
         #expect(theme.statusWord(for: .depleted) == "EMPTY")
     }
 
-    @Test func `should give each theme its own line under TosunBar's name`() throws {
+    @Test func `should give each theme its own line under AyBar's name`() throws {
         #expect(try #require(ThemeRegistry.shared.theme(for: "light")).tagline == nil)
         #expect(try #require(ThemeRegistry.shared.theme(for: "cli")).tagline == "> usage monitor")
         #expect(try #require(ThemeRegistry.shared.theme(for: "christmas")).tagline == "Happy Holidays!")

@@ -9,7 +9,7 @@ struct FileLogSinkTests {
     private let folder = FileManager.default.temporaryDirectory
         .appending(path: "FileLogSinkTests-\(UUID().uuidString)", directoryHint: .isDirectory)
 
-    private var file: URL { folder.appending(path: "Logs/TosunBar.log") }
+    private var file: URL { folder.appending(path: "Logs/AyBar.log") }
 
     private func lines(of url: URL) throws -> [String] {
         try String(contentsOf: url, encoding: .utf8).split(separator: "\n").map(String.init)
@@ -68,7 +68,7 @@ struct FileLogSinkTests {
         sink.write(.info, category: "monitor", message: "after the rotation")
         sink.flush()
 
-        let old = folder.appending(path: "Logs/TosunBar.old.log")
+        let old = folder.appending(path: "Logs/AyBar.old.log")
         #expect(try lines(of: old).count == 1)
         #expect(try lines(of: old)[0].hasSuffix(String(repeating: "a", count: 120)))
         #expect(try lines(of: file).count == 1)

@@ -1,5 +1,5 @@
 import Testing
-@testable import TosunBar
+@testable import AyBar
 
 /// What Settings says about updates. The Updates page and the sidebar footer
 /// print the same status, so they can never disagree.

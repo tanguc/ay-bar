@@ -1,10 +1,10 @@
-<title>TosunBar Notch</title>
+<title>AyBar Notch</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
 
 <style>
-/* TosunBar Notch — deliberately single-theme.
+/* AyBar Notch — deliberately single-theme.
    The subject is a black display cutout on a dark desktop; a light variant
    would misrepresent it. Every colour is painted explicitly. */
 :root{
@@ -292,9 +292,9 @@ h1 em{font-style:normal;color:var(--accent)}
 <div class="stage">
 
   <header class="masthead">
-    <div class="eyebrow">TosunBar · Prototype</div>
+    <div class="eyebrow">AyBar · Prototype</div>
     <h1>The notch, wired to <em>Claude Code</em></h1>
-    <p class="lede">TosunBar already knows when a session starts, when subagents fan out, when a turn ends, and how much quota is left. All of it lives behind a 16&nbsp;px menu bar icon. This moves it to the one piece of screen you are already looking at.</p>
+    <p class="lede">AyBar already knows when a session starts, when subagents fan out, when a turn ends, and how much quota is left. All of it lives behind a 16&nbsp;px menu bar icon. This moves it to the one piece of screen you are already looking at.</p>
   </header>
 
   <div class="display">
@@ -317,7 +317,7 @@ h1 em{font-style:normal;color:var(--accent)}
 
     <div class="desk-window" aria-hidden="true">
       <div class="tb"><i></i><i></i><i></i></div>
-      <div><span class="p">~/github/tanguc/tosun-bar</span> <span class="dim">on</span> main</div>
+      <div><span class="p">~/github/tanguc/aybar</span> <span class="dim">on</span> main</div>
       <div>$ claude</div>
       <div class="dim">› refactor the quota alerter to debounce…<span class="caret"></span></div>
     </div>
@@ -350,7 +350,7 @@ h1 em{font-style:normal;color:var(--accent)}
 
   <section class="readout" id="readout"></section>
 
-  <p class="foot">Everything above except the badged state reads from state TosunBar already tracks — <code style="font-family:var(--mono);font-size:12px;color:var(--accent)">SessionMonitor</code> for the hook stream, <code style="font-family:var(--mono);font-size:12px;color:var(--accent)">QuotaMonitor</code> for provider quotas. The notch is a second view onto them, not a second source of truth.</p>
+  <p class="foot">Everything above except the badged state reads from state AyBar already tracks — <code style="font-family:var(--mono);font-size:12px;color:var(--accent)">SessionMonitor</code> for the hook stream, <code style="font-family:var(--mono);font-size:12px;color:var(--accent)">QuotaMonitor</code> for provider quotas. The notch is a second view onto them, not a second source of truth.</p>
 
 </div>
 
@@ -364,14 +364,14 @@ const S = {
       state:"Nothing running",
       trigger:"No active session",
       source:"<code>SessionMonitor.activeSession == nil</code>",
-      does:"The notch stays the notch. TosunBar draws nothing until it has something to say."
+      does:"The notch stays the notch. AyBar draws nothing until it has something to say."
     }
   },
 
   working: {
     chip:"Claude is working", sw:"#34D399",
     w:352, h:40, r:16, fillet:12, accent:"var(--live)", glow:null, open:0,
-    left:'<span class="pulse"></span><span class="label">tosun-bar</span>',
+    left:'<span class="pulse"></span><span class="label">aybar</span>',
     right:'<span class="meta mono">1:34</span>',
     read:{
       state:"Working",
@@ -384,7 +384,7 @@ const S = {
   agents: {
     chip:"Subagents fanned out", sw:"#60A5FA",
     w:382, h:40, r:16, fillet:12, accent:"var(--agents)", glow:null, open:0,
-    left:'<span class="orbit"><i></i><i></i><i></i></span><span class="label">tosun-bar</span>',
+    left:'<span class="orbit"><i></i><i></i><i></i></span><span class="label">aybar</span>',
     right:'<span class="meta">3 agents</span><span class="meta mono">2:08</span>',
     read:{
       state:"Agents working",
@@ -410,7 +410,7 @@ const S = {
   done: {
     chip:"Turn finished", sw:"#34D399",
     w:346, h:40, r:16, fillet:12, accent:"var(--live)", glow:"rgba(52,211,153,.28)", open:0,
-    left:'<span class="glyph">􀆅</span><span class="label">tosun-bar</span>',
+    left:'<span class="glyph">􀆅</span><span class="label">aybar</span>',
     right:'<span class="meta">7 tasks</span><span class="meta mono">4:12</span>',
     read:{
       state:"Done",
@@ -477,7 +477,7 @@ const S = {
       <div class="sessions">
         <div class="srow">
           <span class="rdot" style="background:#FBBF24"></span>
-          <span class="repo">~/github/tanguc/tosun-bar</span>
+          <span class="repo">~/github/tanguc/aybar</span>
           <span class="st">Permission · Bash</span>
           <span class="tm">2:08</span>
         </div>
@@ -514,8 +514,8 @@ const S = {
       </div>
 
       <div class="p-foot">
-        <span class="act primary">Focus tosun-bar</span>
-        <span class="act">Open TosunBar</span>
+        <span class="act primary">Focus aybar</span>
+        <span class="act">Open AyBar</span>
         <span class="act">Snooze alerts</span>
       </div>`,
     read:{

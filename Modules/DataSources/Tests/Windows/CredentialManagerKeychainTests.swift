@@ -10,7 +10,7 @@ import WinSDK
 /// Each test uses a service of its own and removes what it made.
 @Suite
 struct CredentialManagerKeychainTests {
-    private let service = "com.tanguc.tosun-bar/test-\(UUID().uuidString)"
+    private let service = "com.tanguc.aybar/test-\(UUID().uuidString)"
     private let keychain = CredentialManagerKeychain()
 
     @Test func `should keep a password, overwrite it, and read each back`() {

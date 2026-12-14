@@ -4,7 +4,7 @@ description: DeepSeek's JSON definition, exact balance mapping, independent API-
 
 # DeepSeek as a definition
 
-This is the first HTTP/API-key migration in [#331](https://github.com/tanguc/tosun-bar/issues/331),
+This is the first HTTP/API-key migration in [#331](https://github.com/tanguc/aybar/issues/331),
 following the shared account design shipped in #366. It adds no account adapter
 and no vendor-named Swift inside a module.
 
@@ -60,7 +60,7 @@ shared retry policy.
 ## Credential compatibility
 
 The default key is `provider.deepseek.apiKey`. `ProviderVault` reads the old
-`com.tanguc.tosun-bar.credentials.deepseek-api-key` UserDefaults entry only for that
+`com.tanguc.aybar.credentials.deepseek-api-key` UserDefaults entry only for that
 exact default key, using `SecureCredentialMigration`: secure storage wins,
 a legacy key is removed only after read-back confirms its write, and a refused
 migration preserves and returns the old key. Secure deletion must succeed

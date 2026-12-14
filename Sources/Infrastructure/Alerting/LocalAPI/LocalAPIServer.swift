@@ -17,7 +17,7 @@ public final class LocalAPIServer: @unchecked Sendable {
     private var answer: (@Sendable (LocalAPIRequestResult) async -> LocalAPIResponse)?
 
     /// Serial queue for all mutable state; NW callbacks run on it too.
-    private let queue = DispatchQueue(label: "com.tanguc.tosun-bar.localapi")
+    private let queue = DispatchQueue(label: "com.tanguc.aybar.localapi")
 
     /// The port actually listening — the default, or the free port taken
     /// when the default was busy.

@@ -8,22 +8,22 @@ public enum HookConstants {
     /// Default port for the hook HTTP server
     public static let defaultPort: UInt16 = 19847
 
-    /// Environment variable TosunBar sets on the claude sessions it spawns
-    /// itself (quota probes). The hook command TosunBar installs checks it
+    /// Environment variable AyBar sets on the claude sessions it spawns
+    /// itself (quota probes). The hook command AyBar installs checks it
     /// and exits without POSTing, so a background quota poll can't loop back
     /// through the user's hooks as a Claude session (#222).
-    public static let probeEnvironmentKey = "TOSUN_BAR_PROBE"
+    public static let probeEnvironmentKey = "AYBAR_PROBE"
 
     /// HTTP header the installed hook command sends with the Claude Code
-    /// process ID (Claude Code exports it to hooks as `CLAUDE_PID`). TosunBar
+    /// process ID (Claude Code exports it to hooks as `CLAUDE_PID`). AyBar
     /// uses it to notice a session whose process died without a `SessionEnd`.
-    public static let processIdHeader = "X-TosunBar-Pid"
+    public static let processIdHeader = "X-AyBar-Pid"
 
     /// HTTP header the installed hook command sends with one of the
     /// variables that say where a session runs (`TERM_PROGRAM`,
     /// `ITERM_SESSION_ID`, …), so a click can bring its terminal forward.
     public static func environmentHeader(_ variable: SessionTerminal.Variable) -> String {
-        "X-TosunBar-Env-\(variable.rawValue)"
+        "X-AyBar-Env-\(variable.rawValue)"
     }
 }
 

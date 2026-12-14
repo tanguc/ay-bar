@@ -16,7 +16,7 @@ speaks for itself (About, the Settings sidebar).
 
 | Word | Means |
 |---|---|
-| **popover title** | the big line in the popover header, above the tagline. Default *TosunBar* |
+| **popover title** | the big line in the popover header, above the tagline. Default *AyBar* |
 | **tagline** | the line under it (*AI Usage Monitor*, or a theme's own) — not part of this feature |
 
 ## Pieces
@@ -27,7 +27,7 @@ speaks for itself (About, the Settings sidebar).
 | `AppSettingsRepository.popoverTitle()` / `setPopoverTitle(_:)` | Domain port, `JSONSettingsRepository` | keeps the raw text at `app.popoverTitle`, `""` when never set |
 | `AppSettings.popoverTitle` | `Sources/App/Settings/AppSettings.swift` | the observed setting; writes through on change |
 | Header | `MenuContentView` | renders `settings.popoverTitle.shown` — never trims, counts or compares |
-| *Popover Title* row | `AppearancePane` | a `SettingsTextField` (placeholder *TosunBar*) and *Reset*, shown when not default |
+| *Popover Title* row | `AppearancePane` | a `SettingsTextField` (placeholder *AyBar*) and *Reset*, shown when not default |
 
 ```
  Appearance pane ──types──▶ AppSettings.popoverTitle ──set──▶ JSONSettingsRepository
@@ -40,12 +40,12 @@ speaks for itself (About, the Settings sidebar).
 
 | Law | Owner |
 |---|---|
-| a blank title (empty or only whitespace) shows *TosunBar* | `PopoverTitle` |
+| a blank title (empty or only whitespace) shows *AyBar* | `PopoverTitle` |
 | the title is one line: line breaks become spaces, at most 24 characters, and no whitespace around it | `PopoverTitle` |
 | what the person typed is stored as typed; the rule applies when shown, so a newer rule never rewrites the file | `PopoverTitle` · `JSONSettingsRepository` |
-| only the popover header shows it; the product's own places (About, Settings sidebar, accessibility label, Touch Bar) keep *TosunBar* | `MenuContentView` |
+| only the popover header shows it; the product's own places (About, Settings sidebar, accessibility label, Touch Bar) keep *AyBar* | `MenuContentView` |
 
 ## Tests
 
-- Domain: `PopoverTitleTests` — blank → *TosunBar*, trims, joins lines, caps at 24, `isDefault`.
+- Domain: `PopoverTitleTests` — blank → *AyBar*, trims, joins lines, caps at 24, `isDefault`.
 - Infrastructure: `JSONSettingsRepositoryAppTests` — `""` when unset, round-trips the raw text.

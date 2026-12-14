@@ -126,7 +126,7 @@ struct DayAggregatorTests {
 
     @Test func `should attribute each record's tokens and cost to its project`() {
         let stat = DayAggregator.stat([
-            record(in: "/Users/me/workspaces/TosunBar/marron", input: 1_000, output: 200, cost: 1.5),
+            record(in: "/Users/me/workspaces/AyBar/marron", input: 1_000, output: 200, cost: 1.5),
             record(in: "/Users/me/workspaces/api", input: 300, output: 100, cost: 0.25),
         ], on: day, sessionGap: nil, prices: nil, servedLocally: false)
 

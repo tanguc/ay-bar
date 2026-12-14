@@ -38,7 +38,7 @@ Cost, today's usage and the 30-day chart stay on each provider's page.
 | **Where I Left It** (default) | the page it was on, All, the Leaderboard or a provider |
 | **All** | All, every time |
 
-It's stored as `app.popoverOpensOn` in `~/.tosun-bar/settings.json` ([settings](../../../settings.md)).
+It's stored as `app.popoverOpensOn` in `~/.aybar/settings.json` ([settings](../../../settings.md)).
 
 ## Read the All page as bars
 
@@ -62,7 +62,7 @@ In **Bars** each row is a provider, in your pill order, and each line is one of 
 - A provider with no numbers keeps its row and its word (*Unavailable*, *Not set up*, *Syncing*). A prepaid balance has no ceiling, so it shows its amount, not a bar.
 - Clicking a row opens that provider's page, exactly as a card does.
 
-It's stored as `app.allPageStyle` in `~/.tosun-bar/settings.json` ([settings](../../../settings.md)).
+It's stored as `app.allPageStyle` in `~/.aybar/settings.json` ([settings](../../../settings.md)).
 
 ## Good to know
 

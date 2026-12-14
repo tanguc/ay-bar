@@ -1,7 +1,7 @@
 name: Website
 
 # Deploys website/ (the landing page) to
-# github.com/tanguc/tosun-bar, a static-assets Worker. docs/appcast.xml is not part
+# github.com/tanguc/aybar, a static-assets Worker. docs/appcast.xml is not part
 # of it: Sparkle's feed stays on GitHub Pages (deploy-pages.yml).
 #
 # Secrets (repo → Settings → Secrets and variables → Actions):

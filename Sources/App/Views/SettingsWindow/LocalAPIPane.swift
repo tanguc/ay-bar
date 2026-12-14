@@ -39,7 +39,7 @@ struct LocalAPIPane: View {
 
                     copyRow(
                         title: "Add to Claude Code",
-                        line: "claude mcp add --transport http tosun-bar \(baseURL)/mcp"
+                        line: "claude mcp add --transport http aybar \(baseURL)/mcp"
                     )
 
                     SettingsRowDivider()
