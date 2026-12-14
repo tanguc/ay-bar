@@ -71,12 +71,16 @@ final class StatusItemLabelDriver {
     private var writeGate: StatusItemWriteGate<LabelContent>?
 
     init(monitor: QuotaMonitor, settings: AppSettings, sessionMonitor: SessionMonitor,
-         restWhenEmpty: RestWhenEmpty? = nil) {
+         restWhenEmpty: RestWhenEmpty? = nil, gatewayLogins: GatewayLogins? = nil) {
         self.monitor = monitor
         self.settings = settings
         self.sessionMonitor = sessionMonitor
         self.restWhenEmpty = restWhenEmpty
+        self.gatewayLogins = gatewayLogins
     }
+
+    /// fork: *Gateway logins*: a broken one adds a red dot to the label
+    private let gatewayLogins: GatewayLogins?
 
     /// *Rest when empty*: a resting product's readout stays, dimmed.
     private let restWhenEmpty: RestWhenEmpty?
@@ -124,6 +128,9 @@ final class StatusItemLabelDriver {
         var primaryIsResting: Bool = false
         /// The additional readouts' lineup ids whose product is resting.
         var restingIds: Set<String> = []
+        /// fork: the broken gateway logins' labels, masked as shown. Any
+        /// one draws the red dot and names itself in the tooltip
+        var brokenLogins: [String] = []
     }
 
     /// Attaches to an `NSStatusItem` and starts rendering. Repeated callbacks
@@ -283,7 +290,8 @@ final class StatusItemLabelDriver {
             nativeMenuBarIconsEnabled: settings.nativeMenuBarIconsEnabled,
             colonVisible: hasCountdownColon ? blinkPhase : true,
             primaryIsResting: resting.contains(menuBarProviderId),
-            restingIds: resting.subtracting([menuBarProviderId])
+            restingIds: resting.subtracting([menuBarProviderId]),
+            brokenLogins: gatewayLogins?.broken.map { settings.shown($0.label) } ?? []
         )
     }
 
@@ -356,8 +364,10 @@ final class StatusItemLabelDriver {
         let additionalTexts = content.additionalLabels.map { label in
             content.restingIds.contains(label.providerId) ? "\(label.text) \(RestText.readoutSuffix)" : label.text
         }
-        let tooltip = settings.shown(([primaryText].filter { !$0.isEmpty } + additionalTexts)
+        let readouts = settings.shown(([primaryText].filter { !$0.isEmpty } + additionalTexts)
             .joined(separator: " | "))
+        let tooltip = [readouts, GatewayLoginWords.tooltip(content.brokenLogins)]
+            .compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: "\n")
         // The blink never changes the tooltip text; re-setting an identical
         // string would still round-trip into the system service, so apply the
         // string properties only when the text actually changed (issue #281).
@@ -464,7 +474,23 @@ final class StatusItemLabelDriver {
                                       colonVisible: content.colonVisible, theme: theme, dark: content.isDarkAppearance))
             parts += content.restingIds.contains(label.providerId) ? readout.map(dimmed) : readout
         }
+        if !content.brokenLogins.isEmpty {
+            parts.append(brokenLoginDot)
+        }
         return hStack(parts, spacing: 3)
+    }
+
+    /// fork: the red dot after the readouts while a gateway login is broken.
+    /// Fixed red on either menu bar, never a theme colour
+    static var brokenLoginDot: NSImage {
+        let diameter: CGFloat = 7
+        let image = NSImage(size: NSSize(width: diameter, height: diameter), flipped: false) { rect in
+            NSColor.systemRed.setFill()
+            NSBezierPath(ovalIn: rect).fill()
+            return true
+        }
+        image.isTemplate = false
+        return image
     }
 
     /// How faint a resting product's readout is drawn.

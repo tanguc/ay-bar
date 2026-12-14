@@ -152,6 +152,8 @@ struct MenuContentView: View {
                 // never be pushed off-screen).
                 ScrollView(.vertical, showsIndicators: true) {
                     VStack(spacing: 12) {
+                        // fork: broken gateway logins, before anything else
+                        GatewayLoginsCard()
                         metricsContent
                     }
                     .padding(.horizontal, 16)

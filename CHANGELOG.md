@@ -9,6 +9,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 ### Changed
 - The app is named TosunBar, without a space, everywhere it shows its name: menus, Settings, About, notifications and the Finder. The app icon and logo are the TosunBar bull again. → [docs](https://github.com/tanguc/tosun-bar/blob/main/README.md)
 
+### Added
+- **Gateway logins**: a red dot in the menu bar and a red card at the top of the dropdown when a tosun-gateway login is broken, with the reason and the command that fixes it, read from the login watcher's status file. → [docs](https://github.com/tanguc/tosun-bar/blob/main/docs/features/alerting/gateway-logins/README.md)
+
 ## [0.1.0] - 2026-12-05
 
 First release of TosunBar, a macOS menu bar app for AI subscription usage and quotas.

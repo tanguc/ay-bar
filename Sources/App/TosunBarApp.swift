@@ -48,6 +48,9 @@ struct TosunBarApp: App {
 
     /// Monitors Claude Code sessions via hook events
     @State private var sessionMonitor: SessionMonitor
+
+    /// fork: *Gateway logins*, the login watcher's file, read for broken logins
+    @State private var gatewayLogins: GatewayLogins
     /// Brings a session's terminal forward from the Claude Code card or the notch.
     private let sessionFocus: SessionFocus
 
@@ -211,6 +214,10 @@ struct TosunBarApp: App {
         let sessionFocus = SessionFocus(terminals: ScriptedTerminalFocus())
         self.sessionFocus = sessionFocus
 
+        let gatewayLogins = GatewayLogins()
+        self.gatewayLogins = gatewayLogins
+        gatewayLogins.start()
+
         // The driver owns the menu-bar pixels and the refresh-loop lifecycle
         // (outside SwiftUI — see StatusItemLabelDriver). Pixels start flowing
         // once `.menuBarExtraAccess` hands over the NSStatusItem.
@@ -218,7 +225,8 @@ struct TosunBarApp: App {
             monitor: monitor,
             settings: AppSettings.shared,
             sessionMonitor: sessionMonitor,
-            restWhenEmpty: restWhenEmpty
+            restWhenEmpty: restWhenEmpty,
+            gatewayLogins: gatewayLogins
         )
         statusItemDriver.startMonitoringLifecycle()
         statusItemDriver.startAttachLifecycle()
@@ -456,6 +464,7 @@ struct TosunBarApp: App {
             .environment(newSessions)
             .environment(quotaAlerts)
             .environment(restWhenEmpty)
+            .environment(gatewayLogins)
             .environment(\.isPopoverShown, isMenuPresented)
             .noMotion()
             // Opening/closing the dropdown flips `isMenuPresented`, which makes
