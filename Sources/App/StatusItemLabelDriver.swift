@@ -448,7 +448,8 @@ final class StatusItemLabelDriver {
         }
         parts += content.primaryIsResting ? primary.map(dimmed) : primary
 
-        if content.label == nil, showsStatusIcon(hasLabel: false, showsLogo: content.primaryProviderId != nil) {
+        // fork: no logo is drawn, so the status icon must show or the item is 0 wide at launch
+        if content.label == nil, showsStatusIcon(hasLabel: false, showsLogo: false) {
             if let symbolName = statusIconSymbol(
                 theme: theme, status: content.fallbackStatus, besideSessionGlyph: showsSessionGlyph
             ) {

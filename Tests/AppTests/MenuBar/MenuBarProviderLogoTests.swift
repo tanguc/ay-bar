@@ -28,20 +28,20 @@ struct MenuBarProviderLogoTests {
         #expect(!StatusItemLabelDriver.showsStatusIcon(hasLabel: true, showsLogo: false))
     }
 
-    @Test func `should show the logo alone at launch, not the logo beside a chart icon`() {
+    @Test func `should show the status icon at launch, since the fork draws no provider logo`() {
         var content = StatusItemLabelDriver.LabelContent(label: nil, fallbackStatus: .healthy, sessionPhase: nil, themeModeId: "dark")
         content.primaryProviderId = "claude"
         content.primaryProviderName = "Claude"
-        let logoOnly = StatusItemLabelDriver.compose(content, theme: DarkTheme())
+        let withProvider = StatusItemLabelDriver.compose(content, theme: DarkTheme())
         content.primaryProviderId = nil
         content.primaryProviderName = nil
         let chartOnly = StatusItemLabelDriver.compose(content, theme: DarkTheme())
-        // Two images joined with spacing would be wider than either alone.
-        #expect(logoOnly.size.width < chartOnly.size.width + 12)
-        #expect(logoOnly.size.width > 0)
+        // an empty image would leave an invisible, unclickable status item
+        #expect(withProvider.size.width > 0)
+        #expect(withProvider.size.width == chartOnly.size.width)
     }
 
-    @Test func `should widen the menu bar to start with the provider's logo when the logo is shown`() {
+    @Test func `should keep the menu bar width when a provider is known, since the fork draws no logo`() {
         var content = StatusItemLabelDriver.LabelContent(
             label: MenuBarLabel(text: "5h 81%", status: .healthy, segments: [.init(text: "5h 81%", status: .healthy)]),
             fallbackStatus: .healthy, sessionPhase: nil, themeModeId: "dark"
@@ -49,7 +49,7 @@ struct MenuBarProviderLogoTests {
         let plain = StatusItemLabelDriver.compose(content, theme: DarkTheme())
         content.primaryProviderId = "claude"
         content.primaryProviderName = "Claude"
-        let withLogo = StatusItemLabelDriver.compose(content, theme: DarkTheme())
-        #expect(withLogo.size.width > plain.size.width)
+        let withProvider = StatusItemLabelDriver.compose(content, theme: DarkTheme())
+        #expect(withProvider.size.width == plain.size.width)
     }
 }
