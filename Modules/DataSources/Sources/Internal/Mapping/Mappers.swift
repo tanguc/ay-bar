@@ -310,6 +310,12 @@ struct JSONMapper: Reading {
         }
     }
 
+    /// A JSON number's shortest text that reads back as itself: `9.95`, where
+    /// `NSNumber.stringValue` keeps 16 digits and says `9.949999999999999`.
+    static func exactText(_ number: NSNumber) -> String {
+        CFNumberIsFloatType(number) ? number.doubleValue.description : number.stringValue
+    }
+
     private func money(_ amount: Amount, in scope: JSONScope) -> Decimal? {
         switch amount {
         case .value(let refs):
@@ -320,7 +326,7 @@ struct JSONMapper: Reading {
                     return Decimal(string: String(value), locale: Locale(identifier: "en_US_POSIX"))
                 case .path(let path):
                     if let number = scope.value(path) as? NSNumber, !number.isBoolean {
-                        return Decimal(string: number.stringValue, locale: Locale(identifier: "en_US_POSIX"))
+                        return Decimal(string: Self.exactText(number), locale: Locale(identifier: "en_US_POSIX"))
                     }
                     // An amount sent as text stays exact — decimal text only, never hex.
                     if let text = (scope.value(path) as? String)?.trimmingCharacters(in: .whitespacesAndNewlines),
@@ -333,7 +339,7 @@ struct JSONMapper: Reading {
         case .minorUnits(let path, let decimals):
             guard let number = scope.value(path) as? NSNumber,
                   !number.isBoolean,
-                  let minor = Decimal(string: number.stringValue, locale: Locale(identifier: "en_US_POSIX")),
+                  let minor = Decimal(string: Self.exactText(number), locale: Locale(identifier: "en_US_POSIX")),
                   minor >= 0,
                   let places = first(decimals, in: scope),
                   places >= 0, places.rounded() == places, places <= 38 else { return nil }

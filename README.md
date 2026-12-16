@@ -25,7 +25,7 @@ Other parts of the app:
 
 ## Providers
 
-33 providers are built in. Each one is a JSON definition in [`Modules/Providers/Resources/Providers/`](Modules/Providers/Resources/Providers), and its setup is in [`docs/providers/`](docs/providers).
+34 providers are built in. Each one is a JSON definition in [`Modules/Providers/Resources/Providers/`](Modules/Providers/Resources/Providers), and its setup is in [`docs/providers/`](docs/providers).
 
 | Provider | What it shows | Reads from |
 |---|---|---|
@@ -44,6 +44,7 @@ Other parts of the app:
 | DeepSeek | Balance, paid and granted | API |
 | OpenRouter | Credit balance | API |
 | NanoGPT | Subscription input-token and image quotas, balance | API |
+| OpenUncensored | Prepaid credit left, balance, pending usage | API |
 | Vercel Gateway | AI Gateway credit balance | API |
 | Alibaba | Coding Plan 5-hour, weekly and monthly quota | API, or a browser cookie |
 | Mistral | Today's Mistral Vibe spend and tokens | Vibe session logs, web |
@@ -69,7 +70,7 @@ AyBar has three kinds of source:
 
 - **Provider APIs.** The key comes from the provider's own CLI login, an environment variable, a browser sign-in, or a key you save in the app.
 - **Local CLIs and files.** Some providers are read through their CLI (for example `claude`, `codex app-server`, `kiro-cli acp`), run in a dedicated folder, `~/Library/Application Support/AyBar/Probe`. Others are read from files and databases the tools keep on disk: Codex and Oh My Pi session logs, Mistral Vibe logs, opencode's database, Windsurf's and JetBrains' local state.
-- **ay-gateway.** Requests that go through the gateway are written one line each to its usage file, by default in `~/.local/share/llm-archive/usage/*.jsonl` (override with `LLM_ARCHIVE_USAGE`). Claude, Copilot and NanoGPT read their daily usage and cost there, per gateway account. A Claude login can also show its plan's monthly API credit from the gateway's `GET /v1/claude/credits` (address `http://127.0.0.1:8317` and key file `~/.config/aybar/gateway.json` by default).
+- **ay-gateway.** Requests that go through the gateway are written one line each to its usage file, by default in `~/.local/share/llm-archive/usage/*.jsonl` (override with `LLM_ARCHIVE_USAGE`). Claude, Copilot, NanoGPT and OpenUncensored read their daily usage and cost there, per gateway account. A Claude login can also show its plan's monthly API credit from the gateway's `GET /v1/claude/credits` (address `http://127.0.0.1:8317` and key file `~/.config/aybar/gateway.json` by default).
 
 A provider can have several sources. You pick one in Settings, and some fall back to the next when it fails.
 
@@ -124,6 +125,7 @@ xcodebuild test \
 | `~/.aybar/usage-history/` | Cached daily usage |
 | `~/.config/aybar/gateway.json` | The ay-gateway client key, at `$.api_key` |
 | `~/.config/aybar/nanogpt.json` | The NanoGPT key, at `$.api_key` |
+| `~/.config/aybar/openuncensored.json` | The OpenUncensored key, at `$.api_key` |
 | `~/Library/Logs/AyBar/AyBar.log` | The log, rotated at 5 MB |
 
 The bundle id is `com.tanguc.aybar`.

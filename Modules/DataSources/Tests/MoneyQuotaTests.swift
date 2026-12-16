@@ -22,6 +22,13 @@ struct MoneyQuotaTests {
         #expect(usage.quotas.first?.left == .money(Money(Decimal(string: amount)!, currency: "USD"), of: nil))
     }
 
+    @Test(arguments: ["9.95", "0.1", "12.05", "0.02", "1245.67", "-1.25", "0.12345678"])
+    func `should show money the answer sends as a number exactly, with no float noise`(_ amount: String) throws {
+        let usage = try usage(#"{ "quotas": [{ "kind": "model", "name": "Balance", "left": { "money": "$.balance", "currency": "USD" } }] }"#,
+                              "{\"balance\":\(amount)}")
+        #expect(usage.quotas.first?.left == .money(Money(Decimal(string: amount)!, currency: "USD"), of: nil))
+    }
+
     @Test(arguments: ["0x10", "12abc", "", "NaN"])
     func `should show no quota when the money text isn't a decimal amount`(_ text: String) throws {
         let usage = try usage(#"{ "quotas": [{ "kind": "model", "name": "Balance", "left": { "money": "$.balance", "currency": "USD" } }] }"#,
