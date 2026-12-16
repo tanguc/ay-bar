@@ -51,6 +51,8 @@ struct AyBarApp: App {
 
     /// fork: *Gateway logins*, the login watcher's file, read for broken logins
     @State private var gatewayLogins: GatewayLogins
+    /// fork: *claude-mem*, its worker's usage and health, read every minute
+    @State private var claudeMem: ClaudeMemWatch
     /// Brings a session's terminal forward from the Claude Code card or the notch.
     private let sessionFocus: SessionFocus
 
@@ -217,6 +219,10 @@ struct AyBarApp: App {
         let gatewayLogins = GatewayLogins()
         self.gatewayLogins = gatewayLogins
         gatewayLogins.start()
+
+        let claudeMem = ClaudeMemWatch()
+        self.claudeMem = claudeMem
+        claudeMem.start()
 
         // The driver owns the menu-bar pixels and the refresh-loop lifecycle
         // (outside SwiftUI — see StatusItemLabelDriver). Pixels start flowing
@@ -465,6 +471,7 @@ struct AyBarApp: App {
             .environment(quotaAlerts)
             .environment(restWhenEmpty)
             .environment(gatewayLogins)
+            .environment(claudeMem)
             .environment(\.isPopoverShown, isMenuPresented)
             .noMotion()
             // Opening/closing the dropdown flips `isMenuPresented`, which makes

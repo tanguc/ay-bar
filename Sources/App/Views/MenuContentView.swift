@@ -154,6 +154,8 @@ struct MenuContentView: View {
                     VStack(spacing: 12) {
                         // fork: broken gateway logins, before anything else
                         GatewayLoginsCard()
+                        // fork: claude-mem's worker, how it is doing at a glance
+                        ClaudeMemCard()
                         metricsContent
                     }
                     .padding(.horizontal, 16)
