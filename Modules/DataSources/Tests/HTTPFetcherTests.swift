@@ -99,6 +99,60 @@ struct HTTPFetcherTests {
         let items = URLComponents(url: try #require(seen.url), resolvingAgainstBaseURL: false)?.queryItems
         #expect(items == [URLQueryItem(name: "org", value: "team & org")])
     }
+
+    // MARK: - Dropped requests
+
+    /// Fails the first `failures` requests with `error`, then answers 200.
+    private final class FlakyNetwork: NetworkClient, @unchecked Sendable {
+        let error: URLError
+        var failures: Int
+        var calls = 0
+        init(_ code: URLError.Code, failures: Int) { error = URLError(code); self.failures = failures }
+        func request(_ request: URLRequest) async throws -> (Data, URLResponse) {
+            calls += 1
+            if calls <= failures { throw error }
+            return (Data("{}".utf8), HTTPURLResponse(url: request.url!, statusCode: 200, httpVersion: nil, headerFields: nil)!)
+        }
+    }
+
+    private func fetcher(_ network: FlakyNetwork, method: String = "GET") -> HTTPFetcher {
+        HTTPFetcher(request: HTTPRequest(url: "https://example.com", method: method), network: network, zone: Zones.seoul,
+                    now: { Self.now })
+    }
+
+    @Test
+    func `should ask once more when a read times out`() async throws {
+        let network = FlakyNetwork(.timedOut, failures: 1)
+
+        let response = try await fetcher(network).fetch(with: nil)
+
+        #expect(response.status == 200)
+        #expect(network.calls == 2)
+    }
+
+    @Test
+    func `should give up after the second time out`() async {
+        let network = FlakyNetwork(.timedOut, failures: 2)
+
+        await #expect(throws: UsageError.self) { try await fetcher(network).fetch(with: nil) }
+        #expect(network.calls == 2)
+    }
+
+    @Test
+    func `should never send a write twice`() async {
+        let network = FlakyNetwork(.timedOut, failures: 1)
+
+        await #expect(throws: UsageError.self) { try await fetcher(network, method: "POST").fetch(with: nil) }
+        #expect(network.calls == 1)
+    }
+
+    @Test
+    func `should not ask again when the Mac is offline`() async {
+        let network = FlakyNetwork(.notConnectedToInternet, failures: 1)
+
+        await #expect(throws: UsageError.self) { try await fetcher(network).fetch(with: nil) }
+        #expect(network.calls == 1)
+    }
 }
 
 private final class URLBox: @unchecked Sendable {

@@ -22,6 +22,8 @@ description: OpenUncensored's definition, credits mapping, settings, key lookup 
 
 The endpoint is free and read-only. There is no usage-history or per-model spend endpoint and no subscription quota: credit is prepaid and billed per token. A refused key answers 401 or 403, which is *Authentication required*; a 429 is a rate limit; any other non-2xx is "HTTP error: N".
 
+The API drops a request now and then: no answer, and the connection closes after 30 s (seen 2026-12-17, about 1 in 5 in bursts, while the next request answers in 0.1 s). The definition waits 8 s, and the engine asks a timed-out read once more, so a dropped request costs one retry instead of a *Couldn't connect*.
+
 ## Mapping
 
 `remaining_usd` maps to `left: { money }` with **no ceiling**, so the card shows dollars and no percentage, and the balance never sets a status colour. `balance_usd` and `pending_usage_usd` are notes (`Balance`, `Pending usage`, unit `USD`, two decimals). The numbers are JSON numbers: the engine reads each from its shortest round-trip text, so `9.95` is exactly `9.95` (`NSNumber.stringValue` would give `9.949999999999999`). A response with no `remaining_usd` fails at the mapping step.

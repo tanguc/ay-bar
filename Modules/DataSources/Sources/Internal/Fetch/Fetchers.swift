@@ -81,9 +81,9 @@ struct HTTPFetcher: Fetching {
         let data: Data
         let response: URLResponse
         do {
-            (data, response) = try await network.request(urlRequest)
+            (data, response) = try await send(urlRequest)
         } catch {
-            AppLog.probes.error("HTTP fetch failed: \(error.localizedDescription)")
+            AppLog.probes.error("HTTP fetch failed (\(url.host ?? "?")): \(error.localizedDescription)")
             throw UsageError.executionFailed("Network error: \(error.localizedDescription)")
         }
         guard let http = response as? HTTPURLResponse else {
@@ -112,6 +112,22 @@ struct HTTPFetcher: Fetching {
             AppLog.probes.error("HTTP fetch: status \(http.statusCode)")
             throw HTTPStatusError(status: http.statusCode, reason: .executionFailed("HTTP error: \(http.statusCode)"))
         }
+    }
+
+    /// Sends the request, and a read that timed out or lost its connection
+    /// once more: some endpoints drop a request now and then without an
+    /// answer, and the next one goes through. A write is never sent twice.
+    private func send(_ urlRequest: URLRequest) async throws -> (Data, URLResponse) {
+        do {
+            return try await network.request(urlRequest)
+        } catch let error as URLError where Self.isWorthRetrying(error) && ["GET", "HEAD"].contains(urlRequest.httpMethod ?? "GET") {
+            AppLog.probes.info("HTTP fetch (\(urlRequest.url?.host ?? "?")): \(error.localizedDescription), trying once more")
+            return try await network.request(urlRequest)
+        }
+    }
+
+    static func isWorthRetrying(_ error: URLError) -> Bool {
+        error.code == .timedOut || error.code == .networkConnectionLost
     }
 
     /// `Retry-After` as seconds, or as an HTTP date.
