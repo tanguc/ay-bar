@@ -209,10 +209,16 @@ public final class Configuration {
     /// The default account's values: where the vendor keeps its login, and
     /// each account-scope setting as saved for it, else its default.
     public var defaultAccountValues: [String: String] {
-        definition.accountSettings.reduce(into: definition.defaultAccountValues) { values, setting in
+        var values = definition.accountSettings.reduce(into: definition.defaultAccountValues) { values, setting in
             guard setting.kind != .secret, let value = value(of: setting, ownValues: [:]) else { return }
             values[setting.id] = value
         }
+        // Fork: the plain login's gateway account, for its gateway data sources.
+        let gateway = ProviderDefinition.Accounts.gatewayAuthValue
+        if let auth = settings.value(gateway, forProvider: id)?.trimmingCharacters(in: .whitespaces), !auth.isEmpty {
+            values[gateway] = auth
+        }
+        return values
     }
 
     /// Every `{{setting.x}}` a login's data sources are filled with.

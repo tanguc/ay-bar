@@ -18,8 +18,15 @@ Shows your Claude Code 5-hour session and weekly limits, any model-specific week
 |---|---|---|
 | CLI (default) | `claude` on your login shell's `PATH` | Almost always; works with any sign-in method |
 | API | OAuth credentials from `claude login` (Keychain or `~/.claude/.credentials.json`) | CLI mode is slow, prompts, or can't see your subscription |
+| Gateway | An [ay-gateway](https://github.com/tanguc/ay-gateway) that holds the login, and its client key | The gateway already keeps your Claude logins signed in: AyBar then needs no login of its own |
 
 Each mode falls back to the other when it fails. In API mode, **CLI fallback** (on by default) controls whether `claude /usage` runs when the API can't answer; turn it off if running the CLI causes prompts (e.g. SSH key prompts) and you'd rather see the error. A rate-limit error never triggers the fallback, because the CLI hits the same backend.
+
+## Through the gateway
+
+The **Gateway** mode reads a login's limits from the gateway's `/v1/claude/usage` with the gateway's own login, so the gateway is the only one renewing the token and AyBar never asks you to sign in again while the gateway answers. The login is named by the sha256 of its gateway auth file name (the `gatewayAuth` value it already keeps for its usage history), never by email. The plan badge comes from the profile the gateway adds. It uses the same **ay-gateway** address and **gateway key file** as the API credits below.
+
+When the gateway is down, refuses, or doesn't hold the login (a login with no `gatewayAuth`, or one held by another gateway), the refresh falls back to the **API** mode with AyBar's own login. A rate limit falls back to nothing.
 
 ## API credits
 

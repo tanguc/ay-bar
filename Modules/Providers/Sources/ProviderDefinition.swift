@@ -438,6 +438,8 @@ public struct ProviderDefinition: Sendable, Equatable, Codable {
             if let signedInAs { read = read.checkingSignedIn(is: signedInAs) }
             if let missing = read.unfilled(scope: "account").first {
                 if accountSettings.contains(where: { $0.id == missing && !$0.dataSources.isEmpty }) { return nil }
+                // Fork: a login the gateway doesn't hold reads without its gateway sources.
+                if missing == Accounts.gatewayAuthValue { return nil }
                 throw DefinitionError.missingAccountValue(id, missing)
             }
             return read

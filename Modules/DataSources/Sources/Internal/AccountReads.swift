@@ -34,7 +34,8 @@ extension CredentialLookup {
 extension JSONFileCredential {
     /// The file in the login's own places only.
     func accountReads() -> JSONFileCredential? {
-        path.accountReads().map {
+        if everyLogin { return self }
+        return path.accountReads().map {
             JSONFileCredential(path: $0, fields: fields, alternatives: alternatives, record: record, defaults: defaults)
         }
     }

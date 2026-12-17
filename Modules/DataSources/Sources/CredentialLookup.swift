@@ -267,16 +267,21 @@ public struct JSONFileCredential: Sendable, Equatable, Codable {
     public let record: Record?
     /// Values for fields the file lacks — never written back to it.
     public let defaults: [String: String]
+    /// Fork: a key this Mac keeps for every login, such as a gateway's
+    /// client key, which reaches each login by naming it in the request.
+    /// An added account reads it too, though its path names no account.
+    public let everyLogin: Bool
 
-    private static let reserved: Set = ["path", "record", "defaults"]
+    private static let reserved: Set = ["path", "record", "defaults", "everyLogin"]
 
     public init(path: PathPattern, fields: [String: String], alternatives: [String: [String]] = [:],
-                record: Record? = nil, defaults: [String: String] = [:]) {
+                record: Record? = nil, defaults: [String: String] = [:], everyLogin: Bool = false) {
         self.path = path
         self.fields = fields
         self.alternatives = alternatives
         self.record = record
         self.defaults = defaults
+        self.everyLogin = everyLogin
     }
 
     public init(from decoder: Decoder) throws {
@@ -284,6 +289,7 @@ public struct JSONFileCredential: Sendable, Equatable, Codable {
         path = try container.decode(PathPattern.self, forKey: TagKey("path"))
         record = try container.decodeIfPresent(Record.self, forKey: TagKey("record"))
         defaults = try container.decodeIfPresent([String: String].self, forKey: TagKey("defaults")) ?? [:]
+        everyLogin = try container.decodeIfPresent(Bool.self, forKey: TagKey("everyLogin")) ?? false
         var fields: [String: String] = [:]
         var alternatives: [String: [String]] = [:]
         for key in container.allKeys where !Self.reserved.contains(key.stringValue) {
@@ -303,6 +309,7 @@ public struct JSONFileCredential: Sendable, Equatable, Codable {
         try container.encode(path, forKey: TagKey("path"))
         try container.encodeIfPresent(record, forKey: TagKey("record"))
         if !defaults.isEmpty { try container.encode(defaults, forKey: TagKey("defaults")) }
+        if everyLogin { try container.encode(true, forKey: TagKey("everyLogin")) }
         for (name, path) in fields {
             if let more = alternatives[name], !more.isEmpty {
                 try container.encode([path] + more, forKey: TagKey(name))

@@ -146,6 +146,159 @@
       "fallback": "api"
     },
     {
+      "kind": "gateway",
+      "label": "Gateway",
+      "summary": "Reads the plan usage through ay-gateway's /v1/claude/usage with the gateway's own login, so AyBar has no login to renew. Falls back to the API when the gateway is down or doesn't hold the login.",
+      "credential": { "jsonFile": { "path": "{{setting.gatewayKeyFile}}", "token": "$.api_key", "everyLogin": true } },
+      "fetch": {
+        "http": {
+          "url": "{{setting.gatewayURL}}/v1/claude/usage?auth={{account.gatewayAuth#sha256.64}}",
+          "headers": { "Authorization": "Bearer {{token}}", "Accept": "application/json" },
+          "timeout": 20
+        }
+      },
+      "cache": { "ttl": 300 },
+      "mapping": {
+        "json": {
+          "notAnObject": "Failed to parse usage response",
+          "plan": [
+            {
+              "when": { "path": "$.profile.rate_limit_tier", "equals": "default_claude_max_20x" },
+              "path": "$.profile.organization_type",
+              "plans": { "claude_max": "ULTRA", "max": "ULTRA" }
+            },
+            {
+              "path": "$.profile.organization_type",
+              "plans": {
+                "claude_max": "claudeMax",
+                "max": "claudeMax",
+                "claude_pro": "claudePro",
+                "pro": "claudePro",
+                "claude_api": "claudeApi",
+                "api": "claudeApi",
+                "claude_team": "TEAM",
+                "team": "TEAM",
+                "claude_enterprise": "ENTERPRISE",
+                "enterprise": "ENTERPRISE"
+              }
+            }
+          ],
+          "quotas": [
+            {
+              "kind": "session",
+              "at": "$.five_hour",
+              "usedPercent": "utilization",
+              "resetsAt": {
+                "iso8601": "resets_at"
+              },
+              "overLimit": true,
+              "countdown": "hours",
+              "window": {
+                "hours": 5
+              }
+            },
+            {
+              "kind": "weekly",
+              "at": "$.seven_day",
+              "usedPercent": "utilization",
+              "resetsAt": {
+                "iso8601": "resets_at"
+              },
+              "overLimit": true,
+              "countdown": "hours",
+              "window": {
+                "days": 7
+              }
+            },
+            {
+              "kind": "model",
+              "name": "sonnet",
+              "at": "$.seven_day_sonnet",
+              "usedPercent": "utilization",
+              "resetsAt": {
+                "iso8601": "resets_at"
+              },
+              "overLimit": true,
+              "countdown": "hours",
+              "window": {
+                "days": 7
+              }
+            },
+            {
+              "kind": "model",
+              "name": "opus",
+              "at": "$.seven_day_opus",
+              "usedPercent": "utilization",
+              "resetsAt": {
+                "iso8601": "resets_at"
+              },
+              "overLimit": true,
+              "countdown": "hours",
+              "window": {
+                "days": 7
+              }
+            },
+            {
+              "kind": "model",
+              "each": "$.limits",
+              "where": {
+                "path": "kind",
+                "equals": "weekly_scoped"
+              },
+              "name": {
+                "firstOf": ["scope.model.display_name"],
+                "firstWord": true,
+                "lowercase": true
+              },
+              "usedPercent": "percent",
+              "resetsAt": {
+                "iso8601": "resets_at"
+              },
+              "overLimit": true,
+              "countdown": "hours",
+              "unique": true,
+              "window": {
+                "days": 7
+              }
+            }
+          ],
+          "cost": [
+            {
+              "kind": "extraUsage",
+              "when": {
+                "path": "$.spend.enabled",
+                "equals": true
+              },
+              "used": {
+                "amount": "$.spend.used.amount_minor",
+                "decimals": "$.spend.used.exponent"
+              },
+              "limit": {
+                "amount": "$.spend.limit.amount_minor",
+                "decimals": "$.spend.limit.exponent"
+              }
+            },
+            {
+              "kind": "extraUsage",
+              "when": {
+                "path": "$.extra_usage.is_enabled",
+                "equals": true
+              },
+              "used": {
+                "amount": "$.extra_usage.used_credits",
+                "decimals": ["$.extra_usage.decimal_places", 2]
+              },
+              "limit": {
+                "amount": "$.extra_usage.monthly_limit",
+                "decimals": ["$.extra_usage.decimal_places", 2]
+              }
+            }
+          ]
+        }
+      },
+      "fallback": { "to": "api" }
+    },
+    {
       "kind": "api",
       "label": "API",
       "summary": "Calls Anthropic API directly. Faster, uses OAuth credentials.",
@@ -467,14 +620,14 @@
       "id": "gatewayURL",
       "label": "ay-gateway",
       "default": "http://127.0.0.1:8317",
-      "for": ["apiCredits"],
+      "for": ["gateway", "apiCredits"],
       "kind": { "text": { "pattern": "^https?://.+[^/]$" } }
     },
     {
       "id": "gatewayKeyFile",
       "label": "Gateway key file (JSON with the client key at $.api_key)",
       "default": "~/.config/aybar/gateway.json",
-      "for": ["apiCredits"],
+      "for": ["gateway", "apiCredits"],
       "kind": "path"
     }
   ]
