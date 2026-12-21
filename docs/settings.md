@@ -1,5 +1,5 @@
 ---
-description: What's in ~/.aybar/settings.json, one example per namespace, and where tokens and API keys are stored instead (Keychain or the app's credential store). Use when editing settings by hand or adding a setting.
+description: What's in ~/.aybar/settings.json, one example per namespace, and where tokens and API keys are stored instead (the app's credential file). Use when editing settings by hand or adding a setting.
 ---
 
 # Settings File
@@ -79,19 +79,20 @@ Deleting the file resets every setting to its default. Secrets stay where they a
 
 ## Where secrets live
 
+This fork keeps every secret AyBar stores in one file, `~/.aybar/credentials.json`, a JSON object created with mode 0600 inside a 0700 folder. It replaced the Keychain because a Keychain item is tied to the app's signature, and a locally built (ad hoc signed) AyBar was asked for the login password on every read after a rebuild.
+
 | Secret | Stored in |
 |---|---|
-| Provider keys you paste into AyBar — API keys, tokens, session cookies, for the default login and every added account | Keychain (the provider vault). A key an older version kept in the app credential store moves to the Keychain after a verified write, the first time it's read |
-| Notify! device token | Keychain, or the app credential store on builds the Keychain refuses (see below) |
-| [Webhook](features/alerting/webhooks/README.md) URLs — a Slack URL carries a token | Keychain under `webhook-url-<id>`, or the app credential store on builds the Keychain refuses (see below). Kept by the same store as the Notify! token |
-| Secret fields of user extensions | Keychain (the provider vault). One an older version kept in the app credential store moves there once |
-| Your provider sign-ins (Claude Code, Codex, Gemini, Grok, Cursor…) | Where that provider's own CLI or app keeps them. AyBar reads them there; see each [provider doc](providers/) |
+| Provider keys you paste into AyBar: API keys, tokens, session cookies, for the default login and every added account | `~/.aybar/credentials.json` |
+| Notify! device token | `~/.aybar/credentials.json` |
+| [Webhook](features/alerting/webhooks/README.md) URLs (a Slack URL carries a token), under `webhook-url-<id>` | `~/.aybar/credentials.json` |
+| Secret fields of user extensions | `~/.aybar/credentials.json` |
+| Your provider sign-ins (Claude Code, Codex, Gemini, Grok, Cursor...) | Where that provider's own CLI or app keeps them. AyBar reads them there; see each [provider doc](providers/) |
 
-- **Keychain** items are generic passwords under the service `com.tanguc.aybar.credentials`, readable only after first unlock. Look them up in Keychain Access.
-- **The app credential store** is AyBar's own macOS preferences (`defaults read com.tanguc.aybar`), with keys starting `com.tanguc.aybar.credentials.`. It isn't encrypted beyond your account's normal file protection. Provider and extension keys left there by older versions move to the Keychain.
-- **Environment variables**: some providers take a key from an env var instead (`zai.glmAuthEnvVar`, `copilot.authEnvVar`, `minimax.authEnvVar`…). The settings file stores only the variable's *name*, never its value.
+- **The credential file** is not encrypted beyond your account's file protection. Delete a key in Settings and it leaves the file.
+- **Older keys** that a previous version kept in the app's macOS preferences (`defaults read com.tanguc.aybar`, keys starting `com.tanguc.aybar.credentials.`) or in the Keychain under the service `com.tanguc.aybar.credentials` move into the file the first time they are read. The preferences copy is the fallback if the file cannot be written.
+- **Environment variables**: some providers take a key from an env var instead (`zai.glmAuthEnvVar`, `copilot.authEnvVar`, `minimax.authEnvVar`...). The settings file stores only the variable's *name*, never its value.
 - **Another tool's login** (the GitHub CLI's, Antigravity's, Claude Code's) is read from that tool's own Keychain item or file and never written by AyBar, except where the provider's doc says it renews a token there.
-- **Ad-hoc signed builds** (ones you compile yourself) can't use the Keychain, so the Notify! token and webhook URLs fall back to the app credential store, and the Notify! pane and the Webhooks card say so. A Developer ID build from the release page isn't affected.
 
 ## See also
 
