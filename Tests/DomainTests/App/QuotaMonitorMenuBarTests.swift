@@ -348,7 +348,7 @@ struct QuotaMonitorMenuBarTests {
     }
 
     @Test
-    func `should show no menu bar label when neither percentage nor countdown is on`() async {
+    func `should show the bars without text when neither percentage nor countdown is on`() async {
         // Given
         let monitor = await makeRefreshedClaudeMonitor(quotas: [
             UsageQuota(percentRemaining: 75, quotaType: .session, providerId: "claude"),
@@ -366,7 +366,8 @@ struct QuotaMonitorMenuBarTests {
         )
 
         // Then
-        #expect(label == nil)
+        #expect(label?.text == "")
+        #expect(label?.bars.count == 2)
     }
 
     @Test
