@@ -426,6 +426,16 @@ struct JSONSettingsRepositoryAppTests {
     }
 
     @Test
+    func `should show the claude-mem card when it is installed until the person turns it off`() {
+        let (repo, dir) = makeRepository()
+        defer { cleanup(dir) }
+
+        #expect(repo.claudeMemEnabled() == true)
+        repo.setClaudeMemEnabled(false)
+        #expect(repo.claudeMemEnabled() == false)
+    }
+
+    @Test
     func `should keep the quota in the notch when nothing is happening until the person chooses to hide it`() {
         let (repo, dir) = makeRepository()
         defer { cleanup(dir) }

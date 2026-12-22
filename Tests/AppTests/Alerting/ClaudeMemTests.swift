@@ -156,10 +156,33 @@ struct ClaudeMemTests {
 
     // MARK: - the watch
 
-    private func folder() throws -> URL {
+    /// A claude-mem folder as an install leaves it: with its settings file
+    private func folder(settings: String? = "{}") throws -> URL {
         let folder = FileManager.default.temporaryDirectory.appending(path: "claude-mem-\(UUID().uuidString)")
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        if let settings {
+            try Data(settings.utf8).write(to: folder.appending(path: "settings.json"))
+        }
         return folder
+    }
+
+    /// Every request a worker was asked
+    private actor Asked {
+        private(set) var urls: [URL] = []
+        func add(_ url: URL) { urls.append(url) }
+    }
+
+    private static func counting(_ asked: Asked, answers: [String: String] = [:]) -> ClaudeMemWatch.Fetch {
+        let inner = worker(answers)
+        return { url in
+            await asked.add(url)
+            return try await inner(url)
+        }
+    }
+
+    /// The switch in Settings, as the watch reads it
+    @MainActor private final class Switch {
+        var on = true
     }
 
     /// A worker that answers each path and window from a table, 404 otherwise
@@ -223,6 +246,115 @@ struct ClaudeMemTests {
 
     @Test func `should never poll faster than once a minute`() {
         #expect(ClaudeMemWatch.minimumInterval == .seconds(60))
+    }
+
+    // MARK: - found, and switched on
+
+    @Test func `should not call claude-mem installed for a folder without its settings file`() throws {
+        let bare = try folder(settings: nil)
+        let installed = try folder()
+        defer {
+            try? FileManager.default.removeItem(at: bare)
+            try? FileManager.default.removeItem(at: installed)
+        }
+        #expect(!ClaudeMemWorker.isInstalled(in: bare))
+        #expect(ClaudeMemWorker.isInstalled(in: installed))
+    }
+
+    @Test func `should show nothing and ask nothing when claude-mem's folder has no settings file`() async throws {
+        let home = try folder(settings: nil)
+        defer { try? FileManager.default.removeItem(at: home) }
+        let asked = Asked()
+        let watch = ClaudeMemWatch(folder: home, fetch: Self.counting(asked), ledger: nil)
+        await watch.refresh()
+        #expect(watch.state == .absent)
+        #expect(!watch.installed)
+        #expect(await asked.urls.isEmpty)
+    }
+
+    @Test func `should ask nothing of the worker while the switch is off`() async throws {
+        let home = try folder()
+        defer { try? FileManager.default.removeItem(at: home) }
+        let asked = Asked()
+        let flag = Switch()
+        flag.on = false
+        let watch = ClaudeMemWatch(folder: home, fetch: Self.counting(asked), ledger: nil, enabled: { flag.on })
+        await watch.refresh()
+        await watch.refresh()
+        #expect(watch.state == .absent)
+        #expect(watch.installed)
+        #expect(await asked.urls.isEmpty)
+    }
+
+    @Test func `should show the card again when the switch comes back on`() async throws {
+        let home = try folder()
+        defer { try? FileManager.default.removeItem(at: home) }
+        let flag = Switch()
+        flag.on = false
+        let watch = ClaudeMemWatch(folder: home, fetch: Self.worker(["/api/llm-usage?1h": Self.usage1h()]),
+                                   ledger: nil, enabled: { flag.on })
+        await watch.refresh()
+        #expect(watch.state == .absent)
+
+        flag.on = true
+        await watch.refresh()
+        #expect(watch.state.health?.level == .ok)
+    }
+
+    @Test func `should hide the card when the switch goes off while the worker answers`() async throws {
+        let home = try folder()
+        defer { try? FileManager.default.removeItem(at: home) }
+        let flag = Switch()
+        let watch = ClaudeMemWatch(folder: home, fetch: Self.worker(["/api/llm-usage?1h": Self.usage1h()]),
+                                   ledger: nil, enabled: { flag.on })
+        await watch.refresh()
+        #expect(watch.state != .absent)
+
+        flag.on = false
+        await watch.refresh()
+        #expect(watch.state == .absent)
+    }
+
+    @Test func `should hide the card again when claude-mem's settings file goes away`() async throws {
+        let home = try folder()
+        defer { try? FileManager.default.removeItem(at: home) }
+        let watch = ClaudeMemWatch(folder: home, fetch: Self.worker(["/api/llm-usage?1h": Self.usage1h()]), ledger: nil)
+        await watch.refresh()
+        #expect(watch.installed)
+
+        try FileManager.default.removeItem(at: home.appending(path: "settings.json"))
+        await watch.refresh()
+        #expect(watch.state == .absent)
+        #expect(!watch.installed)
+    }
+
+    @Test func `should look again every ten minutes while nothing shows and every minute once it does`() async throws {
+        let home = try folder()
+        defer { try? FileManager.default.removeItem(at: home) }
+        let flag = Switch()
+        flag.on = false
+        let watch = ClaudeMemWatch(folder: home, fetch: Self.worker(["/api/llm-usage?1h": Self.usage1h()]),
+                                   ledger: nil, enabled: { flag.on })
+        await watch.refresh()
+        #expect(watch.pause == .seconds(600))
+
+        flag.on = true
+        await watch.refresh()
+        #expect(watch.pause == ClaudeMemWatch.minimumInterval)
+    }
+
+    @Test func `should read the worker at once when the poll restarts`() async throws {
+        let home = try folder()
+        defer { try? FileManager.default.removeItem(at: home) }
+        let watch = ClaudeMemWatch(folder: home, fetch: Self.worker(["/api/llm-usage?1h": Self.usage1h()]), ledger: nil)
+        #expect(watch.state == .absent)
+
+        watch.recheck()
+        defer { watch.stop() }
+        for _ in 0..<100 where watch.state == .absent {
+            try await Task.sleep(for: .milliseconds(50))
+        }
+        #expect(watch.state.health?.level == .ok)
     }
 
     // MARK: - the gateway ledger

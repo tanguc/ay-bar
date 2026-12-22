@@ -15,6 +15,12 @@ struct ClaudeMemWorker: Equatable {
         FileManager.default.homeDirectoryForCurrentUser.appending(path: ".claude-mem")
     }
 
+    /// Whether claude-mem is installed here: its settings file, the one the
+    /// worker's address is read from, exists. A stat of one file, no network
+    static func isInstalled(in folder: URL) -> Bool {
+        FileManager.default.fileExists(atPath: folder.appending(path: "settings.json").path)
+    }
+
     /// The worker the settings name, the default one for what they leave out
     static func reading(_ settings: Data?) -> ClaudeMemWorker {
         guard let settings,
@@ -38,7 +44,7 @@ struct ClaudeMemWorker: Equatable {
 
 /// fork: what the claude-mem card shows
 enum ClaudeMemState: Equatable {
-    /// claude-mem is not installed on this Mac: no card
+    /// claude-mem is not installed on this Mac, or its switch is off: no card
     case absent
     /// the worker did not answer its usage endpoint
     case unreachable(since: Date)
@@ -107,12 +113,18 @@ struct GatewayLedger: Sendable {
 }
 
 /// fork: reads claude-mem's worker and the gateway ledger every minute. Only
-/// local reads: no keychain, no credential
+/// local reads: no keychain, no credential. Without claude-mem's settings file
+/// or with its Settings switch off it reads nothing from the worker, and
+/// looks for the file again only every ten minutes
 @MainActor
 @Observable
 final class ClaudeMemWatch {
     /// Only assigned when it changes, so an unchanged round never repaints
     private(set) var state: ClaudeMemState = .absent
+
+    /// Whether claude-mem's settings file was there at the last look, the
+    /// switch aside. Settings words its row by it
+    private(set) var installed = false
 
     /// The worker's answer: its body and HTTP status
     typealias Fetch = @Sendable (URL) async throws -> (Data, Int)
@@ -121,18 +133,28 @@ final class ClaudeMemWatch {
     @ObservationIgnored private let fetch: Fetch
     @ObservationIgnored private let ledger: GatewayLedger?
     @ObservationIgnored private let interval: Duration
+    @ObservationIgnored private let enabled: @MainActor () -> Bool
     @ObservationIgnored private var poll: Task<Void, Never>?
 
     /// Never more often than this: claude-mem's worker is busy enough
     static let minimumInterval: Duration = .seconds(60)
 
+    /// How often to look again while there is nothing to read, whether
+    /// claude-mem is not installed or its switch is off
+    static let absentInterval: Duration = .seconds(600)
+
     init(folder: URL = ClaudeMemWatch.defaultFolder, fetch: @escaping Fetch = ClaudeMemWatch.urlSession,
-         ledger: GatewayLedger? = GatewayLedger(), interval: Duration = minimumInterval) {
+         ledger: GatewayLedger? = GatewayLedger(), interval: Duration = minimumInterval,
+         enabled: @escaping @MainActor () -> Bool = { true }) {
         self.folder = folder
         self.fetch = fetch
         self.ledger = ledger
         self.interval = max(interval, Self.minimumInterval)
+        self.enabled = enabled
     }
+
+    /// How long the loop waits after a round
+    var pause: Duration { state == .absent ? Self.absentInterval : interval }
 
     static var defaultFolder: URL { ClaudeMemWorker.defaultFolder }
 
@@ -149,9 +171,21 @@ final class ClaudeMemWatch {
             while !Task.isCancelled {
                 guard let self else { return }
                 await self.refresh()
-                try? await Task.sleep(for: self.interval)
+                try? await Task.sleep(for: self.pause)
             }
         }
+    }
+
+    /// Starts over with a round right now. For the switch changing
+    func restart() {
+        stop()
+        start()
+    }
+
+    /// For Settings opening: looks again at once when nothing is shown, and
+    /// leaves a running poll alone
+    func recheck() {
+        if state == .absent { restart() }
     }
 
     func stop() {
@@ -160,12 +194,17 @@ final class ClaudeMemWatch {
     }
 
     func refresh(now: Date = .now) async {
-        guard FileManager.default.fileExists(atPath: folder.path) else {
+        let found = ClaudeMemWorker.isInstalled(in: folder)
+        if found != installed { installed = found }
+        guard found, enabled() else {
             assign(.absent)
             return
         }
         let worker = ClaudeMemWorker.reading(try? Data(contentsOf: folder.appending(path: "settings.json")))
-        guard let lastHour: ClaudeMemUsage = await read(worker.url("/api/llm-usage", window: "1h")) else {
+        let usage: ClaudeMemUsage? = await read(worker.url("/api/llm-usage", window: "1h"))
+        // a round cancelled by the switch must not report the cancelled request as a dead worker
+        guard !Task.isCancelled else { return }
+        guard let lastHour = usage else {
             if case .unreachable = state { return }
             AppLog.monitor.info("claude-mem worker unreachable")
             assign(.unreachable(since: now))
@@ -176,6 +215,7 @@ final class ClaudeMemWatch {
         async let share = ledger?.shareToday()
         let reading = ClaudeMemReading(lastHour: lastHour, lastDay: await lastDay, metrics: await metrics,
                                        gatewayShare: await share)
+        guard !Task.isCancelled else { return }
         if reading.health.level != state.health?.level {
             AppLog.monitor.info("claude-mem health: \(String(describing: reading.health.level))")
         }

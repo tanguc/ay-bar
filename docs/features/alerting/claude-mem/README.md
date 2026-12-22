@@ -1,5 +1,5 @@
 ---
-description: The dropdown card that shows claude-mem's own model usage and worker health, green, amber or red, read from its local worker and the gateway's usage file. Use when the card is red or amber, never shows, or a line is missing.
+description: The dropdown card that shows claude-mem's own model usage and worker health, green, amber or red, read from its local worker and the gateway's usage file. Shown only when claude-mem is installed and its switch in Settings is on. Use when the card is red or amber, never shows, or a line is missing.
 ---
 
 # claude-mem
@@ -9,7 +9,13 @@ that calls a model for every observation it saves. When that worker stops,
 falls back to a slower endpoint or builds up a queue, nothing else on the Mac
 says so. This card does.
 
-AyBar reads, once a minute and only on this Mac:
+The card is for people who run claude-mem. AyBar looks for
+`~/.claude-mem/settings.json`, the file the worker's address is read from.
+Without it there is no card and nothing else happens: no request, not even to
+localhost. It looks again every ten minutes and when Settings, General opens.
+
+With the file, and the claude-mem switch in Settings, General on (the
+default), AyBar reads, once a minute and only on this Mac:
 
 - the worker's `/api/llm-usage?window=1h` and `?window=24h`: requests,
   errors, latency, tokens, by model, purpose and endpoint
@@ -35,7 +41,9 @@ otherwise. Nothing else in that file is read. No Keychain, no credential.
 - **queue, chroma, p95**: from the metrics endpoint, when the worker has it.
 - **gateway**: claude-mem's part of the gateway's requests today, once the
   gateway's usage file names each request's client.
-- **Nothing** when `~/.claude-mem` does not exist.
+- **Nothing** when `~/.claude-mem/settings.json` does not exist, or when the
+  claude-mem switch in Settings, General is off. Off, the worker is not read
+  at all.
 
 ## Status rules
 
@@ -47,6 +55,10 @@ otherwise. Nothing else in that file is read. No Keychain, no credential.
 The thresholds live in one place, `ClaudeMemThresholds`.
 
 ## Gotchas
+
+- **No card, claude-mem installed**: check that `~/.claude-mem/settings.json`
+  exists and that the switch in Settings, General is on. Opening Settings
+  looks again at once; otherwise the next look is within ten minutes.
 
 - **Red after a restart**: the card says *Worker not answering* until the
   worker is back, then turns at the next minute.

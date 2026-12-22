@@ -6,6 +6,7 @@ import Infrastructure
 /// popover shows, and whether a quota warns when it will run out before it resets.
 struct GeneralPane: View {
     @Environment(\.appTheme) private var theme
+    @Environment(ClaudeMemWatch.self) private var claudeMem
     @State private var settings = AppSettings.shared
 
     var body: some View {
@@ -110,7 +111,20 @@ struct GeneralPane: View {
                 }
 
             }
+
+            SettingsCard {
+                SettingsRow(
+                    title: "claude-mem",
+                    subtitle: claudeMem.installed
+                        ? "Show claude-mem's worker health in the popover. Reads its local worker once a minute; off, it is not read at all."
+                        : "claude-mem was not found on this Mac, so nothing shows. The card appears when it is installed."
+                ) {
+                    SettingsSwitch(isOn: $settings.claudeMemEnabled)
+                }
+            }
         }
+        .onAppear { claudeMem.recheck() }
+        .onChange(of: settings.claudeMemEnabled) { claudeMem.restart() }
     }
 }
 

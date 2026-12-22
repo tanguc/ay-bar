@@ -220,7 +220,7 @@ struct AyBarApp: App {
         self.gatewayLogins = gatewayLogins
         gatewayLogins.start()
 
-        let claudeMem = ClaudeMemWatch()
+        let claudeMem = ClaudeMemWatch(enabled: { AppSettings.shared.claudeMemEnabled })
         self.claudeMem = claudeMem
         claudeMem.start()
 
@@ -527,6 +527,7 @@ struct AyBarApp: App {
             .environment(quotaAlerts)
             .environment(restWhenEmpty)
             .environment(webhooks)
+            .environment(claudeMem)
             .noMotion()
         }
         .windowStyle(.hiddenTitleBar)

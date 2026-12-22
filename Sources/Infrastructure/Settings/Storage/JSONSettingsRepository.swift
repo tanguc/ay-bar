@@ -254,6 +254,14 @@ public final class JSONSettingsRepository:
         store.write(value: enabled, key: "app.touchBarEnabled")
     }
 
+    public func claudeMemEnabled() -> Bool {
+        store.read(key: "app.claudeMemEnabled") ?? true
+    }
+
+    public func setClaudeMemEnabled(_ enabled: Bool) {
+        store.write(value: enabled, key: "app.claudeMemEnabled")
+    }
+
     public func popoverOpensOn() -> PopoverOpensOn {
         if let saved: String = store.read(key: "app.popoverOpensOn") {
             return PopoverOpensOn(rawValue: saved) ?? .whereILeftIt

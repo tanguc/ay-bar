@@ -256,6 +256,16 @@ public final class AppSettings {
         }
     }
 
+    // MARK: - claude-mem Settings
+
+    /// Whether the claude-mem card may show when claude-mem is installed
+    /// (default: true). Off, its worker is not read at all.
+    public var claudeMemEnabled: Bool {
+        didSet {
+            repository.setClaudeMemEnabled(claudeMemEnabled)
+        }
+    }
+
     // MARK: - Notify Settings
 
     /// Whether quota state is published to a linked Notify! device
@@ -506,6 +516,7 @@ public final class AppSettings {
         self.notchEnabled = repository.notchEnabled()
         self.notchWhenIdle = repository.notchWhenIdle()
         self.touchBarEnabled = repository.touchBarEnabled()
+        self.claudeMemEnabled = repository.claudeMemEnabled()
         self.notifyEnabled = repository.isNotifyEnabled()
         self.notifyLiveActivityEnabled = repository.isNotifyLiveActivityEnabled()
         self.notifyWidgetEnabled = repository.isNotifyWidgetEnabled()

@@ -103,6 +103,13 @@ public protocol AppSettingsRepository: Sendable {
     func touchBarEnabled() -> Bool
     func setTouchBarEnabled(_ enabled: Bool)
 
+    // MARK: - claude-mem
+
+    /// Whether the claude-mem card may show when claude-mem is installed
+    /// (default: true). Off, the worker is not read at all.
+    func claudeMemEnabled() -> Bool
+    func setClaudeMemEnabled(_ enabled: Bool)
+
     // MARK: - Popover
 
     /// Where the popover lands each time it opens (default: where it was left).

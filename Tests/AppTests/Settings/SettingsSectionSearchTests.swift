@@ -27,6 +27,12 @@ extension SettingsSectionSearchTests {
 }
 
 extension SettingsSectionSearchTests {
+    @Test func `should find General when the person searches for claude-mem`() {
+        #expect(SettingsSection.matching(filter: "claude-mem").contains(.general))
+    }
+}
+
+extension SettingsSectionSearchTests {
     @Test(arguments: ["plugin", "archive", "account-scope", "management"])
     func `should find Gateway when the person searches for its plugins`(query: String) {
         #expect(SettingsSection.matching(filter: query).contains(.gateway))
