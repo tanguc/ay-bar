@@ -317,10 +317,10 @@ struct GatewayAccountsModelTests {
 
     // MARK: - Words
 
-    @Test func `should point Claude logins at ay login for the cc-claude command`() {
+    @Test func `should point Claude logins at ay login for the ay profile`() {
         #expect(GatewayAddAccountWords.afterSignIn(Self.claude).contains("ay login"))
-        #expect(GatewayAddAccountWords.afterSignIn(Self.claude).contains("cc-claude-<name>"))
-        #expect(!GatewayAddAccountWords.afterSignIn(Self.codex).contains("cc-claude"))
+        #expect(GatewayAddAccountWords.afterSignIn(Self.claude).contains("`ay <name>`"))
+        #expect(!GatewayAddAccountWords.afterSignIn(Self.codex).contains("ay login"))
         #expect(GatewayAddAccountWords.signedIn(Self.claude, identity: "c@example.com") == "Signed in as c@example.com.")
     }
 }
