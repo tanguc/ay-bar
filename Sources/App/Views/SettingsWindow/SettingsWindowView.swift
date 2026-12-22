@@ -114,6 +114,8 @@ struct SettingsWindowView: View {
             HooksPane()
         case .localAPI:
             LocalAPIPane()
+        case .gateway:
+            GatewayPane()
         case .notify:
             NotifyPane(monitor: monitor, driver: notifyDriver)
         case .updates:

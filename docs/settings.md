@@ -85,6 +85,7 @@ This fork keeps every secret AyBar stores in one file, `~/.aybar/credentials.jso
 |---|---|
 | Provider keys you paste into AyBar: API keys, tokens, session cookies, for the default login and every added account | `~/.aybar/credentials.json` |
 | Notify! device token | `~/.aybar/credentials.json` |
+| The gateway's management key ([gateway plugins](features/settings/gateway-plugins/README.md)), under `gateway-management-key` | `~/.aybar/credentials.json` |
 | [Webhook](features/alerting/webhooks/README.md) URLs (a Slack URL carries a token), under `webhook-url-<id>` | `~/.aybar/credentials.json` |
 | Secret fields of user extensions | `~/.aybar/credentials.json` |
 | Your provider sign-ins (Claude Code, Codex, Gemini, Grok, Cursor...) | Where that provider's own CLI or app keeps them. AyBar reads them there; see each [provider doc](providers/) |

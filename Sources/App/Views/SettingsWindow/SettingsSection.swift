@@ -11,6 +11,7 @@ enum SettingsSection: String, CaseIterable, Identifiable {
     case syncAlerts
     case hooks
     case localAPI
+    case gateway
     case notify
     case updates
     case logs
@@ -27,6 +28,7 @@ enum SettingsSection: String, CaseIterable, Identifiable {
         case .syncAlerts: "Sync & Alerts"
         case .hooks: "Hooks"
         case .localAPI: "Local API"
+        case .gateway: "Gateway"
         case .notify: "Notify!"
         case .updates: "Updates"
         case .logs: "Logs"
@@ -44,6 +46,7 @@ enum SettingsSection: String, CaseIterable, Identifiable {
         case .syncAlerts: ["background", "refresh", "interval", "notification", "alert", "quota alert", "percent", "webhook", "slack", "json", "status alert"]
         case .hooks: ["claude code", "session", "install"]
         case .localAPI: ["mcp", "model context protocol", "localhost", "127.0.0.1", "server", "port", "api", "agent", "curl"]
+        case .gateway: ["ay-gateway", "plugin", "plugins", "archive", "account-scope", "tellme", "management", "key", "switch"]
         case .notify: ["iphone", "phone", "lock screen", "live activity", "widget", "gauge", "push", "device"]
         case .updates: ["sparkle", "beta", "version", "check"]
         case .logs: ["log file", "debug", "report"]
@@ -71,6 +74,7 @@ enum SettingsSection: String, CaseIterable, Identifiable {
         case .syncAlerts: "arrow.triangle.2.circlepath"
         case .hooks: "antenna.radiowaves.left.and.right"
         case .localAPI: "server.rack"
+        case .gateway: "puzzlepiece.extension.fill"
         case .notify: "iphone.radiowaves.left.and.right"
         case .updates: "arrow.down.circle.fill"
         case .logs: "doc.text.fill"
@@ -98,7 +102,7 @@ enum SettingsSectionGroup: String, CaseIterable, Identifiable {
     var sections: [SettingsSection] {
         switch self {
         case .app: [.general, .appearance, .menuBar]
-        case .monitoring: [.providers, .syncAlerts, .hooks, .localAPI, .notify]
+        case .monitoring: [.providers, .syncAlerts, .hooks, .localAPI, .gateway, .notify]
         case .system: [.updates, .logs, .about]
         }
     }
