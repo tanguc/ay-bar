@@ -27,6 +27,7 @@ Other parts of the app:
 - **Claude Code sessions**: hooks report sessions as they start, wait for you and finish. They show in the popover and in the MacBook notch.
 - **Local API**: quotas over HTTP on `127.0.0.1` and as an MCP server, plus `~/.aybar/status.json` for scripts and Touch Bar tools.
 - **Your own providers**: add an API provider from Settings, or write an extension (a manifest and a script) in `~/.aybar/extensions/`.
+- **Gateway accounts**: sign an account in to ay-gateway from AyBar, no terminal needed. AyBar starts the gateway's own OAuth login, opens the page and waits for it, then shows who signed in. → [docs](docs/features/settings/gateway-accounts/README.md)
 - **Gateway plugins**: switch ay-gateway's plugins (archive, account-scope and the rest) on and off from Settings, Gateway, with the gateway's management key. → [docs](docs/features/settings/gateway-plugins/README.md)
 - **URL scheme**: `aybar://open`, `aybar://refresh`, `aybar://settings`.
 

@@ -38,3 +38,10 @@ extension SettingsSectionSearchTests {
         #expect(SettingsSection.matching(filter: query).contains(.gateway))
     }
 }
+
+extension SettingsSectionSearchTests {
+    @Test(arguments: ["add account", "sign in", "oauth"])
+    func `should find Gateway when the person searches for adding an account`(query: String) {
+        #expect(SettingsSection.matching(filter: query).contains(.gateway))
+    }
+}

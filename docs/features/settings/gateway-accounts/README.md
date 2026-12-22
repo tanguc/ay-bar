@@ -1,0 +1,69 @@
+---
+description: Sign an account in to ay-gateway from AyBar, no terminal, through the gateway's own OAuth login, and list its accounts. Use when Add Account offers no provider, a login never finishes, or a remote gateway needs a browser on its machine.
+---
+
+# Gateway accounts
+
+Settings → **Gateway** → **Accounts** lists the logins ay-gateway holds, and **Add Account** signs a new one in. The person icon in the dropdown's bottom bar opens the same thing. The gateway runs the OAuth login and keeps the credential; AyBar opens the sign-in page and waits for the gateway to say it's done. AyBar never sees a token.
+
+It uses the gateway's management key, the one [gateway plugins](../gateway-plugins/README.md) use. Save it first.
+
+## Adding an account
+
+1. **Add Account** asks the gateway which login routes it has and shows the providers it can sign in to.
+2. Pick one. AyBar asks the gateway for the sign-in page and opens it in your default browser.
+3. Sign in there. AyBar checks with the gateway every 2 seconds. **Cancel** stops the login on the gateway too, and **Open Again** reopens the page if you closed it.
+4. On success the card says *Signed in as \<email\>* and the account list reloads. The email comes from the gateway's credential list, masked when *Hide account email* is on.
+
+The gateway now serves the account. AyBar does not set up the `ay` CLI's per-account pin key or its `cc-claude-<name>` command: if you use the CLI, `ay login` does that for a Claude account.
+
+## Providers offered
+
+| Provider | Sign-in | Offered when |
+|---|---|---|
+| Claude | browser | always |
+| ChatGPT / Codex | browser | always |
+| GitHub Copilot | device code | the gateway has the v8 management routes |
+| Gemini (Antigravity) | browser | always |
+| A plugin's login | browser | the gateway has v8 routes and the plugin is loaded and reports an OAuth provider |
+
+These are the logins the `ay login` CLI knows. The gateway has a few more built in (Kimi, xAI, Meta, Devin); AyBar leaves them out. Copilot signs in to github.com only; a GitHub Enterprise tenant still needs the gateway's `-copilot-login -copilot-host`.
+
+A device-code login shows the code to type on the provider's page, with a **Copy Code** button.
+
+## A gateway on another machine
+
+A browser login ends with the provider sending the browser to `localhost` on a port the gateway listens on (54545 for Claude, 1455 for Codex). Only the gateway's machine listens there. So when the gateway address is not this Mac, AyBar does not open the page here: it shows the link with **Copy Link**, and the login has to finish in a browser on the gateway's machine. A device-code login (Copilot) works from any browser.
+
+## Routes used
+
+AyBar asks `GET /v8/management/oauth/status` with no state once, which starts nothing, to tell a v8 gateway from an older one.
+
+| Step | v8 | v0 |
+|---|---|---|
+| Start | `GET /v8/management/oauth/auth-url?provider=<id>&is_webui=true` | `GET /v0/management/<provider>-auth-url?is_webui=true` |
+| Status | `GET /v8/management/oauth/status?state=<state>` | `GET /v0/management/get-auth-status?state=<state>` |
+| Cancel | `DELETE /v8/management/oauth/session?state=<state>` | `DELETE /v0/management/oauth-session?state=<state>` |
+| Accounts | `GET /v0/management/auth-files` | same |
+
+`is_webui=true` makes the gateway open the callback listener itself, as its web UI needs. The status answers `wait`, `ok` or `error`. AyBar reads only the id, provider, email, label, status and timestamps of each credential, never its tokens.
+
+## When it stops
+
+| The card says | Cause |
+|---|---|
+| Save the gateway's management key above first | No key saved. Nothing is sent. |
+| The gateway rejected the management key | HTTP 401. Nothing more is sent until you save a key again, for accounts and plugins alike. |
+| The gateway has no login for this provider | HTTP 404 on the start route: an older gateway. |
+| The gateway could not finish the login: ... | The gateway's own reason, such as a state mismatch or a failed token exchange. |
+| The gateway stopped waiting for the provider | The gateway gives a browser login 5 minutes. |
+| No sign-in came back within N minutes | AyBar's own limit: 5.5 minutes for a browser login, the device code's lifetime for a device login. AyBar cancels the login on the gateway. |
+| The gateway answered HTTP 500: failed to start callback server | Another login holds the callback port on the gateway's machine, often a CLI login still running. |
+
+Three failed status checks in a row end the login. A 401 ends it at once.
+
+## Gotchas
+
+- **One login at a time.** The buttons stay off while one runs.
+- **No email in the result.** A Claude login that writes over an existing credential with the same timestamp can't be told apart; the card then says the account is in the list.
+- **No secrets in the log.** AyBar logs the provider id and the outcome. The key, the page link, the state, the device code and the email stay out of `~/Library/Logs/AyBar/AyBar.log`.

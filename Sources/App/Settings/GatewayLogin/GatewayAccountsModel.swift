@@ -1,0 +1,296 @@
+import AppKit
+import Foundation
+import Observation
+import Domain
+import Infrastructure
+
+/// Where the management key and the gateway address come from, and who
+/// hears about a rejected key. The plugin model owns both, so a 401 anywhere
+/// stops every management call until the key changes.
+@MainActor
+protocol GatewayManagementKeyHolder: AnyObject {
+    var gatewayAddress: String { get }
+    func managementConnection() -> Result<GatewayManagementConnection, GatewayManagementError>
+    func keyRejected()
+}
+
+extension GatewayPluginsModel: GatewayManagementKeyHolder {}
+
+/// The gateway's accounts and the "Add account" flow: pick a provider, the
+/// gateway hands back a sign-in page, the browser opens it, and AyBar asks
+/// the gateway every few seconds whether the login came back.
+///
+/// The gateway does the OAuth work and keeps the credential. AyBar never sees
+/// a token: it reads the new credential's email from the credential list.
+@MainActor
+@Observable
+final class GatewayAccountsModel {
+    enum ListPhase: Equatable {
+        case idle
+        case loading
+        case loaded
+        case failed(GatewayManagementError)
+    }
+
+    enum Login: Equatable {
+        case idle
+        case loadingProviders
+        case choosing([GatewayLoginProvider])
+        case starting(GatewayLoginProvider)
+        case waiting(GatewayLoginProvider, GatewayLoginStart)
+        case signedIn(GatewayLoginProvider, identity: String?, warning: String?)
+        case failed(GatewayLoginProvider?, String)
+        case timedOut(GatewayLoginProvider, minutes: Int)
+        case cancelled(GatewayLoginProvider)
+
+        var isRunning: Bool {
+            switch self {
+            case .loadingProviders, .starting, .waiting: true
+            default: false
+            }
+        }
+    }
+
+    private(set) var accounts: [GatewayAccount]?
+    private(set) var listPhase: ListPhase = .idle
+    private(set) var login: Login = .idle
+
+    @ObservationIgnored private let client: any GatewayManaging & GatewayLoginManaging
+    @ObservationIgnored private let keys: any GatewayManagementKeyHolder
+    @ObservationIgnored private let openURL: @MainActor (URL) -> Void
+    @ObservationIgnored private let pollInterval: Duration
+    @ObservationIgnored private let browserTimeout: Duration
+    @ObservationIgnored private let deviceTimeout: Duration
+    @ObservationIgnored private var api: GatewayLoginAPI?
+    @ObservationIgnored private(set) var loginTask: Task<Void, Never>?
+    @ObservationIgnored private var run = 0
+
+    /// Status polls that may fail in a row before the login is given up
+    static let toleratedPollFailures = 3
+
+    static let shared = GatewayAccountsModel()
+
+    /// The gateway gives a browser login 5 minutes; a little more here so its
+    /// own timeout message is the one shown. A device login lasts what the
+    /// provider says, 30 minutes at most on the gateway.
+    init(client: any GatewayManaging & GatewayLoginManaging = GatewayManagementClient(),
+         keys: (any GatewayManagementKeyHolder)? = nil,
+         openURL: @escaping @MainActor (URL) -> Void = { NSWorkspace.shared.open($0) },
+         pollInterval: Duration = .seconds(2),
+         browserTimeout: Duration = .seconds(330),
+         deviceTimeout: Duration = .seconds(900)) {
+        self.client = client
+        self.keys = keys ?? GatewayPluginsModel.shared
+        self.openURL = openURL
+        self.pollInterval = pollInterval
+        self.browserTimeout = browserTimeout
+        self.deviceTimeout = deviceTimeout
+    }
+
+    var gatewayAddress: String { keys.gatewayAddress }
+
+    /// The gateway's host when it is not this Mac, else nil
+    var remoteHost: String? {
+        guard let host = URL(string: gatewayAddress.trimmingCharacters(in: .whitespacesAndNewlines))?.host()?.lowercased(),
+              !host.isEmpty else { return nil }
+        let local: Set<String> = ["localhost", "127.0.0.1", "::1", "[::1]"]
+        return local.contains(host) || host.hasPrefix("127.") ? nil : host
+    }
+
+    /// A browser login on a gateway that is not on this Mac: the provider
+    /// sends the browser back to localhost, where only the gateway's machine
+    /// listens
+    func needsBrowserOnGateway(_ flow: GatewayLoginFlow) -> Bool {
+        flow == .browser && remoteHost != nil
+    }
+
+    // MARK: - Accounts
+
+    func refreshAccounts() async {
+        guard case let .success(connection) = keys.managementConnection() else {
+            if case let .failure(error) = keys.managementConnection() { listPhase = .failed(error) }
+            return
+        }
+        listPhase = .loading
+        do {
+            accounts = try await client.accounts(connection)
+            listPhase = .loaded
+        } catch let error as GatewayManagementError {
+            if error == .rejectedKey { keys.keyRejected() }
+            accounts = nil
+            listPhase = .failed(error)
+        } catch {
+            accounts = nil
+            listPhase = .failed(.unreachable(error.localizedDescription))
+        }
+    }
+
+    /// The key was cleared: what the old key read is dropped
+    func forget() {
+        accounts = nil
+        listPhase = .idle
+        if !login.isRunning { login = .idle }
+    }
+
+    // MARK: - Add account
+
+    /// Asks the gateway what it can sign in to and shows the choice
+    func showProviders() async {
+        guard !login.isRunning else { return }
+        guard let connection = connection(for: nil) else { return }
+        login = .loadingProviders
+        do {
+            let api = try await client.loginAPI(connection)
+            self.api = api
+            // a plugin list that fails only hides plugin logins
+            let plugins = api == .v8 ? try? await client.plugins(connection) : nil
+            login = .choosing(GatewayLoginProvider.offered(api: api, plugins: plugins))
+        } catch {
+            fail(error, provider: nil)
+        }
+    }
+
+    func dismiss() {
+        guard !login.isRunning else { return }
+        login = .idle
+    }
+
+    /// Starts the login in the background; `cancel()` stops it
+    func begin(_ provider: GatewayLoginProvider) {
+        guard !login.isRunning || login == .loadingProviders else { return }
+        run += 1
+        let current = run
+        loginTask = Task { await self.signIn(provider, run: current) }
+    }
+
+    func cancel() {
+        guard let task = loginTask, login.isRunning else { return }
+        if case let .waiting(provider, _) = login { login = .cancelled(provider) }
+        if case let .starting(provider) = login { login = .cancelled(provider) }
+        task.cancel()
+    }
+
+    /// Opens the sign-in page again, for a browser tab closed by mistake
+    func reopen() {
+        if case let .waiting(_, start) = login { openURL(start.url) }
+    }
+
+    private func signIn(_ provider: GatewayLoginProvider, run: Int) async {
+        guard let connection = connection(for: provider) else { return }
+        login = .starting(provider)
+        var started: GatewayLoginStart?
+        var api = self.api ?? .v8
+        do {
+            if self.api == nil { api = try await client.loginAPI(connection) }
+            self.api = api
+            let before = try await client.accounts(connection)
+            try Task.checkCancellation()
+            let start = try await client.startLogin(provider, api: api, connection)
+            started = start
+            try Task.checkCancellation()
+            guard self.run == run else { return }
+            login = .waiting(provider, start)
+            AppLog.ui.info("Gateway login: \(provider.id) started (\(start.flow == .device ? "device" : "browser") sign-in)")
+            // a browser login on a remote gateway cannot come back to this Mac
+            if !needsBrowserOnGateway(start.flow) { openURL(start.url) }
+
+            let outcome = try await poll(start, api: api, connection)
+            guard self.run == run else { return }
+            switch outcome {
+            case let .done(authID, warning):
+                let after = (try? await client.accounts(connection)) ?? []
+                let account = GatewayAccount.signedIn(provider: provider.id, authID: authID, before: before, after: after)
+                if !after.isEmpty {
+                    accounts = after
+                    listPhase = .loaded
+                }
+                login = .signedIn(provider, identity: account?.identity, warning: warning)
+                AppLog.ui.info("Gateway login: \(provider.id) signed in")
+            case let .failed(reason):
+                login = .failed(provider, GatewayAddAccountWords.gatewayFailure(reason))
+                AppLog.ui.warning("Gateway login: \(provider.id) failed on the gateway")
+            case .waiting:
+                break
+            }
+        } catch is CancellationError {
+            await endOnGateway(started, api: api, connection)
+            if self.run == run { login = .cancelled(provider) }
+            AppLog.ui.info("Gateway login: \(provider.id) cancelled")
+        } catch is PollTimeout {
+            await endOnGateway(started, api: api, connection)
+            if self.run == run { login = .timedOut(provider, minutes: minutes(timeout(for: started))) }
+            AppLog.ui.warning("Gateway login: \(provider.id) timed out")
+        } catch {
+            // with a rejected key, one more call would count toward the gateway's ban
+            if (error as? GatewayManagementError) != .rejectedKey {
+                await endOnGateway(started, api: api, connection)
+            }
+            if self.run == run { fail(error, provider: provider) }
+            AppLog.ui.warning("Gateway login: \(provider.id) stopped on an error")
+        }
+    }
+
+    private struct PollTimeout: Error {}
+
+    /// Asks for the status until the gateway says done or failed, the
+    /// deadline passes, or the task is cancelled. A few failed polls in a
+    /// row are let through; a 401 never is.
+    private func poll(_ start: GatewayLoginStart, api: GatewayLoginAPI,
+                      _ connection: GatewayManagementConnection) async throws -> GatewayLoginStatus {
+        let attempts = max(1, Int((timeout(for: start) / pollInterval).rounded(.up)))
+        var failures = 0
+        for _ in 0..<attempts {
+            try await Task.sleep(for: pollInterval)
+            do {
+                let status = try await client.loginStatus(state: start.state, api: api, connection)
+                try Task.checkCancellation()
+                failures = 0
+                if status != .waiting { return status }
+            } catch let error as GatewayManagementError {
+                try Task.checkCancellation()
+                if error == .rejectedKey { throw error }
+                failures += 1
+                if failures >= Self.toleratedPollFailures { throw error }
+            }
+        }
+        throw PollTimeout()
+    }
+
+    private func timeout(for start: GatewayLoginStart?) -> Duration {
+        guard start?.flow == .device else { return browserTimeout }
+        if let seconds = start?.expiresIn, seconds > 0 {
+            return .seconds(min(seconds, 1800))
+        }
+        return deviceTimeout
+    }
+
+    private func minutes(_ duration: Duration) -> Int {
+        max(1, Int((Double(duration.components.seconds) / 60).rounded()))
+    }
+
+    /// Tells the gateway to drop the login. Run outside the cancelled task,
+    /// or its request would be cancelled with it.
+    private func endOnGateway(_ start: GatewayLoginStart?, api: GatewayLoginAPI, _ connection: GatewayManagementConnection) async {
+        guard let state = start?.state else { return }
+        let client = client
+        await Task.detached {
+            try? await client.cancelLogin(state: state, api: api, connection)
+        }.value
+    }
+
+    private func connection(for provider: GatewayLoginProvider?) -> GatewayManagementConnection? {
+        switch keys.managementConnection() {
+        case let .success(connection):
+            return connection
+        case let .failure(error):
+            login = .failed(provider, GatewayAddAccountWords.error(error))
+            return nil
+        }
+    }
+
+    private func fail(_ error: Error, provider: GatewayLoginProvider?) {
+        let error = error as? GatewayManagementError ?? .unreachable(error.localizedDescription)
+        if error == .rejectedKey { keys.keyRejected() }
+        login = .failed(provider, GatewayAddAccountWords.error(error))
+    }
+}

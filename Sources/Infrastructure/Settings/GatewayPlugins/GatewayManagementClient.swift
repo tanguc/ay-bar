@@ -61,7 +61,8 @@ public struct GatewayManagementClient: GatewayManaging, Sendable {
         return id
     }
 
-    private func request(_ method: String, _ path: String, _ connection: GatewayManagementConnection) throws -> URLRequest {
+    func request(_ method: String, _ path: String, _ connection: GatewayManagementConnection,
+                 query: [URLQueryItem] = []) throws -> URLRequest {
         let key = connection.key.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !key.isEmpty else { throw GatewayManagementError.noKey }
         guard var components = URLComponents(url: connection.baseURL, resolvingAgainstBaseURL: false),
@@ -70,6 +71,11 @@ public struct GatewayManagementClient: GatewayManaging, Sendable {
         }
         let base = components.path.hasSuffix("/") ? String(components.path.dropLast()) : components.path
         components.path = base + path
+        if !query.isEmpty {
+            components.queryItems = query
+            // Go reads a bare + in a query as a space
+            components.percentEncodedQuery = components.percentEncodedQuery?.replacingOccurrences(of: "+", with: "%2B")
+        }
         guard let url = components.url else { throw GatewayManagementError.badAddress }
         var request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: timeout)
         request.httpMethod = method
@@ -78,7 +84,7 @@ public struct GatewayManagementClient: GatewayManaging, Sendable {
         return request
     }
 
-    private func send(_ request: URLRequest, route: String) async throws -> Data {
+    func send(_ request: URLRequest, route: String) async throws -> Data {
         let data: Data
         let response: URLResponse
         do {

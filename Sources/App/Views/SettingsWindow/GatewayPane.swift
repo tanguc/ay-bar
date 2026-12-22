@@ -2,7 +2,8 @@ import SwiftUI
 import Domain
 import Infrastructure
 
-/// Gateway pane: the gateway's plugins with an on/off switch each. The
+/// Gateway pane: the gateway's accounts, with "Add account", and its plugins
+/// with an on/off switch each. The
 /// gateway persists the choice to its config and reloads without a restart,
 /// so AyBar only shows what the gateway reports and sends the change.
 ///
@@ -20,12 +21,17 @@ struct GatewayPane: View {
     var body: some View {
         SettingsPane(
             title: "Gateway",
-            subtitle: "Switch the ay-gateway's plugins on and off from here."
+            subtitle: "Sign accounts in to the ay-gateway and switch its plugins on and off from here."
         ) {
             keyCard
+            GatewayAccountsCard()
             pluginsCard
         }
-        .task { await model.refresh() }
+        .task {
+            await model.refresh()
+            // after the plugins: a key they found wrong stops this call too
+            await GatewayAccountsModel.shared.refreshAccounts()
+        }
     }
 
     // MARK: - Key
@@ -91,6 +97,7 @@ struct GatewayPane: View {
                     SettingsActionButton(title: "Clear Key", iconName: "trash", style: .destructive) {
                         keyField = ""
                         model.clearKey()
+                        GatewayAccountsModel.shared.forget()
                     }
                 }
                 Spacer()
@@ -105,7 +112,10 @@ struct GatewayPane: View {
     private func saveKey() {
         model.saveKey(keyField)
         keyField = ""
-        Task { await model.refresh() }
+        Task {
+            await model.refresh()
+            await GatewayAccountsModel.shared.refreshAccounts()
+        }
     }
 
     // MARK: - Plugins

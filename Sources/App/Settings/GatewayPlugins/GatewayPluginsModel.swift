@@ -164,6 +164,26 @@ final class GatewayPluginsModel {
         }
     }
 
+    // MARK: - Shared with the accounts card
+
+    /// The connection for another management call, or why there is none.
+    /// Unlike `connection()` it leaves the plugin list alone.
+    func managementConnection() -> Result<GatewayManagementConnection, GatewayManagementError> {
+        guard !keyWasRejected else { return .failure(.rejectedKey) }
+        guard let key = credentials.get(forKey: CredentialKey.gatewayManagementKey), !key.isEmpty else {
+            return .failure(.noKey)
+        }
+        guard let url = URL(string: address().trimmingCharacters(in: .whitespacesAndNewlines)) else {
+            return .failure(.badAddress)
+        }
+        return .success(GatewayManagementConnection(baseURL: url, key: key))
+    }
+
+    /// Another call got a 401: nothing more is sent until the key changes
+    func keyRejected() {
+        fail(.rejectedKey)
+    }
+
     // MARK: - Helpers
 
     private func fail(_ error: GatewayManagementError) {

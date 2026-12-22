@@ -46,7 +46,7 @@ enum SettingsSection: String, CaseIterable, Identifiable {
         case .syncAlerts: ["background", "refresh", "interval", "notification", "alert", "quota alert", "percent", "webhook", "slack", "json", "status alert"]
         case .hooks: ["claude code", "session", "install"]
         case .localAPI: ["mcp", "model context protocol", "localhost", "127.0.0.1", "server", "port", "api", "agent", "curl"]
-        case .gateway: ["ay-gateway", "plugin", "plugins", "archive", "account-scope", "tellme", "management", "key", "switch"]
+        case .gateway: ["ay-gateway", "plugin", "plugins", "archive", "account-scope", "tellme", "management", "key", "switch", "account", "add account", "sign in", "login", "oauth"]
         case .notify: ["iphone", "phone", "lock screen", "live activity", "widget", "gauge", "push", "device"]
         case .updates: ["sparkle", "beta", "version", "check"]
         case .logs: ["log file", "debug", "report"]

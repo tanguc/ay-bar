@@ -1593,6 +1593,29 @@ struct MenuContentView: View {
                 .keyboardShortcut("s")
             }
 
+            // Add Account: the gateway's own sign-in, run from Settings > Gateway
+            Button {
+                SettingsRoute.shared.open(.gateway)
+                openWindow(id: "settings")
+                NSApp.activate(ignoringOtherApps: true)
+                Task { await GatewayAccountsModel.shared.showProviders() }
+            } label: {
+                ZStack {
+                    theme.controlShape
+                        .fill(theme.glassBackground)
+                        .themeShadow(theme, scale: 0.6)
+                        .overlay(theme.controlShape.stroke(theme.isOutlined ? theme.glassBorder : .clear, lineWidth: theme.cardBorderWidth))
+                        .frame(width: 32, height: 32)
+
+                    Image(systemName: "person.badge.plus")
+                        .popoverFont(12, weight: .bold)
+                        .foregroundStyle(theme.textSecondary)
+                }
+            }
+            .buttonStyle(.plain)
+            .help("Add an account to the gateway")
+            .accessibilityLabel("Add account")
+
             // Settings Button with update indicator
             Button {
                 // Settings live in a standalone window. The app is an
