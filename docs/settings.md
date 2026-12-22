@@ -56,7 +56,7 @@ A few `app.*` keys worth knowing:
 | `app.usageDisplayMode` | `remaining` (default), `used`, `pace` |
 | `app.menuBarProviderLogoEnabled` | `false` (default) shows a single readout without a logo; `true` starts it with the provider's logo. Several providers or accounts always show logos |
 | `app.menuBarAccountLabelsEnabled` | `true` (default) shows names when the same provider has multiple enabled accounts; `false` hides those names. Single accounts never show an account name in either mode |
-| `app.hideAccountEmail` | `false` (default) shows account emails; `true` masks them as `s•••@g•••.com` in the menu bar, its tooltip and the popover. The eye beside the account toggles it ([#375](https://github.com/tanguc/aybar/issues/375)) |
+| `app.hideAccountEmail` | `false` (default) shows account emails; `true` masks them as `s•••@g•••.com` in the menu bar, its tooltip and the popover. The eye beside the account toggles it ([#375](https://github.com/tanguc/ay-bar/issues/375)) |
 | `app.popoverTitle` | `""` (default) shows **AyBar** at the top of the popover; any other text shows there instead, on one line, at most 24 characters ([popover title](features/app/popover-title/README.md)) |
 | `app.popoverOpensOn` | `whereILeftIt` (default) keeps the page the popover was on; `all` opens it on the All page every time. Unset with the old `app.overviewModeEnabled` on reads `all` ([all providers](features/monitoring/all-providers/README.md)) |
 | `app.allPageStyle` | `rings` (default) reads each provider as a card led by its tightest quota; `bars` gives each provider a row with a bar per quota, shortest window first ([all providers](features/monitoring/all-providers/README.md)) |

@@ -59,9 +59,9 @@ Tapping anywhere opens `aybar://open`, which goes through the app's own URL hand
 
 ### Removed: the pixel mascot and global keyboard monitor
 
-v0.4.90 put "Clawd" at the left of the bar: an animated 20 × 20 pixel mascot whose speed, eyes and colour reflected the heaviest quota. A `GlobalKeyboardMonitor` made it react to typing in any app. Both were removed in v0.4.92 ([a294da1](https://github.com/tanguc/aybar/commit/a294da1), [#292](https://github.com/tanguc/aybar/pull/292)) and replaced by the static `TouchBarQuotaView`:
+v0.4.90 put "Clawd" at the left of the bar: an animated 20 × 20 pixel mascot whose speed, eyes and colour reflected the heaviest quota. A `GlobalKeyboardMonitor` made it react to typing in any app. Both were removed in v0.4.92 ([a294da1](https://github.com/tanguc/ay-bar/commit/a294da1), [#292](https://github.com/tanguc/ay-bar/pull/292)) and replaced by the static `TouchBarQuotaView`:
 
-- **The keyboard monitor needed Accessibility permission.** It was a listen-only `CGEventTap` that called `AXIsProcessTrusted()` and showed the system prompt when the Touch Bar driver started, which is at launch. Users saw an unexplained new permission request, and one reported the app no longer starting ([#290](https://github.com/tanguc/aybar/issues/290)).
+- **The keyboard monitor needed Accessibility permission.** It was a listen-only `CGEventTap` that called `AXIsProcessTrusted()` and showed the system prompt when the Touch Bar driver started, which is at launch. Users saw an unexplained new permission request, and one reported the app no longer starting ([#290](https://github.com/tanguc/ay-bar/issues/290)).
 - **The mascot redrew all the time.** A 30 fps `Timer` drove the animation even when nothing had changed. The replacement redraws only when the gauges change.
 
 Don't bring back anything that needs Accessibility permission or a frame timer. The README promises neither.

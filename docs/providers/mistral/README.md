@@ -28,4 +28,4 @@ No key needed; with no cookie there is no network access. With a cookie, AyBar c
 
 ## See also
 
-[troubleshooting](../../troubleshooting.md) · [#496](https://github.com/tanguc/aybar/issues/496), where the Vibe plan usage came from — with the research from [#209](https://github.com/tanguc/aybar/pull/209)
+[troubleshooting](../../troubleshooting.md) · [#496](https://github.com/tanguc/ay-bar/issues/496), where the Vibe plan usage came from — with the research from [#209](https://github.com/tanguc/ay-bar/pull/209)

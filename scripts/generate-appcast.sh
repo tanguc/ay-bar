@@ -91,7 +91,7 @@ cat > "$APPCAST_FILE" << EOF
 <rss version="2.0" xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle" xmlns:dc="http://purl.org/dc/elements/1.1/">
   <channel>
     <title>AyBar Updates</title>
-    <link>https://tanguc.github.io/aybar/appcast.xml</link>
+    <link>https://tanguc.github.io/ay-bar/appcast.xml</link>
     <description>Most recent updates for AyBar</description>
     <language>en</language>
     <item>

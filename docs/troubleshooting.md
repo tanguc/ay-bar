@@ -134,6 +134,6 @@ Reinstalling that tool with a native build (for example `arch -arm64` Homebrew, 
 ## Still stuck
 
 1. Reproduce it with `log stream` (above) running.
-2. Open an [issue](https://github.com/tanguc/aybar/issues) with the provider, the popover message, your AyBar version (Settings → About) and the relevant log lines.
+2. Open an [issue](https://github.com/tanguc/ay-bar/issues) with the provider, the popover message, your AyBar version (Settings → About) and the relevant log lines.
 
 See also: [settings.md](settings.md) for where configuration and credentials live.

@@ -8,7 +8,7 @@ Only the latest release gets security fixes. Sparkle updates the app for you; ch
 
 ## Reporting a vulnerability
 
-**Don't open a public issue.** Report it privately on GitHub: [**Report a vulnerability**](https://github.com/tanguc/aybar/security/advisories/new) (the Security tab → *Advisories*).
+**Don't open a public issue.** Report it privately on GitHub: [**Report a vulnerability**](https://github.com/tanguc/ay-bar/security/advisories/new) (the Security tab → *Advisories*).
 
 Please include:
 

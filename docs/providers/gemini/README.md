@@ -26,7 +26,7 @@ Sign in to another Google account in a separate folder with `GEMINI_CLI_HOME=<fo
 - **"Authentication required"** means the saved token was rejected, and running `gemini` to renew it either failed or wasn't possible because `gemini` isn't on your login shell's `PATH`. Run `gemini` yourself once, then refresh.
 - **No reset window is shown.** Google states when each quota resets, but not how long its window is, so AyBar doesn't guess one (it used to assume 7 days).
 - **One row per tier, not per model.** Google applies the same quota to several model IDs (e.g. `gemini-2.5-pro`, `gemini-3-pro-preview` and `gemini-3.1-pro-preview` go down together), so AyBar shows them as a single "Pro" row.
-- **Every model at 100%** usually meant AyBar couldn't find your Code Assist project and Google returned placeholder numbers. AyBar now looks the project up the way the Gemini CLI does, which works without a Google Cloud account ([#124](https://github.com/tanguc/aybar/issues/124)). If you still see it, check the log for the `project` step failing.
+- **Every model at 100%** usually meant AyBar couldn't find your Code Assist project and Google returned placeholder numbers. AyBar now looks the project up the way the Gemini CLI does, which works without a Google Cloud account ([#124](https://github.com/tanguc/ay-bar/issues/124)). If you still see it, check the log for the `project` step failing.
 - **Antigravity is a separate provider.** Its Gemini quota is on the [Antigravity](../antigravity/README.md) card.
 - **An added login needs a folder of its own.** The default login's folder and another listed login's are refused, `~` included. A path you type with `~` is saved as the full folder, because the CLI can't expand it.
 

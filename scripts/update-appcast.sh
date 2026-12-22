@@ -112,7 +112,7 @@ ${CHANNEL_TAG}
             <description><![CDATA[<h2>AyBar ${VERSION}</h2>
 <p><em>Released ${DISPLAY_DATE}</em></p>
 ${HTML_NOTES}
-<p><a href="https://github.com/tanguc/aybar/releases/tag/v${VERSION}">View full release notes</a></p>
+<p><a href="https://github.com/tanguc/ay-bar/releases/tag/v${VERSION}">View full release notes</a></p>
 ]]></description>
             <enclosure url="${DOWNLOAD_URL}" length="${FILE_SIZE}" type="application/octet-stream" sparkle:edSignature="${ED_SIGNATURE}"/>
         </item>

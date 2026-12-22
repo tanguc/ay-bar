@@ -9,7 +9,7 @@ description: Contributor design for the local API and MCP server — a loopback-
 > the notch answer Mia's glance; this answers the question an **agent** asks
 > before it starts working. Users: [README.md](README.md).
 >
-> **Status: BUILT** ([#618](https://github.com/tanguc/aybar/pull/618)).
+> **Status: BUILT** ([#618](https://github.com/tanguc/ay-bar/pull/618)).
 
 ## The person and the moment
 

@@ -52,7 +52,7 @@ They don't care which probe class, RPC field or repository protocol changed. Tha
 
 **Before ([Unreleased], #298):**
 
-> - Codex's menu bar countdown now matches the other providers ("2:33", "2d") and ticks down with the clock. The Codex RPC probe used to keep only the formatted "Resets in 4h 42m" text and throw away the reset time, so the menu bar showed a frozen countdown in a different format, and pace-aware status and burn rate couldn't work for Codex. The reset time and window length are now passed through. ([#298](https://github.com/tanguc/aybar/issues/298))
+> - Codex's menu bar countdown now matches the other providers ("2:33", "2d") and ticks down with the clock. The Codex RPC probe used to keep only the formatted "Resets in 4h 42m" text and throw away the reset time, so the menu bar showed a frozen countdown in a different format, and pace-aware status and burn rate couldn't work for Codex. The reset time and window length are now passed through. ([#298](https://github.com/tanguc/ay-bar/issues/298))
 
 This is about 420 characters. The second half explains the probe, and that belongs in the PR.
 
@@ -60,7 +60,7 @@ This is about 420 characters. The second half explains the probe, and that belon
 
 ```markdown
 ### Fixed
-- Codex: the menu bar countdown now ticks and matches the other providers ("2:33", "2d"), and pace-aware colors work for Codex. ([#298](https://github.com/tanguc/aybar/issues/298))
+- Codex: the menu bar countdown now ticks and matches the other providers ("2:33", "2d"), and pace-aware colors work for Codex. ([#298](https://github.com/tanguc/ay-bar/issues/298))
 ```
 
 The detail about the formatted text and the thrown-away reset time moves to `docs/providers/codex/design.md`, which becomes its one home.
@@ -76,7 +76,7 @@ Format: Keep a Changelog · Versioning: SemVer
 ## [Unreleased]
 
 ### Changed
-- Settings → Providers, one row per provider: … → [docs](https://github.com/tanguc/aybar/blob/main/docs/…) ([#469](https://github.com/tanguc/aybar/pull/469))
+- Settings → Providers, one row per provider: … → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/…) ([#469](https://github.com/tanguc/ay-bar/pull/469))
 
 ### Fixed
 - …

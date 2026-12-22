@@ -34,7 +34,7 @@ The console session uses a pasted **Console Cookie** first, then the browser's.
 
 ## Gotchas
 
-- **"Session expired. Re-authenticate in Alibaba Cloud console."** ([#149](https://github.com/tanguc/aybar/issues/149), still open). The console answered with a "log in" response, or AyBar couldn't find a `sec_token` for the session. What to try, in order:
+- **"Session expired. Re-authenticate in Alibaba Cloud console."** ([#149](https://github.com/tanguc/ay-bar/issues/149), still open). The console answered with a "log in" response, or AyBar couldn't find a `sec_token` for the session. What to try, in order:
   1. Check that **Region** matches the console you signed in to.
   2. Sign in to the console again in your browser.
   3. Paste a fresh cookie header, copied from a console request in the Network tab, into **Console Cookie**.

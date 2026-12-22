@@ -7,18 +7,18 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 ## [Unreleased]
 
 ### Changed
-- TosunBar is now AyBar: the app, its bundle id (`com.tanguc.aybar`), its URL scheme (`aybar://`), its folders (`~/.aybar`, `~/.config/aybar`, `~/Library/Logs/AyBar`) and the `AYBAR_*` variables. The app icon and logo are still the bull. → [docs](https://github.com/tanguc/aybar/blob/main/README.md#configuration)
+- TosunBar is now AyBar: the app, its bundle id (`com.tanguc.aybar`), its URL scheme (`aybar://`), its folders (`~/.aybar`, `~/.config/aybar`, `~/Library/Logs/AyBar`) and the `AYBAR_*` variables. The app icon and logo are still the bull. → [docs](https://github.com/tanguc/ay-bar/blob/main/README.md#configuration)
 - At its first launch AyBar moves `~/.tosun-bar` and `~/.config/tosun-bar` to the new folders and leaves a link at each old path. It never writes over a folder that's already there.
 - For this release only, AyBar still opens `tosun-bar://` links, hands extensions their settings under the `TOSUN_BAR_*` names as well, replaces a Claude Code hook or shell block installed under the old name, and reads the gateway logins from `tosun-auth-watch` while `ay-watch` hasn't written its file yet.
 - macOS sees a new app: allow its notifications and terminal automation again, and turn on launch at login again.
 - A read that times out or loses its connection is asked once more before the provider shows *Couldn't connect*. A write is never sent twice.
 
 ### Added
-- **Claude through the gateway**: a Gateway mode reads each login's 5-hour and weekly limits from ay-gateway's `/v1/claude/usage` with the gateway's own login, so AyBar has no Claude token to renew. AyBar's own login is the fallback when the gateway can't answer. → [docs](https://github.com/tanguc/aybar/blob/main/docs/providers/claude/README.md#through-the-gateway)
-- **OpenUncensored**: the prepaid credit left in dollars, with the balance and the usage not yet charged, read from its credits API with a key from an environment variable, a key file or the Keychain. Off until turned on. → [docs](https://github.com/tanguc/aybar/blob/main/docs/providers/openuncensored/README.md)
-- **Gateway plugins**: Settings, Gateway lists ay-gateway's plugins (archive, account-scope, tellme and the rest) with an on/off switch each, using the gateway's management key. A plugin the gateway requires cannot be switched off. → [docs](https://github.com/tanguc/aybar/blob/main/docs/features/settings/gateway-plugins/README.md)
-- **Gateway logins**: a red dot in the menu bar and a red card at the top of the dropdown when an ay-gateway login is broken, with the reason and the command that fixes it, read from the login watcher's status file. → [docs](https://github.com/tanguc/aybar/blob/main/docs/features/alerting/gateway-logins/README.md)
-- **claude-mem**: a dropdown card with claude-mem's model usage, queue, Chroma link and latencies, and its share of the gateway's requests, turning amber or red when the worker drifts, read from its local worker once a minute. → [docs](https://github.com/tanguc/aybar/blob/main/docs/features/alerting/claude-mem/README.md)
+- **Claude through the gateway**: a Gateway mode reads each login's 5-hour and weekly limits from ay-gateway's `/v1/claude/usage` with the gateway's own login, so AyBar has no Claude token to renew. AyBar's own login is the fallback when the gateway can't answer. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/providers/claude/README.md#through-the-gateway)
+- **OpenUncensored**: the prepaid credit left in dollars, with the balance and the usage not yet charged, read from its credits API with a key from an environment variable, a key file or the Keychain. Off until turned on. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/providers/openuncensored/README.md)
+- **Gateway plugins**: Settings, Gateway lists ay-gateway's plugins (archive, account-scope, tellme and the rest) with an on/off switch each, using the gateway's management key. A plugin the gateway requires cannot be switched off. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/features/settings/gateway-plugins/README.md)
+- **Gateway logins**: a red dot in the menu bar and a red card at the top of the dropdown when an ay-gateway login is broken, with the reason and the command that fixes it, read from the login watcher's status file. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/features/alerting/gateway-logins/README.md)
+- **claude-mem**: a dropdown card with claude-mem's model usage, queue, Chroma link and latencies, and its share of the gateway's requests, turning amber or red when the worker drifts, read from its local worker once a minute. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/features/alerting/claude-mem/README.md)
 
 ## [0.1.0] - 2026-12-05
 

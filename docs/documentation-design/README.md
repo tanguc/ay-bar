@@ -78,7 +78,7 @@ docs/
     └── usage-history/          daily-usage/
 ```
 
-Outside this design and left alone: the website ([`website/`](../../website/README.md), served at github.com/tanguc/aybar; `docs/index.html` only points there), **`docs/appcast.xml`** (Sparkle reads it from that URL; moving it breaks auto-update for every installed copy), `docs/screenshots/` and `docs/sponsors/`. They are pages or assets, not docs, and `check-docs` skips them. HTML mockups and design pages live outside `docs/`, in `design-concept/`.
+Outside this design and left alone: the website ([`website/`](../../website/README.md), served at github.com/tanguc/ay-bar; `docs/index.html` only points there), **`docs/appcast.xml`** (Sparkle reads it from that URL; moving it breaks auto-update for every installed copy), `docs/screenshots/` and `docs/sponsors/`. They are pages or assets, not docs, and `check-docs` skips them. HTML mockups and design pages live outside `docs/`, in `design-concept/`.
 
 File-by-file detail, written from the reader's side with a mockup of each file: [layout.md](layout.md).
 
@@ -151,8 +151,8 @@ Keeps: build/test commands (with the Tuist caching caveat), the three-layer rule
 
   | Link | Points to | Reader gets | When |
   |---|---|---|---|
-  | `→ [docs](https://github.com/tanguc/aybar/blob/main/docs/…/README.md)` | The provider or feature doc | How to use it now | **Every `Added` and `Changed` bullet**; a fix with a gotcha |
-  | `([#123](https://github.com/tanguc/aybar/pull/123))` | The issue or PR | Why and how | Every bullet |
+  | `→ [docs](https://github.com/tanguc/ay-bar/blob/main/docs/…/README.md)` | The provider or feature doc | How to use it now | **Every `Added` and `Changed` bullet**; a fix with a gotcha |
+  | `([#123](https://github.com/tanguc/ay-bar/pull/123))` | The issue or PR | Why and how | Every bullet |
 - Type names, file paths and probe internals go in the PR and the provider's `design.md`, never in the bullet.
 - **Old entries keep their wording.**
 

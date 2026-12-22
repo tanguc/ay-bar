@@ -9,7 +9,7 @@ AyBar is one part of a small set of tools built around a local AI gateway:
 - [ay-gateway](https://github.com/tanguc/ay-gateway): one local endpoint for all your AI providers. AyBar reads Claude limits and per-request usage through it.
 - [ay-bulkhead](https://github.com/tanguc/ay-bulkhead): gateway plugin that keeps one set of accounts sealed off from another.
 - [ay-logbook](https://github.com/tanguc/ay-logbook): gateway plugin and helpers that archive every request and response.
-- [AyBar](https://github.com/tanguc/aybar) (this repo): menu bar usage and quotas across every account.
+- [AyBar](https://github.com/tanguc/ay-bar) (this repo): menu bar usage and quotas across every account.
 - `ay` CLI: starts Claude Code against the gateway with a named profile and manages the gateway's accounts. Not published yet, so no link.
 
 AyBar works without the gateway. Most providers are read straight from their own APIs and CLIs; the gateway adds daily usage and cost for requests that go through it.
@@ -104,8 +104,8 @@ There are no release assets yet, so AyBar is built from source. The build is ad 
 1. Clone and build:
 
    ```bash
-   git clone git@github.com:tanguc/aybar.git
-   cd aybar
+   git clone git@github.com:tanguc/ay-bar.git
+   cd ay-bar
    export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer   # skip if xcode-select -p already points at Xcode.app
    tuist install
    tuist generate --no-open
@@ -190,7 +190,7 @@ AyBar was called TosunBar. At its first launch it moves `~/.tosun-bar` to `~/.ay
 This build has no in-app updater (Sparkle is not compiled in, and the Updates pane says so). To update, rebuild and replace the app:
 
 ```bash
-cd aybar
+cd ay-bar
 git pull
 export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer   # if needed, as above
 tuist install

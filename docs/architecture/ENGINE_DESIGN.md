@@ -16,7 +16,7 @@ needs; each became a generic piece, never a vendor type:
 
 | Need | Generic piece |
 |---|---|
-| a TUI screen and human reset dates no rule can say | `Mapping.script` — a JavaScript file in QuickJS (vendored, the same on every platform), no I/O, host `humanDate()`; a script's `Date` local time is the person's zone, on every platform: the engine takes it from the `TimeZone` port ([#570](https://github.com/tanguc/aybar/issues/570)); no `Intl`, and `toLocaleString()` doesn't group digits. A run has 5 seconds and 256 MB; past either it throws and the mapping fails, never the app, and the caller has that answer within a second of the deadline even when the engine notices it late ([#573](https://github.com/tanguc/aybar/issues/573)). The scripts ship beside the definition. `values` hands it settings (`{{setting.x}}`); a blank one isn't there, and the script never writes one back |
+| a TUI screen and human reset dates no rule can say | `Mapping.script` — a JavaScript file in QuickJS (vendored, the same on every platform), no I/O, host `humanDate()`; a script's `Date` local time is the person's zone, on every platform: the engine takes it from the `TimeZone` port ([#570](https://github.com/tanguc/ay-bar/issues/570)); no `Intl`, and `toLocaleString()` doesn't group digits. A run has 5 seconds and 256 MB; past either it throws and the mapping fails, never the app, and the caller has that answer within a second of the deadline even when the engine notices it late ([#573](https://github.com/tanguc/ay-bar/issues/573)). The scripts ship beside the definition. `values` hands it settings (`{{setting.x}}`); a blank one isn't there, and the script never writes one back |
 | Claude Code's Keychain item | `CredentialLookup.keychain(service, fields)` through the `KeychainItems` port (`security` on the Mac, Credential Manager on Windows), hex-decoded when that reads JSON, written back as compact JSON to the item it was read from |
 | expiry in milliseconds, a JSON refresh body with `scope`, and a renewed token never narrower than the one it replaced | `OAuth2Refresh.dueWhen`, `bodyFormat`, `scope`; `scopeFrom` names the credential value holding the scopes the login was granted, asked for instead of `scope`; a `#joined` path reads a list as the one space-delimited line a refresh asks for, and a transformed path is never written back; values keep their JSON type on write-back; a failed refresh re-reads the store |
 | another CLI's Keychain login (`gh`, go-keyring) | `keychain.account`, `keychain.encoding: goKeyringBase64`; an encoded item is never written back |
@@ -25,7 +25,7 @@ needs; each became a generic piece, never a vendor type:
 | an app's own server on this Mac (Antigravity) | `localServer`: the first process, by name and command line, for which every required value is at hand (from the credential, else its arguments), its listening ports, declared loopback paths; readiness without starting a process |
 | a login file a CLI renews itself (Gemini) | `refresh: {"cli": …}` beside `oauth2`: on a 401 the CLI runs and the file is read again; the refresher says it doesn't write back |
 | a console session: one cookie read out of the Cookie header (`sec_token`, a CSRF cookie), a header left out when its value is missing | `"cookies"` on a credential lookup; `dropEmpty` covers headers |
-| an app that seals its own login with Electron's safeStorage (Cursor, [#655](https://github.com/tanguc/aybar/issues/655)) | `"sealed": {"prefix", "app"}` on a credential lookup: a value with the prefix is the rest's base64, opened with the app's key before the rest of the lookup is checked; a clear value is used as it is. The key is read once a launch and kept in memory, never written |
+| an app that seals its own login with Electron's safeStorage (Cursor, [#655](https://github.com/tanguc/ay-bar/issues/655)) | `"sealed": {"prefix", "app"}` on a credential lookup: a value with the prefix is the rest's base64, opened with the app's key before the rest of the lookup is checked; a clear value is used as it is. The key is read once a launch and kept in memory, never written |
 | `env`, ready markers and a rendered screen for the CLI; a TUI that discards input typed during its startup paint | `CLICall.environment`, `readyWhen`, `screen`, `inputDelay` |
 | `/cost` only for API-billed accounts; API→CLI only while a setting allows | `fallbackOn` (hand-off by failure) and `fallback.enabledBySetting`; the provider follows the chain and reports the first real failure |
 | 15-minute cache, a remembered 429 | `cache.ttl` (also the background floor) and rate-limit memory on `DataSource` |
@@ -419,7 +419,7 @@ key (`jsonFile`, `sqlite`) and the answer (`file`, `directory`, `sqlite`).
 recently changed is used; none is a missing file. A path without `*` means
 what it did.
 
-**On both platforms (MODULAR_DESIGN §10 phase 4, [#555](https://github.com/tanguc/aybar/issues/555)).**
+**On both platforms (MODULAR_DESIGN §10 phase 4, [#555](https://github.com/tanguc/ay-bar/issues/555)).**
 A path may start with `{{platform.appData}}`: the application's data folder,
 supplied by `DataSources` from its `Platform`. On macOS it means
 `~/Library/Application Support`; on Windows it means nonempty `APPDATA`
@@ -494,7 +494,7 @@ change when the app moves its tables again. It is
 never a version flag: the question is which tables this store has, not
 which release wrote it. A plain `query` is one query that requires
 nothing. It runs on the one SQLite
-vendored in `Vendor/CSQLite` ([#570](https://github.com/tanguc/aybar/issues/570)),
+vendored in `Vendor/CSQLite` ([#570](https://github.com/tanguc/ay-bar/issues/570)),
 built so a query reads as it did on the Mac's own SQLite: a double-quoted
 string is text (`SQLITE_DQS=3`) and the math functions are there.
 

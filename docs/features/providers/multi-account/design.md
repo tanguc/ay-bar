@@ -6,7 +6,7 @@ description: Contributor design for multiple accounts under one provider — how
 
 User guide: [README.md](README.md).
 
-**Built ([#577](https://github.com/tanguc/aybar/issues/577)): one law in
+**Built ([#577](https://github.com/tanguc/ay-bar/issues/577)): one law in
 place of `accounts.patch` — [§ What an account's sign-in reaches](#what-an-accounts-sign-in-reaches).**
 
 **Status: BUILT, slices 1–7.** Built: one `Provider` owns `[Account]`; an
@@ -836,7 +836,7 @@ and *who owns the thing?* — never from what is easiest to build.
   patch gave the RPC `CODEX_HOME` and never gave it to the terminal. With
   `accounts.cli` applied to every CLI run of an added login, the terminal
   reads that login's folder, and `fallback.sameLogin` still skips it when the
-  login is signed out (#525). ([#577](https://github.com/tanguc/aybar/issues/577))
+  login is signed out (#525). ([#577](https://github.com/tanguc/ay-bar/issues/577))
 - ~~**`verifyBeforeBackground` for added logins: on (Gemini) or off (Codex)?**~~
   **Neither; it is the default login's.** An added login is checked by being
   added (`Provider.isVerified`), so neither patch value ever held one back. But

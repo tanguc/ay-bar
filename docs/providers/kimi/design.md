@@ -21,7 +21,7 @@ AyBar starts `kimi` with no arguments in a PTY (the TUI needs a terminal), waits
 | CLI | Marker | Why |
 |---|---|---|
 | Before 0.36 | `💫` prompt | Shown when the prompt accepts input |
-| 0.36+ | `context:` (the status footer, e.g. `context: N% ...`) | 0.36 dropped the `💫` prompt, so the probe never typed `/usage` ([#289](https://github.com/tanguc/aybar/pull/289)) |
+| 0.36+ | `context:` (the status footer, e.g. `context: N% ...`) | 0.36 dropped the `💫` prompt, so the probe never typed `/usage` ([#289](https://github.com/tanguc/ay-bar/pull/289)) |
 
 Both are registered as auto-responses. Each fires at most once, so older CLIs are unaffected by the second one.
 

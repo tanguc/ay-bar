@@ -1,6 +1,6 @@
 # MiniMax: design
 
-Research notes for MiniMax's Token Plan usage, from the code, [#115](https://github.com/tanguc/aybar/pull/115), [#128](https://github.com/tanguc/aybar/pull/128) and [#266](https://github.com/tanguc/aybar/pull/266) (adapted in 2026-09).
+Research notes for MiniMax's Token Plan usage, from the code, [#115](https://github.com/tanguc/ay-bar/pull/115), [#128](https://github.com/tanguc/ay-bar/pull/128) and [#266](https://github.com/tanguc/ay-bar/pull/266) (adapted in 2026-09).
 
 ## As data
 
@@ -25,7 +25,7 @@ An added account's patch drops the environment variable from its lookup, so it o
 
 The probe originally called `/v1/api/openplatform/coding_plan/remains`. That endpoint predates the Token Plan: keys generated under a Token Plan (the only kind MiniMax issues now) return count totals of `0` there, so every model showed 0% remaining. The endpoint was switched to `token_plan/remains`, which works for both the legacy count shape and the Token Plan percentage shape.
 
-The first version hard-coded the China host, so international keys failed ([#125](https://github.com/tanguc/aybar/issues/125)). The region picker was added in 0.4.38; China is still the default.
+The first version hard-coded the China host, so international keys failed ([#125](https://github.com/tanguc/ay-bar/issues/125)). The region picker was added in 0.4.38; China is still the default.
 
 HTTP 401/403 → "Authentication required"; a 429 is a rate limit with its `Retry-After`; any other non-200 → "HTTP error: N" (the probe said "MiniMax API returned HTTP N").
 

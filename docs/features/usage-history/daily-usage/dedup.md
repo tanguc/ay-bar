@@ -2,8 +2,8 @@
 
 **Status:** Implemented
 **Date:** 2026-06-09
-**Issue:** [#207](https://github.com/tanguc/aybar/issues/207) — Daily Usage cost & token cards overcount ~4×
-**Follow-up:** [#190](https://github.com/tanguc/aybar/issues/190) — locally served models billed at Anthropic rates (§11)
+**Issue:** [#207](https://github.com/tanguc/ay-bar/issues/207) — Daily Usage cost & token cards overcount ~4×
+**Follow-up:** [#190](https://github.com/tanguc/ay-bar/issues/190) — locally served models billed at Anthropic rates (§11)
 **Affected code:** written for `Sources/Infrastructure/Providers/`, which is now data (UH2,
 [daily-usage design](design.md)).
 The rules below hold unchanged; their homes moved:
@@ -450,7 +450,7 @@ same stamp-plus-guard checks.
 
 ## References
 
-- Issue [#207](https://github.com/tanguc/aybar/issues/207)
+- Issue [#207](https://github.com/tanguc/ay-bar/issues/207)
 - [Anthropic Agent SDK — Track cost and usage](https://code.claude.com/docs/en/agent-sdk/cost-tracking)
 - ccusage dedup rationale — [ryoppippi/ccusage#389](https://github.com/ryoppippi/ccusage/issues/389)
 - claude-code [#6805](https://github.com/anthropics/claude-code/issues/6805) (3–8× stream-json over-count)

@@ -46,7 +46,7 @@ body:
       options:
         - label: I described the problem and the moment, not only a solution.
           required: true
-        - label: I searched the existing issues and the [docs](https://github.com/tanguc/aybar/tree/main/docs).
+        - label: I searched the existing issues and the [docs](https://github.com/tanguc/ay-bar/tree/main/docs).
           required: true
         - label: Screenshots and text contain no tokens, keys, cookies or emails I don't want public.
           required: true

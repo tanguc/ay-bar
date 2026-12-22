@@ -26,7 +26,7 @@ The saved key is kept in your Keychain, never in `settings.json`; a key saved be
 
 ## Gotchas
 
-- **Check the region first when a valid key fails.** International and China are separate platforms with separate keys, and AyBar only calls the one selected. The region was hard-wired to China before 0.4.38 ([#125](https://github.com/tanguc/aybar/issues/125)), and China is still the default.
+- **Check the region first when a valid key fails.** International and China are separate platforms with separate keys, and AyBar only calls the one selected. The region was hard-wired to China before 0.4.38 ([#125](https://github.com/tanguc/ay-bar/issues/125)), and China is still the default.
 - **The environment variable wins over the saved key.** If a `MINIMAX_API_KEY` in AyBar's environment is stale, the key you pasted is never used.
 - **Environment variables must be in AyBar's own environment**, not just your shell's. Started from Finder, the Dock or Login Items, AyBar doesn't see what `~/.zshrc` exports. Use the **API Key** field, or `launchctl setenv MINIMAX_API_KEY <key>` and restart AyBar.
 - **"MiniMax API error: …"** is MiniMax's own `status_msg`, passed through unchanged.

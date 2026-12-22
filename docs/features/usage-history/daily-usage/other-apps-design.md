@@ -7,7 +7,7 @@ description: Contributor design for showing another app's daily tokens, such as 
 User guide: [README.md](README.md) · Mockup: [design-concept/claude-desktop-tokens](../../../../design-concept/claude-desktop-tokens/index.html)
 
 **Status: BUILT, slices 1–8.** Built on 2026-10-04 in place of
-[PR #446](https://github.com/tanguc/aybar/pull/446), which adds the same file
+[PR #446](https://github.com/tanguc/ay-bar/pull/446), which adds the same file
 as a third Claude data source; its fixtures are the tests here. Built:
 `UsageLog.At.formatted`, whole non-negative counts, `UsageLog.OtherApp` and
 `Definition.otherApps`, `UsageHistory.label` / `otherApps` / `usedOtherApps`,

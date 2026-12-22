@@ -11,8 +11,8 @@ export default defineConfig({
 			notFoundHandling: "404-page",
 		},
 		triggers: [
-			// DNS: a proxied AAAA 100:: record for github.com/tanguc/aybar.
-			triggers.fetch({ pattern: "github.com/tanguc/aybar/*", zone: "github.com/tanguc" }),
+			// DNS: a proxied AAAA 100:: record for github.com/tanguc/ay-bar.
+			triggers.fetch({ pattern: "github.com/tanguc/ay-bar/*", zone: "github.com/tanguc" }),
 		],
 	},
 });

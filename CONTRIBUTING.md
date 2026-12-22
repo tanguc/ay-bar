@@ -7,7 +7,7 @@ Thanks for helping. This page covers building, testing and getting a PR merged. 
 Needs macOS 15+, Xcode with Swift 6.2+, and [Tuist](https://tuist.io) 4.209 or later (`brew install tuist`, or `brew upgrade tuist` for an older one).
 
 ```bash
-git clone https://github.com/tanguc/aybar.git && cd aybar
+git clone https://github.com/tanguc/ay-bar.git && cd ay-bar
 tuist install                  # resolve dependencies
 tuist generate                 # generate and open AyBar.xcworkspace; ⌘R runs the app
 tuist test                     # all tests (DomainTests, InfrastructureTests, AppTests, AcceptanceTests)

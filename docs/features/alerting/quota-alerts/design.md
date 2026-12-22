@@ -4,8 +4,8 @@
 > a notification at the percentage the person cares about, sooner than the
 > built-in 20%. The laws are the model's
 > ([CANONICAL §5](../../../architecture/CANONICAL_MODEL.md#5--the-laws-on-the-node-that-owns-them));
-> this says which piece keeps them. Issue [#68](https://github.com/tanguc/aybar/issues/68),
-> first built in [#447](https://github.com/tanguc/aybar/pull/447).
+> this says which piece keeps them. Issue [#68](https://github.com/tanguc/ay-bar/issues/68),
+> first built in [#447](https://github.com/tanguc/ay-bar/pull/447).
 >
 > **Status: BUILT.** Mockup: [design-concept/quota-alerts](../../../../design-concept/quota-alerts/index.html).
 

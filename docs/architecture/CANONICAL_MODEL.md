@@ -712,7 +712,7 @@ before its §8 rows can move:
   doesn't read as current. Either the law gains that exception, owned by
   `Account`, or the usage stays and reads as stale.
 - **Where do the OS's ports live?** `TimeZone`, the network and, after
-  [#580](https://github.com/tanguc/aybar/pull/580), `Processes` are
+  [#580](https://github.com/tanguc/ay-bar/pull/580), `Processes` are
   declared in Data Sources, so Leaderboard imports Data Sources for a calendar
   and a `NetworkClient`. A small Platform module would let any context hold a
   port without depending on *how do we find out*.

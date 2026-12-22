@@ -253,5 +253,5 @@ only the app has no `codex` on the PATH. `codex.json` lists those places after
 the name in `cli`
 ([where a provider's CLI is](../../architecture/ENGINE_DESIGN.md#27--where-a-providers-cli-is)).
 A ChatGPT-bundled copy under `ChatGPT.app/Contents/Resources/codex-cli/` was
-reported in [#458](https://github.com/tanguc/aybar/pull/458), not yet
+reported in [#458](https://github.com/tanguc/ay-bar/pull/458), not yet
 confirmed in a shipping build; add it once it is.

@@ -433,7 +433,7 @@ reproduce its output, quota for quota, before the Swift goes.
   the default account is signed in on this Mac; an added one runs the
   definition read for it (`definition.forAccount(values)`), where a read that
   names nothing of the account is left out, and its CLI runs under `accounts.cli`
-  ([#577](https://github.com/tanguc/aybar/issues/577), replacing
+  ([#577](https://github.com/tanguc/ay-bar/issues/577), replacing
   `accounts.patch`). The rest is designed in
   [features/multi-account/design.md](../features/providers/multi-account/design.md).
 - **A `command` fetch from the UI** — see [CANONICAL_MODEL §9](CANONICAL_MODEL.md#9--open).

@@ -26,9 +26,9 @@ AyBar picks a source automatically on each refresh:
 
 ## Gotchas
 
-- **"Session expired. Sign in to Antigravity or run `agy` again."** The saved sign-in lasts about an hour. When it has expired, AyBar runs `agy models` once to renew it; this message means Google refused the renewed one too, so sign in again. Before this fix, it showed whenever nothing had run Antigravity for an hour, though you were signed in ([#541](https://github.com/tanguc/aybar/issues/541)).
+- **"Session expired. Sign in to Antigravity or run `agy` again."** The saved sign-in lasts about an hour. When it has expired, AyBar runs `agy models` once to renew it; this message means Google refused the renewed one too, so sign in again. Before this fix, it showed whenever nothing had run Antigravity for an hour, though you were signed in ([#541](https://github.com/tanguc/ay-bar/issues/541)).
 - **"Authentication required" with the app closed** means the saved sign-in expired and `agy` isn't on your login shell's `PATH` to renew it. Open Antigravity or run `agy` once, then refresh.
-- **"Command did not complete within the timeout" with the app closed** was a bug in 0.4.92 and earlier ([#301](https://github.com/tanguc/aybar/issues/301)): AyBar treated "no Antigravity process" as a failure and never tried the Cloud Code fallback.
+- **"Command did not complete within the timeout" with the app closed** was a bug in 0.4.92 and earlier ([#301](https://github.com/tanguc/ay-bar/issues/301)): AyBar treated "no Antigravity process" as a failure and never tried the Cloud Code fallback.
 - **The Claude pool shows as "Claude 5h" and "Claude 7d" cards, and the Gemini pool as Session and Weekly.** The cards are no longer grouped under "Gemini" / "Claude & others".
 - **"Authentication required" while Antigravity is running** means none of the Antigravity processes AyBar found (the app's language server, or `agy`) was started with a `--csrf_token`. Restart Antigravity.
 - **"Could not connect to Antigravity API"** means the process was found but none of its local ports answered. This usually happens while the app is still starting. Try again shortly.

@@ -4,7 +4,7 @@ description: DeepSeek's JSON definition, exact balance mapping, independent API-
 
 # DeepSeek as a definition
 
-This is the first HTTP/API-key migration in [#331](https://github.com/tanguc/aybar/issues/331),
+This is the first HTTP/API-key migration in [#331](https://github.com/tanguc/ay-bar/issues/331),
 following the shared account design shipped in #366. It adds no account adapter
 and no vendor-named Swift inside a module.
 
