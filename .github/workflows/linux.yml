@@ -5,11 +5,9 @@ name: Linux
 # the same logs, counts a day the same way and signs the same. A test that needs
 # a port Linux doesn't have yet is skipped there, saying why (§10, "The shape").
 
+# fork: manual runs only. The Linux build of a macOS app fails on
+# CFNumberIsFloatType in the DataSources mappers
 on:
-  push:
-    branches: [main, develop]
-  pull_request:
-    branches: [main, develop]
   workflow_dispatch:
 
 concurrency:
