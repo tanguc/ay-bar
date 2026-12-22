@@ -25,3 +25,10 @@ extension SettingsSectionSearchTests {
         #expect(SettingsSection.matching(filter: query).contains(.syncAlerts))
     }
 }
+
+extension SettingsSectionSearchTests {
+    @Test(arguments: ["plugin", "archive", "account-scope", "management"])
+    func `should find Gateway when the person searches for its plugins`(query: String) {
+        #expect(SettingsSection.matching(filter: query).contains(.gateway))
+    }
+}
