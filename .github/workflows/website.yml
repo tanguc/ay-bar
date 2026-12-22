@@ -9,19 +9,8 @@ name: Website
 #   CLOUDFLARE_ACCOUNT_ID
 # Only pushes to main deploy; pull requests only build, and never see the secrets.
 
+# fork: manual runs only, the upstream push triggers are off
 on:
-  push:
-    branches: [main]
-    paths:
-      - 'website/**'
-      - 'docs/screenshots/**'
-      - 'docs/sponsors/**'
-      - 'docs/app-icon.png'
-      - '.github/workflows/website.yml'
-  pull_request:
-    paths:
-      - 'website/**'
-      - '.github/workflows/website.yml'
   workflow_dispatch:
 
 permissions:

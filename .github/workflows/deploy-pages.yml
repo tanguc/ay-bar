@@ -13,12 +13,8 @@ name: Deploy Pages
 # version, so this workflow replaces it with whatever is currently live before
 # deploying, and refuses to deploy if that fetch fails.
 
+# fork: manual runs only, the upstream push triggers are off
 on:
-  push:
-    branches: [main]
-    paths:
-      - 'docs/**'
-      - '.github/workflows/deploy-pages.yml'
   workflow_dispatch:
 
 permissions:

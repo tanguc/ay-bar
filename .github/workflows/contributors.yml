@@ -5,12 +5,8 @@ name: Sync Contributors
 # Other contribution types still come from the all-contributors bot: comment
 # "@all-contributors please add @user for doc" on an issue or PR.
 
+# fork: manual runs only, the upstream push triggers are off
 on:
-  push:
-    branches: [main]
-  # GitHub's contributor list can lag a merge; the daily run catches up.
-  schedule:
-    - cron: '0 3 * * *'
   workflow_dispatch:
 
 permissions:

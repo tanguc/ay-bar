@@ -5,11 +5,8 @@ name: Windows
 # counts the same on both. A test that needs what Windows lacks yet is
 # skipped there, saying why (§10, "The shape").
 
+# fork: manual runs only, the upstream push triggers are off
 on:
-  push:
-    branches: [main, develop]
-  pull_request:
-    branches: [main, develop]
   workflow_dispatch:
 
 concurrency:

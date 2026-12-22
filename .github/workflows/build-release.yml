@@ -1,0 +1,143 @@
+name: Build and release
+
+# Called by release.yml. Builds a universal Release app, signs it ad hoc (no
+# Developer ID, no notarization), tags the commit and publishes the zip.
+# No concurrency group here: the caller holds `release`, and a called workflow
+# in the same group would wait on it forever.
+
+on:
+  workflow_call:
+    inputs:
+      tag:
+        description: 'Release tag, vX.Y.Z'
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+env:
+  APP_NAME: AyBar
+
+jobs:
+  build:
+    name: Build, sign and publish
+    runs-on: macos-26
+
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - name: Version
+        env:
+          TAG: ${{ inputs.tag }}
+        run: |
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::bad tag $TAG"; exit 1; }
+          VERSION="${TAG#v}"
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString $VERSION" Sources/App/Info.plist
+          /usr/libexec/PlistBuddy -c "Set :CFBundleVersion $VERSION" Sources/App/Info.plist
+
+      # same cache key as build.yml and tests.yml, dependency checkouts only
+      - name: Cache Tuist dependencies
+        uses: actions/cache@v5
+        with:
+          path: |
+            ~/Library/Caches/tuist
+            Tuist/.build
+          key: tuist-v1-${{ runner.os }}-${{ hashFiles('Tuist/Package.swift', 'Tuist.swift', 'App/Project.swift', 'Workspace.swift', 'Package.swift') }}
+          restore-keys: |
+            tuist-v1-${{ runner.os }}-
+
+      - name: Install Tuist
+        run: |
+          brew update --quiet
+          brew install --cask tuist
+          tuist version
+
+      - name: Install dependencies and generate the project
+        run: |
+          tuist install
+          tuist generate --no-open
+          ./scripts/fix-swiftterm-metal.sh
+
+      - name: Build universal app
+        run: |
+          xcodebuild archive \
+            -workspace "$APP_NAME.xcworkspace" \
+            -scheme "$APP_NAME" \
+            -configuration Release \
+            -archivePath "build/$APP_NAME.xcarchive" \
+            -destination "generic/platform=macOS" \
+            -derivedDataPath .derivedData \
+            -skipMacroValidation \
+            ARCHS="arm64 x86_64" \
+            ONLY_ACTIVE_ARCH=NO \
+            CODE_SIGN_IDENTITY="-" \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_ALLOWED=NO
+          cp -R "build/$APP_NAME.xcarchive/Products/Applications/$APP_NAME.app" .
+
+      # ad hoc: nested frameworks first, then the app with its entitlements
+      - name: Sign ad hoc
+        run: |
+          if [ -d "$APP_NAME.app/Contents/Frameworks" ]; then
+            for fw in "$APP_NAME.app/Contents/Frameworks/"*.framework; do
+              [ -d "$fw" ] || continue
+              codesign --force --deep --sign - --timestamp=none --options runtime "$fw"
+            done
+          fi
+          codesign --force --sign - --timestamp=none --options runtime \
+            --entitlements Sources/App/entitlements.plist "$APP_NAME.app"
+          codesign --verify --deep --strict --verbose=2 "$APP_NAME.app"
+
+      - name: Check the bundle
+        run: |
+          lipo -archs "$APP_NAME.app/Contents/MacOS/$APP_NAME"
+          archs="$(lipo -archs "$APP_NAME.app/Contents/MacOS/$APP_NAME")"
+          [[ "$archs" == *arm64* && "$archs" == *x86_64* ]] || { echo "::error::not universal: $archs"; exit 1; }
+          got="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$APP_NAME.app/Contents/Info.plist")"
+          [ "$got" = "$VERSION" ] || { echo "::error::Info.plist says $got, expected $VERSION"; exit 1; }
+          codesign -dv --verbose=2 "$APP_NAME.app" 2>&1 | grep -E 'Signature|Identifier|flags'
+
+      - name: Package
+        run: |
+          ZIP="${APP_NAME}_${VERSION}_darwin_universal.zip"
+          ditto -c -k --keepParent "$APP_NAME.app" "$ZIP"
+          shasum -a 256 "$ZIP" > checksums.txt
+          cat checksums.txt
+          echo "ZIP=$ZIP" >> "$GITHUB_ENV"
+
+      - name: Release notes
+        env:
+          TAG: ${{ inputs.tag }}
+        run: |
+          last="$(git describe --tags --abbrev=0 --match 'v[0-9]*.[0-9]*.[0-9]*' HEAD 2>/dev/null || true)"
+          {
+            echo "## Changes"
+            echo
+            git log --no-merges --format='- %s' "${last:+$last..}HEAD" | head -100
+            echo
+            echo "## Install"
+            echo
+            echo "This build is not notarized. Unzip \`$ZIP\`, move \`AyBar.app\` to Applications and open it once."
+            echo "macOS will block it: go to System Settings > Privacy & Security, scroll to the AyBar message and click Open Anyway."
+            echo
+            echo "Check the download against \`checksums.txt\` with \`shasum -a 256 -c checksums.txt\`."
+          } > notes.md
+
+      # annotated tag on the built commit, then the release on that tag
+      - name: Tag and publish
+        env:
+          TAG: ${{ inputs.tag }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -a "$TAG" -m "$APP_NAME $TAG" "$GITHUB_SHA"
+          git push origin "refs/tags/$TAG"
+          gh release create "$TAG" "$ZIP" checksums.txt \
+            --verify-tag \
+            --title "$APP_NAME $TAG" \
+            --notes-file notes.md
