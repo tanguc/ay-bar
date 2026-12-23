@@ -32,7 +32,8 @@ final class PopoverFixture {
     private(set) var products: [Provider] = []
     private(set) var monitor: QuotaMonitor!
 
-    init(_ plan: [(id: String, people: [Person])], history: Bool = true) {
+    /// - Parameter isBusy: a month of logs that goes on up to this minute, for the Models tab
+    init(_ plan: [(id: String, people: [Person])], history: Bool = true, isBusy: Bool = false) {
         repository = JSONSettingsRepository(store: JSONSettingsStore(fileURL: folder.appending(path: "settings.json")))
         for (id, people) in plan {
             let accounts = people.dropFirst().enumerated().map { index, person in
@@ -46,7 +47,7 @@ final class PopoverFixture {
                                      makeTransport: { _, _, _, _ in throw UsageError.executionFailed("no RPC here") },
                                      environment: { _ in nil }, homeDirectory: FileManager.default.temporaryDirectory, now: { Date() })
                 },
-                usageHistory: history && id == "claude" ? log() : nil)
+                usageHistory: history && id == "claude" ? log(isBusy: isBusy) : nil)
             product.isEnabled = true
             products.append(product)
             if people.count > 1, let first = product.accounts.first { product.accounts.rename(first, to: people[0].name) }
@@ -77,19 +78,27 @@ final class PopoverFixture {
 
     private static let models: [(String, Int, Double)] = [("claude-opus-5-5", 9, 0.0061), ("claude-sonnet-5-5", 6, 0.0040), ("claude-haiku-5-5", 3, 0.0020)]
 
-    private func log() -> UsageHistory {
+    private func log(isBusy: Bool) -> UsageHistory {
         let definition = UsageLog.Definition(records: UsageLog.Records(
             files: "~/log/*.jsonl", at: "$.at", id: ["$.id"], model: "$.model",
             tokens: UsageLog.Tokens(input: "$.in", output: "$.out"), cost: "$.cost"))
         let format = Date.ISO8601FormatStyle(includingFractionalSeconds: true)
         let calendar = DataSources.calendar()
         var lines: [String] = []
-        for daysAgo in 0..<8 {
+        for daysAgo in 0..<(isBusy ? 30 : 8) {
             let day = calendar.date(byAdding: .day, value: -daysAgo, to: calendar.startOfDay(for: Date()))!
             for (model, tokens, cost) in Self.models {
                 let share = daysAgo == 0 ? 0.76 : 1
                 let count = Int(Double(tokens) * 1_330_000 * share)
                 lines.append(#"{"at":"\#(day.addingTimeInterval(60).formatted(format))","id":"\#(daysAgo)-\#(model)","model":"\#(model)","in":\#(count),"out":1000,"cost":\#(cost * Double(count) / 2000)}"#)
+            }
+        }
+        if isBusy {
+            for (model, tokens, cost) in Self.models {
+                for call in 0..<(tokens * 4) {
+                    let at = Date().addingTimeInterval(-240 + Double(call) * 6).formatted(format)
+                    lines.append(#"{"at":"\#(at)","id":"now\#(call)-\#(model)","model":"\#(model)","in":9000,"out":400,"cost":\#(cost * 4)}"#)
+                }
             }
         }
         let logs = folder.appending(path: "log")

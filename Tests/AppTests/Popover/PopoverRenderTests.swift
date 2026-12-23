@@ -76,6 +76,14 @@ struct PopoverRenderTests {
         try draw(await everyone().popover(detail: .account("claude")), "popover-03-account-detail")
     }
 
+    @Test func `should draw the Models tab`() async throws {
+        let fixture = PopoverFixture(PopoverFixture.everyone, isBusy: true)
+        fixture.addSessions()
+        await fixture.monitor.readToday()
+        try draw(fixture.popover(view: .models), "popover-04-models-live")
+        try draw(fixture.popover(view: .models, theme: "light"), "models-live-light", dark: false)
+    }
+
     @Test func `should draw a reached limit`() throws {
         var client = PopoverFixture.client
         client.quotas[0] = PopoverFixture.quota(.session, 0, hours: 1.8, window: 5)

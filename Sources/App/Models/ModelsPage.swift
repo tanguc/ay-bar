@@ -34,7 +34,7 @@ struct ModelsPage: View {
 
     private var accounts: [ModelsAccount] {
         (tab?.unpaused ?? monitor.tabs.flatMap(\.unpaused)).map {
-            ModelsAccount(login: $0, name: monitor.lineupName(of: $0))
+            ModelsAccount(login: $0, name: monitor.lineupLabel(of: $0))
         }
     }
 
