@@ -22,9 +22,14 @@ public struct BlockTheme: AppThemeProvider, Sendable {
         public let ink: Color
         /// Almost out and empty
         public let critical: Color
+        /// The bar of a quota with enough left; the text colour unless set
+        public let healthyBar: Color
+        /// The usage charts' colours, one a model
+        public let models: [Color]
 
         public init(window: Color, sidebar: Color, card: Color, raised: Color, border: Color, switchOff: Color,
-                    text: Color, text2: Color, text3: Color, accent: Color, ink: Color, critical: Color) {
+                    text: Color, text2: Color, text3: Color, accent: Color, ink: Color, critical: Color,
+                    healthyBar: Color? = nil, models: [Color]) {
             self.window = window
             self.sidebar = sidebar
             self.card = card
@@ -37,6 +42,8 @@ public struct BlockTheme: AppThemeProvider, Sendable {
             self.accent = accent
             self.ink = ink
             self.critical = critical
+            self.healthyBar = healthyBar ?? text
+            self.models = models
         }
     }
 
@@ -90,8 +97,10 @@ public struct BlockTheme: AppThemeProvider, Sendable {
     public var textOnStatus: Color { palette.ink }
     public var dotHealthy: Color { Self.green }
     public var errorColor: Color { Self.red }
+    public var healthyBar: Color { palette.healthyBar }
+    public var modelColors: [Color] { palette.models }
 
-    public func progressGradient(for status: QuotaStatus) -> LinearGradient { flat(statusColor(for: status)) }
+    public func progressGradient(for status: QuotaStatus) -> LinearGradient { flat(barColor(for: status)) }
 
     public func menuBarStatusColor(for status: QuotaStatus, darkMenuBar: Bool) -> Color {
         switch status {
@@ -135,7 +144,8 @@ public extension BlockTheme {
         palette: Palette(window: Color(hex: 0x0C0908), sidebar: Color(hex: 0x120D0B), card: Color(hex: 0x1A1310),
                          raised: Color(hex: 0x2E221D), border: Color(hex: 0x3A2C26), switchOff: Color(hex: 0x4A3A33),
                          text: Color(hex: 0xF7EFEB), text2: Color(hex: 0xC7B8B1), text3: Color(hex: 0xA99A92),
-                         accent: orange, ink: Color(hex: 0x17120F), critical: orange))
+                         accent: orange, ink: Color(hex: 0x17120F), critical: orange,
+                         models: [0xF7EFEB, 0xB9927F, 0x7A5546, 0xFF6A45, 0xE3C9A8, 0x9C8E88, 0xFFB39E, 0x5E4A6B].map(Color.init(hex:))))
 }
 
 public extension Color {

@@ -250,6 +250,17 @@ public protocol AppThemeProvider {
     /// Something is broken, such as a login: never used for a low quota
     var errorColor: Color { get }
 
+    /// A status written in words, on a card or the window. A theme whose
+    /// status colour is too pale to read there gives a darker one, or ink
+    func statusWords(for status: QuotaStatus) -> Color
+
+    /// The bar of a quota with enough left, where a theme draws it in
+    /// another colour than healthy text
+    var healthyBar: Color { get }
+
+    /// The usage charts' colours, one a model, cycled past the last
+    var modelColors: [Color] { get }
+
     /// A switch: its track and knob, on and off
     var switchOn: Color { get }
     var switchOnKnob: Color { get }
@@ -336,6 +347,12 @@ public extension AppThemeProvider {
         return LinearGradient(colors: colors, startPoint: .leading, endPoint: .trailing)
     }
 
+    /// The colour of a quota's bar: `statusColor`, but for a theme with a
+    /// healthy bar of its own
+    func barColor(for status: QuotaStatus) -> Color {
+        status == .healthy ? healthyBar : statusColor(for: status)
+    }
+
     /// A bar in one flat colour
     func flat(_ color: Color) -> LinearGradient {
         LinearGradient(colors: [color, color], startPoint: .leading, endPoint: .trailing)
@@ -351,6 +368,9 @@ public extension AppThemeProvider {
     var textOnSelected: Color { textOnAccent }
     var dotHealthy: Color { statusHealthy }
     var errorColor: Color { statusCritical }
+    func statusWords(for status: QuotaStatus) -> Color { isOutlined ? textPrimary : statusColor(for: status) }
+    var healthyBar: Color { statusHealthy }
+    var modelColors: [Color] { ModelColors.palette }
     var switchOn: Color { isOutlined ? statusHealthy : accentPrimary }
     var switchOnKnob: Color { isOutlined ? glassBackground : .white }
     var switchOff: Color { progressTrack }
