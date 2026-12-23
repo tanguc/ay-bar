@@ -24,6 +24,24 @@ private let popoverRenderFolder: URL? = {
 @Suite(.serialized, .enabled(if: popoverRenderFolder != nil))
 struct PopoverRenderTests {
     private func draw(_ view: some View, _ name: String, dark: Bool = true) throws {
+        try save(window(view, dark: dark), name)
+    }
+
+    /// The same once the view's own tasks ran: they need the main actor, which
+    /// a run loop turned inside a test never gives back
+    private func drawSettled(_ view: some View, _ name: String, dark: Bool = true) async throws {
+        let window = window(view, dark: dark)
+        let host = try #require(window.contentView)
+        for _ in 0..<15 {
+            try await Task.sleep(for: .milliseconds(100))
+            window.setContentSize(host.fittingSize)
+            host.layoutSubtreeIfNeeded()
+        }
+        try save(window, name)
+    }
+
+    /// Hold on to it: without its window the view is gone and its tasks end
+    private func window(_ view: some View, dark: Bool) -> NSWindow {
         let host = NSHostingView(rootView: view)
         let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 400, height: 900), styleMask: [.borderless],
                               backing: .buffered, defer: false)
@@ -37,6 +55,11 @@ struct PopoverRenderTests {
             host.layoutSubtreeIfNeeded()
             RunLoop.main.run(until: Date().addingTimeInterval(0.05))
         }
+        return window
+    }
+
+    private func save(_ window: NSWindow, _ name: String) throws {
+        let host = try #require(window.contentView)
         let size = host.bounds.size
         let bitmap = try #require(NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: Int(size.width) * 2, pixelsHigh: Int(size.height) * 2,
                                                    bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false,
@@ -74,6 +97,14 @@ struct PopoverRenderTests {
 
     @Test func `should draw an account`() async throws {
         try draw(await everyone().popover(detail: .account("claude")), "popover-03-account-detail")
+    }
+
+    @Test func `should draw the Models tab`() async throws {
+        let fixture = PopoverFixture(PopoverFixture.everyone, isBusy: true)
+        fixture.addSessions()
+        await fixture.monitor.readToday()
+        try await drawSettled(fixture.popover(view: .models), "popover-04-models-live")
+        try await drawSettled(fixture.popover(view: .models, theme: "light"), "models-live-light", dark: false)
     }
 
     @Test func `should draw a reached limit`() throws {

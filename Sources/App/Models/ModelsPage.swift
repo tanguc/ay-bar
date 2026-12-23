@@ -34,7 +34,7 @@ struct ModelsPage: View {
 
     private var accounts: [ModelsAccount] {
         (tab?.unpaused ?? monitor.tabs.flatMap(\.unpaused)).map {
-            ModelsAccount(login: $0, name: monitor.lineupName(of: $0))
+            ModelsAccount(login: $0, name: monitor.lineupLabel(of: $0))
         }
     }
 
@@ -80,6 +80,7 @@ struct ModelsAccount: Identifiable {
 /// *Live* and *Stats*, underlined as the page's own tabs.
 private struct ModelsTabs: View {
     @Binding var page: ModelsPage.Page
+    @State private var hovered: ModelsPage.Page?
     @Environment(\.appTheme) private var theme
 
     var body: some View {
@@ -89,14 +90,15 @@ private struct ModelsTabs: View {
                 Button { page = choice } label: {
                     Text(choice == .live ? "Live" : "Stats")
                         .ayFont(12, isOn ? .semibold : .regular)
-                        .foregroundStyle(isOn ? theme.textPrimary : theme.textSecondary)
+                        .foregroundStyle(isOn || hovered == choice ? theme.textPrimary : theme.textSecondary)
                         .frame(height: 28)
                         .overlay(alignment: .bottom) {
                             Rectangle().fill(isOn ? theme.textPrimary : .clear).frame(height: 2)
                         }
                         .contentShape(.rect)
                 }
-                .buttonStyle(.plain)
+                .ayButtonStyle()
+                .onHover { hovered = $0 ? choice : hovered == choice ? nil : hovered }
                 .accessibilityAddTraits(isOn ? .isSelected : [])
             }
             Spacer(minLength: 0)

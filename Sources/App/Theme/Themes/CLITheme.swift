@@ -83,6 +83,8 @@ public struct CLITheme: AppThemeProvider {
     public var statusWarning: Color { Self.amber }
     public var statusCritical: Color { Self.red }
     public var statusDepleted: Color { Color(red: 0.65, green: 0.15, blue: 0.15) }
+    /// The empty bar's dark red can't be read on black
+    public func statusWords(for status: QuotaStatus) -> Color { statusColor(for: min(status, .critical)) }
 
     // MARK: - Accents
 

@@ -365,6 +365,8 @@ private struct UsageBars: View {
     let open: ((UsageSpan) -> Void)?
 
     static let height: CGFloat = 110
+    /// The bar the keyboard is on shows its numbers as a hovered one does
+    @FocusState private var focused: Date?
     @Environment(\.appTheme) private var theme
 
     var body: some View {
@@ -386,7 +388,8 @@ private struct UsageBars: View {
                         .frame(height: Self.height)
                         .contentShape(.rect)
                     }
-                    .buttonStyle(.plain)
+                    .ayButtonStyle(radius: 2)
+                    .focused($focused, equals: bar.interval.start)
                     .disabled(bar.isEmpty)
                     .opacity(hovered == nil || hovered == bar.interval.start ? 1 : 0.35)
                     .onHover { inside in
@@ -409,6 +412,7 @@ private struct UsageBars: View {
             }
             .accessibilityHidden(true)
         }
+        .onChange(of: focused) { hovered = focused }
     }
 }
 

@@ -34,7 +34,7 @@ struct ClaudeMemRow: View {
                 .ayCard(border: health.level == .ok || theme.isOutlined ? nil : theme.color(health.level).opacity(0.55), isRaised: isHovering)
                 .contentShape(.rect)
             }
-            .buttonStyle(.plain)
+            .ayButtonStyle(radius: AySize.cardRadius)
             .onHover { isHovering = $0 }
             .accessibilityElement(children: .combine)
             .accessibilityAddTraits(.isButton)

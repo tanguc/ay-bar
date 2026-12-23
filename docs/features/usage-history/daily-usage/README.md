@@ -4,15 +4,15 @@ description: Daily usage cards in the popover show today's estimated cost, token
 
 # Daily Usage
 
-Below a provider's quota cards, the popover can show what you've used **today**, compared with **yesterday**:
+On a provider's page, **Today** compares what you've used so far with all of **yesterday**:
 
-| Card | Shows | Sub-line |
-|---|---|---|
-| **Cost Usage** | Estimated spend at API list prices, in USD; shown only when a day holds a cost | "Saved $X (N%)" that prompt caching saved |
-| **Token Usage** | Input + output + cache tokens | "N% from cache" |
-| **Working Time** | Time you were active, shown only when there is some | — |
+| Row | Shows |
+|---|---|
+| **Cost** | Estimated spend at API list prices, in USD; shown only when a day holds a cost |
+| **Tokens** | Input, output and cache tokens |
+| **Working time** | Time you were active, shown only when there is some |
 
-Each card ends with a line like "Vs Sep 23 +$5.00 (12.5%)": green when today is lower, orange when it's higher.
+Each has one block for every tenth of yesterday, and says it in words: *76% of yesterday*, *124% of yesterday*, or *nothing yesterday*.
 
 The last 30 days, by day, hour and model, are on the [Models](../models/README.md) tab.
 

@@ -25,7 +25,7 @@ website/public/screenshots/  sponsors/  app-icon.png     (git-ignored copies)
 
 So **change a screenshot in `docs/screenshots/`**, never in `website/public/screenshots/`: the copy is replaced on every build. `docs/` stays the source because the README shows the same images.
 
-New screenshots come from the real app running on sample data only, with no real account, email or usage: `scripts/demo-screenshots.sh [app] [theme]`.
+New screenshots come from the real app running on sample data only, with no real account, email or usage: `scripts/demo-screenshots.sh [app] [theme]`. The popover can also be drawn without starting the app, by `PopoverRenderTests`.
 
 ## Develop
 

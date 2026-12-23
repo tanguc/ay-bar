@@ -60,6 +60,7 @@ A shell alias or function (`alias c=…`) can't be used: ay-bar starts a program
 - **Daily cost and token cards** read `~/.claude/projects/*/*.jsonl`. They're only calculated when the popover is open, not during background refreshes.
 - **Claude Desktop's tokens** appear as their own **Claude Desktop · Token Usage** card on your usual login, read from Desktop's app-data folder: `~/Library/Application Support/Claude/buddy-tokens.json` on macOS, `%APPDATA%\Claude\buddy-tokens.json` on Windows (or `~/AppData/Roaming/Claude/buddy-tokens.json` if `APPDATA` is empty or unset). It counts Desktop on this computer only, shows no cost, and doesn't change your limits or the menu bar. Your session and weekly limits still need Claude Code: without it, Claude says so in a card with a *Set up Claude Code* button, with the Desktop card below it.
 - **No session bar on Ultra.** A verified Ultra account has no 5-hour limit, so Claude shows only the weekly and model limits, and so does ay-bar. An Ultra account Anthropic hasn't verified yet still has a temporary session limit, and ay-bar shows it.
+- **Extra credits** say *Off* when Claude reports them switched off, and *None* when it says nothing about them.
 - **Share Claude Code** (guest passes, ⌘S) is in the account's detail, and only appears for Max and Ultra accounts.
 - **Claude API Budget** in the same pane only applies to pay-as-you-go API accounts, not to Max or Pro Extra Usage.
 
