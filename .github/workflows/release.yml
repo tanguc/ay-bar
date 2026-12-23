@@ -55,9 +55,15 @@ jobs:
           fi
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
 
+  test:
+    name: Tests before the release
+    needs: plan
+    if: needs.plan.outputs.tag != ''
+    uses: ./.github/workflows/tests.yml
+
   release:
     name: Release ${{ needs.plan.outputs.tag }}
-    needs: plan
+    needs: [plan, test]
     if: needs.plan.outputs.tag != ''
     permissions:
       contents: write

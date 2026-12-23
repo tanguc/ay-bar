@@ -6,6 +6,8 @@ on:
   pull_request:
     branches: [main, develop]
   workflow_dispatch:
+  # release.yml runs the tests before it builds
+  workflow_call:
 
 # A newer push to the same branch or PR replaces this run, so a queued or
 # running one is cancelled instead of waiting for a scarce macOS runner.
