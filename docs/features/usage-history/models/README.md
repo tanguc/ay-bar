@@ -29,6 +29,8 @@ The table has each model's share, tokens, cost and cost per request for what the
 
 The **Last year**, **Model mix** and **Projects** cards sit at the bottom once you turn them on ([insights](../insights/README.md)).
 
+Lists show the four largest models and add up the rest as **Other**. **Show all models** lists every one.
+
 ## Which model to use now
 
 It's a fixed rule on your limits, not a judgement of the models:

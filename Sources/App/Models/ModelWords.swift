@@ -102,24 +102,22 @@ enum ModelWords {
     struct Fact: Equatable {
         let number: String
         let text: String
-        /// About a limit that is running low.
-        let isWarning: Bool
     }
 
     static func fact(_ fact: ModelFact, range: String, shown: (String) -> String) -> Fact {
         switch fact {
         case let .dearer(model, times, other):
             let number = String(format: "%.1f", times)
-            return Fact(number: "\(number)x", text: "\(ModelName.family(model)) costs \(number) times \(ModelName.family(other)) per request.", isWarning: false)
+            return Fact(number: "\(number)x", text: "\(ModelName.family(model)) costs \(number) times \(ModelName.family(other)) per request.")
         case let .cheapWorker(model, requests, cost):
             return Fact(number: share(requests),
-                        text: "\(ModelName.family(model)) handles \(share(requests)) of requests for \(share(cost)) of the cost.", isWarning: false)
+                        text: "\(ModelName.family(model)) handles \(share(requests)) of requests for \(share(cost)) of the cost.")
         case let .weighsOn(account, model, part):
             return Fact(number: share(part),
-                        text: "\(ModelName.family(model)) used \(share(part)) of \(shown(account))'s tokens \(range), and its week is low.", isWarning: true)
+                        text: "\(ModelName.family(model)) used \(share(part)) of \(shown(account))'s tokens \(range), and its week is low.")
         case let .cacheSaved(amount):
             return Fact(number: UsageFormat.money(amount, whole: true),
-                        text: "Saved by reading from the prompt cache.", isWarning: false)
+                        text: "Saved by reading from the prompt cache.")
         }
     }
 }

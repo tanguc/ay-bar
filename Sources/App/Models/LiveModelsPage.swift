@@ -68,22 +68,26 @@ struct LiveModelsSection: View {
     var now: Date = .now
     var shown: (String) -> String = { $0 }
 
-    private static let firstRows = 8
     @State private var showsAll = false
-    @Environment(\.appTheme) private var theme
 
     var body: some View {
         AySection(title: "Right now", note: hasRows ? "Last 5 min, updates every 5 s" : "") {
             if let empty {
                 ModelsNote(empty)
-            } else if let rows = live?.rows {
+            } else if let live {
+                let top = live.top
+                let rows = showsAll ? live.rows : top.rows
                 VStack(spacing: 0) {
-                    ForEach(Array((showsAll ? rows : Array(rows.prefix(Self.firstRows))).enumerated()), id: \.element.id) { index, row in
+                    ForEach(Array(rows.enumerated()), id: \.element.id) { index, row in
                         if index > 0 { AyDivider() }
                         LiveModelRow(row: row, now: now, shown: shown)
                     }
+                    if !showsAll, let other = top.other {
+                        AyDivider()
+                        LiveModelRow(row: other.row, now: now, shown: shown, models: other.models)
+                    }
                 }
-                ShowMoreButton(hidden: rows.count - Self.firstRows, showsAll: $showsAll)
+                ShowMoreButton(models: live.rows.count, showsAll: $showsAll)
                 if rows.contains(where: { !$0.isIdle }) {
                     ModelsNote("Bars show each model's share of tokens.")
                 }
@@ -105,6 +109,8 @@ private struct LiveModelRow: View {
     let row: LiveModels.Row
     let now: Date
     let shown: (String) -> String
+    /// The models an *Other* row stands for
+    var models: [String] = []
     @Environment(\.appTheme) private var theme
 
     var body: some View {
@@ -115,7 +121,7 @@ private struct LiveModelRow: View {
                     .foregroundStyle(row.isIdle ? theme.textTertiary : theme.textPrimary)
                     .lineLimit(1)
                     .truncationMode(.middle)
-                    .help(row.model)
+                    .help(models.isEmpty ? row.model : models.map(ModelWords.name).joined(separator: "\n"))
                 Spacer(minLength: 0)
                 if let requests = row.requestsPerMinute {
                     rate(requests, "req/min")
@@ -124,7 +130,7 @@ private struct LiveModelRow: View {
             }
             AyBlockBar(percent: row.share * 100, count: 20, gap: 2, fill: theme.healthyBar)
             HStack(alignment: .firstTextBaseline) {
-                Text(row.isIdle ? ModelWords.idle(row, shown: shown, at: now) : row.accounts.map(shown).joined(separator: ", "))
+                Text(detail)
                     .ayFont(10.5)
                     .foregroundStyle(row.isIdle && !row.emptyOn.isEmpty ? theme.statusWords(for: .critical) : theme.textTertiary)
                     .lineLimit(1)
@@ -149,8 +155,13 @@ private struct LiveModelRow: View {
         .fixedSize()
     }
 
+    private var detail: String {
+        if !models.isEmpty { return "\(models.count) \(models.count == 1 ? "model" : "models")\(row.isIdle ? ", idle" : "")" }
+        return row.isIdle ? ModelWords.idle(row, shown: shown, at: now) : row.accounts.map(shown).joined(separator: ", ")
+    }
+
     private var spoken: String {
-        if row.isIdle { return "\(ModelWords.name(row.model)). \(ModelWords.idle(row, shown: shown, at: now))" }
+        if row.isIdle { return "\(ModelWords.name(row.model)). \(detail)" }
         let requests = row.requestsPerMinute.map { "\(ModelWords.rate($0)) requests a minute, " } ?? ""
         return "\(ModelWords.name(row.model)), \(requests)\(ModelWords.rate(row.tokensPerMinute)) tokens a minute, "
             + "\(ModelWords.share(row.share)) of tokens, on \(row.accounts.map(shown).joined(separator: ", "))"

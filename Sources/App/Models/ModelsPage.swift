@@ -27,7 +27,7 @@ struct ModelsPage: View {
             case .live:
                 LiveModelsPage(accounts: accounts, sessions: sessions, levels: settings.statusLevels, shown: settings.shown)
             case .stats:
-                ModelStatsPage(accounts: accounts, settings: settings)
+                ModelStatsPage(accounts: accounts, settings: settings, everyone: everyone)
             }
         }
     }
@@ -36,6 +36,12 @@ struct ModelsPage: View {
         (tab?.unpaused ?? monitor.tabs.flatMap(\.unpaused)).map {
             ModelsAccount(login: $0, name: monitor.lineupName(of: $0))
         }
+    }
+
+    /// Whose usage Stats adds up, when it is more than one account's.
+    private var everyone: String? {
+        guard accounts.count(where: { $0.history != nil }) > 1 else { return nil }
+        return tab.map { "all \(settings.shown($0.name)) accounts" } ?? "all accounts"
     }
 
     /// Only Claude Code reports sessions, so another product's tab has none.
@@ -118,14 +124,14 @@ struct ModelsNote: View {
     }
 }
 
-/// The button under a list that shows its first rows only.
+/// The button under a list that shows its four largest models and *Other*.
 struct ShowMoreButton: View {
-    let hidden: Int
+    let models: Int
     @Binding var showsAll: Bool
 
     var body: some View {
-        if hidden > 0 {
-            AyButton(showsAll ? "Show fewer" : "Show \(hidden) more", kind: .plain, height: 22) { showsAll.toggle() }
+        if models > ModelTop.count {
+            AyButton(showsAll ? "Show fewer" : "Show all \(models) models", kind: .plain, height: 22) { showsAll.toggle() }
         }
     }
 }

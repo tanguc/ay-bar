@@ -166,3 +166,36 @@ struct ModelFactTests {
         #expect(ModelFact.from([], cacheSavings: 0.4, low: nil).isEmpty)
     }
 }
+
+@Suite
+struct ModelTopTests {
+    private let lines = (1...6).map { Sample.line("m\($0)", tokens: $0 * 100, requests: 1) }
+
+    @Test func `should keep the four largest models and add up the rest as Other`() {
+        let rest = ModelTop.rest(of: lines) { Double($0.totalTokens) }
+        let folded = ModelTop.folded(lines, rest: rest)
+
+        #expect(rest == ["m1", "m2"])
+        #expect(Set(folded.map(\.model)) == ["m3", "m4", "m5", "m6", ModelTop.other])
+        #expect(folded.first { $0.model == ModelTop.other }?.spend.totalTokens == 300)
+        #expect(folded.reduce(0) { $0 + $1.spend.totalTokens } == 2100)
+    }
+
+    @Test func `should have no Other for four models`() {
+        let four = Array(lines.prefix(4))
+        #expect(ModelTop.folded(four, rest: ModelTop.rest(of: four) { Double($0.totalTokens) }) == four)
+    }
+
+    @Test func `should add up the live models past the first four, idle ones included by name`() throws {
+        let span = UsageSpan(interval: DateInterval(start: Sample.now, duration: 300), lines: lines)
+        let live = LiveModels([("Work", span)], usedToday: ["m7"], limits: [], at: Sample.now)
+        let top = live.top
+        let other = try #require(top.other)
+
+        #expect(top.rows.map(\.model) == ["m6", "m5", "m4", "m3"])
+        #expect(other.models == ["m2", "m1", "m7"])
+        #expect(other.row.accounts == ["Work"])
+        #expect(other.row.tokensPerMinute == 60)
+        #expect(abs(top.rows.reduce(other.row.share) { $0 + $1.share } - 1) < 0.0001)
+    }
+}
