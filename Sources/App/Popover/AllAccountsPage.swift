@@ -5,6 +5,8 @@ import SwiftUI
 /// limit that runs out first.
 struct AllAccountsPage: View {
     let overview: Overview
+    /// ay-gateway doesn't answer, which its banner says
+    var gatewayIsSilent = false
     let open: (OverviewCard) -> Void
     @Environment(\.popoverTextSize) private var textSize
     private var settings: AppSettings { .shared }
@@ -17,7 +19,7 @@ struct AllAccountsPage: View {
         AySection(title: "Every account", note: "Limit that runs out first") {
             VStack(spacing: AySize.cardSpacing) {
                 ForEach(overview.cards) { card in
-                    ProviderCard(card: card, columns: columns, settings: settings) { open(card) }
+                    ProviderCard(card: card, columns: columns, settings: settings, gatewayIsSilent: gatewayIsSilent) { open(card) }
                 }
             }
         }
@@ -41,6 +43,7 @@ private struct ProviderCard: View {
     let card: OverviewCard
     let columns: RowColumns
     let settings: AppSettings
+    let gatewayIsSilent: Bool
     let open: () -> Void
 
     @Environment(\.appTheme) private var theme
@@ -58,7 +61,8 @@ private struct ProviderCard: View {
                         .accessibilityHidden(true)
                 }
                 ForEach(card.logins, id: \.id) { login in
-                    AccountRow(name: login.name, columns: columns, login: login, mode: settings.usageDisplayMode)
+                    AccountRow(name: login.name, columns: columns, login: login, mode: settings.usageDisplayMode,
+                               gatewayIsSilent: gatewayIsSilent)
                 }
             }
             .padding(.horizontal, AySize.cardPadding.width)
@@ -79,6 +83,7 @@ private struct AccountRow: View {
     let columns: RowColumns
     let login: OverviewCard.Login
     let mode: UsageDisplayMode
+    let gatewayIsSilent: Bool
     @Environment(\.appTheme) private var theme
     @Environment(\.popoverTextSize) private var textSize
 
@@ -106,7 +111,7 @@ private struct AccountRow: View {
             } else {
                 Spacer(minLength: 0)
                 Text(missing).ayFont(10.5)
-                    .foregroundStyle(login.state.failed ? theme.errorColor : theme.textTertiary)
+                    .foregroundStyle(login.state.failed && !gatewayIsSilent ? theme.errorColor : theme.textTertiary)
                     .lineLimit(1)
             }
         }

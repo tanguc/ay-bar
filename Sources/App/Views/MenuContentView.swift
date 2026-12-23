@@ -254,7 +254,8 @@ struct MenuContentView: View {
         if let open = openAccount {
             AccountDetailPage(monitor: monitor, tab: open.tab, account: open.account, actions: actions,
                               sharePass: passes(of: open.account) == nil ? nil : { sharePass() },
-                              isFetchingPass: open.account.guestPasses?.isFetching == true)
+                              isFetchingPass: open.account.guestPasses?.isFetching == true,
+                              gatewayIsSilent: reach.silentSince != nil)
         } else if detail == .claudeMem {
             ClaudeMemDetail { detail = nil }
         } else if view == .models {
@@ -280,7 +281,7 @@ struct MenuContentView: View {
     @ViewBuilder
     private var allPage: some View {
         switch settings.allPageStyle {
-        case .accounts: AllAccountsPage(overview: overview, open: openCard)
+        case .accounts: AllAccountsPage(overview: overview, gatewayIsSilent: reach.silentSince != nil, open: openCard)
         case .rings: OverviewPageView(overview: overview, open: openCard).popoverSection()
         case .bars: OverviewBarsPageView(overview: overview, open: openCard).popoverSection()
         }

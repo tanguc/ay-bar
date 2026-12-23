@@ -12,6 +12,8 @@ struct AccountDetailPage: View {
     /// `nil` when the account has no guest passes to give
     var sharePass: (() -> Void)? = nil
     var isFetchingPass = false
+    /// ay-gateway doesn't answer, which its banner says
+    var gatewayIsSilent = false
 
     @Environment(NewSessions.self) private var newSessions
     @Environment(\.appTheme) private var theme
@@ -24,7 +26,7 @@ struct AccountDetailPage: View {
             VStack(alignment: .leading, spacing: 10) {
                 title(usage)
                 let state = AccountState.of(account)
-                AccountStateLine(state: state)
+                AccountStateLine(state: state, isQuiet: gatewayIsSilent)
                 if let failure = RefreshReport.of(account).failure, !account.isPaused {
                     Text([failure.headline, failure.detail].compactMap { $0 }.joined(separator: ". "))
                         .ayFont(10.5).foregroundStyle(theme.textTertiary).lineLimit(3)
@@ -43,9 +45,15 @@ struct AccountDetailPage: View {
         }
     }
 
+    private var isBroken: Bool {
+        let state = AccountState.of(account)
+        if case .signedOut = state { return true }
+        return state.isBroken && !gatewayIsSilent
+    }
+
     private func title(_ usage: UsageSnapshot?) -> some View {
         HStack(spacing: 8) {
-            AyDot(color: theme.dot(for: account.isPaused ? nil : monitor.status(of: account), isBroken: AccountState.of(account).isBroken), size: 8)
+            AyDot(color: theme.dot(for: account.isPaused ? nil : monitor.status(of: account), isBroken: isBroken), size: 8)
             Text(monitor.lineupLabel(of: account)).ayFont(17, .semibold).foregroundStyle(theme.textPrimary)
                 .lineLimit(1)
                 .accessibilityAddTraits(.isHeader)

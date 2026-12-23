@@ -88,6 +88,13 @@ struct AccountCard: View {
         .opacity(isOld ? 0.55 : 1)
     }
 
+    /// The gateway's banner says why there are no new numbers, so the account
+    /// keeps the colour it had. A login that has ended is news of its own.
+    private var keepsColor: Bool {
+        if case .signedOut = state { return false }
+        return isOld
+    }
+
     private var isDimmed: Bool { state.hasOldNumbers }
 
     /// An empty 5-hour or weekly window stops the account, so its card is
@@ -100,7 +107,7 @@ struct AccountCard: View {
 
     private func header(showsChevron: Bool) -> some View {
         HStack(spacing: 8) {
-            AyDot(color: theme.dot(for: status, isBroken: state.isBroken))
+            AyDot(color: theme.dot(for: status, isBroken: state.isBroken && !keepsColor))
             Text(name).ayFont(12.5, .semibold).foregroundStyle(theme.textPrimary)
                 .lineLimit(1).truncationMode(.middle).help(name)
             if let plan {
@@ -138,7 +145,7 @@ struct AccountCard: View {
             header(showsChevron: false)
             HStack(spacing: 12) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(title).ayFont(12, .semibold).foregroundStyle(theme.errorColor)
+                    Text(title).ayFont(12, .semibold).foregroundStyle(keepsColor ? theme.textSecondary : theme.errorColor)
                     Text(detail).ayFont(11).foregroundStyle(theme.textTertiary)
                         .lineLimit(3).fixedSize(horizontal: false, vertical: true)
                 }
@@ -187,12 +194,14 @@ extension QuotaStatus {
 /// Why a card's numbers are not from now, and from when they are
 struct AccountStateLine: View {
     let state: AccountState
+    /// Said without red while the gateway's banner says it already
+    var isQuiet = false
     @Environment(\.appTheme) private var theme
 
     var body: some View {
         switch state {
         case let .old(since, reason):
-            line(Text("Couldn't refresh.").fontWeight(.semibold).foregroundStyle(theme.errorColor)
+            line(Text("Couldn't refresh.").fontWeight(.semibold).foregroundStyle(isQuiet ? theme.textSecondary : theme.errorColor)
                 + Text(" Numbers from \(QuotaTime.briefly(since)).")).help(reason)
         case let .paused(lastNumbers):
             line(Text("Paused. ") + Text(lastNumbers.map { "Numbers from \(QuotaTime.briefly($0))." } ?? "No numbers yet."))
