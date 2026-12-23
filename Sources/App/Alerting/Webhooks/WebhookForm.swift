@@ -188,7 +188,7 @@ struct SettingsCheck: View {
             }
             .contentShape(.rect)
         }
-        .buttonStyle(.plain)
+        .ayButtonStyle(radius: 4)
         .accessibilityRepresentation { Toggle(title, isOn: $isOn) }
     }
 }

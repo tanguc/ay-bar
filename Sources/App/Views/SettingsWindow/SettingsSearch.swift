@@ -66,6 +66,7 @@ struct SettingsSearchResults: View {
                 .padding(.top, 6)
                 .padding(.bottom, 28)
             }
+            .ayEdgeFade()
             .onChange(of: marked) { _, marked in
                 if let marked { proxy.scrollTo(marked) }
             }
@@ -112,7 +113,7 @@ struct SettingsSearchResults: View {
                 .background(isMarked ? theme.accentPrimary.opacity(0.18) : (isHovering ? theme.raised : .clear))
                 .contentShape(.rect)
             }
-            .buttonStyle(.plain)
+            .ayButtonStyle(radius: 6)
             .onHover { isHovering = $0 }
             .accessibilityLabel("\(result.title), \(result.section.title)")
             .accessibilityAddTraits(isMarked ? .isSelected : [])
@@ -152,7 +153,7 @@ struct SettingsSearchField: View {
                 Button { text = "" } label: {
                     Image(systemName: "xmark.circle.fill").ayFont(11).foregroundStyle(theme.textTertiary)
                 }
-                .buttonStyle(.plain)
+                .ayButtonStyle(radius: 6)
                 .help("Clear the search")
                 .accessibilityLabel("Clear the search")
             }
@@ -160,6 +161,7 @@ struct SettingsSearchField: View {
         .padding(.horizontal, 9)
         .frame(width: 220, height: 26)
         .background(RoundedRectangle(cornerRadius: 7).fill(theme.cardGradient))
-        .overlay(RoundedRectangle(cornerRadius: 7).strokeBorder(isFocused ? theme.accentPrimary : theme.glassBorder, lineWidth: 1))
+        .overlay(RoundedRectangle(cornerRadius: 7).strokeBorder(theme.glassBorder, lineWidth: 1))
+        .ayFocusRing(radius: 7, isFocused: isFocused)
     }
 }

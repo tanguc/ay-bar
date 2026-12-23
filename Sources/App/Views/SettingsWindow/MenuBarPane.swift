@@ -179,7 +179,7 @@ private struct StyleCard: View {
                 .strokeBorder(isSelected ? theme.accentPrimary : .clear, lineWidth: 2))
             .contentShape(.rect)
         }
-        .buttonStyle(.plain)
+        .ayButtonStyle(radius: AySize.settingsCardRadius)
         .onHover { isHovering = $0 }
         .accessibilityLabel("\(title). \(about)")
         .accessibilityAddTraits(isSelected ? .isSelected : [])

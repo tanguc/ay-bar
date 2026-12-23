@@ -141,7 +141,7 @@ private struct ThemeCard: View {
                 .strokeBorder(isSelected ? theme.accentPrimary : .clear, lineWidth: 2))
             .contentShape(.rect)
         }
-        .buttonStyle(.plain)
+        .ayButtonStyle(radius: AySize.settingsCardRadius)
         .onHover { isHovering = $0 }
         .help(choice.displayName)
         .accessibilityLabel("\(choice.displayName) theme, \(note)")

@@ -47,6 +47,7 @@ struct SettingsPane<Content: View, Actions: View>: View {
                 .padding(.bottom, 28)
             }
             .scrollBounceBehavior(.basedOnSize)
+            .ayEdgeFade()
             .onAppear { show(target, with: proxy) }
             .onChange(of: target) { _, target in show(target, with: proxy) }
         }
@@ -382,7 +383,8 @@ struct SettingsTextField: View {
         .padding(.horizontal, 9)
         .frame(height: height)
         .background(RoundedRectangle(cornerRadius: 6).fill(theme.well))
-        .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(isFocused ? theme.accentPrimary : theme.glassBorder, lineWidth: 1))
+        .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(theme.glassBorder, lineWidth: 1))
+        .ayFocusRing(radius: 6, isFocused: isFocused)
         .accessibilityLabel(label ?? placeholder)
         .accessibilityHint(text.isEmpty && label != nil ? placeholder : "")
     }
@@ -458,7 +460,7 @@ struct SettingsPills<Option: Hashable>: View {
                         .strokeBorder(isSelected ? theme.accentPrimary : theme.glassBorder, lineWidth: 1))
                     .contentShape(.rect)
             }
-            .buttonStyle(.plain)
+            .ayButtonStyle(radius: 6)
             .opacity(isDimmed ? 0.45 : 1)
             .onHover { isHovering = $0 }
             .accessibilityAddTraits(isSelected ? .isSelected : [])
@@ -559,6 +561,8 @@ struct SettingsPicker<Option: Hashable>: View {
         self.name = name
     }
 
+    @State private var isHovering = false
+
     var body: some View {
         Menu {
             Picker(label, selection: $selection) {
@@ -574,12 +578,13 @@ struct SettingsPicker<Option: Hashable>: View {
             .foregroundStyle(theme.textPrimary)
             .padding(.horizontal, 10)
             .frame(height: height)
-            .background(RoundedRectangle(cornerRadius: 6).fill(theme.raised))
+            .background(RoundedRectangle(cornerRadius: 6).fill(isHovering ? theme.hoverFill : theme.raised))
             .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(theme.glassBorder, lineWidth: 1))
             .contentShape(.rect)
         }
         .menuStyle(.button)
-        .buttonStyle(.plain)
+        .ayButtonStyle(radius: 6)
+        .onHover { isHovering = $0 }
         .menuIndicator(.hidden)
         .frame(maxWidth: 200)
         .fixedSize()

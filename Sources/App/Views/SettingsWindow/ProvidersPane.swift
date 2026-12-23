@@ -97,7 +97,7 @@ struct ProvidersPane: View {
             ScrollView(.vertical) {
                 VStack(alignment: .leading, spacing: 2) {
                     ForEach(listedProducts) { tab in
-                        ProviderRow(tab: tab, isSelected: tab.id == chosen?.id) {
+                        ProviderRow(tab: tab, isSelected: tab.id == chosen?.id, isListFocused: isListFocused) {
                             selection = tab.id
                             isListFocused = true
                         }
@@ -118,9 +118,12 @@ struct ProvidersPane: View {
                     .padding(.top, 14)
                 }
                 .padding(.vertical, 16)
+                .padding(.horizontal, 4)
             }
             .scrollIndicators(.automatic)
             .scrollBounceBehavior(.basedOnSize)
+            .ayEdgeFade()
+            .padding(.horizontal, -4)
             .focusable()
             .focused($isListFocused)
             .focusEffectDisabled()
@@ -203,6 +206,8 @@ enum ProviderOffers {
 private struct ProviderRow: View {
     let tab: ProductTab
     let isSelected: Bool
+    /// The list takes the arrow keys; its selected row wears the ring
+    let isListFocused: Bool
     let action: () -> Void
 
     @Environment(\.appTheme) private var theme
@@ -245,7 +250,8 @@ private struct ProviderRow: View {
                 .fill(isSelected ? theme.accentPrimary.opacity(0.18) : (isHovering ? theme.raised : .clear)))
             .contentShape(.rect)
         }
-        .buttonStyle(.plain)
+        .ayButtonStyle(radius: 7)
+        .ayFocusRing(radius: 7, isFocused: isSelected && isListFocused)
         .onHover { isHovering = $0 }
         .help(tab.name)
         .accessibilityLabel("\(tab.name), \(spokenNote)")
@@ -299,8 +305,11 @@ private struct ProviderDetail: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.top, 16)
                 .padding(.bottom, 28)
+                .padding(.horizontal, 4)
             }
             .scrollBounceBehavior(.basedOnSize)
+            .ayEdgeFade()
+            .padding(.horizontal, -4)
             .onAppear { show(target, with: proxy) }
             .onChange(of: target) { _, target in show(target, with: proxy) }
             .onChange(of: addingAccount) { _, adding in if adding { show(.addAccount, with: proxy) } }

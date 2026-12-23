@@ -62,7 +62,7 @@ struct SettingsSidebarView: View {
                                 .padding(EdgeInsets(top: 12, leading: 10, bottom: 4, trailing: 10))
                                 .accessibilityAddTraits(.isHeader)
                             ForEach(sections) { section in
-                                Item(section: section, isSelected: selection == section,
+                                Item(section: section, isSelected: selection == section, isListFocused: isFocused,
                                      count: section == .providers ? enabledProviders : nil) {
                                     selection = section
                                 }
@@ -70,8 +70,11 @@ struct SettingsSidebarView: View {
                         }
                     }
                 }
+                .padding(.horizontal, 4)
             }
             .scrollBounceBehavior(.basedOnSize)
+            .ayEdgeFade()
+            .padding(.horizontal, -4)
             .focusable()
             .focused($isFocused)
             .focusEffectDisabled()
@@ -119,6 +122,8 @@ struct SettingsSidebarView: View {
     private struct Item: View {
         let section: SettingsSection
         let isSelected: Bool
+        /// The list takes the arrow keys; its selected row wears the ring
+        let isListFocused: Bool
         var count: Int?
         let action: () -> Void
 
@@ -153,7 +158,8 @@ struct SettingsSidebarView: View {
                     .fill(isSelected ? theme.accentPrimary.opacity(0.18) : (isHovering ? theme.raised : .clear)))
                 .contentShape(.rect)
             }
-            .buttonStyle(.plain)
+            .ayButtonStyle(radius: 6)
+            .ayFocusRing(radius: 6, isFocused: isSelected && isListFocused)
             .onHover { isHovering = $0 }
             .accessibilityLabel(count.map { "\(section.title), \($0) on" } ?? section.title)
             .accessibilityAddTraits(isSelected ? .isSelected : [])
