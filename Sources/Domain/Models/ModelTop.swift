@@ -2,15 +2,19 @@ import Foundation
 import Quotas
 
 /// A list of models stays short: its four largest, then one *Other* row that
-/// adds up the rest, so the shares still add up to the whole.
+/// adds up the rest, so the shares still add up to the whole. *Other* never
+/// stands for a single model: five are all listed.
 public enum ModelTop {
     public static let count = 4
     /// The name of the added-up row. No tool names a model this.
     public static let other = "Other"
 
+    /// How many of `total` models get a row of their own
+    public static func shown(of total: Int) -> Int { total <= count + 1 ? total : count }
+
     /// The models past the first four of `lines`, by `amount`.
     public static func rest(of lines: [ModelUsageLine], by amount: (Spend) -> Double) -> Set<String> {
-        Set(lines.sorted { (amount($1.spend), $0.model) < (amount($0.spend), $1.model) }.dropFirst(count).map(\.model))
+        Set(lines.sorted { (amount($1.spend), $0.model) < (amount($0.spend), $1.model) }.dropFirst(shown(of: lines.count)).map(\.model))
     }
 
     /// `lines` with every model in `rest` added up as *Other*.
@@ -24,7 +28,7 @@ public enum ModelTop {
 public extension LiveModels {
     /// The first four rows and the rest as one, with the names it stands for.
     var top: (rows: [Row], other: Other?) {
-        let rest = rows.dropFirst(ModelTop.count)
+        let rest = rows.dropFirst(ModelTop.shown(of: rows.count))
         guard !rest.isEmpty else { return (rows, nil) }
         let active = rest.filter { !$0.isIdle }
         let requests = active.compactMap(\.requestsPerMinute)
