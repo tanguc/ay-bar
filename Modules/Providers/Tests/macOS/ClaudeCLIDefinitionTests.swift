@@ -88,6 +88,9 @@ struct ClaudeCLIDefinitionTests {
             CLICall.ReadyMarker("rate limited"),
             CLICall.ReadyMarker("Error:"),
             CLICall.ReadyMarker("/usage is only available"),
+            // its first-run screens: nobody signed in yet
+            CLICall.ReadyMarker("Choose the text style"),
+            CLICall.ReadyMarker("Select login method"),
         ])
     }
 

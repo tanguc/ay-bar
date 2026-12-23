@@ -65,6 +65,8 @@ struct AccountCard: View {
             problem(isSignedOut: false, reason, detail, help: detail, button: nil)
         case .notSetUp:
             notSetUp
+        case .notSignedIn:
+            notSignedIn
         }
     }
 
@@ -107,7 +109,7 @@ struct AccountCard: View {
 
     private func header(showsChevron: Bool) -> some View {
         HStack(spacing: 8) {
-            AyDot(color: theme.dot(for: status, isBroken: state.isBroken && !keepsColor))
+            AyDot(color: theme.dot(for: status, isBroken: state.isBroken && !keepsColor, isPaused: state.isIdle))
             Text(name).ayFont(12.5, .semibold).foregroundStyle(theme.textPrimary)
                 .lineLimit(1).truncationMode(.middle).help(name)
             if let plan {
@@ -157,6 +159,25 @@ struct AccountCard: View {
         .padding(.horizontal, AySize.cardPadding.width)
         .padding(.vertical, AySize.cardPadding.height)
         .ayCard(border: isSignedOut ? theme.errorColor.opacity(0.6) : nil)
+    }
+
+    /// Nothing went wrong, so nothing is red
+    private var notSignedIn: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            header(showsChevron: false)
+            HStack(spacing: 12) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Not signed in").ayFont(12, .semibold).foregroundStyle(theme.textPrimary)
+                    (Text("Sign in here, or run ") + Text("ay login").monospaced() + Text(" in a terminal."))
+                        .ayFont(11).foregroundStyle(theme.textTertiary).fixedSize(horizontal: false, vertical: true)
+                }
+                Spacer(minLength: 0)
+                AyButton("Sign in", kind: .main, height: 28, action: signIn)
+            }
+        }
+        .padding(.horizontal, AySize.cardPadding.width)
+        .padding(.vertical, AySize.cardPadding.height)
+        .ayCard()
     }
 
     private var notSetUp: some View {

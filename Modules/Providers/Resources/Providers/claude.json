@@ -50,7 +50,9 @@
             "% left",
             "rate limited",
             "Error:",
-            "/usage is only available"
+            "/usage is only available",
+            "Choose the text style",
+            "Select login method"
           ],
           "screen": "rendered",
           "autoResponses": {

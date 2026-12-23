@@ -4,6 +4,10 @@ import Testing
 /// What accounts are called in a list
 @Suite
 struct AccountShortNameTests {
+    @Test func `should keep an address that was masked already whole`() {
+        #expect(AccountShortName.names(["c***@e***.com", "c***@o***.org", "Work"], hidden: nil) == ["c***@e***.com", "c***@o***.org", "Work"])
+    }
+
     @Test func `should show an email's first part and a given name whole`() {
         #expect(AccountShortName.names(["client@example.com", "Work"], hidden: nil) == ["client", "Work"])
     }

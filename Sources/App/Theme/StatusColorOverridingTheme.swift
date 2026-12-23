@@ -56,6 +56,7 @@ struct StatusColorOverridingTheme: AppThemeProvider {
     var well: Color { base.well }
     var sidebarBackground: Color { base.sidebarBackground }
     var blockEmpty: Color { base.blockEmpty }
+    var pausedDot: Color { base.pausedDot }
     var selectedFill: Color { base.selectedFill }
     var textOnSelected: Color { base.textOnSelected }
     /// Follows a healthy colour the person chose

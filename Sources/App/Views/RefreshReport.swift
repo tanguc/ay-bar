@@ -13,6 +13,14 @@ struct RefreshReport: Equatable {
         let headline: String?
         /// Today's message — the hint that says what to do.
         let detail: String
+
+        /// Both together, or the one plain sentence that says it all
+        var sentence: String {
+            if let code = Int(detail.replacing("HTTP error: ", with: "")), detail.hasPrefix("HTTP error: ") {
+                return code >= 500 ? "The server had a problem (\(code))." : "The server refused the request (\(code))."
+            }
+            return [headline, detail].compactMap { $0 }.joined(separator: ". ")
+        }
     }
 
     /// "Updated 2m ago · via RPC", or "Last seen 3h ago · via API" while the

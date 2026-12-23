@@ -13,6 +13,8 @@ enum AccountState: Equatable {
     case signedOut(lastNumbers: Date?)
     /// No tool or sign-in on this Mac yet
     case notSetUp
+    /// The tool is there and answered that nobody signed in
+    case notSignedIn
     case loading
     case failed(reason: String, detail: String)
 
@@ -21,13 +23,17 @@ enum AccountState: Equatable {
         if account.isPaused { return .paused(lastNumbers: account.snapshot?.capturedAt) }
         let failure = RefreshReport.of(account).failure
         // the plain login has never signed in here; an added one had to
-        if account.needsSetup, account.isDefault || (account.lastError as? UsageError)?.meansSignedOut != true { return .notSetUp }
+        if account.needsSetup, account.isDefault || (account.lastError as? UsageError)?.meansSignedOut != true {
+            guard let step = account.lastFailedStep, step != .lookup,
+                  (account.lastError as? UsageError)?.meansSignedOut == true else { return .notSetUp }
+            return .notSignedIn
+        }
         if let error = account.lastError as? UsageError, error.meansSignedOut {
             return .signedOut(lastNumbers: account.snapshot?.capturedAt)
         }
         if let usage = account.snapshot {
             guard account.isFailing, let failure else { return .numbers }
-            return .old(since: usage.capturedAt, reason: [failure.headline, failure.detail].compactMap { $0 }.joined(separator: ". "))
+            return .old(since: usage.capturedAt, reason: failure.sentence)
         }
         if let failure, !account.isSyncing {
             return .failed(reason: failure.headline ?? "Unavailable", detail: failure.detail)
@@ -39,6 +45,19 @@ enum AccountState: Equatable {
     var hasOldNumbers: Bool {
         switch self {
         case .old, .paused: true
+        default: false
+        }
+    }
+
+    var isPaused: Bool {
+        if case .paused = self { true } else { false }
+    }
+
+    /// Not read because of the person's own choice or because nobody signed
+    /// in yet, which is no fault
+    var isIdle: Bool {
+        switch self {
+        case .paused, .notSetUp, .notSignedIn: true
         default: false
         }
     }
@@ -74,8 +93,9 @@ extension AccountTier {
 
 extension AppThemeProvider {
     /// The dot before an account's name
-    func dot(for status: QuotaStatus?, isBroken: Bool = false) -> Color {
+    func dot(for status: QuotaStatus?, isBroken: Bool = false, isPaused: Bool = false) -> Color {
         if isBroken { return errorColor }
+        if isPaused { return pausedDot }
         guard let status else { return blockEmpty }
         return status == .healthy ? dotHealthy : statusColor(for: status)
     }

@@ -1619,5 +1619,16 @@ struct ClaudeUsageScreenTests {
         calendar.timeZone = TimeZone(identifier: "UTC")!
         return calendar.date(from: DateComponents(year: year, month: month, day: day, hour: hour, minute: minute))!
     }
+
+    // MARK: - Nobody signed in
+
+    @Test(arguments: [
+        "Welcome to Claude Code v2.1.357\n\nLet's get started.\n\nChoose the text style that looks best with your terminal\n❯ 1. Auto\n  2. Dark mode",
+        "Welcome to Claude Code\n\nSelect login method:\n❯ 1. Claude account with subscription\n  2. Anthropic Console account",
+        "Not logged in · Run /login",
+    ])
+    func `should ask to sign in when Claude Code opens on its first-run screens`(screen: String) {
+        #expect(throws: UsageError.authenticationRequired) { try read(screen) }
+    }
 }
 #endif

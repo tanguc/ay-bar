@@ -209,6 +209,16 @@ public final class Provider {
         definition.dataSource(configuration.activeKind)?.cache.map { .seconds($0.ttl) }
     }
 
+    /// When a login can be read again: the source that answered keeps its
+    /// answer for a while, because its server blocks whoever asks more often.
+    /// `nil` when nothing holds a read back.
+    public func nextRead(of account: Account, now: Date = Date()) -> Date? {
+        guard let usage = account.snapshot, let kind = account.answeredBy,
+              let ttl = definition.dataSource(kind)?.cache?.ttl else { return nil }
+        let next = usage.capturedAt.addingTimeInterval(TimeInterval(ttl))
+        return next > now ? next : nil
+    }
+
     /// Its logins' status — the healthiest of them (CANONICAL §5).
     public var status: QuotaStatus { accounts.status }
 
@@ -247,6 +257,14 @@ public final class Provider {
         }
         guard let fallback = enabledFallback(of: active, for: account) else { return false }
         return await fallback.isReady()
+    }
+
+    /// Records why a login can't be read, when nothing it needs is there: the
+    /// tool or the sign-in is missing. Without it the login would look as if
+    /// its first numbers were still on their way.
+    public func recordUnavailable(_ account: Account) {
+        guard !account.isSyncing else { return }
+        account.fail(startingDataSource(for: account)?.whyNotReady() ?? DataSourceError(.lookup, .authenticationRequired))
     }
 
     /// Fetches a login's usage with the active data source and follows its

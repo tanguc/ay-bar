@@ -68,15 +68,28 @@ public struct DataSource: Sendable {
 
     /// *Configured*: the files it needs exist, the key answers (when one is
     /// needed), belongs to the expected account, and the CLI exists.
-    public func isReady() async -> Bool {
-        guard requiredFiles.allSatisfy({ FileManager.default.fileExists(atPath: $0) }) else { return false }
+    public func isReady() async -> Bool { whyNotReady() == nil }
+
+    /// What `isReady` misses first, as the failure a fetch would report;
+    /// `nil` when nothing is missing. Nothing is requested or started.
+    public func whyNotReady() -> DataSourceError? {
+        guard requiredFiles.allSatisfy({ FileManager.default.fileExists(atPath: $0) }) else {
+            return DataSourceError(.lookup, .authenticationRequired)
+        }
         var credential: Credential?
         if let credentials {
-            guard let found = try? credentials.find() else { return false }
-            credential = found.credential
+            do {
+                guard let found = try credentials.find() else { return DataSourceError(.lookup, .authenticationRequired) }
+                credential = found.credential
+            } catch {
+                return DataSourceError.wrap(error, as: .lookup)
+            }
         }
-        guard isExpectedLogin(credential) else { return false }
-        return fetcher.isReady()
+        if let identity = definition.identity, !isExpectedLogin(credential) {
+            return DataSourceError(.lookup, .sessionExpired(hint: identity.hint))
+        }
+        // every fetcher that can be missing something reads a program or its files
+        return fetcher.isReady() ? nil : fetchError(CLIMissingError(cli: definition.programName ?? providerId))
     }
 
     /// What an identity field holds — the account id, the email — read from

@@ -43,6 +43,8 @@ struct MenuContentView: View {
     /// every open at the top.
     @State private var openCount = 0
     @State var reach = GatewayReach()
+    /// The person asked for new numbers before their source gives any: when it will
+    @State private var askedTooSoon: Date?
 
     private var overview: Overview { Overview(monitor, name: monitor.label(of:)) }
 
@@ -109,6 +111,8 @@ struct MenuContentView: View {
             // RPC mode must not spawn `codex app-server` here before the session
             // was explicitly verified (issue #216).
             await refresh(kind: .passive)
+            // nothing to show here: look whether there is anything elsewhere
+            if monitor.lineup.allSatisfy({ $0.snapshot == nil }) { await monitor.refreshUnread() }
 
             #if ENABLE_SPARKLE
             if sparkleUpdater?.automaticallyChecksForUpdates == true {
@@ -152,6 +156,7 @@ struct MenuContentView: View {
             }
             .padding(EdgeInsets(top: 12, leading: 14, bottom: 10, trailing: 14))
             .onChange(of: view) { detail = nil }
+            .onChange(of: shownAccounts.map(\.id)) { askedTooSoon = nil }
 
             if let open = openAccount {
                 PopoverBackBar(title: "\(settings.shown(open.tab.name)) accounts", note: position(of: open.account, in: open.tab)) { detail = nil }
@@ -167,8 +172,9 @@ struct MenuContentView: View {
     }
 
     private func position(of account: Account, in tab: ProductTab) -> String? {
-        guard tab.unpaused.count > 1, let index = tab.unpaused.firstIndex(where: { $0.id == account.id }) else { return nil }
-        return "\(index + 1) of \(tab.unpaused.count)"
+        let listed = tab.listed
+        guard listed.count > 1, let index = listed.firstIndex(where: { $0.id == account.id }) else { return nil }
+        return "\(index + 1) of \(listed.count)"
     }
 
     private var refreshButton: some View {
@@ -344,7 +350,7 @@ struct MenuContentView: View {
 
     private var updated: String {
         if hasNoAccounts { return "No accounts yet" }
-        return Freshness.line(shownAccounts)
+        return Freshness.line(shownAccounts, nextRead: askedTooSoon.flatMap { $0 > Date() ? $0 : nil })
     }
 
     // MARK: - Actions
@@ -363,6 +369,7 @@ struct MenuContentView: View {
 
     private func refreshNow() {
         guard !isRefreshing else { return }
+        askedTooSoon = Freshness.nextRead(shownAccounts) { monitor.product(of: $0)?.nextRead(of: $0) }
         // Someone who installed a CLI a moment ago expects it to be picked
         // up now, not when the cached lookups lapse.
         BinaryLocator.invalidateCaches()

@@ -1,6 +1,9 @@
+import AppKit
+import DataSources
 import Domain
 import Foundation
 import Providers
+import SwiftUI
 import Testing
 @testable import AyBar
 
@@ -141,5 +144,65 @@ struct PopoverStateTests {
         let tile = TodayUsage.Tile(label: "Cost", value: "$1", was: nil, share: nil, detail: nil)
         #expect(tile.blocks == 0)
         #expect(tile.caption == "nothing yesterday")
+    }
+
+    // MARK: - What went wrong
+
+    @Test func `should say calmly that nobody signed in when the tool answered so`() throws {
+        let fixture = fixture([person(DataSourceError(.mapping, .authenticationRequired), hasNumbers: false)])
+        #expect(AccountState.of(fixture.products[0].accounts.last!) == .notSignedIn)
+        #expect(!AccountState.notSignedIn.isBroken && AccountState.notSignedIn.isIdle)
+    }
+
+    @Test func `should put a server's answer in plain words`() {
+        let sentence = { (error: UsageError, step: DataSourceError.Step) in
+            RefreshReport(age: nil, source: nil, error: error, step: step, hasUsage: true).failure?.sentence
+        }
+        #expect(sentence(.executionFailed("HTTP error: 500"), .fetch) == "The server had a problem (500).")
+        #expect(sentence(.executionFailed("HTTP error: 404"), .fetch) == "The server refused the request (404).")
+        #expect(sentence(.executionFailed("claude is not running"), .fetch) == "Couldn't connect. claude is not running")
+    }
+
+    @Test func `should say when the next read is possible while the provider asks to wait`() {
+        let next = Date().addingTimeInterval(60)
+        let line = Freshness.line(fixture([person(UsageError.rateLimited(retryAt: next))]).monitor.lineup)
+        #expect(line.hasSuffix(", next read at \(QuotaTime.briefly(next))"))
+    }
+
+    @Test func `should say when the next read is possible after a refresh that came too soon`() {
+        let accounts = fixture([PopoverFixture.work, PopoverFixture.personal]).monitor.lineup
+        let next = Date().addingTimeInterval(120)
+        #expect(Freshness.nextRead(accounts) { $0 === accounts[0] ? next : next.addingTimeInterval(60) } == next)
+        #expect(Freshness.nextRead(accounts) { $0 === accounts[0] ? next : nil } == nil)
+        #expect(Freshness.nextRead([]) { _ in next } == nil)
+        #expect(Freshness.line(accounts, nextRead: next).hasSuffix(", next read at \(QuotaTime.briefly(next))"))
+    }
+
+    @Test func `should count a paused account among a provider's accounts, last`() {
+        var paused = PopoverFixture.client
+        paused.isPaused = true
+        let tab = fixture([PopoverFixture.work, paused, PopoverFixture.personal]).monitor.tabs[0]
+        #expect(tab.unpaused.count == 2)
+        #expect(tab.listed.count == 3)
+        #expect(tab.listed.last?.isPaused == true)
+    }
+
+    // MARK: - The keyboard
+
+    private final class Panel: NSPanel {
+        override var canBecomeKey: Bool { true }
+    }
+
+    @Test(arguments: ["r", ",", "0", "1"])
+    func `should answer every shortcut of the popover`(key: String) throws {
+        let fixture = PopoverFixture([("claude", [PopoverFixture.work]), ("codex", [person()])], history: false)
+        let panel = Panel(contentRect: NSRect(x: 0, y: 0, width: 400, height: 600), styleMask: [.borderless, .nonactivatingPanel],
+                          backing: .buffered, defer: false)
+        panel.contentView = NSHostingView(rootView: fixture.popover())
+        panel.layoutIfNeeded()
+        let event = try #require(NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: .command, timestamp: 0,
+                                                  windowNumber: panel.windowNumber, context: nil, characters: key,
+                                                  charactersIgnoringModifiers: key, isARepeat: false, keyCode: 0))
+        #expect(panel.performKeyEquivalent(with: event))
     }
 }

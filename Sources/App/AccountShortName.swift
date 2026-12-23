@@ -5,7 +5,8 @@ import Providers
 
 /// What an account is called in lists, on cards and in the menu bar. A name
 /// the person gave stays. An email is cut to the part before the `@`, and
-/// keeps its domain only when two accounts would otherwise read the same.
+/// keeps its domain only when two accounts would otherwise read the same. One
+/// that was masked already (`c***@e***.com`) stays whole.
 /// For someone who hides emails it becomes the provider and a position.
 enum AccountShortName {
     /// - Parameter hidden: what stands for a hidden email, such as "Claude"
@@ -20,7 +21,8 @@ enum AccountShortName {
     }
 
     private static func cut(_ name: String) -> String {
-        guard !name.contains(" "), let at = name.firstIndex(of: "@"), at > name.startIndex else { return name }
+        // nothing of an address masked already is left to cut
+        guard !name.contains(" "), !name.contains("***@"), let at = name.firstIndex(of: "@"), at > name.startIndex else { return name }
         return String(name[..<at])
     }
 }

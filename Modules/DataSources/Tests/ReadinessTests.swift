@@ -26,4 +26,10 @@ struct ReadinessTests {
         defer { try? FileManager.default.removeItem(at: file) }
         #expect(await make(requiresFiles: [file.path]).isReady() == true)
     }
+
+    @Test
+    func `should say what is missing, as a fetch would, without asking anybody`() {
+        #expect(make(requiresFiles: ["/no/such/acme/login.json"]).whyNotReady()?.reason == .authenticationRequired)
+        #expect(make(requiresFiles: []).whyNotReady() == nil)
+    }
 }

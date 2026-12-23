@@ -190,6 +190,8 @@ public protocol AppThemeProvider {
 
     /// The small dot beside something that works
     var dotHealthy: Color { get }
+    /// The dot of an account nobody reads
+    var pausedDot: Color { get }
 
     /// Something is broken, such as a login: never used for a low quota
     var errorColor: Color { get }
@@ -288,6 +290,7 @@ public extension AppThemeProvider {
     var selectedFill: Color { accentPrimary }
     var textOnSelected: Color { textOnAccent }
     var dotHealthy: Color { statusHealthy }
+    var pausedDot: Color { textTertiary }
     var errorColor: Color { statusCritical }
     var hoverFill: Color { raised.mix(with: textPrimary, by: 0.08) }
     func statusWords(for status: QuotaStatus) -> Color { statusColor(for: status) }

@@ -53,6 +53,7 @@ struct ProviderPage: View {
 
     @ViewBuilder
     private var cards: some View {
+        let listed = tab.listed
         let usages = listed.compactMap(monitor.usage(of:)).filter { !$0.hasQuotaGroups }
         let columns = QuotaColumn.shared(by: usages.map(actions.readings), withCredits: usages.contains(where: \.extraUsageIsOff))
         ForEach(listed, id: \.id) { account in
@@ -87,13 +88,15 @@ struct ProviderPage: View {
         guard let inUse = tab.provider.inUse else { return false }
         return inUse.canBeInUse(account) && !inUse.isInUse(account) && !account.isPaused
     }
+}
 
+extension ProductTab {
     /// The accounts being read, then the paused ones. A switched-off plain
     /// login is not listed when the product has added logins: they already
     /// cover the same account.
-    private var listed: [Account] {
-        let hasAdded = tab.logins.contains { !$0.isDefault }
-        return tab.unpaused + tab.paused.filter { !($0.isDefault && hasAdded) }
+    var listed: [Account] {
+        let hasAdded = logins.contains { !$0.isDefault }
+        return unpaused + paused.filter { !($0.isDefault && hasAdded) }
     }
 }
 

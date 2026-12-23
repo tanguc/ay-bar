@@ -5,13 +5,30 @@ import Providers
 /// The footer's line: when the numbers on screen were read, and from where.
 enum Freshness {
     @MainActor
-    static func line(_ accounts: [Account]) -> String {
+    static func line(_ accounts: [Account], nextRead: Date? = nil) -> String {
         let read = accounts.filter { $0.snapshot != nil }
         guard let last = read.compactMap(\.snapshot?.capturedAt).max() else { return "Not updated yet" }
+        if let nextRead { return "Updated \(QuotaTime.briefly(last)), next read at \(QuotaTime.briefly(nextRead))" }
+        let waits = read.compactMap { account -> Date? in
+            guard case .rateLimited(let retryAt)? = account.lastError as? UsageError else { return nil }
+            return retryAt
+        }
+        if waits.count == read.count, let next = waits.min(), next > Date() {
+            return "Updated \(QuotaTime.briefly(last)), next read at \(QuotaTime.briefly(next))"
+        }
         if read.allSatisfy({ $0.lastError != nil }) { return "Last updated \(QuotaTime.briefly(last))" }
         let sources = Set(read.map { $0.readsThroughGateway ? "ay-gateway" : $0.answeredByLabel ?? "" })
         guard sources.count == 1, let source = sources.first, !source.isEmpty else { return "Updated \(QuotaTime.briefly(last))" }
         return "Updated \(QuotaTime.briefly(last)) via \(source)"
+    }
+
+    /// The first moment a refresh of `accounts` brings anything new; `nil`
+    /// when at least one of them can be read now.
+    @MainActor
+    static func nextRead(_ accounts: [Account], of next: (Account) -> Date?) -> Date? {
+        let times = accounts.map(next)
+        guard !times.isEmpty, !times.contains(where: { $0 == nil }) else { return nil }
+        return times.compactMap(\.self).min()
     }
 }
 

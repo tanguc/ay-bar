@@ -98,10 +98,21 @@ function usageError(lower) {
   }
   if (lower.indexOf("token_expired") !== -1 || lower.indexOf("token has expired") !== -1) return "authenticationRequired";
   if (lower.indexOf("authentication_error") !== -1) return "authenticationRequired";
+  if (firstRun(lower)) return "authenticationRequired";
   if (lower.indexOf("not logged in") !== -1 || lower.indexOf("please log in") !== -1) return "authenticationRequired";
   if (lower.indexOf("update required") !== -1 || lower.indexOf("please update") !== -1) return "updateRequired";
   if (lower.indexOf("/usage is only available for subscription plans") !== -1) return "subscriptionRequired";
   return null;
+}
+
+// Claude Code that was never started, or is signed out, opens on its welcome
+// screens instead of the usage: the text style, then the login method.
+function firstRun(lower) {
+  if (lower.indexOf("current session") !== -1) return false;
+  var words = lower.replace(/\s+/g, " ");
+  return words.indexOf("choose the text style") !== -1 ||
+         words.indexOf("select login method") !== -1 ||
+         words.indexOf("run /login") !== -1;
 }
 
 function rateLimited(lines) {

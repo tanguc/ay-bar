@@ -101,4 +101,47 @@ struct SignedOutAlertsFollowingTheMonitorTests {
 
         #expect(told.alerts.isEmpty)
     }
+
+    // MARK: - Nothing to read with
+
+    private func product(_ dataSource: String) throws -> (QuotaMonitor, Provider) {
+        let json = """
+        {"profile":{"id":"claude","name":"Claude","links":{}},
+         "dataSources":[\(dataSource)],
+         "defaultDataSource":"api"}
+        """
+        let definition = try ProviderDefinition.parse(Data(json.utf8), origin: .custom)
+        let product = Provider(definition: definition, settings: LegacySettings(MockRepositoryFactory.makeSettingsRepository()),
+                               makeDataSource: { source, _ in
+            DataSources.make(source, providerId: "claude", cliExecutor: NoCLI(), network: Vendor(status: 200),
+                             makeTransport: { _, _, _, _ in throw UsageError.executionFailed("no RPC in a stub") },
+                             environment: { _ in nil },
+                             homeDirectory: FileManager.default.temporaryDirectory, now: { Date() })
+        })
+        return (QuotaMonitor(providers: kept([product]), clock: TestClock(), statusPolicy: { .absolute }), product)
+    }
+
+    @Test func `should say a login is not set up when its tool or its key is missing, instead of loading forever`() async throws {
+        for source in [
+            #"{"kind":"api","credential":{"environment":"NO_KEY"},"fetch":{"http":{"url":"https://stub.invalid"}},"mapping":{"usage":{}}}"#,
+            #"{"kind":"api","fetch":{"command":{"cli":"acme","args":[]}},"mapping":{"usage":{}}}"#,
+        ] {
+            let (monitor, product) = try product(source)
+
+            await monitor.refreshAll(kind: .passive)
+
+            #expect(product.defaultAccount.needsSetup)
+            #expect(product.defaultAccount.lastFailedStep != nil)
+        }
+    }
+
+    @Test func `should say a login ended when the sign-in it was made from is gone`() async throws {
+        let (monitor, product) = try product(#"""
+        {"kind":"api","identity":{"field":"accountId","equals":"work","hint":"Sign in again."},"fetch":{"http":{"url":"https://stub.invalid"}},"mapping":{"usage":{}}}
+        """#)
+
+        await monitor.refreshAll(kind: .passive)
+
+        #expect(product.defaultAccount.lastError as? UsageError == .sessionExpired())
+    }
 }

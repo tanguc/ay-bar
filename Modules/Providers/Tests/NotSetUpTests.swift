@@ -114,4 +114,19 @@ struct NotSetUpTests {
         let provider = try claude.provider()
         #expect(!provider.defaultAccount.readsUsage)
     }
+
+    @Test
+    func `should say when a login can be read again while its source keeps the last answer`() async throws {
+        let claude = try ClaudeHarness()
+        defer { claude.cleanUp() }
+        try claude.writeCredentials(subscriptionType: "claude_max")
+        given(claude.network).request(.any).willReturn((Data(#"{ "five_hour": { "utilization": 50.0 } }"#.utf8), ClaudeHarness.response(200)))
+        let provider = try claude.provider(settings: InMemoryProviderSettings(dataSourceKinds: ["claude": "api"]))
+        #expect(provider.nextRead(of: provider.defaultAccount) == nil)
+
+        let read = try await provider.refreshPlain().capturedAt
+
+        #expect(provider.nextRead(of: provider.defaultAccount, now: read) == read.addingTimeInterval(900))
+        #expect(provider.nextRead(of: provider.defaultAccount, now: read.addingTimeInterval(901)) == nil)
+    }
 }

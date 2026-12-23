@@ -194,6 +194,18 @@ extension DataSourceDefinition {
     }
 }
 
+extension DataSourceDefinition {
+    /// The program a fetch starts, when it starts one
+    var programName: String? {
+        switch fetch {
+        case .cli(let call): call.cli
+        case .command(let call): call.cli
+        case .jsonRpc(let call): call.cli
+        default: nil
+        }
+    }
+}
+
 /// A failure a worker reports as a fact, with the reason it gives when the
 /// definition says nothing about it.
 protocol ReportedFailure: Error, Sendable {

@@ -211,7 +211,11 @@ public final class QuotaMonitor {
     /// `.background` so providers can skip non-glanceable work (issue #204).
     @discardableResult
     private func refreshProvider(_ provider: Account, kind: RefreshKind = .interactive) async -> Bool {
-        guard let product = providers.provider(of: provider), await product.isAvailable(provider) else {
+        guard let product = providers.provider(of: provider) else { return false }
+        guard await product.isAvailable(provider) else {
+            guard !provider.isPaused else { return false }
+            product.recordUnavailable(provider)
+            await failed(provider)
             return false
         }
 
@@ -293,6 +297,12 @@ public final class QuotaMonitor {
             for await id in group { if let id { refreshed.insert(id) } }
             return refreshed
         }
+    }
+
+    /// Reads the logins that were never read, so a first look can tell a Mac
+    /// with nothing set up from one whose other accounts weren't asked yet.
+    public func refreshUnread() async {
+        await refresh(lineup.filter { $0.snapshot == nil && $0.lastError == nil && !$0.isSyncing }, kind: .passive)
     }
 
     /// Refreshes all enabled providers except the specified one.

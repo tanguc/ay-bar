@@ -26,11 +26,13 @@ struct AccountDetailPage: View {
             VStack(alignment: .leading, spacing: 10) {
                 title(usage)
                 let state = AccountState.of(account)
-                AccountStateLine(state: state, isQuiet: gatewayIsSilent)
-                if let failure = RefreshReport.of(account).failure, !account.isPaused {
-                    Text([failure.headline, failure.detail].compactMap { $0 }.joined(separator: ". "))
-                        .ayFont(10.5).foregroundStyle(theme.textTertiary).lineLimit(3)
-                        .fixedSize(horizontal: false, vertical: true).help(failure.detail)
+                VStack(alignment: .leading, spacing: 2) {
+                    AccountStateLine(state: state, isQuiet: gatewayIsSilent)
+                    if let failure = RefreshReport.of(account).failure, !account.isPaused {
+                        Text(failure.sentence)
+                            .ayFont(10.5).foregroundStyle(theme.textTertiary).lineLimit(3)
+                            .fixedSize(horizontal: false, vertical: true).help(failure.detail)
+                    }
                 }
                 if let usage { limits(usage).opacity(state.hasOldNumbers ? 0.55 : 1) }
             }
@@ -53,7 +55,7 @@ struct AccountDetailPage: View {
 
     private func title(_ usage: UsageSnapshot?) -> some View {
         HStack(spacing: 8) {
-            AyDot(color: theme.dot(for: account.isPaused ? nil : monitor.status(of: account), isBroken: isBroken), size: 8)
+            AyDot(color: theme.dot(for: account.isPaused ? nil : monitor.status(of: account), isBroken: isBroken, isPaused: account.isPaused), size: 8)
             Text(monitor.lineupLabel(of: account)).ayFont(17, .semibold).foregroundStyle(theme.textPrimary)
                 .lineLimit(1)
                 .accessibilityAddTraits(.isHeader)

@@ -54,8 +54,10 @@ private struct ProviderCard: View {
             VStack(alignment: .leading, spacing: 10) {
                 HStack(spacing: 8) {
                     Text(settings.shown(card.name)).ayFont(12.5, .semibold).foregroundStyle(theme.textPrimary).lineLimit(1)
-                    Text(card.logins.count == 1 ? "1 account" : "\(card.logins.count) accounts")
-                        .ayFont(10.5).foregroundStyle(theme.textTertiary)
+                    if !card.logins.allSatisfy(\.state.needsSetup) {
+                        Text(card.logins.count == 1 ? "1 account" : "\(card.logins.count) accounts")
+                            .ayFont(10.5).foregroundStyle(theme.textTertiary)
+                    }
                     Spacer(minLength: 0)
                     Image(systemName: "chevron.right").ayFont(9, .bold).foregroundStyle(theme.textTertiary)
                         .accessibilityHidden(true)
@@ -111,7 +113,7 @@ private struct AccountRow: View {
             } else {
                 Spacer(minLength: 0)
                 Text(missing).ayFont(10.5)
-                    .foregroundStyle(login.state.failed && !gatewayIsSilent ? theme.errorColor : theme.textTertiary)
+                    .foregroundStyle(login.state.failed && !login.state.needsSetup && !gatewayIsSilent ? theme.errorColor : theme.textTertiary)
                     .lineLimit(1)
             }
         }
