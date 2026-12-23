@@ -18,7 +18,7 @@ struct HooksPane: View {
             SettingsGroup {
                 SettingsToggle(.claudeCodeHooks,
                                subtitle: "Adds hooks to ~/.claude/settings.json. Hooks from other tools stay as they are.",
-                               isOn: Binding(get: { isOn }, set: apply))
+                               isOn: Binding(get: { isOn }, set: { apply($0) }))
                 HStack(spacing: 6) {
                     AyDot(color: isInstalled ? theme.dotHealthy : theme.textTertiary, size: 6)
                     Text(isInstalled ? "Installed" : "Not installed").ayFont(12).foregroundStyle(theme.textSecondary)

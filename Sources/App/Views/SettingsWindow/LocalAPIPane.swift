@@ -23,7 +23,7 @@ struct LocalAPIPane: View {
         SettingsPane(title: "Local API", subtitle: "Read ay-bar from scripts, status lines and agents.") {
             SettingsGroup("HTTP") {
                 SettingsToggle(.apiServer, subtitle: "Listens on this Mac only, and only answers questions: it can't change anything.",
-                               isOn: Binding(get: { isOn }, set: apply))
+                               isOn: Binding(get: { isOn }, set: { apply($0) }))
                 SettingsRow(.apiAddress, subtitle: isOn ? nil : "Answers once the server is on.") {
                     Text("127.0.0.1:\(String(port))").ayNumber(12).foregroundStyle(theme.textSecondary).textSelection(.enabled)
                     SettingsCopyButton(label: "Copy the address") { baseURL }
