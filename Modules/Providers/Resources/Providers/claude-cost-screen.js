@@ -10,7 +10,8 @@ function read(response, context) {
   var error = usageError(lower);
   if (error) return { error: error };
 
-  var total = /total\s+cost:\s*\$?([\d,]+\.?\d*)/i.exec(screen);
+  // "Total cost:" until Claude Code 2.1.357, "Estimated cost:" since
+  var total = /(?:total|estimated)\s+cost:\s*\$?([\d,]+\.?\d*)/i.exec(screen);
   if (!total) return { error: { parseFailed: "Could not find total cost" } };
 
   var duration = /total\s+duration\s*\(api\):\s*(.+?)(?:\n|$)/i.exec(screen);

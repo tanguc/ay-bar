@@ -354,6 +354,47 @@ struct ClaudeUsageScreenTests {
         }
     }
 
+    /// Claude Code 2.1.357 after a session through a gateway, with no login
+    /// of its own.
+    static let estimatedCostOutput = """
+    Opus 5.6 · API Usage Billing
+
+    Settings  Status  Config  Usage  Stats
+
+    Session
+
+    Estimated cost:        $0.0000
+    Total duration (API):  0s
+    Total duration (wall): 0s
+    Total code changes:    0 lines added, 0 lines removed
+    Usage:                 0 input, 0 output, 0 cache read, 0 cache write
+    """
+
+    @Test
+    func `should ask for a sign-in when Claude Code runs through a gateway and has no login of its own`() {
+        #expect(throws: UsageError.authenticationRequired) { try read(Self.estimatedCostOutput, config: "{}") }
+        // a redraw can take the header away
+        let panel = Self.estimatedCostOutput.replacingOccurrences(of: "Opus 5.6 · API Usage Billing", with: "")
+        #expect(throws: UsageError.authenticationRequired) { try read(panel, config: "{}") }
+    }
+
+    @Test
+    func `should read an estimated cost as an API account's when somebody is signed in or it isn't zero`() {
+        #expect(throws: UsageError.subscriptionRequired) {
+            try read(Self.estimatedCostOutput, config: #"{ "oauthAccount": { "emailAddress": "user@example.com" } }"#)
+        }
+        #expect(throws: UsageError.subscriptionRequired) {
+            try read(Self.estimatedCostOutput.replacingOccurrences(of: "$0.0000", with: "$0.5500"), config: "{}")
+        }
+    }
+
+    @Test
+    func `should say the CLI missed the subscription when a subscriber's screen shows an estimated cost`() {
+        #expect(throws: UsageError.executionFailed(Self.subscriptionMisread)) {
+            try read(Self.estimatedCostOutput, config: #"{ "oauthAccount": { "emailAddress": "user@example.com", "billingType": "stripe_subscription" } }"#)
+        }
+    }
+
     // MARK: - Error Detection
 
     static let trustPromptOutput = """

@@ -57,6 +57,7 @@ struct ClaudeCostScreenTests {
 
     static let costLines: [(String, String)] = [
         ("Total cost:            $0.55", "0.55"),
+        ("Estimated cost:        $0.55", "0.55"),
         ("Total cost: $1,234.56", "1234.56"),
         ("Total cost:   0.00", "0.00"),
     ]

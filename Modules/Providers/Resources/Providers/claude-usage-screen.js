@@ -47,8 +47,15 @@ function read(response, context) {
       return { error: { executionFailed: "Claude usage data did not finish loading — the usage endpoint may be rate limited. Try again in a moment." } };
     }
     // Fullscreen redraws can remove the header while keeping the completed cost panel.
-    var costPanel = /total\s+cost:\s*\$?[\d,.]+/i.test(screen) && /total\s+duration\s*\(api\)/i.test(screen);
-    if (costPanel || (lower.indexOf("api usage billing") !== -1 && lower.indexOf("total cost:") !== -1)) {
+    // The cost was "Total cost:" until 2.1.357 called it "Estimated cost:".
+    var cost = /(total|estimated)\s+cost:\s*\$?([\d,.]+)/i.exec(screen);
+    if (cost && (/total\s+duration\s*\(api\)/i.test(screen) || lower.indexOf("api usage billing") !== -1)) {
+      // Claude Code that runs through a gateway has no login of its own and
+      // shows this panel too: its zero is no cost of an API account.
+      var signedIn = Boolean(account.id || account.accountId);
+      if (/estimated/i.test(cost[1]) && !signedIn && !(parseFloat(cost[2].replace(/,/g, "")) > 0)) {
+        return { error: "authenticationRequired" };
+      }
       // An API-billed account: hand off to `/cost`, unless the account is
       // really a subscription the CLI misread (#271/#317).
       return { error: subscriptionBilled ? { executionFailed: SUBSCRIPTION_MISREAD } : "subscriptionRequired" };
