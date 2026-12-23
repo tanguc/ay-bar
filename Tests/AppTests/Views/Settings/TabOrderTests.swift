@@ -28,6 +28,24 @@ struct TabOrderTests {
         #expect(back.dropFirst().reversed().map(\.place) == forward.dropFirst().map(\.place))
     }
 
+    @Test(arguments: [false, true])
+    func `should go through Providers from the search to the list to the details`(many: Bool) throws {
+        let stops = try stops(SettingsFixture(manyProviders: many).window(.providers))
+        let areas = stops.map { stop in
+            let stop = stop.shown
+            if stop.minY < 60 { return "search" }
+            if stop.maxX <= AySize.sidebarWidth { return "pages" }
+            if stop.minY < 100 && stop.minX > 440 { return "header" }
+            return stop.maxX < 440 ? "list" : "details"
+        }
+        var visits: [String] = []
+        for area in areas where visits.last != area { visits.append(area) }
+        #expect(visits == ["search", "pages", "header", "list", "details"])
+        #expect(areas.count { $0 == "pages" } == 1)
+        // the list itself, then Add provider and Import provider under it
+        #expect(areas.count { $0 == "list" } == 3)
+    }
+
     private struct Stop {
         /// In the window's points, from the top
         let shown: NSRect

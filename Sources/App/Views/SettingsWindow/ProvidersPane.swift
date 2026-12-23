@@ -110,7 +110,7 @@ struct ProvidersPane: View {
                             Button("Move down") { move(tab, by: 1) }.disabled(tab.id == listedProducts.last?.id)
                         }
                         .id(tab.id)
-                        .focused($focus, equals: .button(tab.id))
+                        .focusable(false)
                     }
                     VStack(alignment: .leading, spacing: 6) {
                         AyButton("Add provider", height: 24) { addingProvider = true }

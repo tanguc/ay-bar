@@ -2,7 +2,7 @@ import SwiftUI
 import Domain
 
 /// The panes, in groups, with the version at the bottom. The arrow keys move
-/// through it once it has the focus.
+/// through it once it has the focus; Tab goes past it in one step.
 struct SettingsSidebarView: View {
     let monitor: QuotaMonitor
     /// `nil` while a search shows its results
@@ -66,7 +66,7 @@ struct SettingsSidebarView: View {
                                      count: section == .providers ? enabledProviders : nil) {
                                     selection = section
                                 }
-                                .focused($focus, equals: .button(section.rawValue))
+                                .focusable(false)
                             }
                         }
                     }
