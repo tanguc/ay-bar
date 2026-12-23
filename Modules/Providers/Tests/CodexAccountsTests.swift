@@ -367,14 +367,14 @@ struct CodexAccountsTests {
         try await codex.refresh(me)
         try await codex.refresh(work)
 
-        #expect(me.status == .critical)
+        #expect(me.status == .warning)
         #expect(work.status == .healthy)
         #expect(codex.status == .healthy)
         #expect(codex.accounts.best === work)
 
         work.isPaused = true
 
-        #expect(codex.status == .critical)
+        #expect(codex.status == .warning)
     }
 
     // MARK: - Helpers

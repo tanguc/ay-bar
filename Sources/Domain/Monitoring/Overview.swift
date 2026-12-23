@@ -27,7 +27,7 @@ public struct Overview: Sendable {
                     name: account.displayName,
                     snapshot: monitor.usage(of: account),
                     status: monitor.status(of: account),
-                    state: .init(isSyncing: account.isSyncing, failed: account.lastError != nil,
+                    state: .init(isSyncing: account.isSyncing, failed: account.isFailing,
                                  needsSetup: account.needsSetup, readsUsage: account.readsUsage),
                     source: account.answeredByLabel,
                     usageHistory: account.usageHistory,
