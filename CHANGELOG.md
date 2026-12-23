@@ -26,6 +26,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 - Low and critical text is readable in the Light, Pop, Platformer and Christmas themes. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/features/app/themes/README.md)
 - A read that times out or loses its connection is asked once more before the provider shows *Couldn't connect*. A write is never sent twice.
 
+### Fixed
+- Turning on *Last year* or *Model mix* no longer empties the days whose logs a tool has deleted since. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/features/usage-history/daily-usage/README.md)
+
 ### Added
 - **Models tab, Live**: each model's requests and tokens a minute with its accounts, which model has room now, and the model of each Claude Code session. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/features/usage-history/models/README.md)
 - **Models tab, Stats**: today, 7 or 30 days by model with cost and cost per request. Click a day for its hours and an hour for its minutes. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/features/usage-history/models/README.md)
