@@ -146,7 +146,7 @@ private struct AccountCard: View {
             option("Show in the menu bar", isOn: Binding(get: { isPinned }, set: { pin($0) }))
                 .disabled(isPinned ? settings.menuBarProviderIds.count == 1 : settings.menuBarProviderIds.count >= 3)
             // the same door the popover's account menu comes through
-            option("Pause", isOn: Binding(get: { account.isPaused },
+            option("Pause updates", isOn: Binding(get: { account.isPaused },
                                           set: { $0 ? monitor.pause(account) : monitor.resume(account) }))
             if let inUse = provider.inUse, inUse.canBeInUse(account) {
                 option("Use for new terminal sessions", isOn: Binding(get: { inUse.isInUse(account) },

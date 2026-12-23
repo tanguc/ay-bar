@@ -183,7 +183,7 @@ enum SettingsItem: String, CaseIterable, Identifiable {
         case .modelMix: ["models", "popover section"]
         case .projectMix: ["folder", "popover section"]
         case .weeklyRecap: ["week", "month", "popover section"]
-        case .allPageStyle: ["overview", "rings", "bars"]
+        case .allPageStyle: ["overview", "accounts", "rings", "bars"]
         case .claudeMem: ["memory", "worker"]
         case .theme: ["dark", "light", "system", "cli", "christmas", "pop", "platformer", "ink", "graphite", "mono", "preset"]
         case .importTheme: ["itermcolors", "iterm", "color scheme"]

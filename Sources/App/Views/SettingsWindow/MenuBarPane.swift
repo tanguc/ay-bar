@@ -219,7 +219,7 @@ private struct MenuBarAccountCard: View {
     var body: some View {
         SettingsGroup(name) {
             if account.isPaused || quotas.isEmpty {
-                SettingsNote(account.isPaused ? "Paused. Resume it in Providers to see its numbers."
+                SettingsNote(account.isPaused ? "Updates are paused. Resume them in Providers to see its numbers."
                                               : "No numbers yet. What you chose is kept.").settingsRowPadding()
             }
             if !quotas.isEmpty {
