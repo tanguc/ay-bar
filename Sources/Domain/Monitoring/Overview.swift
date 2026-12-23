@@ -32,7 +32,8 @@ public struct Overview: Sendable {
                                  needsSetup: account.needsSetup, readsUsage: account.readsUsage),
                     source: account.answeredByLabel,
                     usageHistory: account.usageHistory,
-                    policy: monitor.statusPolicy
+                    policy: monitor.statusPolicy,
+                    hasOwnName: account.gatewayName != nil
                 )
             },
             best: tab.provider.accounts.best?.id,
@@ -90,10 +91,12 @@ public struct OverviewCard: Identifiable, Sendable {
         /// The person's policy, which `status` was read under: the ring leads
         /// with the quota that sets it.
         public let policy: StatusPolicy
+        /// ay-gateway knows it by a name, which it keeps when it is the only one
+        public let hasOwnName: Bool
 
         public init(id: String, name: String, snapshot: UsageSnapshot?, status: QuotaStatus?,
                     state: ProviderBadgeState.Login, source: String? = nil, usageHistory: UsageHistory? = nil,
-                    policy: StatusPolicy = .absolute) {
+                    policy: StatusPolicy = .absolute, hasOwnName: Bool = false) {
             self.id = id
             self.name = name
             self.snapshot = snapshot
@@ -102,6 +105,7 @@ public struct OverviewCard: Identifiable, Sendable {
             self.source = source
             self.usageHistory = usageHistory
             self.policy = policy
+            self.hasOwnName = hasOwnName
         }
 
         /// Its quotas, the one that sets its status first.
@@ -184,6 +188,10 @@ public struct OverviewCard: Identifiable, Sendable {
     }
 
     public var loginCount: Int { logins.count }
+
+    /// Whether the accounts' names say more than the product's: there are
+    /// several, or the one has a name on ay-gateway.
+    public var namesLogins: Bool { logins.count > 1 || logins.contains(where: \.hasOwnName) }
 
     /// Where a tap lands: the product's first login.
     public var firstLoginId: String? { logins.first?.id }

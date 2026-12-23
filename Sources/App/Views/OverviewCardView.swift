@@ -86,7 +86,7 @@ struct OverviewBarRowView: View {
                         .foregroundStyle(theme.textPrimary)
                         .lineLimit(1)
                     Spacer(minLength: 0)
-                    if card.logins.count == 1, card.badge.showsBadge {
+                    if !card.namesLogins, card.badge.showsBadge {
                         Text(card.badge.badgeText)
                             .popoverFont(9, weight: .semibold)
                             .foregroundStyle(card.badge.badgeColor(theme))
@@ -116,12 +116,12 @@ struct OverviewBarRowView: View {
 }
 
 extension OverviewBarRowView {
-    /// One account's lines, under its name when there are several to tell apart
+    /// One account's lines, under its name when that says more than the provider's
     private func account(_ login: OverviewCard.Login) -> some View {
         let badge = ProviderBadgeState(of: [login.state], quotaStatus: login.status)
         let lines = card.lines(of: login)
         return VStack(alignment: .leading, spacing: 5) {
-            if card.logins.count > 1 {
+            if card.namesLogins {
                 HStack(spacing: 6) {
                     Text(login.name)
                         .popoverFont(10, weight: .semibold)
@@ -266,7 +266,8 @@ struct OverviewCardView: View {
                     Spacer(minLength: 0)
                 }
                 HStack {
-                    Text(card.loginCount > 1 ? "\(card.loginCount) accounts" : " ")
+                    Text(card.loginCount > 1 ? "\(card.loginCount) accounts" : card.namesLogins ? card.logins[0].name : " ")
+                        .lineLimit(1).truncationMode(.middle)
                     Spacer()
                     if card.badge.showsBadge {
                         Text(card.badge.badgeText)

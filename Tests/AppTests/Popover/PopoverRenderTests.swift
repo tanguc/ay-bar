@@ -1,8 +1,9 @@
 import AppKit
+import DataSources
 import Domain
 import Foundation
 import Infrastructure
-import Providers
+@testable import Providers
 import SwiftUI
 import Testing
 @testable import AyBar
@@ -153,6 +154,20 @@ struct PopoverRenderTests {
         let logins = fixture.products[0].accounts
         try draw(fixture.popover(detail: .account(logins[1].id)), "extra-detail-failed")
         try draw(fixture.popover(detail: .account(logins[2].id)), "extra-detail-paused")
+    }
+
+    @Test func `should draw All in each style with one named gateway account and one that fails`() throws {
+        let failed = PopoverFixture.Person(name: "", quotas: [], error: DataSourceError(.mapping, .parseFailed("x")), hasNumbers: false)
+        let nobody = PopoverFixture.Person(name: "", quotas: [], error: UsageError.authenticationRequired, hasNumbers: false)
+        let fixture = PopoverFixture([("claude", [PopoverFixture.work]), ("codex", [failed]), ("zai", [nobody])], history: false)
+        fixture.products[0].defaultAccount.gatewayName = "acme"
+        fixture.products[1].defaultAccount.isSyncing = true
+        defer { AppSettings.shared.allPageStyle = .accounts }
+        for style in AllPageStyle.allCases {
+            AppSettings.shared.allPageStyle = style
+            try draw(fixture.popover(page: .all), "all-\(style.rawValue)-gateway-account")
+        }
+        try draw(fixture.popover(), "one-gateway-account")
     }
 
     @Test func `should draw every theme`() async throws {

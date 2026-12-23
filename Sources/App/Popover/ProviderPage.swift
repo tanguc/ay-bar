@@ -57,8 +57,7 @@ struct ProviderPage: View {
         let usages = listed.compactMap(monitor.usage(of:)).filter { !$0.hasQuotaGroups }
         let columns = QuotaColumn.shared(by: usages.map(actions.readings), withCredits: usages.contains(where: \.extraUsageIsOff))
         ForEach(listed, id: \.id) { account in
-            // an account with a name on the gateway has it here too, also when it is the only one
-            let name = account.gatewayName == nil ? monitor.lineupLabel(of: account) : monitor.label(of: account)
+            let name = monitor.cardLabel(of: account)
             let usage = monitor.usage(of: account)
             if let usage, usage.hasQuotaGroups {
                 QuotaGroupCards(name: tab.logins.count > 1 ? name : nil, usage: usage,

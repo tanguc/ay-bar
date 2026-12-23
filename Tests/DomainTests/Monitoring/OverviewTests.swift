@@ -51,6 +51,14 @@ struct OverviewTests {
     }
 
     @Test
+    func `should name the only account when ay-gateway has a name for it`() {
+        let named = OverviewCard.Login(id: "claude", name: "acme", snapshot: nil, status: nil, state: .init(), hasOwnName: true)
+        #expect(card("claude", named).namesLogins)
+        #expect(!card("claude", login("claude", nil)).namesLogins)
+        #expect(card("claude", login("a", nil), login("b", nil)).namesLogins)
+    }
+
+    @Test
     func `should ring the quota that sets the status under pace-aware, not the one with the least left`() {
         let now = Date()
         let length: TimeInterval = 5 * 3600

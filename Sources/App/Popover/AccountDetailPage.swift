@@ -56,7 +56,7 @@ struct AccountDetailPage: View {
     private func title(_ usage: UsageSnapshot?) -> some View {
         HStack(spacing: 8) {
             AyDot(color: theme.dot(for: account.isPaused ? nil : monitor.status(of: account), isBroken: isBroken, isPaused: account.isPaused), size: 8)
-            Text(monitor.lineupLabel(of: account)).ayFont(17, .semibold).foregroundStyle(theme.textPrimary)
+            Text(monitor.cardLabel(of: account)).ayFont(17, .semibold).foregroundStyle(theme.textPrimary)
                 .lineLimit(1)
                 .accessibilityAddTraits(.isHeader)
             if let plan = usage?.accountTier?.planName {

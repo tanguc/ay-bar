@@ -58,4 +58,7 @@ extension QuotaMonitor {
 
     func label(of account: Account) -> String { AppSettings.shared.label(of: account, in: product(of: account)) }
     func lineupLabel(of account: Account) -> String { AppSettings.shared.lineupLabel(of: account, in: product(of: account)) }
+    /// On its own card and page: an account with a name on ay-gateway has it
+    /// there too, also when it is the only one
+    func cardLabel(of account: Account) -> String { account.gatewayName == nil ? lineupLabel(of: account) : label(of: account) }
 }
