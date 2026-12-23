@@ -353,6 +353,17 @@ public final class Accounts {
 
 // MARK: - The accounts ay-gateway holds
 
+extension Accounts {
+    /// Before a read: a login signed in as somebody else since it was linked is
+    /// on its own again, so it never shows another person's numbers.
+    func dropOutdatedLink(of login: Account) {
+        guard login.isLinkedToGateway else { return }
+        let saved = login.isDefault ? settings.value(Self.gatewayPerson, forProvider: id) : login.values[Self.gatewayPerson]
+        guard saved == nil || saved != whoIsSignedIn(to: login)?.fingerprint else { return }
+        _ = link(login, to: nil, as: nil)
+    }
+}
+
 public extension Accounts {
     /// Whether this provider can read an account at ay-gateway.
     var canReadGateway: Bool { definition.dataSource(ProviderDefinition.Accounts.gatewayDataSource) != nil }
@@ -386,7 +397,7 @@ public extension Accounts {
             guard login.isLinkedToGateway || gatewayAccount(of: login) == nil else { continue }
             let person = whoIsSignedIn(to: login)
             let match = rest.firstIndex { held in person.map(held.isSame) ?? false }.map { rest.remove(at: $0) }
-            if link(login, to: match) { changed = true }
+            if link(login, to: match, as: person) { changed = true }
         }
 
         rest.removeAll { removed.contains($0.file) }
@@ -424,6 +435,8 @@ private extension Accounts {
     /// a value the person writes over it is theirs.
     static var gatewayFound: String { "gatewayAuthFound" }
     static var gatewayRemoved: String { "gatewayRemoved" }
+    /// Who the login was signed in as when ay-bar set that, hashed.
+    static var gatewayPerson: String { "gatewayPerson" }
 
     static func isFound(_ values: [String: String]) -> Bool {
         values[gatewayFound] != nil && values[gatewayFound] == values[ProviderDefinition.Accounts.gatewayAuthValue]
@@ -451,10 +464,11 @@ private extension Accounts {
     }
 
     /// Reads `login` at `held` from now on, or on its own again with `nil`.
-    func link(_ login: Account, to held: GatewayLogin?) -> Bool {
+    func link(_ login: Account, to held: GatewayLogin?, as person: GatewayLogin.Person?) -> Bool {
         let now = login.isLinkedToGateway ? gatewayAccount(of: login) : nil
         guard now != held?.file || login.gatewayName != held?.name else { return false }
-        let new = [ProviderDefinition.Accounts.gatewayAuthValue: held?.file, Self.gatewayFound: held?.file, Self.gatewayName: held?.name]
+        let new = [ProviderDefinition.Accounts.gatewayAuthValue: held?.file, Self.gatewayFound: held?.file,
+                   Self.gatewayName: held?.name, Self.gatewayPerson: held == nil ? nil : person?.fingerprint]
         if login.isDefault {
             for (key, value) in new { settings.setValue(value, key, forProvider: id) }
         } else {
@@ -467,7 +481,12 @@ private extension Accounts {
         let history = login.isDefault ? definition.usageHistory(forDefaultAccount: configuration.defaultAccountValues)
                                       : definition.usageHistory(forAccount: login.values)
         login.usageHistory = history.flatMap { makeUsageHistory?($0, login.id) }
-        // what the other source said no longer counts; its numbers stay until the next read
+        // the account it was read as may be somebody else's: its numbers go with it
+        if now != nil {
+            login.snapshot = nil
+            login.answeredBy = nil
+        }
+        login.linkChanges += 1
         login.lastError = nil
         login.failuresInARow = 0
         onChange(.linked(login))
@@ -532,6 +551,7 @@ public struct GatewayLogin: Sendable, Hashable {
         let email: String
         /// The organization and the account, as the vendor numbers them.
         let ids: [String]
+        var fingerprint: String { String(sha256Hex(([email.lowercased()] + ids).joined(separator: "\n")).prefix(16)) }
     }
 
     /// The same email in the same organization. The gateway writes the first 8

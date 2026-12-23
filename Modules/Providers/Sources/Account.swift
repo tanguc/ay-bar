@@ -43,6 +43,9 @@ public final class Account: Identifiable {
     /// setting that up: its limits come from there while no data source was
     /// picked by hand.
     public internal(set) var isLinkedToGateway = false
+    /// Grows when that match is made or undone, so a read begun before isn't
+    /// recorded for whoever is signed in now.
+    @ObservationIgnored var linkChanges = 0
 
     /// The login's own *Pause* — never the product's switch. Kept under the
     /// login's on-switch, so the saved settings read as before.

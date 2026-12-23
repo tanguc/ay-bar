@@ -281,6 +281,7 @@ public final class Provider {
         // switch is a different fact: turning a product off hides it, and a
         // person still fetches a login that is off while they set it up.
         guard !account.isPaused else { throw UsageError.paused }
+        accounts.dropOutdatedLink(of: account)
         guard let active = startingDataSource(for: account) else {
             throw UsageError.noData
         }
@@ -337,12 +338,14 @@ public final class Provider {
         account.isSyncing = true
         defer { account.isSyncing = false }
 
+        let linkChanges = account.linkChanges
         var tried: Set = [current.kind]
         var reported: Error?
         var refused = false
         while true {
             do {
                 let usage = await addingCompanions(to: try await current.fetchUsage(), for: account)
+                if account.linkChanges != linkChanges { break }
                 // Paused as this fetch landed: the login keeps its numbers and
                 // the refresh is refused. Leaving the loop rather than the
                 // `catch` below — a refusal is not a failed fetch, so it hands
@@ -353,6 +356,7 @@ public final class Provider {
                 }
                 return recorded
             } catch {
+                if account.linkChanges != linkChanges { break }
                 let reason = Self.reason(of: error)
                 if case .rateLimited? = reason {
                     // A rate limit is not a reason to hit another endpoint.
@@ -381,6 +385,11 @@ public final class Provider {
             }
         }
         if refused { throw UsageError.paused }
+        // The login was matched to another account meanwhile: what came back
+        // may be somebody else's, so it is read again.
+        if account.linkChanges != linkChanges, let start = startingDataSource(for: account) {
+            return try await run(account, from: start, kind)
+        }
         if let reported, tried.count > 1 {
             AppLog.probes.info("\(account.id): every data source failed; reporting \(reported.localizedDescription)")
         }

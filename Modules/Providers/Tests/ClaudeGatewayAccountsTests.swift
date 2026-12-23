@@ -136,6 +136,79 @@ struct ClaudeGatewayAccountsTests {
     }
 
     @Test
+    func `should never show the gateway account's numbers for somebody who signed in to Claude Code since`() async throws {
+        let claude = try ClaudeHarness()
+        defer { claude.cleanUp() }
+        try claude.writeCredentials()
+        try claude.writeAccount(email: "jane@example.com", organization: Self.organization)
+        let settings = InMemoryProviderSettings()
+        let gateway = FakeGateway([Self.jane: 20])
+        let first = try provider(claude, gateway, settings: settings)
+        first.accounts.follow([Self.jane])
+        try await first.refresh(first.accounts[0])
+        #expect(first.accounts[0].snapshot?.sessionQuota?.percentRemaining == 80)
+
+        try claude.writeAccount(email: "own@example.com", organization: "99999999-2222-3333-4444-555555555555")
+        given(claude.cli).locate(.any).willReturn("/usr/local/bin/claude")
+        given(claude.cli).execute(binary: .any, args: .any, input: .any, timeout: .any, workingDirectory: .any, autoResponses: .any)
+            .willThrow(UsageError.timeout)
+        // while ay-bar runs, and after a new start, before the gateway was asked
+        for provider in [first, try provider(claude, gateway, settings: settings)] {
+            _ = try? await provider.refresh(provider.accounts[0])
+            #expect(!provider.accounts[0].isLinkedToGateway)
+            #expect(provider.accounts[0].answeredBy != "gateway")
+            #expect(provider.accounts[0].snapshot?.sessionQuota?.percentRemaining != 80)
+            #expect(provider.accounts[0].gatewayName == nil)
+        }
+
+        first.accounts.follow([Self.jane])
+        #expect(first.accounts.count == 2)
+    }
+
+    @Test
+    func `should drop a read that was under way when the link was undone`() async throws {
+        let claude = try ClaudeHarness()
+        defer { claude.cleanUp() }
+        try claude.writeCredentials()
+        try claude.writeAccount(email: "jane@example.com", organization: Self.organization)
+        given(claude.cli).locate(.any).willReturn("/usr/local/bin/claude")
+        given(claude.cli).execute(binary: .any, args: .any, input: .any, timeout: .any, workingDirectory: .any, autoResponses: .any)
+            .willThrow(UsageError.timeout)
+        let gate = Gate()
+        let gateway = FakeGateway([Self.jane: 20])
+        let settings = InMemoryProviderSettings()
+        let file = claude.home.appendingPathComponent("gateway.json")
+        try Data(#"{"api_key":"client-key"}"#.utf8).write(to: file)
+        settings.setValue(file.path, "gatewayKeyFile", forProvider: "claude")
+        given(claude.network).request(.any).willProduce { @Sendable request in
+            if request.url?.host() == "127.0.0.1" { gate.wait() }
+            return gateway.answer(request)
+        }
+        let provider = try claude.provider(settings: settings)
+        provider.accounts.follow([Self.jane])
+        let account = provider.accounts[0]
+
+        let read = Task { try await provider.refresh(account) }
+        while !gate.isReached { try await Task.sleep(for: .milliseconds(2)) }
+        provider.accounts.follow([])
+        gate.open()
+        _ = try? await read.value
+
+        #expect(account.answeredBy != "gateway")
+        #expect(account.snapshot?.sessionQuota?.percentRemaining != 80)
+    }
+
+    /// Holds the gateway's answer back until the test lets it go.
+    private final class Gate: @unchecked Sendable {
+        private let lock = NSLock()
+        private let door = DispatchSemaphore(value: 0)
+        private var reached = false
+        var isReached: Bool { lock.withLock { reached } }
+        func wait() { lock.withLock { reached = true }; _ = door.wait(timeout: .now() + 10) }
+        func open() { door.signal() }
+    }
+
+    @Test
     func `should show the same email in two organizations twice`() throws {
         let claude = try ClaudeHarness()
         defer { claude.cleanUp() }

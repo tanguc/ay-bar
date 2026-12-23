@@ -30,7 +30,7 @@ The **Gateway** mode reads a login's limits from the gateway's `/v1/claude/usage
 
 You don't have to set any of this up. When the gateway key file exists, ay-bar asks ay-gateway which Claude accounts it holds and shows each one, under the name you gave it with `ay`, or its email when it has none:
 
-- An account you also signed in to with Claude Code (same email and organization) is shown once and read through the gateway. Your other Claude Code logins stay beside the gateway's accounts.
+- An account you also signed in to with Claude Code (same email and organization) is shown once and read through the gateway. Your other Claude Code logins stay beside the gateway's accounts. When you sign Claude Code in as somebody else, the two part again before the next read.
 - What you set up by hand stays as it is: a `gatewayAuth` you wrote, and the data source you picked for your own logins. An account you set up already is not added again.
 - An account that is gone from the gateway, or switched off there, goes from ay-bar too. Its usage history stays, and is there again if the account comes back.
 - An account you remove in ay-bar stays away until you sign in to an account from Settings → Gateway.
