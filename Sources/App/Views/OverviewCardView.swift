@@ -87,7 +87,7 @@ struct OverviewBarRowView: View {
                         .foregroundStyle(theme.textPrimary)
                         .lineLimit(1)
                     if let account = card.tightestLogin {
-                        Text(settings.shown(account))
+                        Text(settings.shortName(account))
                             .popoverFont(9, weight: .medium)
                             .foregroundStyle(theme.textTertiary)
                             .lineLimit(1)

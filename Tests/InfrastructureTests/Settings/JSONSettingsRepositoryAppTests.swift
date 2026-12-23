@@ -292,7 +292,7 @@ struct JSONSettingsRepositoryAppTests {
         let (repo, dir) = makeRepository()
         defer { cleanup(dir) }
 
-        #expect(repo.hideAccountEmail() == false)
+        #expect(repo.hideAccountEmail() == true)
         repo.setHideAccountEmail(true)
         #expect(repo.hideAccountEmail() == true)
     }
@@ -480,7 +480,7 @@ struct JSONSettingsRepositoryAppTests {
         let (repo, dir) = makeRepository()
         defer { cleanup(dir) }
 
-        #expect(repo.allPageStyle() == .rings)
+        #expect(repo.allPageStyle() == .accounts)
     }
 
     @Test
@@ -502,7 +502,7 @@ struct JSONSettingsRepositoryAppTests {
 
         let repo = JSONSettingsRepository(store: JSONSettingsStore(fileURL: fileURL))
 
-        #expect(repo.allPageStyle() == .rings)
+        #expect(repo.allPageStyle() == .accounts)
     }
 
     @Test

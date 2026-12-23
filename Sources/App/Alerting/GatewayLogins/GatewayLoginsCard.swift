@@ -24,54 +24,50 @@ struct GatewayLoginsCard: View {
 
     private func staleNote(_ lastUpdate: Date) -> some View {
         HStack(spacing: 6) {
-            Image(systemName: "clock.badge.questionmark")
+            Image(systemName: "clock.badge.questionmark").accessibilityHidden(true)
             Text(GatewayLoginWords.stale(lastUpdate))
                 .fixedSize(horizontal: false, vertical: true)
-            Spacer(minLength: 0)
         }
-        .popoverFont(10)
+        .ayFont(11)
         .foregroundStyle(theme.textTertiary)
-        .padding(.horizontal, 10)
-        .padding(.vertical, 6)
-        .background(RoundedRectangle(cornerRadius: 8).fill(theme.glassBackground))
+        .popoverSection()
     }
 
     private func brokenCard(_ broken: [GatewayLoginReport.Item]) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            HStack(spacing: 6) {
-                Image(systemName: "exclamationmark.triangle.fill")
-                Text(broken.count == 1 ? "Gateway login broken" : "\(broken.count) gateway logins broken")
-                    .popoverFont(11, weight: .bold)
-            }
-            .foregroundStyle(theme.statusCritical)
-            ForEach(broken) { item in
-                row(item)
+            Label(broken.count == 1 ? "Gateway login broken" : "\(broken.count) gateway logins broken",
+                  systemImage: "powerplug.portrait.fill")
+                .ayFont(12, .semibold)
+                .foregroundStyle(theme.errorColor)
+            ForEach(Array(zip(broken, settings.shortNames(broken.map(\.label)))), id: \.0.id) { item, name in
+                row(item, name: name)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(10)
-        .background(RoundedRectangle(cornerRadius: 10).fill(theme.statusCritical.opacity(0.14)))
-        .overlay(RoundedRectangle(cornerRadius: 10).stroke(theme.statusCritical.opacity(0.7), lineWidth: 1))
+        .padding(.horizontal, AySize.cardPadding.width)
+        .padding(.vertical, AySize.cardPadding.height)
+        .ayCard(border: theme.errorColor.opacity(0.6))
+        .popoverSection()
     }
 
-    private func row(_ item: GatewayLoginReport.Item) -> some View {
+    private func row(_ item: GatewayLoginReport.Item, name: String) -> some View {
         VStack(alignment: .leading, spacing: 3) {
             HStack(alignment: .firstTextBaseline, spacing: 6) {
-                Text(settings.shown(item.label))
-                    .popoverFont(11, weight: .semibold)
+                Text(name)
+                    .ayFont(12, .semibold)
                     .foregroundStyle(theme.textPrimary)
                     .lineLimit(1)
-                    .truncationMode(.middle)
+                    .help(settings.shown(item.label))
                 Spacer(minLength: 4)
                 if let since = item.since {
                     Text(GatewayLoginWords.since(since))
-                        .popoverFont(10)
+                        .ayFont(11)
                         .foregroundStyle(theme.textTertiary)
                 }
             }
             if !item.reason.isEmpty {
                 Text(settings.shown(item.reason))
-                    .popoverFont(10)
+                    .ayFont(11)
                     .foregroundStyle(theme.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -88,7 +84,7 @@ struct GatewayLoginsCard: View {
                         NSPasteboard.general.setString(hint, forType: .string)
                     } label: {
                         Image(systemName: "doc.on.doc")
-                            .popoverFont(10)
+                            .ayFont(11)
                             .foregroundStyle(theme.textSecondary)
                     }
                     .buttonStyle(.plain)
@@ -97,7 +93,7 @@ struct GatewayLoginsCard: View {
                 }
                 .padding(.horizontal, 6)
                 .padding(.vertical, 3)
-                .background(RoundedRectangle(cornerRadius: 5).fill(theme.glassBackground))
+                .background(RoundedRectangle(cornerRadius: 5).fill(theme.raised))
             }
         }
     }
