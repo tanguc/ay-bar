@@ -35,7 +35,8 @@ enum AccountState: Equatable {
             guard account.isFailing, let failure else { return .numbers }
             return .old(since: usage.capturedAt, reason: failure.sentence)
         }
-        if let failure, !account.isSyncing {
+        // it stays said while the next try runs
+        if let failure {
             return .failed(reason: failure.headline ?? "Unavailable", detail: failure.detail)
         }
         return .loading

@@ -7,6 +7,8 @@ struct AllAccountsPage: View {
     let overview: Overview
     /// ay-gateway doesn't answer, which its banner says
     var gatewayIsSilent = false
+    /// What the account's own page says about it
+    let state: (OverviewCard.Login) -> AccountState
     let open: (OverviewCard) -> Void
     @Environment(\.popoverTextSize) private var textSize
     private var settings: AppSettings { .shared }
@@ -19,7 +21,7 @@ struct AllAccountsPage: View {
         AySection(title: "Every account", note: "Limit that runs out first") {
             VStack(spacing: AySize.cardSpacing) {
                 ForEach(overview.cards) { card in
-                    ProviderCard(card: card, columns: columns, settings: settings, gatewayIsSilent: gatewayIsSilent) { open(card) }
+                    ProviderCard(card: card, columns: columns, settings: settings, gatewayIsSilent: gatewayIsSilent, state: state) { open(card) }
                 }
             }
         }
@@ -44,6 +46,7 @@ private struct ProviderCard: View {
     let columns: RowColumns
     let settings: AppSettings
     let gatewayIsSilent: Bool
+    let state: (OverviewCard.Login) -> AccountState
     let open: () -> Void
 
     @Environment(\.appTheme) private var theme
@@ -64,7 +67,7 @@ private struct ProviderCard: View {
                 }
                 ForEach(card.logins, id: \.id) { login in
                     AccountRow(name: login.name, columns: columns, login: login, mode: settings.usageDisplayMode,
-                               gatewayIsSilent: gatewayIsSilent)
+                               state: state(login), gatewayIsSilent: gatewayIsSilent)
                 }
             }
             .padding(.horizontal, AySize.cardPadding.width)
@@ -85,6 +88,7 @@ private struct AccountRow: View {
     let columns: RowColumns
     let login: OverviewCard.Login
     let mode: UsageDisplayMode
+    let state: AccountState
     let gatewayIsSilent: Bool
     @Environment(\.appTheme) private var theme
     @Environment(\.popoverTextSize) private var textSize
@@ -113,7 +117,7 @@ private struct AccountRow: View {
             } else {
                 Spacer(minLength: 0)
                 Text(missing).ayFont(10.5)
-                    .foregroundStyle(login.state.failed && !login.state.needsSetup && !gatewayIsSilent ? theme.errorColor : theme.textTertiary)
+                    .foregroundStyle(state.isBroken && !gatewayIsSilent ? theme.errorColor : theme.textTertiary)
                     .lineLimit(1)
             }
         }
@@ -138,9 +142,5 @@ private struct AccountRow: View {
         (runsOutEarly(reading) ? reading.outlook : reading.reset ?? reading.outlook) ?? ""
     }
 
-    private var missing: String {
-        if login.state.needsSetup { return "not set up" }
-        if login.state.isSyncing { return "getting the numbers" }
-        return login.state.failed ? "no numbers" : "no numbers yet"
-    }
+    private var missing: String { state.words ?? "No usage data" }
 }

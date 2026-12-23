@@ -59,7 +59,7 @@ struct AccountCard: View {
         case .loading:
             AccountCardSkeleton(name: name, columns: max(columns.count, 1) > 4 ? 4 : max(columns.count, 4))
         case let .signedOut(lastNumbers):
-            problem(isSignedOut: true, "Signed out", lastNumbers.map { "Last numbers from \(QuotaTime.moment($0))" } ?? "No numbers yet",
+            problem(isSignedOut: true, state.words ?? "", lastNumbers.map { "Last numbers from \(QuotaTime.moment($0))" } ?? "No numbers yet",
                     help: nil, button: "Sign in again")
         case let .failed(reason, detail):
             problem(isSignedOut: false, reason, detail, help: detail, button: nil)
@@ -167,7 +167,7 @@ struct AccountCard: View {
             header(showsChevron: false)
             HStack(spacing: 12) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Not signed in").ayFont(12, .semibold).foregroundStyle(theme.textPrimary)
+                    Text(state.words ?? "").ayFont(12, .semibold).foregroundStyle(theme.textPrimary)
                     (Text("Sign in here, or run ") + Text("ay login").monospaced() + Text(" in a terminal."))
                         .ayFont(11).foregroundStyle(theme.textTertiary).fixedSize(horizontal: false, vertical: true)
                 }
@@ -184,7 +184,7 @@ struct AccountCard: View {
         VStack(alignment: .leading, spacing: 10) {
             header(showsChevron: false)
             VStack(alignment: .leading, spacing: 2) {
-                Text(setup?.title ?? "Not set up").ayFont(12, .semibold).foregroundStyle(theme.textPrimary)
+                Text(setup?.title ?? state.words ?? "").ayFont(12, .semibold).foregroundStyle(theme.textPrimary)
                 if let text = setup?.text {
                     Text(text).ayFont(11).foregroundStyle(theme.textTertiary).fixedSize(horizontal: false, vertical: true)
                 }

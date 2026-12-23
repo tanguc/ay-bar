@@ -2,7 +2,7 @@ import AppKit
 import DataSources
 import Domain
 import Foundation
-import Providers
+@testable import Providers
 import SwiftUI
 import Testing
 @testable import AyBar
@@ -152,6 +152,16 @@ struct PopoverStateTests {
         let fixture = fixture([person(DataSourceError(.mapping, .authenticationRequired), hasNumbers: false)])
         #expect(AccountState.of(fixture.products[0].accounts.last!) == .notSignedIn)
         #expect(!AccountState.notSignedIn.isBroken && AccountState.notSignedIn.isIdle)
+    }
+
+    @Test func `should keep saying what failed while it tries again`() {
+        let failed = DataSourceError(.mapping, .parseFailed("x"))
+        let account = fixture([person(failed, hasNumbers: false)]).products[0].accounts.last!
+        account.isSyncing = true
+        #expect(AccountState.of(account).words == "Couldn't find the numbers")
+        #expect(AccountState.of(account).isBroken)
+        #expect(state(person(hasNumbers: false)).words == "Getting the numbers")
+        #expect(!state(person(hasNumbers: false)).isBroken)
     }
 
     @Test func `should put a server's answer in plain words`() {

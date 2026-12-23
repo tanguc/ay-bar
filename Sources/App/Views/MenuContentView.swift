@@ -281,7 +281,8 @@ struct MenuContentView: View {
     @ViewBuilder
     private var allPage: some View {
         switch settings.allPageStyle {
-        case .accounts: AllAccountsPage(overview: overview, gatewayIsSilent: reach.silentSince != nil, open: openCard)
+        case .accounts: AllAccountsPage(overview: overview, gatewayIsSilent: reach.silentSince != nil,
+                            state: { monitor.login(id: $0.id).map(AccountState.of) ?? .loading }, open: openCard)
         case .rings: OverviewPageView(overview: overview, open: openCard).popoverSection()
         case .bars: OverviewBarsPageView(overview: overview, open: openCard).popoverSection()
         }

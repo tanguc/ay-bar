@@ -29,6 +29,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 - A read that times out or loses its connection is asked once more before the provider shows *Couldn't connect*. A write is never sent twice.
 
 ### Fixed
+- An account without numbers says why in the same words on All and on its provider's page, also while ay-bar tries again. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/features/monitoring/all-providers/README.md)
 - After an update from 0.4.1, the menu bar keeps showing the 5-hour limit when you never chose an account. A new Mac still shows the tightest limit. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/settings.md)
 - A provider you never set up says *Not set up* in Settings, Providers, as it does in the popover, no longer *Login broken* in red. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/settings.md)
 - Tab goes through Settings in the order you see: the list of pages or providers is one stop, where the arrow keys choose, and a provider's details follow from top to bottom. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/settings.md)
