@@ -29,6 +29,7 @@ struct SettingsRenderTests {
 
     private func draw(_ view: some View, _ name: String, width: CGFloat = 900, height: CGFloat, dark: Bool = true) throws {
         let folder = try #require(settingsRenderFolder)
+        AppSettings.shared.hideAccountEmail = true
         let host = NSHostingView(rootView: view.frame(width: width, height: height))
         let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: width, height: height), styleMask: [.borderless],
                               backing: .buffered, defer: false)
