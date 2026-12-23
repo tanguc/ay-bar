@@ -171,7 +171,8 @@ struct SessionsCardView: View {
 
     private func words(_ phase: ClaudeSession.Phase) -> Color {
         switch phase {
-        case .awaitingInput: theme.textOnStatus
+        // white, the default, is hard to read on a warning colour
+        case .awaitingInput: theme.textOnStatus == .white ? .black.opacity(0.85) : theme.textOnStatus
         case .active, .subagentsWorking, .inBackground: theme.textOnSelected
         case .stopped, .ended: theme.textSecondary
         }

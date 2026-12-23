@@ -83,7 +83,7 @@ struct MenuContentView: View {
             }
             .overlay(alignment: .bottom) {
                 if let runner = theme.runner {
-                    GroundRunnerView(runner: runner, status: monitor.selectedProviderStatus,
+                    GroundRunnerView(runner: runner, status: showsAll ? overview.status ?? .healthy : monitor.selectedProviderStatus,
                                      isSyncing: isRefreshing, floorHeight: theme.groundHeight)
                 }
             }

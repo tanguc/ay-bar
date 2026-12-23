@@ -35,6 +35,8 @@ public struct PlatformerTheme: AppThemeProvider {
     static let blockDeep = Color(red: 0.659, green: 0.392, blue: 0.0)   // #A86400
     static let fire = Color(red: 0.988, green: 0.455, blue: 0.376)      // #FC7460
     static let fireDeep = Color(red: 0.894, green: 0.0, blue: 0.345)    // #E40058
+    /// Error words, which sit on the sky as well as on paper
+    static let fireDark = Color(red: 0.392, green: 0.0, blue: 0.086)    // #640016
     static let stone = Color(red: 0.420, green: 0.420, blue: 0.420)     // #6B6B6B
     static let brick = Color(red: 0.784, green: 0.298, blue: 0.047)     // #C84C0C
     static let brickLight = Color(red: 0.941, green: 0.627, blue: 0.439) // #F0A070
@@ -96,6 +98,7 @@ public struct PlatformerTheme: AppThemeProvider {
     public var statusCritical: Color { Self.fire }
     public var statusDepleted: Color { Self.stone }
     public var textOnStatus: Color { Self.ink }
+    public var errorColor: Color { Self.fireDark }
 
     /// Pixel text: badges in the score-line face, a step smaller (it's
     /// wide). Classic: a small bold monospace, like a game's printout.
