@@ -99,6 +99,7 @@ While a duration is shown the countdown refreshes itself, and in the `H:MM` rang
 
 ## Gotchas
 
+- **Set before there were styles**: percentages or reset times you had switched on give you **Numbers**; both switched off, the icon alone.
 - **Background refresh runs every 5 minutes by default.** Settings → **General** → **Refresh every** offers 1, 5, 10 or 15 minutes. With Manual, the numbers update only when you open the popover. Background refresh covers only the menu bar providers and the selected one. To wait less only while a quota is being used, turn on [Refresh faster while a quota moves](../../monitoring/adaptive-refresh/README.md).
 - The countdown ticks between refreshes, but the percentage only changes when a refresh arrives.
 - With **Warn when a quota will run out before it resets** on (Settings → General), a quota turns warning when, at its pace, it runs out before it refills, not at the fixed 50%. See [Status colors](../../quota/status-colors/README.md).

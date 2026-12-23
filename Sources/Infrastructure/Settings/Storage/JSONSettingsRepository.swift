@@ -330,19 +330,25 @@ public final class JSONSettingsRepository:
     // MARK: - Menu bar item
 
     public func menuBarStyle() -> MenuBarStyle {
-        (store.read(key: "app.menuBarStyle") as String?).flatMap(MenuBarStyle.init) ?? .blocks
+        if let stored = (store.read(key: "app.menuBarStyle") as String?).flatMap(MenuBarStyle.init) { return stored }
+        // Before there were styles, two switches made the item text, and both
+        // off left the icon.
+        let percentage: Bool? = store.read(key: "app.menuBarPercentageEnabled")
+        let resetTime: Bool? = store.read(key: "app.menuBarDurationEnabled")
+        if percentage == true || resetTime == true { return .numbers }
+        return percentage == nil && resetTime == nil ? .blocks : .icon
     }
 
     public func setMenuBarStyle(_ style: MenuBarStyle) {
         store.write(value: style.rawValue, key: "app.menuBarStyle")
     }
 
-    /// An account saved before this setting existed was picked by the person,
-    /// so it stays the one shown.
+    /// Accounts saved before this setting existed were picked by the person,
+    /// so they stay the ones shown.
     public func menuBarShows() -> MenuBarShows {
         if let stored = (store.read(key: "app.menuBarShows") as String?).flatMap(MenuBarShows.init) { return stored }
         let picked: String? = store.read(key: "app.menuBarPercentageProviderId")
-        return picked == nil ? .tightest : .chosen
+        return picked == nil && menuBarAdditionalProviderIds().isEmpty ? .tightest : .chosen
     }
 
     public func setMenuBarShows(_ shows: MenuBarShows) {

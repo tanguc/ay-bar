@@ -57,7 +57,11 @@ struct AppSettingsDefaultThemeTests {
     }
 
     @Test func `should draw blocks until the person picks another style`() throws {
-        #expect(try settings(stored: #"{"app":{"menuBarPercentageEnabled":true}}"#).menuBarStyle == .blocks)
+        #expect(try settings(stored: #"{"app":{"menuBarPercentageEnabled":true}}"#).menuBarStyle == .numbers)
+        #expect(try settings(stored: #"{"app":{"menuBarDurationEnabled":true}}"#).menuBarStyle == .numbers)
+        #expect(try settings(stored: #"{"app":{"menuBarPercentageEnabled":false}}"#).menuBarStyle == .icon)
+        #expect(try settings(stored: #"{"app":{"menuBarStyle":"blocks","menuBarPercentageEnabled":true}}"#).menuBarStyle == .blocks)
+        #expect(try settings(stored: #"{"app":{"menuBarAdditionalProviderIds":["codex"]}}"#).menuBarShows == .chosen)
         #expect(try settings(stored: #"{"app":{"menuBarStyle":"numbers"}}"#).menuBarStyle == .numbers)
     }
 }
