@@ -511,20 +511,39 @@ struct JSONSettingsRepositoryAppTests {
     // MARK: - Background Sync
 
     @Test
-    func `should not refresh in the background until asked`() {
+    func `should refresh in the background until the person says otherwise`() {
         let (repo, dir) = makeRepository()
         defer { cleanup(dir) }
 
-        #expect(repo.backgroundSyncEnabled() == false)
+        #expect(repo.backgroundSyncEnabled())
     }
 
     @Test
-    func `should refresh in the background every ten minutes when the person never chose (#204)`() {
+    func `should refresh in the background every five minutes when the person never chose`() {
         let (repo, dir) = makeRepository()
         defer { cleanup(dir) }
 
-        // Power-conscious 10-minute default for background refresh (issue #204).
+        #expect(repo.backgroundSyncInterval() == 300)
+    }
+
+    @Test
+    func `should keep Manual for a person who chose it`() {
+        let (repo, dir) = makeRepository()
+        defer { cleanup(dir) }
+
+        repo.setBackgroundSyncEnabled(false)
+        #expect(!repo.backgroundSyncEnabled())
+        repo.setBackgroundSyncEnabled(true)
         #expect(repo.backgroundSyncInterval() == 600)
+    }
+
+    @Test
+    func `should stay Manual when only an interval was stored`() {
+        let (repo, dir) = makeRepository()
+        defer { cleanup(dir) }
+
+        repo.setBackgroundSyncInterval(60)
+        #expect(!repo.backgroundSyncEnabled())
     }
 
     @Test

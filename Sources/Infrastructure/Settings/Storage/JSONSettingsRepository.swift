@@ -271,7 +271,9 @@ public final class JSONSettingsRepository:
     }
 
     public func backgroundSyncEnabled() -> Bool {
-        store.read(key: "app.backgroundSyncEnabled") ?? false
+        // On for whoever never chose. An interval stored without the switch
+        // comes from when it was off until asked.
+        store.read(key: "app.backgroundSyncEnabled") ?? (storedSyncInterval == nil)
     }
 
     public func setBackgroundSyncEnabled(_ enabled: Bool) {
@@ -279,10 +281,14 @@ public final class JSONSettingsRepository:
     }
 
     public func backgroundSyncInterval() -> TimeInterval {
-        // Default 10 min (issue #204): a power-conscious cadence for the
-        // background menu-bar refresh when no interval has been persisted yet.
-        store.read(key: "app.backgroundSyncInterval") ?? 600
+        // 5 min for whoever never chose. The switch stored without an interval
+        // keeps the 10 min it had when it was stored (#204).
+        if let storedSyncInterval { return storedSyncInterval }
+        let stored: Bool? = store.read(key: "app.backgroundSyncEnabled")
+        return stored == nil ? 300 : 600
     }
+
+    private var storedSyncInterval: TimeInterval? { store.read(key: "app.backgroundSyncInterval") }
 
     public func setBackgroundSyncInterval(_ interval: TimeInterval) {
         store.write(value: interval, key: "app.backgroundSyncInterval")
