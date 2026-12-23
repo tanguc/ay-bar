@@ -36,6 +36,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 - Bars on the All page show every account, not only the healthiest. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/features/monitoring/all-providers/README.md)
 - A refresh that comes too soon says when the next read is possible. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/providers/claude/README.md)
 - Percentages or reset times you had in the menu bar stay after the update, as the Numbers style. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/features/app/menu-bar/README.md)
+- Showing what is used, a limit that is full draws a full row of blocks in the menu bar, no longer a faint one. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/features/app/menu-bar/README.md)
 - Account names in a light menu bar are dark while the app is in dark mode. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/features/app/menu-bar/README.md)
 - Turning on *Last year* or *Model mix* no longer empties the days whose logs a tool has deleted since. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/features/usage-history/daily-usage/README.md)
 

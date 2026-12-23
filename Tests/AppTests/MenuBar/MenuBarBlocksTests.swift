@@ -32,6 +32,12 @@ struct MenuBarBlocksTests {
         #expect(isOrange(map, row: 1, block: 4))
     }
 
+    @Test func `should draw a full row when the limit is all used`() throws {
+        let map = try bitmap(MenuBarBlocks.image([bar(80), bar(100, .depleted)], theme: theme, dark: true))
+        #expect(alphas(map, row: 1) == [1, 1, 1, 1, 1])
+        #expect(isOrange(map, row: 1, block: 4))
+    }
+
     @Test func `should draw one centred row for a provider with one window`() throws {
         let map = try bitmap(MenuBarBlocks.image([bar(100)], theme: theme, dark: true))
         #expect(alpha(map, x: 3.25, y: 9) == 1)

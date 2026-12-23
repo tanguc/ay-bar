@@ -9,7 +9,8 @@ enum MenuBarBlocks {
     static let size = NSSize(width: 28.5, height: 18)
     static let count = 5
     static let emptyAlpha: CGFloat = 0.28
-    /// A row with nothing left: all five blocks, faint
+    /// A row with nothing left: all five blocks, faint. Counting what is used,
+    /// the same limit is a full row, drawn at full strength.
     static let depletedAlpha: CGFloat = 0.45
 
     /// Ink for a light or dark menu bar
@@ -24,7 +25,7 @@ enum MenuBarBlocks {
             guard index < bars.count else { return colors(filled: 0, fill: ink, ink: ink) }
             let bar = bars[index]
             let tone = NSColor(theme.menuBarStatusColor(for: bar.status, darkMenuBar: dark))
-            if bar.status == .depleted {
+            if bar.status == .depleted, bar.fraction == 0 {
                 return Array(repeating: tone.withAlphaComponent(depletedAlpha), count: count)
             }
             return colors(filled: ProgressBlocks.filled(percent: bar.fraction * 100, of: count),
