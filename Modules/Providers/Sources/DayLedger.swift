@@ -38,8 +38,16 @@ public struct DayLedger: Sendable {
     /// Keeps `days`, beside those already kept the same way.
     func keep(_ days: [String: DailyUsageStat], readAs fingerprint: String) {
         guard !days.isEmpty else { return }
-        store.save(LedgerPage(fingerprint: fingerprint, days: self.days(readAs: fingerprint).merging(days) { _, new in new }),
+        store.save(LedgerPage(fingerprint: fingerprint, days: self.days(readAs: fingerprint).merging(days) { _, new in new },
+                              countsRequests: true),
                    for: key)
+    }
+
+    /// Whether the kept days were summed with their model calls. A page from
+    /// before that is read once more from the logs, day by day.
+    func countsRequests(readAs fingerprint: String) -> Bool {
+        guard let page = store.load(key), page.fingerprint == fingerprint else { return true }
+        return page.countsRequests == true
     }
 
     static func name(of day: Date, calendar: Calendar) -> String {
@@ -53,10 +61,13 @@ public struct LedgerPage: Sendable, Equatable, Codable {
     public let fingerprint: String
     /// By local date, `yyyy-MM-dd`.
     public let days: [String: DailyUsageStat]
+    /// Set once the days were read with their model calls counted.
+    public let countsRequests: Bool?
 
-    public init(fingerprint: String, days: [String: DailyUsageStat]) {
+    public init(fingerprint: String, days: [String: DailyUsageStat], countsRequests: Bool? = nil) {
         self.fingerprint = fingerprint
         self.days = days
+        self.countsRequests = countsRequests
     }
 }
 
@@ -71,7 +82,7 @@ public protocol LedgerStore: Sendable {
 struct FileLedgerStore: LedgerStore {
     let directory: URL
 
-    init(directory: URL = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(".aybar/usage-history")) {
+    init(directory: URL) {
         self.directory = directory
     }
 

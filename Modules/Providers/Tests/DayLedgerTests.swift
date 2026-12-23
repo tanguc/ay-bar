@@ -148,6 +148,45 @@ struct DayLedgerTests {
         return UsageHistory(log: log, ledger: DayLedger(store: shelf, key: "acme"))
     }
 
+    /// The kept page as an ay-bar from before calls were counted wrote it.
+    private func forgetCalls() throws {
+        let page = try #require(shelf.pages["acme"])
+        let days = page.days.mapValues { day in
+            DailyUsageStat(date: day.date, totalCost: day.totalCost, totalTokens: day.totalTokens, workingTime: day.workingTime,
+                           sessionCount: day.sessionCount, inputTokens: day.inputTokens, outputTokens: day.outputTokens,
+                           lines: day.lines.map {
+                               ModelUsageLine(model: $0.model, inputTokens: $0.spend.inputTokens, outputTokens: $0.spend.outputTokens,
+                                              totalTokens: $0.spend.totalTokens, cost: $0.spend.cost, requests: nil)
+                           })
+        }
+        shelf.pages["acme"] = LedgerPage(fingerprint: page.fingerprint, days: days)
+    }
+
+    @Test func `should count the calls of days kept before calls were counted`() async throws {
+        let now = today(at: 12)
+        try logTwoModels(now)
+        _ = await modelHistory(now: now).days(in: .last(2, endingOn: now, calendar: calendar))
+        try forgetCalls()
+
+        let days = await modelHistory(now: now).days(in: .last(2, endingOn: now, calendar: calendar))
+
+        #expect(days.stats.first?.requests == 2)
+    }
+
+    @Test func `should keep an old day whose logs are gone, its calls unknown, and look for them only once`() async throws {
+        let now = today(at: 12)
+        try logTwoModels(now)
+        _ = await modelHistory(now: now).days(in: .last(2, endingOn: now, calendar: calendar))
+        try forgetCalls()
+        try forgetLogs()
+
+        let days = await modelHistory(now: now).days(in: .last(2, endingOn: now, calendar: calendar))
+
+        #expect(days.stats.first?.totalCost == 1.75)
+        #expect(days.stats.first?.requests == nil)
+        #expect(shelf.pages["acme"]?.countsRequests == true)
+    }
+
     @Test func `should keep a closed day's per-model lines after the logs are gone`() async throws {
         let now = today(at: 12)
         try logTwoModels(now)
@@ -157,8 +196,8 @@ struct DayLedgerTests {
         let days = await modelHistory(now: now).days(in: .last(2, endingOn: now, calendar: calendar))
 
         #expect(days.stats.first?.lines == [
-            ModelUsageLine(model: "m-large", inputTokens: 1000, outputTokens: 200, totalTokens: 1200, cost: 1.5),
-            ModelUsageLine(model: "m-small", inputTokens: 100, outputTokens: 200, totalTokens: 300, cost: 0.25),
+            ModelUsageLine(model: "m-large", inputTokens: 1000, outputTokens: 200, totalTokens: 1200, cost: 1.5, requests: 1),
+            ModelUsageLine(model: "m-small", inputTokens: 100, outputTokens: 200, totalTokens: 300, cost: 0.25, requests: 1),
         ])
     }
 }

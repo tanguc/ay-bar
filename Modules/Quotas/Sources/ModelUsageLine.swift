@@ -25,10 +25,11 @@ public struct ModelUsageLine: UsageLine, Codable {
 
     /// A line from its counts — the shape a tally is written in.
     public init(model: String, inputTokens: Int = 0, outputTokens: Int = 0, cacheCreationTokens: Int = 0,
-                cacheReadTokens: Int = 0, totalTokens: Int = 0, cost: Decimal = 0) {
+                cacheReadTokens: Int = 0, totalTokens: Int = 0, cost: Decimal = 0,
+                requests: Int? = nil) {
         self.init(model: model, spend: Spend(inputTokens: inputTokens, outputTokens: outputTokens,
                                              cacheCreationTokens: cacheCreationTokens, cacheReadTokens: cacheReadTokens,
-                                             totalTokens: totalTokens, cost: cost))
+                                             totalTokens: totalTokens, cost: cost, requests: requests))
     }
 
     /// A day's model lines, as the day keeps them.

@@ -9,13 +9,14 @@ public struct ProjectUsageLine: UsageLine, Codable {
     /// The project, named by the working directory's last path component —
     /// never the absolute path. The unnamed part is the empty name.
     public let project: String
+    /// Its calls are never known: only a model's line counts them.
     public let spend: Spend
 
     public var name: String { project }
 
     public init(project: String, spend: Spend) {
         self.project = project
-        self.spend = spend
+        self.spend = spend.withoutRequests
     }
 
     public init(name: String, spend: Spend) {

@@ -20,6 +20,10 @@ public actor TranscriptTitleReader: SessionTitles {
     private static let newline = UInt8(ascii: "\n")
     private static let namedMarker = Data(#""custom-title""#.utf8)
     private static let generatedMarker = Data(#""ai-title""#.utf8)
+    private static let modelMarker = Data(#""model":""#.utf8)
+    /// How many answers from the end to look at for a model: the last ones may
+    /// be a subagent's, or errors Claude Code wrote itself.
+    private static let modelTries = 20
 
     private var progress: [String: Progress] = [:]
 
@@ -51,6 +55,9 @@ public actor TranscriptTitleReader: SessionTitles {
             for line in complete.split(separator: Self.newline) {
                 Self.scan(line, into: &current.titles)
             }
+            if let model = Self.lastModel(in: complete) {
+                current.titles = TranscriptTitles(named: current.titles.named, generated: current.titles.generated, model: model)
+            }
             current.offset += UInt64(complete.count)
             pending = Data(pending[pending.index(after: lastNewline)...])
         }
@@ -68,15 +75,34 @@ public actor TranscriptTitleReader: SessionTitles {
         switch json["type"] as? String {
         case "custom-title":
             if let name = nonEmpty(json["customTitle"]) {
-                titles = TranscriptTitles(named: name, generated: titles.generated)
+                titles = TranscriptTitles(named: name, generated: titles.generated, model: titles.model)
             }
         case "ai-title":
             if let title = nonEmpty(json["aiTitle"]) {
-                titles = TranscriptTitles(named: titles.named, generated: title)
+                titles = TranscriptTitles(named: titles.named, generated: title, model: titles.model)
             }
         default:
             break
         }
+    }
+
+    /// The model of the last answer in `lines`, searched from the end so that a
+    /// long transcript decodes a line or two, not every answer.
+    private static func lastModel(in lines: Data) -> String? {
+        var end = lines.endIndex
+        for _ in 0..<modelTries {
+            guard let mark = lines.range(of: modelMarker, options: .backwards, in: lines.startIndex..<end) else { return nil }
+            let start = lines[..<mark.lowerBound].lastIndex(of: newline).map { lines.index(after: $0) } ?? lines.startIndex
+            let stop = lines[mark.upperBound...].firstIndex(of: newline) ?? lines.endIndex
+            if let json = try? JSONSerialization.jsonObject(with: lines[start..<stop]) as? [String: Any],
+               json["type"] as? String == "assistant", json["isSidechain"] as? Bool != true,
+               let message = json["message"] as? [String: Any],
+               let model = nonEmpty(message["model"]), !model.hasPrefix("<") {
+                return model
+            }
+            end = start
+        }
+        return nil
     }
 
     private static func nonEmpty(_ value: Any?) -> String? {

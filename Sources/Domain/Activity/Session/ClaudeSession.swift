@@ -33,6 +33,9 @@ public struct ClaudeSession: Sendable, Equatable, Identifiable {
     /// The title Claude Code wrote for the session, once its transcript has one.
     public private(set) var generated: String?
 
+    /// The model of its latest answer, once its transcript has one.
+    public private(set) var model: String?
+
     /// The work left running when the latest turn ended; empty unless the
     /// session is `.inBackground`.
     public private(set) var backgroundTasks: [BackgroundTask] = []
@@ -122,6 +125,7 @@ public struct ClaudeSession: Sendable, Equatable, Identifiable {
     public mutating func titled(_ titles: TranscriptTitles) {
         named = titles.named ?? named
         generated = titles.generated ?? generated
+        model = titles.model ?? model
     }
 
     /// Records a subagent starting work. Subagent activity also revives a

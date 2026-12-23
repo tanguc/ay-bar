@@ -78,7 +78,8 @@ public enum ProviderFactory {
         loginShell: (@Sendable (String) -> String?)? = nil,
         cloudWatch: (any CloudWatchClient)? = nil,
         priceCatalog: (any PriceCatalog)? = nil,
-        loginsInUse: (any LoginsInUse)? = nil
+        loginsInUse: (any LoginsInUse)? = nil,
+        keptUsage: URL = keptUsageDirectory
     ) -> Provider {
         Provider(
             definition: definition,
@@ -94,8 +95,8 @@ public enum ProviderFactory {
             // its own saved settings (a gateway account names its records).
             usageHistory: usageHistory ?? definition.usageHistory(forDefaultAccount: definition.defaultAccountValues(
                 saved: { settings.value($0, forProvider: definition.id) }))
-                .map { history($0, login: definition.id, environment: environment) },
-            makeUsageHistory: { history($0, login: $1, environment: environment) },
+                .map { history($0, login: definition.id, environment: environment, kept: keptUsage) },
+            makeUsageHistory: { history($0, login: $1, environment: environment, kept: keptUsage) },
             loginsInUse: loginsInUse,
             vault: secrets
         )
@@ -106,15 +107,16 @@ public enum ProviderFactory {
     /// only what was appended since the last one.
     @MainActor
     private static func history(_ definition: UsageLog.Definition, login: String,
-                                environment: @escaping @Sendable (String) -> String?) -> UsageHistory {
+                                environment: @escaping @Sendable (String) -> String?, kept: URL) -> UsageHistory {
         UsageHistory(definition, login: login,
-                     log: { DataSources.makeUsageLog($0, scripts: builtInScripts, environment: environment, scans: scansDirectory) },
-                     ledger: { DayLedger(store: FileLedgerStore(), key: $0) })
+                     log: { DataSources.makeUsageLog($0, scripts: builtInScripts, environment: environment, scans: kept.appendingPathComponent("scans", isDirectory: true)) },
+                     ledger: { DayLedger(store: FileLedgerStore(directory: kept), key: $0) })
     }
 
-    /// `~/.aybar/usage-history/scans/`: what each log's scans read, one file a log.
-    static let scansDirectory = FileManager.default.homeDirectoryForCurrentUser
-        .appendingPathComponent(".aybar/usage-history/scans", isDirectory: true)
+    /// Where kept days live, and under `scans/` what each log's scans read.
+    /// A test passes its own folder: this one is the person's.
+    public static let keptUsageDirectory = FileManager.default.homeDirectoryForCurrentUser
+        .appendingPathComponent(".aybar/usage-history", isDirectory: true)
 
     /// A built-in provider by id — `ProviderFactory.make("codex", settings:)`.
     @MainActor
@@ -128,10 +130,11 @@ public enum ProviderFactory {
         environment: @escaping @Sendable (String) -> String? = { ProcessInfo.processInfo.environment[$0] },
         cloudWatch: (any CloudWatchClient)? = nil,
         priceCatalog: (any PriceCatalog)? = nil,
-        loginsInUse: (any LoginsInUse)? = nil
+        loginsInUse: (any LoginsInUse)? = nil,
+        keptUsage: URL = keptUsageDirectory
     ) throws -> Provider {
         make(try builtIn(id), settings: settings, accounts: accounts, secrets: secrets, guestPasses: guestPasses,
              usageHistory: usageHistory, environment: environment,
-             cloudWatch: cloudWatch, priceCatalog: priceCatalog, loginsInUse: loginsInUse)
+             cloudWatch: cloudWatch, priceCatalog: priceCatalog, loginsInUse: loginsInUse, keptUsage: keptUsage)
     }
 }

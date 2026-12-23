@@ -64,7 +64,7 @@ actor JSONLinesReader {
     private static let readChunkSize = 1 << 20
     private static let newline = UInt8(ascii: "\n")
 
-    private let glob: String
+    let glob: String
     private let shapes: [RecordShape]
     /// A line must hold one of these before it is decoded; `nil` reads every line.
     private let fragments: [[UInt8]]?
@@ -83,6 +83,12 @@ actor JSONLinesReader {
         self.shapes = shapes
         self.kept = kept
         fragments = shapes.fragments
+    }
+
+    /// A reader of the same log with a memory of its own, never kept on disk,
+    /// so reading only the newest files doesn't make this one forget the older.
+    nonisolated func another() -> JSONLinesReader {
+        JSONLinesReader(glob: glob, shapes: shapes)
     }
 
     /// Records from the files this log names that changed since `since`, in file

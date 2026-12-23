@@ -56,7 +56,43 @@ public struct UsageLog: Sendable {
             AppLog.probes.debug("Usage history: routed at a local endpoint — unpriced models cost nothing today")
         }
         return DayAggregator.days(records, in: range, calendar: calendar, sessionGap: definition.sessionGap,
-                                  prices: prices, freeOn: freeDay)
+                                  prices: prices, freeOn: freeDay, countsRequests: countsRequests)
+    }
+
+    /// Whether a record is one model call. A log with one document a session
+    /// can't say how many calls it took.
+    public var countsRequests: Bool {
+        if case .files(_, .json) = definition.records.source { return false }
+        return true
+    }
+
+    /// Whether the records come from ay-gateway's usage file, not a tool's own logs.
+    public var readsGateway: Bool {
+        guard case .files(let glob, _) = definition.records.source else { return false }
+        return glob.contains("LLM_ARCHIVE_USAGE")
+    }
+
+    /// What each of `intervals` spent, split by model. Read from the log each
+    /// time: hours and minutes are asked for by a click, and never kept.
+    public func spans(in intervals: [DateInterval]) async -> [UsageSpan] {
+        guard let first = intervals.map(\.start).min() else { return [] }
+        let records = LogRecord.deduplicated(await reader.records(since: first))
+        return spans(of: records, in: intervals)
+    }
+
+    func spans(of records: [LogRecord], in intervals: [DateInterval]) -> [UsageSpan] {
+        let isLocal = intervals.contains { calendar.isDate($0.start, inSameDayAs: today) } && localEndpoint?.isLocal() == true
+        return DayAggregator.spans(records, in: intervals, prices: prices,
+                                   servedLocally: { isLocal && calendar.isDate($0, inSameDayAs: today) },
+                                   countsRequests: countsRequests)
+    }
+
+    /// Follows the log's end, for what was used in the last minutes. `nil` for
+    /// a log that isn't appended to line by line: asking a command or a
+    /// database every few seconds would cost more than the answer is worth.
+    public func follower() -> UsageFollower? {
+        guard case .jsonLines(let lines) = reader else { return nil }
+        return UsageFollower(log: self, reader: lines.another())
     }
 
     /// The `count` days ending today.
