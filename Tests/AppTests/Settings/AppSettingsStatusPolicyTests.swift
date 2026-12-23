@@ -33,4 +33,19 @@ struct AppSettingsStatusPolicyTests {
 
         #expect(settings.statusPolicy == .paceAware)
     }
+
+    @Test func `should start at 25 and 10 percent and keep the levels the person sets`() {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let file = dir.appendingPathComponent("settings.json")
+        func load() -> AppSettings {
+            AppSettings(repository: JSONSettingsRepository(store: JSONSettingsStore(fileURL: file)))
+        }
+        let settings = load()
+        #expect(settings.statusLevels == StatusLevels(warning: 25, critical: 10))
+
+        settings.statusLevels = StatusLevels(warning: 40, critical: 15)
+
+        #expect(load().statusPolicy.levels == StatusLevels(warning: 40, critical: 15))
+    }
 }

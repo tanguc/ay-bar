@@ -146,13 +146,16 @@ public struct UsageQuota: Sendable, Equatable, Hashable, Comparable {
 
     // MARK: - Domain Behavior
 
-    /// The current health status based on percentage remaining.
-    /// This is a domain rule: status is determined by business thresholds.
-    public var status: QuotaStatus {
+    /// The status at the standard levels. Anything a person sees reads
+    /// `status(under:)`, which knows the levels they set.
+    public var status: QuotaStatus { status(at: .standard) }
+
+    /// The status at `levels`, whatever the pace.
+    public func status(at levels: StatusLevels) -> QuotaStatus {
         if case .money(let remaining, nil) = left {
             return remaining.amount <= 0 ? .depleted : .healthy
         }
-        return QuotaStatus.from(percentRemaining: percentRemaining)
+        return levels.status(percentLeft: percentRemaining)
     }
 
     /// The percentage that has been used (0-100)

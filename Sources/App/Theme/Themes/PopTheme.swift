@@ -116,11 +116,11 @@ public struct PopTheme: AppThemeProvider {
     public var progressTrack: Color { Self.track }
 
     /// A bar is one flat candy colour for its status, never a blend.
-    public func progressGradient(for percent: Double) -> LinearGradient {
-        let color: Color = switch percent {
-        case ..<20: Self.coral
-        case ..<50: Self.butter
-        default: Self.mint
+    public func progressGradient(for status: QuotaStatus) -> LinearGradient {
+        let color: Color = switch status {
+        case .critical, .depleted: Self.coral
+        case .warning: Self.butter
+        case .healthy: Self.mint
         }
         return LinearGradient(colors: [color, color], startPoint: .leading, endPoint: .trailing)
     }

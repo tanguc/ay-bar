@@ -4,7 +4,7 @@ import SwiftUI
 
 /// Environment key for injecting the active theme into the view hierarchy.
 private struct AppThemeKey: EnvironmentKey {
-    nonisolated(unsafe) static var defaultValue: any AppThemeProvider = DarkTheme()
+    nonisolated(unsafe) static var defaultValue: any AppThemeProvider = BlockTheme.ay
 }
 
 extension EnvironmentValues {
@@ -58,10 +58,11 @@ public struct AppThemeProviderModifier: ViewModifier {
     }
 
     private var effectiveColorScheme: ColorScheme {
+        if let appearance = ThemeRegistry.shared.theme(for: themeModeId)?.appearance { return appearance }
         let mode = ThemeMode(rawValue: themeModeId)
         switch mode {
         case .light, .pop, .platformer: return .light
-        case .dark, .cli, .christmas: return .dark
+        case .dark, .cli, .christmas, .ay: return .dark
         case .system: return systemColorScheme
         case .none:
             // Imported theme — check dark preference

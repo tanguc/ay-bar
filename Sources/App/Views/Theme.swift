@@ -12,6 +12,7 @@ enum ThemeMode: String, CaseIterable {
     case christmas
     case pop
     case platformer
+    case ay
 
     var displayName: String {
         switch self {
@@ -22,6 +23,7 @@ enum ThemeMode: String, CaseIterable {
         case .christmas: "Christmas"
         case .pop: "Pop"
         case .platformer: "Platformer"
+        case .ay: "Ay"
         }
     }
 
@@ -34,6 +36,7 @@ enum ThemeMode: String, CaseIterable {
         case .christmas: "snowflake"
         case .pop: "paintpalette.fill"
         case .platformer: "gamecontroller.fill"
+        case .ay: "square.grid.2x2.fill"
         }
     }
 
@@ -285,19 +288,6 @@ enum AppTheme {
             )
     }
 
-    /// Progress bar gradient based on percentage
-    static func progressGradient(for percent: Double, scheme: ColorScheme) -> LinearGradient {
-        let colors: [Color] = switch percent {
-        case 0..<20:
-            [statusCritical(for: scheme), statusDepleted(for: scheme)]
-        case 20..<50:
-            [statusWarning(for: scheme), coralAccent(for: scheme)]
-        default:
-            [tealBright(for: scheme), statusHealthy(for: scheme)]
-        }
-        return LinearGradient(colors: colors, startPoint: .leading, endPoint: .trailing)
-    }
-
     // Legacy static gradients
     static let backgroundGradient = LinearGradient(
         colors: [purpleDeep, purpleVibrant, pinkHot.opacity(0.8)],
@@ -322,18 +312,6 @@ enum AppTheme {
         startPoint: .topLeading,
         endPoint: .bottomTrailing
     )
-
-    static func progressGradient(for percent: Double) -> LinearGradient {
-        let colors: [Color] = switch percent {
-        case 0..<20:
-            [statusCritical, statusDepleted]
-        case 20..<50:
-            [statusWarning, coralAccent]
-        default:
-            [tealBright, statusHealthy]
-        }
-        return LinearGradient(colors: colors, startPoint: .leading, endPoint: .trailing)
-    }
 
     // MARK: - Glass Effect Colors (Adaptive)
 
@@ -839,85 +817,3 @@ extension BudgetStatus {
         }
     }
 }
-
-// MARK: - Theme Switcher Button
-
-struct ThemeSwitcherButton: View {
-    @Binding var themeMode: ThemeMode
-    @Environment(\.colorScheme) private var colorScheme
-    @State private var isHovering = false
-
-    var body: some View {
-        Button {
-            withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
-                cycleTheme()
-            }
-        } label: {
-            ZStack {
-                Circle()
-                    .fill(AppTheme.glassBackground(for: colorScheme))
-                    .frame(width: 32, height: 32)
-
-                Circle()
-                    .stroke(AppTheme.glassBorder(for: colorScheme), lineWidth: 1)
-                    .frame(width: 32, height: 32)
-
-                Image(systemName: themeMode.icon)
-                    .font(.system(size: 14, weight: .semibold))
-                    .foregroundStyle(AppTheme.textPrimary(for: colorScheme))
-                    .rotationEffect(.degrees(themeMode == .dark ? -15 : 0))
-            }
-            .scaleEffect(isHovering ? 1.08 : 1.0)
-        }
-        .buttonStyle(.plain)
-        .onHover { isHovering = $0 }
-        .help("Theme: \(themeMode.displayName)")
-    }
-
-    private func cycleTheme() {
-        switch themeMode {
-        case .light: themeMode = .dark
-        case .dark: themeMode = .system
-        case .system: themeMode = .cli
-        case .cli: themeMode = .christmas
-        case .christmas: themeMode = .pop
-        case .pop: themeMode = .platformer
-        case .platformer: themeMode = .light
-        }
-    }
-}
-
-// MARK: - Theme Provider Modifier
-
-struct ThemeProvider: ViewModifier {
-    let themeMode: ThemeMode
-    @Environment(\.colorScheme) private var systemColorScheme
-
-    private var effectiveColorScheme: ColorScheme {
-        switch themeMode {
-        case .light: .light
-        case .dark: .dark
-        case .system: systemColorScheme
-        case .cli: .dark  // CLI uses dark mode base
-        case .christmas: .dark  // Christmas uses dark mode base
-        case .pop: .light  // Pop is cream paper
-        case .platformer: .light  // Platformer is a daytime sky
-        }
-    }
-
-    func body(content: Content) -> some View {
-        content
-            .environment(\.colorScheme, effectiveColorScheme)
-            .environment(\.themeMode, themeMode)
-    }
-}
-
-extension View {
-    func themeProvider(_ mode: ThemeMode) -> some View {
-        modifier(ThemeProvider(themeMode: mode))
-    }
-}
-
-
-
-

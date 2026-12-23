@@ -11,7 +11,7 @@ import Domain
 struct StatusColorOverridingTheme: AppThemeProvider {
     let base: any AppThemeProvider
     let policy: StatusColorPolicy
-    let appearance: ColorAppearance
+    let palette: ColorAppearance
 
     // MARK: Identity
 
@@ -59,12 +59,30 @@ struct StatusColorOverridingTheme: AppThemeProvider {
     var headerStyle: HeaderStyle { base.headerStyle }
     var runner: GroundRunner? { base.runner }
     func walking(_ shown: Bool) -> any AppThemeProvider {
-        StatusColorOverridingTheme(base: base.walking(shown), policy: policy, appearance: appearance)
+        StatusColorOverridingTheme(base: base.walking(shown), policy: policy, palette: palette)
     }
     func blinks(_ status: QuotaStatus) -> Bool { base.blinks(status) }
     var textOnAccent: Color { base.textOnAccent }
     var badgeCornerRadius: CGFloat? { base.badgeCornerRadius }
     var cardRivetSize: CGFloat? { base.cardRivetSize }
+
+    // MARK: Surfaces and controls
+
+    var appearance: ColorScheme? { base.appearance }
+    var windowOutline: Color? { base.windowOutline }
+    var raised: Color { base.raised }
+    var well: Color { base.well }
+    var sidebarBackground: Color { base.sidebarBackground }
+    var blockEmpty: Color { base.blockEmpty }
+    var selectedFill: Color { base.selectedFill }
+    var textOnSelected: Color { base.textOnSelected }
+    /// Follows a healthy colour the person chose
+    var dotHealthy: Color { resolved(.healthy) ?? base.dotHealthy }
+    var errorColor: Color { base.errorColor }
+    var switchOn: Color { base.switchOn }
+    var switchOnKnob: Color { base.switchOnKnob }
+    var switchOff: Color { base.switchOff }
+    var switchOffKnob: Color { base.switchOffKnob }
 
     // MARK: Status Colors
 
@@ -80,7 +98,7 @@ struct StatusColorOverridingTheme: AppThemeProvider {
     }
 
     private func resolved(_ status: QuotaStatus) -> Color? {
-        policy.color(for: status, appearance: appearance).map { Color($0) }
+        policy.color(for: status, appearance: palette).map { Color($0) }
     }
 
     // MARK: Accents

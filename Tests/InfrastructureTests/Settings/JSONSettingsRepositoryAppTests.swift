@@ -72,7 +72,7 @@ struct JSONSettingsRepositoryAppTests {
         let (repo, dir) = makeRepository()
         defer { cleanup(dir) }
 
-        #expect(repo.themeMode() == "system")
+        #expect(repo.themeMode() == "ay")
     }
 
     @Test

@@ -141,6 +141,27 @@ public protocol AppSettingsRepository: Sendable {
     func claudeApiBudget() -> Double
     func setClaudeApiBudget(_ amount: Double)
 
+    // MARK: - Status levels
+
+    /// The percentages left under which a quota is low and almost out;
+    /// `nil` until the person sets one.
+    func warningPercent() -> Int?
+    func setWarningPercent(_ percent: Int)
+    func criticalPercent() -> Int?
+    func setCriticalPercent(_ percent: Int)
+
+    // MARK: - Menu bar item
+
+    func menuBarStyle() -> MenuBarStyle
+    func setMenuBarStyle(_ style: MenuBarStyle)
+    /// The tightest quota, unless the person already picked an account
+    func menuBarShows() -> MenuBarShows
+    func setMenuBarShows(_ shows: MenuBarShows)
+    func menuBarShowsBrokenLogin() -> Bool
+    func setMenuBarShowsBrokenLogin(_ shows: Bool)
+    func menuBarDimsOldNumbers() -> Bool
+    func setMenuBarDimsOldNumbers(_ dims: Bool)
+
     // MARK: - Warn when a quota will run out before it resets
 
     /// Whether status follows the forecast (`StatusPolicy.paceAware`).

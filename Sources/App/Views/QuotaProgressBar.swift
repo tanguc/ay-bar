@@ -131,7 +131,6 @@ struct QuotaProgressBar<Fill: ShapeStyle>: View {
     }
 }
 
-/// Diagonal stripes, the paper under an outlined theme's bar.
 /// How many of a bar's blocks a percentage lights: to the nearest block,
 /// and at least one while anything is left.
 enum ProgressBlocks {
@@ -142,6 +141,7 @@ enum ProgressBlocks {
     }
 }
 
+/// Diagonal stripes, the paper under an outlined theme's bar.
 private struct StripedTrack: View {
     let base: Color
     let stripe: Color

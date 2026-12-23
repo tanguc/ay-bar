@@ -56,7 +56,7 @@ struct SyncAlertsPane: View {
 }
 
 /// *Quota alerts*: the person's own percentages, beside the status alerts at
-/// 20% and empty (design-concept/quota-alerts).
+/// the levels in Notify and empty (design-concept/quota-alerts).
 private struct QuotaAlertsCard: View {
     @Environment(QuotaAlerts.self) private var alerts
     @Environment(\.appTheme) private var theme
@@ -83,7 +83,7 @@ private struct QuotaAlertsCard: View {
                     ForEach(alerts.percents, id: \.self) { percent in
                         chip("\(percent)%") { alerts.remove(percent); refusal = nil }
                     }
-                    ForEach(QuotaAlerts.alreadyAlerted.sorted(by: >), id: \.self) { percent in
+                    ForEach(alerts.alreadyAlerted.sorted(by: >), id: \.self) { percent in
                         chip(percent == 0 ? "Empty · built in" : "\(percent)% · built in", remove: nil)
                     }
                 }
@@ -96,7 +96,7 @@ private struct QuotaAlertsCard: View {
                         .disabled(alerts.percents.count >= QuotaAlerts.most)
                 }
 
-                Text(refusal ?? "ay-bar already alerts at 20% and when a quota is empty.")
+                Text(refusal ?? "ay-bar already alerts at the levels marked built in.")
                     .font(theme.font(size: 11, weight: .medium))
                     .foregroundStyle(refusal == nil ? theme.textTertiary : theme.statusWarning)
             }

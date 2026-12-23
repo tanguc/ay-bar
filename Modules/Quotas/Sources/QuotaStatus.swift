@@ -5,32 +5,23 @@ import Foundation
 ///
 /// - Note: Interim — today's shape, moved unchanged into the kernel.
 ///   Final version (docs/architecture/CANONICAL_MODEL.md) — becomes `Status`, derived from `Quota.left` under a `StatusPolicy`:
-///   depleted at 0 and critical under 20 whatever the policy (§5).
+///   depleted at 0 whatever the policy, critical and warning at its levels (§5).
 public enum QuotaStatus: Sendable, Equatable, Hashable, Comparable {
-    /// Quota has remaining capacity (>50%)
+    /// Enough left: at or above the warning level
     case healthy
-    /// Quota is getting low (20-50%)
+    /// Getting low: under the warning level (25% unless the person changed it)
     case warning
-    /// Quota is almost exhausted (<20%)
+    /// Almost out: under the critical level (10% unless the person changed it)
     case critical
     /// Quota is completely exhausted (0%)
     case depleted
 
     // MARK: - Factory Methods
 
-    /// Creates a status based on the percentage remaining.
-    /// This encapsulates the business rules for status thresholds.
-    public static func from(percentRemaining: Double) -> QuotaStatus {
-        switch percentRemaining {
-        case ...0:
-            .depleted
-        case 0..<20:
-            .critical
-        case 20..<50:
-            .warning
-        default:
-            .healthy
-        }
+    /// The status of a share left. `StatusLevels` is the only place that
+    /// compares a percentage with a level.
+    public static func from(percentRemaining: Double, levels: StatusLevels = .standard) -> QuotaStatus {
+        levels.status(percentLeft: percentRemaining)
     }
 
     // MARK: - Status Behavior

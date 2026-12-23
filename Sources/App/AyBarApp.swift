@@ -184,7 +184,8 @@ struct AyBarApp: App {
         // Every alert goes to every destination; neither decider knows who hears it.
         let destinations = AlertDestinations([notifications, webhooks])
         // *Quota alerts* follow every refresh too, on what the person sees.
-        let quotaAlerts = QuotaAlerts(settings: settingsRepository, destination: destinations)
+        let quotaAlerts = QuotaAlerts(settings: settingsRepository, destination: destinations,
+                                      policy: { AppSettings.shared.statusPolicy })
         self.quotaAlerts = quotaAlerts
         quotaAlerts.follow(monitor)
         // *Status alerts* follow every refresh too: a login's status got worse under the policy.

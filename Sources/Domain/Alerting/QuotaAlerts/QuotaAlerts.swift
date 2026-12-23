@@ -2,7 +2,7 @@ import Foundation
 import Observation
 
 /// *Quota alerts* (#68): the person's own percentages — *tell me below 35%* —
-/// beside the status alerts at 20% and empty. After each refresh it says once
+/// beside the status alerts at the warning level, the critical level and empty. After each refresh it says once
 /// that a login fell below one, and again only after the login climbed back a
 /// point above it. It follows refreshes through `QuotaMonitor.onRefreshed`, so
 /// the Monitor knows nothing of it ([design](docs/features/alerting/quota-alerts/design.md)).
@@ -11,8 +11,12 @@ import Observation
 public final class QuotaAlerts {
     /// How many percentages the person can keep.
     nonisolated public static let most = 5
-    /// Percentages the status alerts already say.
-    nonisolated public static let alreadyAlerted: Set<Int> = [20, 0]
+    /// Percentages the status alerts already say, so the person's list doesn't
+    /// repeat them. When status follows the forecast, only empty is a fixed one.
+    public var alreadyAlerted: Set<Int> {
+        let policy = readPolicy()
+        return policy.followsForecast ? [0] : [policy.levels.warning, policy.levels.critical, 0]
+    }
 
     /// Why a percentage wasn't added, in words Settings can print.
     public enum Refusal: Error, Equatable, LocalizedError {
@@ -36,12 +40,15 @@ public final class QuotaAlerts {
 
     @ObservationIgnored private let settings: any QuotaAlertSettingsRepository
     @ObservationIgnored private let destination: any AlertDestination
+    @ObservationIgnored private let readPolicy: @MainActor () -> StatusPolicy
     /// Per login, the percentages it was told it fell below and hasn't
     /// climbed back from. Kept in memory: after a relaunch a login still
     /// below is told once more.
     @ObservationIgnored private var told: [String: Set<Int>] = [:]
 
-    public init(settings: any QuotaAlertSettingsRepository, destination: any AlertDestination) {
+    public init(settings: any QuotaAlertSettingsRepository, destination: any AlertDestination,
+                policy: @escaping @MainActor () -> StatusPolicy = { .absolute }) {
+        self.readPolicy = policy
         self.settings = settings
         self.destination = destination
         self.percents = settings.quotaAlertPercents().sorted(by: >)
@@ -51,7 +58,7 @@ public final class QuotaAlerts {
     public func add(_ entry: String) throws(Refusal) {
         let digits = entry.trimmingCharacters(in: .whitespaces).replacingOccurrences(of: "%", with: "")
         guard let percent = Int(digits), (0...99).contains(percent) else { throw .notAPercent }
-        if Self.alreadyAlerted.contains(percent) { throw .alreadyAlerted(percent) }
+        if alreadyAlerted.contains(percent) { throw .alreadyAlerted(percent) }
         guard percent >= 1 else { throw .notAPercent }
         if percents.contains(percent) { throw .alreadyListed(percent) }
         guard percents.count < Self.most else { throw .full }
@@ -68,7 +75,7 @@ public final class QuotaAlerts {
         guard let left = usage.flatMap(Self.lowestShare) else { return }
         var below = told[login] ?? []
         var alerts: [QuotaAlert] = []
-        for percent in percents {
+        for percent in percents where !alreadyAlerted.contains(percent) {
             if left < Double(percent) {
                 if below.insert(percent).inserted {
                     alerts.append(QuotaAlert(login: name, providerId: provider, below: percent, left: Int(left.rounded(.down))))

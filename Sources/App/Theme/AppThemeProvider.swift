@@ -93,16 +93,16 @@ public protocol AppThemeProvider {
 
     // MARK: - Status Colors
 
-    /// Healthy status color (>50% remaining)
+    /// Healthy: enough left. Where the levels start is `StatusLevels`' to say
     var statusHealthy: Color { get }
 
-    /// Warning status color (20-50% remaining)
+    /// Warning: getting low
     var statusWarning: Color { get }
 
-    /// Critical status color (<20% remaining)
+    /// Critical: almost out
     var statusCritical: Color { get }
 
-    /// Depleted status color (0% remaining)
+    /// Depleted: nothing left
     var statusDepleted: Color { get }
 
     // MARK: - Accents
@@ -213,8 +213,48 @@ public protocol AppThemeProvider {
     /// strip, which the theme doesn't paint. Defaults to `statusColor(for:)`.
     func menuBarStatusColor(for status: QuotaStatus, darkMenuBar: Bool) -> Color
 
-    /// Returns the appropriate progress gradient for a given percentage
-    func progressGradient(for percent: Double) -> LinearGradient
+    /// The fill of a quota's bar for its status
+    func progressGradient(for status: QuotaStatus) -> LinearGradient
+
+    // MARK: - Surfaces and controls
+    //
+    // Each has a default made from the colours above, so a theme written
+    // before them, imported ones included, needs none of its own.
+
+    /// The appearance the theme is drawn for; `nil` leaves it to the caller
+    var appearance: ColorScheme? { get }
+
+    /// The line round the popover; `nil` for none
+    var windowOutline: Color? { get }
+
+    /// One step lighter than a card: hovered rows, quiet buttons, the
+    /// selected segment, a skeleton while loading
+    var raised: Color { get }
+
+    /// Behind fields and segmented controls that sit on a card
+    var well: Color { get }
+
+    /// The Settings sidebar
+    var sidebarBackground: Color { get }
+
+    /// The part of a block bar that is used up
+    var blockEmpty: Color { get }
+
+    /// The fill of the selected provider tab, and the text on it
+    var selectedFill: Color { get }
+    var textOnSelected: Color { get }
+
+    /// The small dot beside something that works
+    var dotHealthy: Color { get }
+
+    /// Something is broken, such as a login: never used for a low quota
+    var errorColor: Color { get }
+
+    /// A switch: its track and knob, on and off
+    var switchOn: Color { get }
+    var switchOnKnob: Color { get }
+    var switchOff: Color { get }
+    var switchOffKnob: Color { get }
 }
 
 // MARK: - Default Implementations
@@ -286,25 +326,35 @@ public extension AppThemeProvider {
         statusColor(for: status)
     }
 
-    /// Default progress gradient based on percentage
-    func progressGradient(for percent: Double) -> LinearGradient {
-        let colors: [Color] = switch percent {
-        case 0..<20: [statusCritical, statusDepleted]
-        case 20..<50: [statusWarning, accentPrimary]
-        default: [accentSecondary, statusHealthy]
+    /// The default bar: a blend that ends in the status colour
+    func progressGradient(for status: QuotaStatus) -> LinearGradient {
+        let colors: [Color] = switch status {
+        case .healthy: [accentSecondary, statusHealthy]
+        case .warning: [statusWarning, accentPrimary]
+        case .critical, .depleted: [statusCritical, statusDepleted]
         }
         return LinearGradient(colors: colors, startPoint: .leading, endPoint: .trailing)
     }
 
-    /// Progress gradient for a status, so the bar follows the person's
-    /// status policy rather than the raw percentage.
-    func progressGradient(for status: QuotaStatus) -> LinearGradient {
-        switch status {
-        case .healthy: progressGradient(for: 100)
-        case .warning: progressGradient(for: 35)
-        case .critical, .depleted: progressGradient(for: 0)
-        }
+    /// A bar in one flat colour
+    func flat(_ color: Color) -> LinearGradient {
+        LinearGradient(colors: [color, color], startPoint: .leading, endPoint: .trailing)
     }
+
+    var appearance: ColorScheme? { nil }
+    var windowOutline: Color? { nil }
+    var raised: Color { glassBackground }
+    var well: Color { progressTrack.opacity(0.5) }
+    var sidebarBackground: Color { isOutlined ? progressTrack.opacity(0.45) : .black.opacity(0.15) }
+    var blockEmpty: Color { progressTrack }
+    var selectedFill: Color { accentPrimary }
+    var textOnSelected: Color { textOnAccent }
+    var dotHealthy: Color { statusHealthy }
+    var errorColor: Color { statusCritical }
+    var switchOn: Color { isOutlined ? statusHealthy : accentPrimary }
+    var switchOnKnob: Color { isOutlined ? glassBackground : .white }
+    var switchOff: Color { progressTrack }
+    var switchOffKnob: Color { isOutlined ? glassBackground : .white }
 }
 
 // MARK: - Text Style

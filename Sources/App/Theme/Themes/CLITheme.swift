@@ -1,4 +1,5 @@
 import SwiftUI
+import Domain
 
 // MARK: - CLI Theme
 
@@ -123,11 +124,11 @@ public struct CLITheme: AppThemeProvider {
 
     // MARK: - Custom Progress Gradient
 
-    public func progressGradient(for percent: Double) -> LinearGradient {
-        let color: Color = switch percent {
-        case 0..<20: statusCritical
-        case 20..<50: statusWarning
-        default: statusHealthy
+    public func progressGradient(for status: QuotaStatus) -> LinearGradient {
+        let color: Color = switch status {
+        case .critical, .depleted: statusCritical
+        case .warning: statusWarning
+        case .healthy: statusHealthy
         }
         return LinearGradient(
             colors: [color, color.opacity(0.8)],

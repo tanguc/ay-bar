@@ -48,7 +48,7 @@ public final class JSONSettingsRepository:
     // MARK: - AppSettingsRepository
 
     public func themeMode() -> String {
-        store.read(key: "app.themeMode") ?? "system"
+        store.read(key: "app.themeMode") ?? "ay"
     }
 
     public func setThemeMode(_ mode: String) {
@@ -329,6 +329,40 @@ public final class JSONSettingsRepository:
     public func setAdaptiveRefreshEnabled(_ enabled: Bool) {
         store.write(value: enabled, key: "app.adaptiveRefreshEnabled")
     }
+
+    // MARK: - Status levels
+
+    public func warningPercent() -> Int? { store.read(key: "alerts.warningPercent") }
+    public func setWarningPercent(_ percent: Int) { store.write(value: percent, key: "alerts.warningPercent") }
+    public func criticalPercent() -> Int? { store.read(key: "alerts.criticalPercent") }
+    public func setCriticalPercent(_ percent: Int) { store.write(value: percent, key: "alerts.criticalPercent") }
+
+    // MARK: - Menu bar item
+
+    public func menuBarStyle() -> MenuBarStyle {
+        (store.read(key: "app.menuBarStyle") as String?).flatMap(MenuBarStyle.init) ?? .blocks
+    }
+
+    public func setMenuBarStyle(_ style: MenuBarStyle) {
+        store.write(value: style.rawValue, key: "app.menuBarStyle")
+    }
+
+    /// An account saved before this setting existed was picked by the person,
+    /// so it stays the one shown.
+    public func menuBarShows() -> MenuBarShows {
+        if let stored = (store.read(key: "app.menuBarShows") as String?).flatMap(MenuBarShows.init) { return stored }
+        let picked: String? = store.read(key: "app.menuBarPercentageProviderId")
+        return picked == nil ? .tightest : .chosen
+    }
+
+    public func setMenuBarShows(_ shows: MenuBarShows) {
+        store.write(value: shows.rawValue, key: "app.menuBarShows")
+    }
+
+    public func menuBarShowsBrokenLogin() -> Bool { store.read(key: "app.menuBarShowsBrokenLogin") ?? true }
+    public func setMenuBarShowsBrokenLogin(_ shows: Bool) { store.write(value: shows, key: "app.menuBarShowsBrokenLogin") }
+    public func menuBarDimsOldNumbers() -> Bool { store.read(key: "app.menuBarDimsOldNumbers") ?? true }
+    public func setMenuBarDimsOldNumbers(_ dims: Bool) { store.write(value: dims, key: "app.menuBarDimsOldNumbers") }
 
     // MARK: - Warn when a quota will run out before it resets
     //

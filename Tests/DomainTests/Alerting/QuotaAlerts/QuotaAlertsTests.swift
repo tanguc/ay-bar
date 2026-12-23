@@ -139,10 +139,10 @@ struct QuotaAlertsTests {
         #expect(kept.percents == [60])
     }
 
-    @Test func `should refuse 20 and 0 percent because ay-bar already alerts there`() {
+    @Test func `should refuse a level and 0 percent because ay-bar already alerts there`() {
         let alerts = alerts([])
 
-        #expect(throws: QuotaAlerts.Refusal.alreadyAlerted(20)) { try alerts.add("20") }
+        #expect(throws: QuotaAlerts.Refusal.alreadyAlerted(25)) { try alerts.add("25") }
         #expect(throws: QuotaAlerts.Refusal.alreadyAlerted(0)) { try alerts.add("0") }
         #expect(alerts.percents.isEmpty)
     }

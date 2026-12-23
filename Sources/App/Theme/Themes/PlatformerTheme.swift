@@ -174,11 +174,11 @@ public struct PlatformerTheme: AppThemeProvider {
     public var cardRivetSize: CGFloat? { 4 }
 
     /// One flat colour for the status, never a blend.
-    public func progressGradient(for percent: Double) -> LinearGradient {
-        let color: Color = switch percent {
-        case ..<20: Self.fire
-        case ..<50: Self.coin
-        default: Self.pipe
+    public func progressGradient(for status: QuotaStatus) -> LinearGradient {
+        let color: Color = switch status {
+        case .critical, .depleted: Self.fire
+        case .warning: Self.coin
+        case .healthy: Self.pipe
         }
         return LinearGradient(colors: [color, color], startPoint: .leading, endPoint: .trailing)
     }

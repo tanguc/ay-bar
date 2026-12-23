@@ -16,7 +16,7 @@ public final class AppSettings {
 
     // MARK: - Theme Settings
 
-    /// The current theme mode (light, dark, system, christmas)
+    /// The id of the current theme
     public var themeMode: String {
         didSet {
             repository.setThemeMode(themeMode)
@@ -438,7 +438,40 @@ public final class AppSettings {
     /// Reading this inside a view body or a sync's `read` tracks both settings.
     /// HOW STRICT TO BE — what every status on screen and every alert uses.
     public var statusPolicy: StatusPolicy {
-        .from(burnRateWarningEnabled: burnRateWarningEnabled)
+        .from(burnRateWarningEnabled: burnRateWarningEnabled, levels: statusLevels)
+    }
+
+    /// Where warning and critical start, in percent left (Settings → Notify).
+    /// Only a value the person changed is written, so a later change of the
+    /// defaults still reaches everyone who never set one.
+    public var statusLevels: StatusLevels {
+        didSet {
+            guard statusLevels != oldValue else { return }
+            repository.setWarningPercent(statusLevels.warning)
+            repository.setCriticalPercent(statusLevels.critical)
+        }
+    }
+
+    // MARK: - Menu Bar Item
+
+    /// Blocks, numbers or the icon alone (Settings → Menu bar)
+    public var menuBarStyle: MenuBarStyle {
+        didSet { repository.setMenuBarStyle(menuBarStyle) }
+    }
+
+    /// The tightest quota, or the accounts the person picked
+    public var menuBarShows: MenuBarShows {
+        didSet { repository.setMenuBarShows(menuBarShows) }
+    }
+
+    /// Whether a broken gateway login adds a plug to the item
+    public var menuBarShowsBrokenLogin: Bool {
+        didSet { repository.setMenuBarShowsBrokenLogin(menuBarShowsBrokenLogin) }
+    }
+
+    /// Whether the item dims once its numbers are over ten minutes old
+    public var menuBarDimsOldNumbers: Bool {
+        didSet { repository.setMenuBarDimsOldNumbers(menuBarDimsOldNumbers) }
     }
 
     public var statusColorPolicy: StatusColorPolicy {
@@ -529,6 +562,12 @@ public final class AppSettings {
         self.allPageStyle = repository.allPageStyle()
         self.backgroundSyncEnabled = repository.backgroundSyncEnabled()
         self.backgroundSyncInterval = repository.backgroundSyncInterval()
+        self.statusLevels = StatusLevels(warning: repository.warningPercent() ?? StatusLevels.defaultWarning,
+                                         critical: repository.criticalPercent() ?? StatusLevels.defaultCritical)
+        self.menuBarStyle = repository.menuBarStyle()
+        self.menuBarShows = repository.menuBarShows()
+        self.menuBarShowsBrokenLogin = repository.menuBarShowsBrokenLogin()
+        self.menuBarDimsOldNumbers = repository.menuBarDimsOldNumbers()
         self.menuBarPercentageEnabled = repository.menuBarPercentageEnabled()
         self.menuBarDurationEnabled = repository.menuBarDurationEnabled()
         self.menuBarAccountLabelsEnabled = repository.menuBarAccountLabelsEnabled()
@@ -566,6 +605,13 @@ public final class AppSettings {
         return month == 12 && (24...26).contains(day)
     }
 
+    /// A stored theme nobody picked: ay-bar wrote it itself, as the old
+    /// default or for the season. Any other stored theme was a choice, even
+    /// one made before `userHasChosenTheme` was kept.
+    private static func wasNeverPicked(_ mode: String) -> Bool {
+        mode == "system" || mode == "christmas"
+    }
+
     private func applySeasonalTheme() {
         let isChristmas = Self.isChristmasPeriod()
 
@@ -573,10 +619,8 @@ public final class AppSettings {
             if !userHasChosenTheme {
                 themeMode = "christmas"
             }
-        } else {
-            if themeMode == "christmas" && !userHasChosenTheme {
-                themeMode = "system"
-            }
+        } else if !userHasChosenTheme, Self.wasNeverPicked(themeMode) {
+            themeMode = ThemeRegistry.defaultThemeId
         }
     }
 

@@ -7,26 +7,34 @@ struct QuotaStatusTests {
 
     // MARK: - Factory Method Tests
 
-    @Test
-    func `should call a quota healthy when 50 percent or more is left`() {
-        #expect(QuotaStatus.from(percentRemaining: 100) == .healthy)
-        #expect(QuotaStatus.from(percentRemaining: 75) == .healthy)
-        #expect(QuotaStatus.from(percentRemaining: 51) == .healthy)
-        #expect(QuotaStatus.from(percentRemaining: 50) == .healthy)
+    @Test(arguments: [100, 75, 50, 25])
+    func `should call a quota healthy at 25 percent left or more`(left: Double) {
+        #expect(QuotaStatus.from(percentRemaining: left) == .healthy)
+    }
+
+    @Test(arguments: [24.9, 20, 10])
+    func `should warn under 25 percent left`(left: Double) {
+        #expect(QuotaStatus.from(percentRemaining: left) == .warning)
+    }
+
+    @Test(arguments: [9.9, 5, 0.1])
+    func `should call a quota critical under 10 percent left`(left: Double) {
+        #expect(QuotaStatus.from(percentRemaining: left) == .critical)
     }
 
     @Test
-    func `should warn when between 20 and 49 percent is left`() {
-        #expect(QuotaStatus.from(percentRemaining: 49) == .warning)
-        #expect(QuotaStatus.from(percentRemaining: 35) == .warning)
-        #expect(QuotaStatus.from(percentRemaining: 20) == .warning)
+    func `should follow the levels the person set`() {
+        let levels = StatusLevels(warning: 50, critical: 20)
+        #expect(QuotaStatus.from(percentRemaining: 49, levels: levels) == .warning)
+        #expect(QuotaStatus.from(percentRemaining: 19, levels: levels) == .critical)
+        #expect(QuotaStatus.from(percentRemaining: 50, levels: levels) == .healthy)
     }
 
     @Test
-    func `should call a quota critical when between 1 and 19 percent is left`() {
-        #expect(QuotaStatus.from(percentRemaining: 19) == .critical)
-        #expect(QuotaStatus.from(percentRemaining: 10) == .critical)
-        #expect(QuotaStatus.from(percentRemaining: 1) == .critical)
+    func `should keep critical below warning whatever the settings file says`() {
+        #expect(StatusLevels(warning: 10, critical: 40) == StatusLevels(warning: 10, critical: 9))
+        #expect(StatusLevels(warning: 0, critical: 0) == StatusLevels(warning: 2, critical: 1))
+        #expect(StatusLevels(warning: 400, critical: -3) == StatusLevels(warning: 99, critical: 1))
     }
 
     @Test

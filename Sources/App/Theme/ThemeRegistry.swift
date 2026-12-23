@@ -38,6 +38,7 @@ public final class ThemeRegistry {
 
     /// Register all built-in themes
     private func registerBuiltInThemes() {
+        register(BlockTheme.ay)
         register(LightTheme())
         register(DarkTheme())
         register(SystemTheme())
@@ -76,10 +77,10 @@ public final class ThemeRegistry {
         themeOrder
     }
 
-    /// The default theme (Dark)
-    public var defaultTheme: any AppThemeProvider {
-        themes["dark"] ?? DarkTheme()
-    }
+    /// The theme of anyone who never picked one
+    public nonisolated static let defaultThemeId = "ay"
+
+    public var defaultTheme: any AppThemeProvider { BlockTheme.ay }
 
     /// Resolve a theme ID to a concrete theme, considering system theme and
     /// the user's status color policy.
@@ -111,7 +112,7 @@ public final class ThemeRegistry {
         return StatusColorOverridingTheme(
             base: base,
             policy: statusColors,
-            appearance: systemColorScheme == .dark ? .dark : .light
+            palette: (base.appearance ?? systemColorScheme) == .dark ? .dark : .light
         )
     }
 

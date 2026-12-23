@@ -11,21 +11,31 @@ import Foundation
 /// *Room to spare*: it is critical when it runs out within
 /// `criticalShareOfWindow` of its window, warning when it runs out later, and
 /// healthy when it lasts until the reset, however little is left.
-public enum StatusPolicy: Sendable, Equatable, Hashable {
-    /// Warning under 50% left, whatever the pace.
-    case absolute
-    /// Warning exactly when, at its pace, the quota runs out before it
-    /// resets, critical when that is soon; a quota without a rate yet falls
-    /// back to absolute.
-    case paceAware
+public struct StatusPolicy: Sendable, Equatable, Hashable {
+    /// Where warning and critical start
+    public let levels: StatusLevels
+    /// Whether the forecast decides instead of the levels: warning exactly
+    /// when, at its pace, the quota runs out before it resets, critical when
+    /// that is soon. A quota without a rate yet falls back to the levels.
+    public let followsForecast: Bool
+
+    public init(levels: StatusLevels = .standard, followsForecast: Bool = false) {
+        self.levels = levels
+        self.followsForecast = followsForecast
+    }
+
+    /// The standard levels, whatever the pace.
+    public static let absolute = StatusPolicy()
+    /// The forecast, with the standard levels to fall back to.
+    public static let paceAware = StatusPolicy(followsForecast: true)
 
     /// How soon a run-out is urgent under pace-aware, as a share of the
     /// window: 30 minutes of a 5-hour session, about 17 hours of a week.
     public static let criticalShareOfWindow: Double = 0.1
 
-    /// The policy the person's warning switch describes.
-    public static func from(burnRateWarningEnabled: Bool) -> StatusPolicy {
-        burnRateWarningEnabled ? .paceAware : .absolute
+    /// The policy the person's warning switch and levels describe.
+    public static func from(burnRateWarningEnabled: Bool, levels: StatusLevels = .standard) -> StatusPolicy {
+        StatusPolicy(levels: levels, followsForecast: burnRateWarningEnabled)
     }
 }
 
@@ -37,20 +47,17 @@ extension UsageQuota {
 
     /// This quota's status under the person's policy, as of `now`.
     public func status(under policy: StatusPolicy, at now: Date) -> QuotaStatus {
-        switch policy {
-        case .absolute:
-            return status
-        case .paceAware:
-            // The same share left and the same rate Pace and the forecast read.
-            guard let left = percentLeft, left > 0 else { return status }
-            guard let forecast = forecast(at: now), let length = window?.length else { return status }
-            switch forecast {
-            case .lastsUntilReset:
-                return .healthy
-            case .runsOut(let runsOutIn, _):
-                let soon = Duration.seconds(length * StatusPolicy.criticalShareOfWindow)
-                return runsOutIn <= soon ? .critical : .warning
-            }
+        let byLevel = status(at: policy.levels)
+        guard policy.followsForecast else { return byLevel }
+        // The same share left and the same rate Pace and the forecast read.
+        guard let left = percentLeft, left > 0 else { return byLevel }
+        guard let forecast = forecast(at: now), let length = window?.length else { return byLevel }
+        switch forecast {
+        case .lastsUntilReset:
+            return .healthy
+        case .runsOut(let runsOutIn, _):
+            let soon = Duration.seconds(length * StatusPolicy.criticalShareOfWindow)
+            return runsOutIn <= soon ? .critical : .warning
         }
     }
 }

@@ -207,9 +207,9 @@ private struct StatusColorRow: View {
 
     private var subtitle: String {
         switch status {
-        case .healthy: "More than 50% remaining"
-        case .warning: "20% to 50% remaining"
-        case .critical: "Under 20% remaining"
+        case .healthy: "\(settings.statusLevels.warning)% or more left"
+        case .warning: "Under \(settings.statusLevels.warning)% left"
+        case .critical: "Under \(settings.statusLevels.critical)% left"
         case .depleted: "Nothing left"
         }
     }
