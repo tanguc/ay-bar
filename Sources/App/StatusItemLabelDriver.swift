@@ -388,11 +388,13 @@ final class StatusItemLabelDriver {
             showsSessionGlyph = true
         }
 
+        // the menu bar's own light or dark, which the app's can differ from
+        let nameColor = (content.isDarkAppearance ? Color.white : .black).opacity(0.85)
         var primary: [NSImage] = []
         // fork: no provider icon in the menu bar, the bars are the readout
 
         if content.style != .icon, let id = content.primaryProviderId, let name = content.accountNames[id] {
-            primary.append(StatusBarPercentageImageRenderer.image(text: name, color: .primary))
+            primary.append(StatusBarPercentageImageRenderer.image(text: name, color: nameColor))
         }
 
         switch content.style {
@@ -428,7 +430,7 @@ final class StatusItemLabelDriver {
             }
             var readout: [NSImage] = [] // fork: no provider icon
             if let name = content.accountNames[label.providerId] {
-                readout.append(StatusBarPercentageImageRenderer.image(text: name, color: .primary))
+                readout.append(StatusBarPercentageImageRenderer.image(text: name, color: nameColor))
             }
             readout.append(content.style == .blocks
                 ? MenuBarBlocks.image(label.label.bars, theme: theme, dark: content.isDarkAppearance)
