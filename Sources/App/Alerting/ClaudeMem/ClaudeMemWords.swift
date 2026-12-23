@@ -1,6 +1,6 @@
 import Foundation
 
-/// fork: the claude-mem card's sentences and numbers, as it prints them
+/// fork: the sentences and numbers of claude-mem's row and page
 enum ClaudeMemWords {
     /// "1.2M", "98K", "500"
     static func tokens(_ count: Int) -> String {
@@ -30,81 +30,93 @@ enum ClaudeMemWords {
         return "\(Int(value.rounded()))%"
     }
 
+    /// "0.4%", "1.7%", "19%": a share where a tenth still says something
+    static func rate(_ fraction: Double) -> String {
+        let value = fraction * 100
+        if value > 0, value < 0.1 { return "<0.1%" }
+        return value > 0 && value < 9.95 ? String(format: "%.1f%%", value) : "\(Int(value.rounded()))%"
+    }
+
     /// "rate limited", from the worker's `rate_limited`
     static func outcome(_ key: String) -> String {
         key.replacingOccurrences(of: "_", with: " ")
     }
 
-    /// "412 req · 9 err · 6.1 s avg"
-    static func traffic(_ group: ClaudeMemUsage.Group) -> String {
-        var parts = ["\(group.requests) req", "\(group.errors) err"]
-        if let avg = group.avgLatencyMs { parts.append("\(latency(avg)) avg") }
-        return parts.joined(separator: " · ")
-    }
-
-    /// "rate limited 7, unavailable 2", most first
+    /// "Rate limited 7, unavailable 2", most first
     static func errorBreakdown(_ group: ClaudeMemUsage.Group) -> String? {
         let outcomes = group.errorsByOutcome.filter { $0.value > 0 }
             .sorted { $0.value != $1.value ? $0.value > $1.value : $0.key < $1.key }
         guard !outcomes.isEmpty else { return nil }
-        return outcomes.map { "\(outcome($0.key)) \($0.value)" }.joined(separator: ", ")
+        return sentence(outcomes.map { "\(outcome($0.key)) \($0.value)" })
     }
 
-    /// "5.1M in · 98K out · 4.3M cache read"
+    /// "5.1M in, 98K out, 4.3M cache read"
     static func tokenLine(_ group: ClaudeMemUsage.Group) -> String {
-        "\(tokens(group.inputTokens)) in · \(tokens(group.outputTokens)) out · \(tokens(group.cacheReadTokens)) cache read"
+        "\(tokens(group.inputTokens)) in, \(tokens(group.outputTokens)) out, \(tokens(group.cacheReadTokens)) cache read"
     }
 
-    /// "observation 380 · summary 30", the `limit` busiest
-    static func top(_ groups: [ClaudeMemUsage.Group], limit: Int = 3) -> String? {
-        let busiest = groups.filter { $0.requests > 0 }.sorted { $0.requests > $1.requests }.prefix(limit)
-        guard !busiest.isEmpty else { return nil }
-        return busiest.map { "\($0.key.isEmpty ? "unnamed" : $0.key) \($0.requests)" }.joined(separator: " · ")
+    /// "Observation 91%, compression 5%, summary 4%", the busiest first
+    static func purposes(_ groups: [ClaudeMemUsage.Group]) -> String? {
+        let used = groups.filter { $0.requests > 0 }.sorted { $0.requests > $1.requests }
+        let all = used.reduce(0) { $0 + $1.requests }
+        guard all > 0 else { return nil }
+        return sentence(used.map { "\(name($0)) \(percent(Double($0.requests) / Double(all)))" })
     }
 
-    /// "105 queued · 64 held · oldest 14m"
+    static func name(_ group: ClaudeMemUsage.Group) -> String { group.key.isEmpty ? "unnamed" : group.key }
+
+    /// "105 queued, oldest 14m"
     static func queue(_ queue: ClaudeMemMetrics.Queue) -> String {
-        var parts = ["\(queue.queued) queued", "\(queue.held) held"]
-        if let age = queue.oldestQueuedAgeSec, queue.queued > 0 { parts.append("oldest \(self.age(age))") }
-        return parts.joined(separator: " · ")
+        guard let age = queue.oldestQueuedAgeSec, queue.queued > 0 else { return "\(queue.queued) queued" }
+        return "\(queue.queued) queued, oldest \(self.age(age))"
     }
 
-    /// "remote · connected · 0 pending"
+    /// "Remote, connected, 0 pending"
     static func chroma(_ chroma: ClaudeMemMetrics.Chroma) -> String {
-        if chroma.isDisabled { return chroma.mode }
-        var parts: [String] = []
-        if !chroma.mode.isEmpty { parts.append(chroma.mode) }
+        if chroma.isDisabled { return sentence([chroma.mode]) }
+        var parts = chroma.mode.isEmpty ? [] : [chroma.mode]
         parts.append(chroma.connected ? "connected" : "disconnected")
         parts.append("\(chroma.pendingRows) pending")
         if chroma.consecutiveFailures > 0 { parts.append("\(chroma.consecutiveFailures) failures") }
-        return parts.joined(separator: " · ")
+        return sentence(parts)
     }
 
-    /// The p95 of each operation the card watches, "-" for one without a value
-    static let p95Operations: [(ClaudeMemMetrics.Operation, String)] = [
-        (.semanticSearch, "search"), (.chromaWrite, "chroma write"), (.llmCall, "llm"), (.hookIngest, "ingest"),
-    ]
-
-    static func p95(_ metrics: ClaudeMemMetrics) -> String {
-        p95Operations.map { operation, label in
-            "\(label) \(metrics.latency(operation)?.p95Ms.map(latency) ?? "-")"
-        }.joined(separator: " · ")
+    /// The p95 of the operations other than a model call: "Search 420 ms,
+    /// Chroma write 27 ms, ingest 33 ms". One without a value is left out
+    static func otherP95(_ metrics: ClaudeMemMetrics) -> String? {
+        let parts = [(ClaudeMemMetrics.Operation.semanticSearch, "search"), (.chromaWrite, "Chroma write"),
+                     (.hookIngest, "ingest")].compactMap { operation, label in
+            metrics.latency(operation)?.p95Ms.map { "\(label) \(latency($0))" }
+        }
+        return parts.isEmpty ? nil : sentence(parts)
     }
 
-    /// "claude-mem 34% of 13,409 today"
+    /// "<1% of 16,280 requests today"
     static func gatewayShare(_ share: GatewayClientShare) -> String {
-        "claude-mem \(percent(share.fraction)) of \(share.all.formatted()) today"
+        "\(percent(share.fraction)) of \(UsageFormat.whole(share.all)) requests today"
     }
 
-    /// "fallback 12% (backup 9, local 3)"
-    static func fallback(_ usage: ClaudeMemUsage) -> String? {
-        let fallbacks = usage.fallbackEndpoints
-        guard !fallbacks.isEmpty, let share = usage.fallbackShare else { return nil }
-        let names = fallbacks.map { "\($0.key) \($0.requests)" }.joined(separator: ", ")
-        return "\(percent(share)) (\(names))"
+    /// "Mostly backup, 34", or the only one's name
+    static func mostlyServedBy(_ usage: ClaudeMemUsage) -> String? {
+        guard let first = usage.fallbackEndpoints.first else { return nil }
+        return usage.fallbackEndpoints.count == 1 ? "By \(first.key)" : "Mostly \(first.key), \(first.requests)"
     }
 
-    /// The sentence a reason prints, worst first on the card
+    static func level(_ health: ClaudeMemHealth) -> String {
+        if health.reasons.contains(.unreachable) { return "Not answering" }
+        return switch health.level {
+        case .ok: "Working"
+        case .warning: "Warning"
+        case .critical: "Critical"
+        }
+    }
+
+    private static func sentence(_ parts: [String]) -> String {
+        let text = parts.joined(separator: ", ")
+        return text.prefix(1).uppercased() + text.dropFirst()
+    }
+
+    /// The sentence a reason prints, worst first
     static func reason(_ reason: ClaudeMemHealth.Reason) -> String {
         switch reason {
         case .unreachable: "Worker not answering"
@@ -112,7 +124,7 @@ enum ClaudeMemWords {
         case .highErrorRate(let rate): "\(percent(rate)) of model calls failed in the last hour"
         case .queueDeep(let queued): "\(queued) observations queued"
         case .queueOld(let age): "Oldest queued observation waiting \(self.age(age))"
-        case .keywordFallback(let count): "Keyword search fallback used \(count)× in the last hour"
+        case .keywordFallback(let count): "Keyword search fallback used \(count) times in the last hour"
         case .fallbackEndpoint(let share): "Fallback endpoint served \(percent(share)) of the last hour"
         case .slowSearch(let p95): "Semantic search p95 \(latency(p95))"
         }
