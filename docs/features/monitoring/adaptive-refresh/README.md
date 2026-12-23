@@ -8,7 +8,7 @@ With Background Sync at 10 minutes, a heavy run can spend a large part of a wind
 
 ## Turn it on
 
-**Settings → Sync & Alerts → *Refresh faster while a quota moves*.** Off by default. It needs a Refresh Interval other than Off.
+**Settings → General → *Refresh faster while a quota moves*.** Off by default. It needs **Refresh every** set to anything but Manual.
 
 ## What happens
 

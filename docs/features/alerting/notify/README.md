@@ -16,7 +16,7 @@ There are three surfaces, and each can be switched off on its own:
 
 Percentages are **remaining**, so a full ring means a full quota. The worst quota leads: it is the one the tile is coloured and barred for. Credit-based quotas show their balance instead of a percentage.
 
-The windows themselves can be arranged two ways, under **Tile order** in Settings → Notify!:
+The windows themselves can be arranged two ways, under **Tile order** in Settings → Sync and alerts:
 
 | Order | What it does |
 |---|---|
@@ -25,7 +25,7 @@ The windows themselves can be arranged two ways, under **Tile order** in Setting
 
 ## Setup
 
-Everything is in **Settings → Notify!**.
+Everything is in **Settings → Sync and alerts**.
 
 1. Install [Notify!](https://getnotifyapp.com) on your iPhone (it also runs on Mac and in a browser through web push).
 2. **For the Live Activity, open Notify! once on the iPhone or iPad you're publishing to.** Until you do, the device has nothing that lets another program start a Live Activity. The widgets don't need this.

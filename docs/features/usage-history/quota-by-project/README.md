@@ -14,7 +14,7 @@ It reads the same days the heatmap and the model mix read — nothing new is fet
 
 ## Quick start
 
-The card is **off by default**, like the other year sections. Turn it on in Settings → **General** → **Usage in the popover** → **Projects**.
+The card is **off by default**, like the other year sections. Turn it on in Settings → **General** → **In the popover** → **Projects**.
 
 It appears for logins whose tool records the working directory on the log lines ay-bar reads — **Claude Code** does, on every line. Other providers keep no directory on the records read today, so their logins show no projects card rather than a made-up split.
 

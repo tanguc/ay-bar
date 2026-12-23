@@ -18,18 +18,18 @@ struct WebhookWordsTests {
     }
 
     @Test func `should name the code a failed send got`() {
-        #expect(WebhookWords.delivery(.failed(.status(404), at: now), now: now) == "Failed — 404")
-        #expect(WebhookWords.delivery(.failed(.timedOut, at: now), now: now) == "Failed — timed out")
+        #expect(WebhookWords.delivery(.failed(.status(404), at: now), now: now) == "Failed, 404")
+        #expect(WebhookWords.delivery(.failed(.timedOut, at: now), now: now) == "Failed, timed out")
     }
 
     @Test func `should explain a URL that wasn't found or was refused`() {
-        #expect(WebhookWords.failureHelp(.status(404)) == "The URL wasn’t found — it may be wrong or revoked.")
-        #expect(WebhookWords.failureHelp(.status(403)) == "The URL refused it — its token may be revoked.")
+        #expect(WebhookWords.failureHelp(.status(404)) == "The URL wasn’t found. It may be wrong or revoked.")
+        #expect(WebhookWords.failureHelp(.status(403)) == "The URL refused it. Its token may be revoked.")
         #expect(WebhookWords.failureHelp(.timedOut) == "No answer within 10 seconds.")
     }
 
     @Test func `should word each refusal so the person can fix the form`() {
-        #expect(WebhookWords.refusal(.address(.notHTTPS)) == "Use an https URL — http is only for this Mac or your network.")
+        #expect(WebhookWords.refusal(.address(.notHTTPS)) == "Use an https URL. Plain http is only for this Mac or your network.")
         #expect(WebhookWords.refusal(.address(.notAURL)) == "Paste a full URL, starting https://")
         #expect(WebhookWords.refusal(.sendsNothing) == "Tick at least one kind of alert.")
     }

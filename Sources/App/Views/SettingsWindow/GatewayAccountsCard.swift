@@ -1,4 +1,3 @@
-import AppKit
 import SwiftUI
 import Domain
 
@@ -11,182 +10,119 @@ struct GatewayAccountsCard: View {
     private let model = GatewayAccountsModel.shared
 
     var body: some View {
-        SettingsCard {
-            SettingsRow(title: "Accounts", subtitle: "The logins the gateway holds. Adding one runs the gateway's own sign-in, no terminal needed.") {
-                HStack(spacing: 8) {
-                    SettingsActionButton(
-                        title: model.listPhase == .loading ? "Loading..." : "Refresh",
-                        iconName: "arrow.clockwise",
-                        style: .secondary,
-                        isBusy: model.listPhase == .loading
-                    ) {
-                        Task { await model.refreshAccounts() }
-                    }
-                    .disabled(model.listPhase == .loading)
-                    .accessibilityLabel("Refresh gateway accounts")
-
-                    SettingsActionButton(title: "Add Account", iconName: "person.badge.plus", isBusy: model.login == .loadingProviders) {
-                        Task { await model.showProviders() }
-                    }
-                    .disabled(model.login.isRunning)
+        SettingsGroup(SettingsItem.gatewayAccounts.title, subtitle: "The logins the gateway holds. It runs the sign-in itself, no terminal needed.") {
+            HStack(spacing: 8) {
+                AyButton("Refresh", height: 24, isBusy: model.listPhase == .loading, busyTitle: "Loading") {
+                    Task { await model.refreshAccounts() }
                 }
+                .accessibilityLabel("Refresh the gateway's accounts")
+                AyButton("Add account", kind: .main, height: 24, isBusy: model.login == .loadingProviders) {
+                    Task { await model.showProviders() }
+                }
+                .disabled(model.login.isRunning)
+                .accessibilityLabel("Add an account to the gateway")
             }
-
-            loginSection
-
-            if case let .failed(error) = model.listPhase, error != .noKey {
-                SettingsRowDivider()
-                message(GatewayAddAccountWords.error(error), tone: theme.statusCritical)
+        } content: {
+            login
+            if case let .failed(error) = model.listPhase {
+                if error == .noKey {
+                    SettingsNote("They show up once the management key is saved.").settingsRowPadding()
+                } else {
+                    SettingsNote(GatewayAddAccountWords.error(error), tone: .error).settingsRowPadding()
+                }
+            } else if model.accounts == nil {
+                SettingsNote("Asking the gateway.").settingsRowPadding()
             }
-
             if let accounts = model.accounts {
-                if accounts.isEmpty {
-                    SettingsRowDivider()
-                    message("The gateway holds no account yet.", tone: theme.textSecondary)
-                }
-                ForEach(accounts) { account in
-                    SettingsRowDivider()
-                    SettingsRow(title: AppSettings.shared.shown(account.identity ?? account.id),
-                                subtitle: GatewayAddAccountWords.accountLine(account)) {
-                        EmptyView()
-                    }
-                    .accessibilityElement(children: .combine)
+                if accounts.isEmpty { SettingsNote("The gateway holds no account yet.").settingsRowPadding() }
+                let names = AppSettings.shared.shortNames(accounts.map { $0.identity ?? $0.id }, kind: "Login")
+                ForEach(Array(zip(accounts, names)), id: \.0.id) { account, name in
+                    SettingsRow(title: name,
+                                subtitle: GatewayAddAccountWords.accountLine(account)) {}
+                        .accessibilityElement(children: .combine)
                 }
             }
         }
+        .settingsItem(.gatewayAccounts)
     }
 
     // MARK: - Login
 
     @ViewBuilder
-    private var loginSection: some View {
+    private var login: some View {
         switch model.login {
         case .idle, .loadingProviders:
             EmptyView()
         case let .choosing(providers):
-            SettingsRowDivider()
-            providerChoice(providers)
-        case let .starting(provider):
-            SettingsRowDivider()
-            progress("Asking the gateway for the \(provider.name) sign-in page...")
-        case let .waiting(provider, start):
-            SettingsRowDivider()
-            waiting(provider, start)
-        case let .signedIn(provider, identity, warning):
-            SettingsRowDivider()
-            VStack(alignment: .leading, spacing: 6) {
-                message(GatewayAddAccountWords.signedIn(provider, identity: identity.map(AppSettings.shared.shown)), tone: theme.statusHealthy)
-                if let warning {
-                    message("The gateway noted: \(warning)", tone: theme.statusWarning)
+            ForEach(providers) { provider in
+                SettingsRow(title: provider.name, subtitle: GatewayAddAccountWords.providerNote(provider, remoteHost: model.remoteHost)) {
+                    AyButton("Sign in", height: 24) { model.begin(provider) }
+                        .accessibilityLabel("Sign in to \(provider.name)")
                 }
-                note(GatewayAddAccountWords.afterSignIn(provider))
-                closeButton
+            }
+            AyButton("Cancel", height: 24) { model.dismiss() }.settingsRowPadding()
+        case let .starting(provider):
+            progress("Asking the gateway for the \(provider.name) sign-in page.").settingsRowPadding()
+        case let .waiting(provider, start):
+            waiting(provider, start).settingsRowPadding()
+        case let .signedIn(provider, identity, warning):
+            outcome {
+                SettingsNote(GatewayAddAccountWords.signedIn(provider, identity: identity.map(AppSettings.shared.shown)), tone: .good)
+                if let warning { SettingsNote("The gateway noted: \(warning)", tone: .warning) }
+                SettingsNote(GatewayAddAccountWords.afterSignIn(provider))
             }
         case let .failed(_, text):
-            SettingsRowDivider()
-            VStack(alignment: .leading, spacing: 6) {
-                message(text, tone: theme.statusCritical)
-                closeButton
-            }
+            outcome { SettingsNote(text, tone: .error) }
         case let .timedOut(provider, minutes):
-            SettingsRowDivider()
-            VStack(alignment: .leading, spacing: 6) {
-                message(GatewayAddAccountWords.timedOut(provider, minutes: minutes), tone: theme.statusWarning)
-                closeButton
-            }
+            outcome { SettingsNote(GatewayAddAccountWords.timedOut(provider, minutes: minutes), tone: .warning) }
         case let .cancelled(provider):
-            SettingsRowDivider()
-            VStack(alignment: .leading, spacing: 6) {
-                message(GatewayAddAccountWords.cancelled(provider), tone: theme.textSecondary)
-                closeButton
-            }
+            outcome { SettingsNote(GatewayAddAccountWords.cancelled(provider)) }
         }
     }
 
-    private func providerChoice(_ providers: [GatewayLoginProvider]) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
-            SettingsFieldLabel(text: "SIGN IN TO")
-            ForEach(providers) { provider in
-                SettingsRow(title: provider.name, subtitle: GatewayAddAccountWords.providerNote(provider, remoteHost: model.remoteHost)) {
-                    SettingsActionButton(title: "Sign In", iconName: "arrow.up.forward.app", style: .secondary) {
-                        model.begin(provider)
-                    }
-                    .accessibilityLabel("Sign in to \(provider.name)")
-                }
-            }
-            SettingsActionButton(title: "Cancel", iconName: "xmark", style: .secondary) { model.dismiss() }
+    private func outcome<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            content()
+            AyButton("Close", height: 24) { model.dismiss() }
         }
+        .settingsRowPadding()
     }
 
     private func waiting(_ provider: GatewayLoginProvider, _ start: GatewayLoginStart) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             progress("Waiting for the \(provider.name) sign-in")
             if let host = model.remoteHost, model.needsBrowserOnGateway(start.flow) {
-                message(GatewayAddAccountWords.browserOnGateway(host: host), tone: theme.statusWarning)
+                SettingsNote(GatewayAddAccountWords.browserOnGateway(host: host), tone: .warning)
             } else {
-                note(GatewayAddAccountWords.waiting(start))
+                SettingsNote(GatewayAddAccountWords.waiting(start))
             }
             if let code = start.userCode {
                 HStack(spacing: 8) {
-                    Text(code)
-                        .font(.system(size: 18, weight: .bold, design: .monospaced))
-                        .foregroundStyle(theme.textPrimary)
-                        .textSelection(.enabled)
-                    SettingsActionButton(title: "Copy Code", iconName: "doc.on.doc", style: .secondary) { copy(code) }
+                    Text(code).ayNumber(18, .bold).foregroundStyle(theme.textPrimary).textSelection(.enabled)
+                    SettingsCopyButton(title: "Copy code", label: "Copy the code") { code }
                 }
             }
             Text(start.url.absoluteString)
-                .font(theme.font(size: 10, weight: .medium))
+                .ayNumber(11)
                 .foregroundStyle(theme.textTertiary)
                 .lineLimit(2)
                 .truncationMode(.middle)
                 .textSelection(.enabled)
             HStack(spacing: 8) {
                 if !model.needsBrowserOnGateway(start.flow) {
-                    SettingsActionButton(title: "Open Again", iconName: "safari", style: .secondary) { model.reopen() }
+                    AyButton("Open again", height: 24) { model.reopen() }
                 }
-                SettingsActionButton(title: "Copy Link", iconName: "link", style: .secondary) { copy(start.url.absoluteString) }
-                SettingsActionButton(title: "Cancel", iconName: "xmark", style: .destructive) { model.cancel() }
-                Spacer()
+                SettingsCopyButton(title: "Copy link", label: "Copy the link") { start.url.absoluteString }
+                AyButton("Cancel", height: 24) { model.cancel() }
             }
         }
     }
 
-    private var closeButton: some View {
-        SettingsActionButton(title: "Close", iconName: "xmark", style: .secondary) { model.dismiss() }
-    }
-
-    // MARK: - Pieces
-
-    private func copy(_ text: String) {
-        NSPasteboard.general.clearContents()
-        NSPasteboard.general.setString(text, forType: .string)
-    }
-
+    /// A still icon: nothing moves while it waits
     private func progress(_ text: String) -> some View {
         HStack(spacing: 8) {
-            // a still icon: no spinner, the owner wants nothing moving
-            Image(systemName: "hourglass")
-                .font(.system(size: 11, weight: .semibold))
-                .foregroundStyle(theme.textSecondary)
-            Text(text)
-                .font(theme.font(size: 11, weight: .semibold))
-                .foregroundStyle(theme.textPrimary)
+            Image(systemName: "hourglass").ayFont(11, .semibold).foregroundStyle(theme.textSecondary).accessibilityHidden(true)
+            Text(text).ayFont(12, .medium).foregroundStyle(theme.textPrimary)
         }
-    }
-
-    private func message(_ text: String, tone: Color) -> some View {
-        Text(text)
-            .font(theme.font(size: 11, weight: .medium))
-            .foregroundStyle(tone)
-            .fixedSize(horizontal: false, vertical: true)
-            .textSelection(.enabled)
-    }
-
-    private func note(_ text: String) -> some View {
-        Text(text)
-            .font(theme.font(size: 10, weight: .medium))
-            .foregroundStyle(theme.textTertiary)
-            .fixedSize(horizontal: false, vertical: true)
     }
 }

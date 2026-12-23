@@ -8,12 +8,12 @@ ay-bar already alerts you when a quota drops below 25% and below 10% (both yours
 
 ## Set up
 
-**Settings → Sync & Alerts → Quota Alerts**:
+**Settings → Notify → Your own percentages**:
 
 1. Type a whole percent from 1 to 99 (`35`, or `35%`) and press **Add** or Return.
 2. Keep up to five. Remove one with the **×** on its chip.
 
-Those levels and empty can't be added: ay-bar already alerts there, and you'd get two notifications for the same moment.
+Your warning and critical levels (25% and 10% unless you changed them) and empty can't be added: ay-bar already alerts there, and you'd get two notifications for the same moment.
 
 ## When it tells you
 
@@ -24,7 +24,7 @@ Those levels and empty can't be added: ay-bar already alerts there, and you'd ge
 
 ## Gotchas
 
-- **Nothing arrives**: allow ay-bar in **System Settings → Notifications**. With **Background Sync** off, the check runs only when you refresh or open the menu.
+- **Nothing arrives**: allow ay-bar in **System Settings → Notifications**. With **Refresh every** set to Manual, the check runs only when you refresh or open the menu.
 - **Told again after a restart**: ay-bar remembers what it told you only while it runs, so a login still below your percentage is told once more after a relaunch.
 - Alerts are the same for every provider, and go to macOS notifications only, not to [Notify!](../notify/README.md).
 

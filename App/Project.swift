@@ -83,6 +83,8 @@ let project = Project(
             sources: ["../Sources/App/**"],
             resources: [
                 "../Sources/App/Resources/**",
+                // Settings, Updates prints what changed from it
+                "../CHANGELOG.md",
             ],
             entitlements: .file(path: "../Sources/App/entitlements.plist"),
             dependencies: [

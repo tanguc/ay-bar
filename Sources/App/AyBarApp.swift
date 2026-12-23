@@ -102,7 +102,10 @@ struct AyBarApp: App {
 
     /// This Mac's notifications: a destination for every alert, and the
     /// permission to show them.
-    private let notifications = Notifications()
+    private let notifications = Notifications(wants: { alert in
+        guard case .status(let alert) = alert, alert.now == .depleted else { return true }
+        return NotificationChoices.isOn(.depleted)
+    })
 
     /// Sends session start/end notifications
     private let sessionAlertSender = SystemAlertSender()
@@ -219,6 +222,19 @@ struct AyBarApp: App {
 
         let gatewayLogins = GatewayLogins()
         self.gatewayLogins = gatewayLogins
+        let loginSender = sessionAlertSender
+        let loginAlerts = GatewayLoginAlerts(
+            isOn: { NotificationChoices.shared.isOn($0) },
+            // alone, a hidden login has no number to go by: its masked email tells more
+            name: { label in
+                let settings = AppSettings.shared
+                return settings.hideAccountEmail ? settings.shown(label) : settings.shortNames([label], kind: "Login")[0]
+            },
+            shown: { AppSettings.shared.shown($0) },
+            send: { message in
+                Task { try? await loginSender.send(title: message.title, body: message.body, categoryIdentifier: "GATEWAY_LOGIN") }
+            })
+        gatewayLogins.onChange = { loginAlerts.review($0) }
         gatewayLogins.start()
 
         let claudeMem = ClaudeMemWatch(enabled: { AppSettings.shared.claudeMemEnabled })
@@ -411,6 +427,16 @@ struct AyBarApp: App {
                     categoryIdentifier: "SESSION_END"
                 )
             }
+        case .preToolUse:
+            // the hook calls for a question Claude asks, and for no other tool
+            guard NotificationChoices.shared.isOn(.sessionWaiting) else { break }
+            Task {
+                try? await sessionAlertSender.send(
+                    title: "Claude Code waits for you",
+                    body: "\(projectName) has a question",
+                    categoryIdentifier: "SESSION_WAITING"
+                )
+            }
         default:
             break
         }
@@ -528,11 +554,12 @@ struct AyBarApp: App {
             .environment(quotaAlerts)
             .environment(restWhenEmpty)
             .environment(webhooks)
+            .environment(gatewayLogins)
             .environment(claudeMem)
             .noMotion()
         }
         .windowStyle(.hiddenTitleBar)
-        .defaultSize(width: 980, height: 660)
+        .defaultSize(width: AySize.settingsWidth, height: 660)
         .windowResizability(.contentMinSize)
         // Without this, the Settings window is the only window scene and
         // SwiftUI presents it to deliver *every* incoming URL, including

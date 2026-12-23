@@ -2,221 +2,253 @@ import SwiftUI
 import Domain
 import Infrastructure
 
-/// Select providers once, then configure each provider independently.
+/// Menu bar: how the item looks, whose quota it shows and what it warns about.
 struct MenuBarPane: View {
     let monitor: QuotaMonitor
+
     @Environment(\.appTheme) private var theme
+    @Environment(\.colorScheme) private var colorScheme
+    @Environment(RestWhenEmpty.self) private var restWhenEmpty
+    @Environment(GatewayLogins.self) private var gatewayLogins
     @State private var settings = AppSettings.shared
 
-    private var selectedProviders: [Account] {
-        settings.menuBarProviderIds.compactMap { monitor.login(id: $0) }
-    }
+    private var chosen: [Account] { settings.menuBarProviderIds.compactMap { monitor.login(id: $0) } }
+    private var isNumbers: Bool { settings.menuBarStyle == .numbers }
 
     var body: some View {
-        SettingsPane(title: "Menu Bar", subtitle: "Choose what appears in your menu bar.") {
-            SettingsCard {
-                SettingsFieldLabel(text: "QUOTA DISPLAY")
-                    .padding(.bottom, 8)
-                HStack(spacing: 8) {
-                    ForEach(UsageDisplayMode.allCases, id: \.rawValue) { mode in
-                        DisplayModeButton(mode: mode, isSelected: settings.usageDisplayMode == mode) {
-                            settings.usageDisplayMode = mode
+        SettingsPane(title: "Menu bar", subtitle: "What the menu bar item shows at a glance.") {
+            preview
+
+            VStack(alignment: .leading, spacing: 8) {
+                SettingsGroupTitle(title: SettingsItem.menuBarStyle.title)
+                HStack(alignment: .top, spacing: 10) {
+                    ForEach(MenuBarStyle.allCases, id: \.self) { style in
+                        StyleCard(style: style, isSelected: settings.menuBarStyle == style) {
+                            settings.menuBarStyle = style
                         }
                     }
                 }
-                SettingsRowDivider()
-                SettingsRow(title: "Show Percentage in Menu Bar", subtitle: "Live quota usage for each selected provider.") {
-                    SettingsSwitch(isOn: $settings.menuBarPercentageEnabled)
+                .fixedSize(horizontal: false, vertical: true)
+            }
+            .settingsItem(.menuBarStyle)
+
+            SettingsGroup("What to show") {
+                SettingsChoice(.menuBarShows, subtitle: "Let ay-bar pick the account closest to its limit, or choose up to three yourself.",
+                               options: MenuBarShows.allCases, selection: $settings.menuBarShows) {
+                    $0 == .tightest ? "Tightest quota" : "My choice"
                 }
-                SettingsRowDivider()
-                SettingsRow(title: "Show Duration in Menu Bar", subtitle: "Time until each quota window resets.") {
-                    SettingsSwitch(isOn: $settings.menuBarDurationEnabled)
-                }
-                SettingsRowDivider()
-                SettingsRow(title: "Show Provider Logo", subtitle: "Start the readout with the provider's logo, even when it's the only one.") {
-                    SettingsSwitch(isOn: $settings.menuBarProviderLogoEnabled)
-                        .accessibilityLabel("Show Provider Logo")
-                }
-                SettingsRowDivider()
-                SettingsRow(title: "Show Names for Multiple Accounts", subtitle: "Show account names beside provider icons when the same provider has more than one enabled account. Single accounts do not show a name.") {
-                    SettingsSwitch(isOn: $settings.menuBarAccountLabelsEnabled)
-                        .accessibilityLabel("Show Names for Multiple Accounts")
-                }
-                SettingsRowDivider()
-                SettingsRow(title: "Hide Account Emails", subtitle: "Mask emails as s•••@g•••.com in the menu bar and popover. The eye beside the account does the same.") {
-                    SettingsSwitch(isOn: $settings.hideAccountEmail)
-                        .accessibilityLabel("Hide Account Emails")
+                accounts
+                SettingsToggle(.accountNames, subtitle: "Beside the numbers, when a provider has more than one account.",
+                               isOn: $settings.menuBarAccountLabelsEnabled)
+            }
+
+            if settings.menuBarShows == .chosen {
+                ForEach(chosen, id: \.id) { account in
+                    MenuBarAccountCard(account: account, name: monitor.lineupLabel(of: account), settings: settings)
                 }
             }
 
-            if settings.menuBarPercentageEnabled || settings.menuBarDurationEnabled {
-                SettingsCard {
-                    HStack {
-                        SettingsFieldLabel(text: "PROVIDERS")
-                        Spacer()
-                        Text("\(settings.menuBarProviderIds.count) / 3 selected")
-                            .font(theme.font(size: 11))
-                            .foregroundStyle(theme.textSecondary)
-                    }
-                    Text("Select up to three, then customize each provider below.")
-                        .font(theme.font(size: 11))
-                        .foregroundStyle(theme.textSecondary)
-                        .padding(.top, 5)
-                        .padding(.bottom, 12)
-                    MenuBarChoices {
-                        ForEach(monitor.lineup, id: \.id) { provider in
-                            let selected = settings.menuBarProviderIds.contains(provider.id)
-                            MenuBarProviderChoiceButton(
-                                providerId: provider.id, providerName: monitor.lineupName(of: provider), isSelected: selected
-                            ) {
-                                var ids = settings.menuBarProviderIds
-                                if selected { ids.removeAll { $0 == provider.id } }
-                                else { ids.append(provider.id) }
-                                withAnimation(.easeInOut(duration: 0.15)) {
-                                    settings.setMenuBarProviderIds(ids)
-                                }
-                            }
-                            .disabled(selected ? settings.menuBarProviderIds.count == 1 : settings.menuBarProviderIds.count >= 3)
-                            .accessibilityValue(selected ? "Selected" : "Not selected")
-                        }
+            SettingsGroup("Numbers", subtitle: isNumbers ? nil : "For the Numbers style.") {
+                SettingsToggle(.percentage, subtitle: "5% for each quota it shows.", isOn: $settings.menuBarPercentageEnabled)
+                SettingsToggle(.resetTime, subtitle: "5% · 16h instead of 5%.", isOn: $settings.menuBarDurationEnabled)
+                SettingsToggle(.providerLogo, subtitle: "In front of its numbers, even when it is the only one.",
+                               isOn: $settings.menuBarProviderLogoEnabled)
+                SettingsToggle(.nativeIcons, subtitle: "Provider logos in the menu bar's own black or white.",
+                               isOn: $settings.nativeMenuBarIconsEnabled)
+            }
+
+            SettingsGroup {
+                SettingsChoice(.usageDisplay, subtitle: "What a percentage means, here and in the popover.",
+                               options: UsageDisplayMode.allCases, selection: $settings.usageDisplayMode) { mode in
+                    switch mode {
+                    case .remaining: "What is left"
+                    case .used: "What is used"
+                    case .pace: "Pace"
                     }
                 }
-                ForEach(selectedProviders, id: \.id) { provider in
-                    MenuBarProviderCard(provider: provider, name: monitor.lineupName(of: provider), settings: settings)
-                }
+            }
+
+            SettingsGroup("Alerts") {
+                SettingsToggle(.brokenLoginPlug, subtitle: "An orange plug sits next to the item until the login works again.",
+                               isOn: $settings.menuBarShowsBrokenLogin)
+                SettingsToggle(.dimOldNumbers, subtitle: "Dims the item when the last refresh is older than \(oldAfterMinutes) min.",
+                               isOn: $settings.menuBarDimsOldNumbers)
             }
         }
     }
+
+    /// The item as it is right now, on a strip of menu bar.
+    private var preview: some View {
+        HStack(spacing: 14) {
+            Text("Preview").ayFont(11.5).foregroundStyle(theme.textTertiary)
+            Spacer(minLength: 0)
+            MenuBarItemPreview(content: MenuBarItemReader(monitor: monitor, settings: settings, restWhenEmpty: restWhenEmpty,
+                                                          gatewayLogins: gatewayLogins)
+                .read(isDark: colorScheme == .dark, at: .now).0)
+                .padding(.horizontal, 9)
+                .frame(minHeight: 22)
+                .background(RoundedRectangle(cornerRadius: 5).fill(theme.raised))
+            Text(Date.now, format: .dateTime.weekday().day().month().hour().minute())
+                .ayFont(12.5)
+                .foregroundStyle(theme.textPrimary)
+                .accessibilityHidden(true)
+        }
+        .padding(.horizontal, 12)
+    }
+
+    /// When the item's numbers count as old: `MenuBarItemReader` waits one and
+    /// a half refreshes for someone who refreshes less often.
+    private var oldAfterMinutes: Int {
+        max(Int(MenuBarItemReader.oldAfter), settings.refreshInterval.seconds.map { $0 * 3 / 2 } ?? 0) / 60
+    }
+
+    private var accounts: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack {
+                Text(SettingsItem.menuBarAccounts.title).ayFont(13, .medium).foregroundStyle(theme.textPrimary)
+                Spacer(minLength: 0)
+                Text("\(settings.menuBarProviderIds.count) of 3").ayFont(11.5).foregroundStyle(theme.textTertiary)
+            }
+            SettingsPills(options: monitor.lineup.map(\.id),
+                          label: { id in monitor.login(id: id).map(monitor.lineupLabel(of:)) ?? id },
+                          isSelected: { settings.menuBarProviderIds.contains($0) },
+                          isEnabled: { settings.menuBarProviderIds.contains($0) ? settings.menuBarProviderIds.count > 1
+                                                                                 : settings.menuBarProviderIds.count < 3 }) { id in
+                let ids = settings.menuBarProviderIds
+                settings.setMenuBarProviderIds(ids.contains(id) ? ids.filter { $0 != id } : ids + [id])
+            }
+        }
+        .settingsRowPadding()
+        .settingsItem(.menuBarAccounts)
+        .disabled(settings.menuBarShows == .tightest)
+        .opacity(settings.menuBarShows == .tightest ? 0.5 : 1)
+    }
 }
 
-private struct MenuBarProviderCard: View {
-    let provider: Account
-    /// The name the lineup prints for it — its product's to say.
+/// One look of the item, drawn on a menu bar, with what it does.
+private struct StyleCard: View {
+    let style: MenuBarStyle
+    let isSelected: Bool
+    let action: () -> Void
+
+    @Environment(\.appTheme) private var theme
+    @Environment(\.colorScheme) private var colorScheme
+    @State private var isHovering = false
+
+    private var sample: StatusItemLabelDriver.LabelContent {
+        var content = StatusItemLabelDriver.LabelContent.sample(style, themeModeId: AppSettings.shared.themeMode)
+        content.isDarkAppearance = colorScheme == .dark
+        return content
+    }
+
+    private var title: String {
+        switch style {
+        case .blocks: "Blocks"
+        case .numbers: "Numbers"
+        case .icon: "Icon only"
+        }
+    }
+
+    private var about: String {
+        switch style {
+        case .blocks: "5-hour on top, week below. Orange when one runs low."
+        case .numbers: "Up to 3 accounts as 5% · 16h."
+        case .icon: "The ay-bar mark. An orange plug when something needs you."
+        }
+    }
+
+    var body: some View {
+        Button(action: action) {
+            VStack(alignment: .leading, spacing: 6) {
+                RoundedRectangle(cornerRadius: 5)
+                    .fill(theme.well)
+                    .frame(height: 26)
+                    .overlay { MenuBarItemPreview(content: sample).accessibilityHidden(true) }
+                Text(title).ayFont(13, .semibold).foregroundStyle(theme.textPrimary)
+                Text(about)
+                    .ayFont(11.5)
+                    .foregroundStyle(theme.textTertiary)
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 0)
+            }
+            .padding(11)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            .ayCard(radius: AySize.settingsCardRadius, isRaised: isHovering && !isSelected)
+            .overlay(RoundedRectangle(cornerRadius: AySize.settingsCardRadius)
+                .strokeBorder(isSelected ? theme.accentPrimary : .clear, lineWidth: 2))
+            .contentShape(.rect)
+        }
+        .ayButtonStyle(radius: AySize.settingsCardRadius)
+        .onHover { isHovering = $0 }
+        .accessibilityLabel("\(title). \(about)")
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
+    }
+}
+
+/// Which quotas of an account the item shows, and how two of them share it.
+private struct MenuBarAccountCard: View {
+    let account: Account
+    /// The name the lineup prints for it: its product's to say.
     let name: String
     @Bindable var settings: AppSettings
-    @Environment(\.appTheme) private var theme
 
-    private var config: MenuBarProviderSettings { settings.menuBarConfiguration(for: provider.id) }
-    private var quotas: [UsageQuota] { provider.snapshot?.quotas ?? [] }
-    private var primaryKey: String {
-        config.primaryQuotaKey.isEmpty ? (quotas.first?.quotaType.quotaKey ?? "") : config.primaryQuotaKey
+    private var config: MenuBarProviderSettings { settings.menuBarConfiguration(for: account.id) }
+    private var quotas: [UsageQuota] { account.snapshot?.quotas ?? [] }
+    private var firstKey: String { quotas.first?.quotaType.quotaKey ?? "" }
+    private var primaryKey: String { config.primaryQuotaKey.isEmpty ? firstKey : config.primaryQuotaKey }
+    private var isPrimaryGone: Bool {
+        !quotas.isEmpty && !config.primaryQuotaKey.isEmpty && !quotas.contains { $0.quotaType.quotaKey == config.primaryQuotaKey }
     }
-    private var secondaryQuotas: [UsageQuota] { quotas.filter { $0.quotaType.quotaKey != primaryKey } }
 
     private func binding<Value>(_ keyPath: WritableKeyPath<MenuBarProviderSettings, Value>) -> Binding<Value> {
         Binding(get: { config[keyPath: keyPath] }, set: { value in
             var updated = config
             updated[keyPath: keyPath] = value
-            let resolvedPrimary = updated.primaryQuotaKey.isEmpty
-                ? (quotas.first?.quotaType.quotaKey ?? "") : updated.primaryQuotaKey
-            if !resolvedPrimary.isEmpty && updated.secondaryQuotaKey == resolvedPrimary {
-                updated.secondaryQuotaKey = ""
-            }
-            settings.setMenuBarConfiguration(updated, for: provider.id)
+            let primary = updated.primaryQuotaKey.isEmpty ? firstKey : updated.primaryQuotaKey
+            // the same quota twice says nothing
+            if !primary.isEmpty && updated.secondaryQuotaKey == primary { updated.secondaryQuotaKey = "" }
+            settings.setMenuBarConfiguration(updated, for: account.id)
         })
     }
 
+    private func label(_ key: String) -> String {
+        quotas.first { $0.quotaType.quotaKey == key }.map { QuotaLabel($0).name } ?? (key.isEmpty ? "None" : "Unavailable")
+    }
+
     var body: some View {
-        SettingsCard {
-            HStack(spacing: 10) {
-                ProviderIconView(providerId: provider.id, size: 24, showGlow: false)
-                Text(name)
-                    .font(theme.font(size: 15, weight: .semibold))
-                    .foregroundStyle(theme.textPrimary)
-                Spacer()
-                if settings.menuBarProviderIds.count > 1 {
-                    Button {
-                        withAnimation(.easeInOut(duration: 0.15)) {
-                            settings.setMenuBarProviderIds(settings.menuBarProviderIds.filter { $0 != provider.id })
-                        }
-                    } label: {
-                        Image(systemName: "xmark")
-                            .foregroundStyle(theme.textTertiary)
-                    }
-                    .buttonStyle(.plain)
-                    .help("Remove \(name) from the menu bar")
-                    .accessibilityLabel("Remove \(name)")
+        SettingsGroup(name) {
+            if account.isPaused || quotas.isEmpty {
+                SettingsNote(account.isPaused ? "Updates are paused. Resume them in Providers to see its numbers."
+                                              : "No numbers yet. What you chose is kept.").settingsRowPadding()
+            }
+            if !quotas.isEmpty {
+                SettingsRow(title: "Quota", subtitle: isPrimaryGone ? "The one you chose is gone. Choose another." : nil) {
+                    SettingsPicker(label: "Quota of \(name)",
+                                   selection: Binding(get: { primaryKey }, set: { binding(\.primaryQuotaKey).wrappedValue = $0 }),
+                                   options: quotas.map(\.quotaType.quotaKey), name: label)
                 }
-            }
-            if provider.isPaused || quotas.isEmpty {
-                Text(provider.isPaused ? "Enable this provider in Providers to show its usage." : "Waiting for quota data… Your choices are saved.")
-                    .font(theme.font(size: 11))
-                    .foregroundStyle(theme.textSecondary)
-                    .padding(.top, 10)
-            }
-            if !quotas.isEmpty && !config.primaryQuotaKey.isEmpty && !quotas.contains(where: { $0.quotaType.quotaKey == config.primaryQuotaKey }) {
-                Text("The saved quota is unavailable. Choose another quota below.")
-                    .font(theme.font(size: 11))
-                    .foregroundStyle(theme.textSecondary)
-                    .padding(.top, 10)
-            }
-            SettingsRowDivider()
-            VStack(alignment: .leading, spacing: 8) {
-                SettingsFieldLabel(text: "QUOTA")
-                MenuBarChoices {
-                    ForEach(quotas, id: \.quotaType.quotaKey) { quota in
-                        MenuBarQuotaChoiceButton(
-                            title: QuotaLabel(quota).name,
-                            isSelected: primaryKey == quota.quotaType.quotaKey
-                        ) {
-                            binding(\.primaryQuotaKey).wrappedValue = quota.quotaType.quotaKey
-                        }
-                    }
-                }
-            }
-            if quotas.count > 1 || !config.secondaryQuotaKey.isEmpty {
-                SettingsRowDivider()
-                VStack(alignment: .leading, spacing: 8) {
-                    SettingsFieldLabel(text: "SECONDARY QUOTA")
-                    MenuBarChoices {
-                        MenuBarChoiceButton(iconName: "minus.circle", label: "None", isSelected: config.secondaryQuotaKey.isEmpty) {
-                            binding(\.secondaryQuotaKey).wrappedValue = ""
-                        }
-                        ForEach(secondaryQuotas, id: \.quotaType.quotaKey) { quota in
-                            MenuBarQuotaChoiceButton(
-                                title: QuotaLabel(quota).name,
-                                isSelected: config.secondaryQuotaKey == quota.quotaType.quotaKey
-                            ) {
-                                binding(\.secondaryQuotaKey).wrappedValue = quota.quotaType.quotaKey
-                            }
-                        }
+                if quotas.count > 1 || !config.secondaryQuotaKey.isEmpty {
+                    SettingsRow(title: "Second quota", subtitle: "Next to the first, in the Numbers style.") {
+                        SettingsPicker(label: "Second quota of \(name)", selection: binding(\.secondaryQuotaKey),
+                                       options: [""] + quotas.map(\.quotaType.quotaKey).filter { $0 != primaryKey }, name: label)
                     }
                 }
             }
             if !config.secondaryQuotaKey.isEmpty {
-                SettingsRowDivider()
-                SettingsRow(title: "Stack in Menu Bar", subtitle: "Draw the two windows as two smaller lines, halving the width.") {
-                    SettingsSwitch(isOn: binding(\.stacked))
+                SettingsRow(title: "Stack the two", subtitle: "Two smaller lines, half as wide.") {
+                    AySwitch("Stack the two quotas of \(name)", isOn: binding(\.stacked))
                 }
                 if config.stacked {
-                    VStack(alignment: .leading, spacing: 8) {
-                        SettingsFieldLabel(text: "STACKED TEXT SIZE")
-                        HStack(spacing: 8) {
-                            ForEach(MenuBarStackedSize.allCases, id: \.rawValue) { size in
-                                MenuBarChoiceButton(iconName: size.choiceIconName, label: size.displayLabel,
-                                                    isSelected: config.stackedSize == size.rawValue) {
-                                    binding(\.stackedSize).wrappedValue = size.rawValue
-                                }
-                            }
-                        }
+                    SettingsRow(title: "Size of the stacked lines") {
+                        AySegmentedControl(options: MenuBarStackedSize.allCases, label: { $0.displayLabel },
+                                           selection: Binding(get: { MenuBarStackedSize(storedRawValue: config.stackedSize) },
+                                                              set: { binding(\.stackedSize).wrappedValue = $0.rawValue }),
+                                           isOnCard: true, fontSize: 12)
+                            .fixedSize()
                     }
-                    .padding(.top, 12)
                 }
             }
         }
-    }
-}
-
-/// Keep the existing compact pill spacing; long provider/quota lists scroll.
-private struct MenuBarChoices<Content: View>: View {
-    @ViewBuilder let content: Content
-
-    var body: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 8) { content }
-                .padding(.vertical, 4)
-                .padding(.horizontal, 2)
-        }
-        .clipped()
     }
 }

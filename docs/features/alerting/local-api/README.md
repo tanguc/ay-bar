@@ -10,7 +10,7 @@ The answers are the ones the popover would give — the same statuses, the same 
 
 ## Turn it on
 
-Settings → **Local API** → *Serve quota data on this Mac*. The pane shows the port and the two lines to copy. It stays off until you turn it on.
+Settings → **Local API** → *HTTP and MCP server*. The pane shows the address, the endpoints and the MCP line to copy. It stays off until you turn it on.
 
 The default port is **19848**. If something else on your Mac already holds it, ay-bar takes the next free port and writes the real number to `~/.aybar/api-port` — the pane always shows the line that works right now. The file is written whenever the switch is on and removed when it is off.
 

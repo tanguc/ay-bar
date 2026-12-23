@@ -2,84 +2,114 @@ import SwiftUI
 import Domain
 import Infrastructure
 
-/// Root view of the standalone Settings window: a full-height sidebar plus
-/// the selected pane, over the theme's background — seamless chrome (the
-/// window's title bar is hidden; traffic lights overlay the sidebar top).
+/// The Settings window: the sidebar, the search and the chosen pane. The
+/// title bar is hidden, so the traffic lights sit on the sidebar's top.
 struct SettingsWindowView: View {
     let monitor: QuotaMonitor
 
-    /// The one object allowed to write to the linked device. The Notify pane
-    /// sends through it rather than opening a second publishing path of its own,
-    /// so a button press and the background publish cannot both start a tile.
+    /// The one object allowed to write to the linked device. The iPhone cards
+    /// send through it rather than opening a second publishing path of their
+    /// own, so a button press and the background publish cannot both start a tile.
     let notifyDriver: NotifyPublishDriver
 
     var onHookSettingsChanged: ((Bool) -> Void)?
 
-    /// The Local API toggle's start/stop, run by the app even while other
-    /// windows are closed (the same path the hooks toggle takes).
+    /// The Local API switch's start and stop, run by the app even while other
+    /// windows are closed (the same path the hooks switch takes).
     var onLocalAPISettingsChanged: ((Bool) -> Void)?
 
     @Environment(\.appTheme) private var theme
-    @Environment(\.colorScheme) private var colorScheme
-    @State private var selection: SettingsSection = .general
-    @State private var searchText = ""
+    @State private var selection: SettingsSection
+    @State private var searchText: String
+    @State private var target: SettingsItem?
+    @State private var provider: String?
+    @State private var marked: SettingsSearchResult?
+    @FocusState private var isSearching: Bool
+
+    init(monitor: QuotaMonitor, notifyDriver: NotifyPublishDriver, section: SettingsSection = .general, search: String = "",
+         provider: String? = nil, onHookSettingsChanged: ((Bool) -> Void)? = nil, onLocalAPISettingsChanged: ((Bool) -> Void)? = nil) {
+        self.monitor = monitor
+        self.notifyDriver = notifyDriver
+        self.onHookSettingsChanged = onHookSettingsChanged
+        self.onLocalAPISettingsChanged = onLocalAPISettingsChanged
+        _selection = State(initialValue: section)
+        _searchText = State(initialValue: search)
+        _provider = State(initialValue: provider)
+    }
+
+    private var results: [SettingsSearchResult] {
+        let tabs = monitor.productTabs
+        return SettingsSearchResult.matching(searchText, providers: tabs.map { ($0.id, $0.name) }, isShown: { item in
+            if item.section == .providers { return tabs.contains { ProviderOffers.has(item, $0) } }
+            return SettingsWindowView.isShown(item, theme: ThemeRegistry.shared.theme(for: AppSettings.shared.themeMode))
+        })
+    }
+
+    /// Whether a setting has a row right now. The theme decides about its text
+    /// and its runner, and a build without an updater has nothing to set there.
+    static func isShown(_ item: SettingsItem, theme: (any AppThemeProvider)?) -> Bool {
+        switch item {
+        case .textStyle: return theme?.textStyleName != nil
+        case .runner: return theme?.runner != nil
+        case .updateChannel, .checkAutomatically, .installAutomatically:
+            #if ENABLE_SPARKLE
+            return true
+            #else
+            return false
+            #endif
+        default: return true
+        }
+    }
+
+    private var isShowingResults: Bool { !searchText.trimmingCharacters(in: .whitespaces).isEmpty }
 
     var body: some View {
-        ZStack {
-            // Real glass: the desktop blurs through the window (Liquid Glass
-            // on macOS 26+), with the theme gradient as a translucent tint so
-            // the app's identity reads over the blur instead of replacing it.
-            VisualEffectView(material: .hudWindow, blending: .behindWindow)
-                .ignoresSafeArea()
+        let results = results
+        HStack(spacing: 0) {
+            SettingsSidebarView(monitor: monitor, selection: sidebarSelection,
+                                visible: isShowingResults ? Set(results.map(\.section)) : nil)
 
-            // An outlined theme is paper, not glass: nothing shows through.
-            theme.backgroundGradient
-                .opacity(theme.isOutlined ? 1 : 0.82)
-                .ignoresSafeArea()
-
-            if theme.showBackgroundOrbs {
-                backgroundOrbs
-                    .ignoresSafeArea()
-            }
-
-            theme.overlayView
-
-            HStack(spacing: 0) {
-                SettingsSidebarView(monitor: monitor, selection: $selection, filter: searchText)
-                    .ignoresSafeArea(.container, edges: .top)
-
-                VStack(spacing: 0) {
-                    // Search rides the top edge, level with the traffic lights.
-                    HStack {
-                        Spacer()
-                        searchField
-                    }
-                    .padding(.horizontal, 18)
-                    .padding(.top, 10)
-
-                    activePane
-                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+            VStack(spacing: 0) {
+                HStack {
+                    Spacer()
+                    SettingsSearchField(text: $searchText, isFocused: $isSearching,
+                                        move: { move($0, in: results) }, submit: { openMarked(in: results) })
                 }
-                .ignoresSafeArea(.container, edges: .top)
+                .padding(.horizontal, 20)
+                .padding(.top, 12)
+                .padding(.bottom, 0)
+
+                Group {
+                    if isShowingResults {
+                        SettingsSearchResults(query: searchText.trimmingCharacters(in: .whitespaces), results: results,
+                                              marked: marked ?? results.first, open: open)
+                    } else {
+                        activePane
+                    }
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
             }
         }
-        // Searching narrows the sidebar; keep the selection on a visible
-        // section so the pane never shows something the sidebar hides.
-        .onChange(of: searchText) { _, newValue in
-            let visible = SettingsSection.matching(filter: newValue)
-            if !visible.contains(selection), let first = visible.first {
-                selection = first
-            }
-        }
+        .ignoresSafeArea(.container, edges: .top)
+        .background { background.ignoresSafeArea() }
+        .environment(\.settingsTarget, target)
+        .onChange(of: searchText) { marked = nil }
         .onAppear { followRoute() }
         .onChange(of: SettingsRoute.shared.requested) { followRoute() }
-        .frame(minWidth: 760, minHeight: 520)
+        .frame(minWidth: 800, minHeight: 480)
+        .background {
+            // ⌘F goes to the search, as in any window with one
+            Button("Search settings") { isSearching = true }
+                .keyboardShortcut("f")
+                .hidden()
+                .accessibilityHidden(true)
+        }
         .background(TouchBarWindowAccessor())
         .touchBar {
             AyBarNativeTouchBar(monitor: monitor)
         }
-        // The hooks toggle posts this from HooksPane; the app's start/stop
-        // closure must run even while the menu bar popover is closed.
+        // The hooks switch posts this from its pane; the app's start and stop
+        // must run even while the menu bar popover is closed.
         .onReceive(NotificationCenter.default.publisher(for: .hookSettingsChanged)) { notification in
             let enabled = notification.userInfo?["enabled"] as? Bool ?? false
             onHookSettingsChanged?(enabled)
@@ -90,114 +120,70 @@ struct SettingsWindowView: View {
         }
     }
 
+    /// Picking a pane ends a search and forgets what an earlier one marked.
+    private var sidebarSelection: Binding<SettingsSection?> {
+        Binding(get: { isShowingResults ? nil : selection }, set: { section in
+            guard let section else { return }
+            searchText = ""
+            target = nil
+            selection = section
+        })
+    }
+
+    private func move(_ step: Int, in results: [SettingsSearchResult]) {
+        guard !results.isEmpty else { return }
+        let current = marked.flatMap(results.firstIndex(of:)) ?? 0
+        marked = results[min(max(current + step, 0), results.count - 1)]
+    }
+
+    private func openMarked(in results: [SettingsSearchResult]) {
+        guard let result = marked ?? results.first else { return }
+        open(result)
+    }
+
+    private func open(_ result: SettingsSearchResult) {
+        searchText = ""
+        selection = result.section
+        switch result {
+        case .setting(let item): target = item
+        case .provider(let id, _):
+            target = nil
+            provider = id
+        }
+    }
+
     /// Opens on the pane asked for from outside, when there is one.
     private func followRoute() {
         guard let section = SettingsRoute.shared.take() else { return }
         searchText = ""
+        target = nil
+        if let asked = SettingsRoute.shared.takeProvider() { provider = asked }
         selection = section
     }
 
     @ViewBuilder
     private var activePane: some View {
         switch selection {
-        case .general:
-            GeneralPane()
-        case .appearance:
-            AppearancePane()
-        case .menuBar:
-            MenuBarPane(monitor: monitor)
-        case .providers:
-            ProvidersPane(monitor: monitor)
-        case .syncAlerts:
-            SyncAlertsPane(monitor: monitor)
-        case .hooks:
-            HooksPane()
-        case .localAPI:
-            LocalAPIPane()
-        case .gateway:
-            GatewayPane()
-        case .notify:
-            NotifyPane(monitor: monitor, driver: notifyDriver)
-        case .updates:
-            UpdatesPane()
-        case .logs:
-            LogsPane()
-        case .about:
-            AboutPane()
+        case .general: GeneralPane()
+        case .appearance: AppearancePane()
+        case .menuBar: MenuBarPane(monitor: monitor)
+        case .providers: ProvidersPane(monitor: monitor, selection: $provider)
+        case .notify: NotifyPane()
+        case .syncAlerts: SyncAlertsPane(monitor: monitor, notifyDriver: notifyDriver)
+        case .hooks: HooksPane()
+        case .localAPI: LocalAPIPane()
+        case .gateway: GatewayPane()
+        case .logs: LogsPane()
+        case .updates: UpdatesPane()
+        case .about: AboutPane(monitor: monitor)
         }
     }
 
-    private var searchField: some View {
-        HStack(spacing: 7) {
-            Image(systemName: "magnifyingglass")
-                .font(.system(size: 10, weight: .semibold))
-                .foregroundStyle(theme.textTertiary)
-
-            TextField("Search settings…", text: $searchText)
-                .textFieldStyle(.plain)
-                .font(theme.font(size: 12, weight: .medium))
-                .foregroundStyle(theme.textPrimary)
-
-            if !searchText.isEmpty {
-                Button {
-                    searchText = ""
-                } label: {
-                    Image(systemName: "xmark.circle.fill")
-                        .font(.system(size: 11))
-                        .foregroundStyle(theme.textTertiary)
-                }
-                .buttonStyle(.plain)
-            }
-        }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 6)
-        .frame(width: 220)
-        .background(
-            RoundedRectangle(cornerRadius: 8)
-                .fill(theme.glassBackground.opacity(0.5))
-                .overlay(
-                    RoundedRectangle(cornerRadius: 8)
-                        .stroke(theme.glassBorder, lineWidth: theme.cardBorderWidth)
-                )
-        )
-    }
-
-    /// Soft ambient orbs matching the popover's background treatment.
-    private var backgroundOrbs: some View {
-        GeometryReader { geo in
-            ZStack {
-                Circle()
-                    .fill(
-                        RadialGradient(
-                            colors: [
-                                theme.accentSecondary.opacity(colorScheme == .dark ? 0.35 : 0.12),
-                                Color.clear
-                            ],
-                            center: .center,
-                            startRadius: 0,
-                            endRadius: 220
-                        )
-                    )
-                    .frame(width: 440, height: 440)
-                    .offset(x: -120, y: -140)
-                    .blur(radius: 60)
-
-                Circle()
-                    .fill(
-                        RadialGradient(
-                            colors: [
-                                theme.accentPrimary.opacity(colorScheme == .dark ? 0.28 : 0.10),
-                                Color.clear
-                            ],
-                            center: .center,
-                            startRadius: 0,
-                            endRadius: 200
-                        )
-                    )
-                    .frame(width: 400, height: 400)
-                    .offset(x: geo.size.width - 200, y: geo.size.height - 240)
-                    .blur(radius: 60)
-            }
+    @ViewBuilder
+    private var background: some View {
+        ZStack {
+            Rectangle().fill(theme.backgroundGradient)
+            theme.overlayView
         }
     }
 }

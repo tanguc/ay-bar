@@ -396,7 +396,7 @@ struct AddProviderSheet: View {
                         .font(.system(size: 10, design: .monospaced))
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
-                .buttonStyle(.plain)
+                .ayButtonStyle()
             }
             TextField("Line label", text: Binding(get: { draft.textLabel ?? "" }, set: { draft.textLabel = $0 }))
                 .textFieldStyle(.roundedBorder)

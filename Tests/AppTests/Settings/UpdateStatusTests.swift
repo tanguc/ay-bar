@@ -17,20 +17,22 @@ struct UpdateStatusTests {
     }
 
     @Test func `should name the new version in the sidebar when one is ready`() {
-        #expect(ready.footer == "v0.5.3 · 0.5.4 available")
+        #expect(ready.footer == "0.5.3, 0.5.4 available")
     }
 
     @Test func `should say up to date in the sidebar when no update is found`() {
-        #expect(upToDate.footer == "v0.5.3 · up to date")
+        #expect(upToDate.footer == "0.5.3, up to date")
     }
 
     @Test func `should offer to install the update when one is ready`() {
-        #expect(ready.actionTitle == "Version 0.5.4 is available")
-        #expect(ready.buttonTitle == "Install Update")
+        #expect(ready.buttonTitle == "Install update")
     }
 
     @Test func `should offer to check for updates when no update is found`() {
-        #expect(upToDate.actionTitle == "Check for Updates")
-        #expect(upToDate.buttonTitle == "Check Now")
+        #expect(upToDate.buttonTitle == "Check now")
+    }
+
+    @Test func `should say only the version when the build can't look for updates`() {
+        #expect(UpdateStatus(currentVersion: "0.5.3", availableVersion: nil, canCheck: false).footer == "0.5.3")
     }
 }

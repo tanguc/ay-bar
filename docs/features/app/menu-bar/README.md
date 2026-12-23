@@ -10,12 +10,12 @@ Apple calls an app's item on the right of the menu bar a **menu bar extra** (in 
 
 ## Quick start
 
-1. Settings → **Menu Bar**.
-2. Turn on **Show Percentage in Menu Bar**, **Show Duration in Menu Bar**, or both.
-3. Under **Providers**, pick up to three (`n / 3 selected`). Each one then gets its own card below.
-4. In each provider's card, pick the **Quota** to show and, if you like, a **Secondary Quota**.
+1. Settings → **Menu bar**, and pick a **Style**: Blocks, Numbers or Icon only. The preview above it is the real item.
+2. **Show**: *Tightest quota* follows the account closest to its limit. *My choice* lets you pick up to three accounts.
+3. With *My choice*, pick each account's quota and, if you like, a second one.
+4. For the Numbers style, turn on **Show the percentage**, **Add the reset time**, or both.
 
-The Providers card only appears once percentage or duration is on. Only providers enabled under Settings → Providers are offered.
+Only accounts of providers that are on in Settings → Providers are offered.
 
 ## What the label shows
 
@@ -27,18 +27,18 @@ The Providers card only appears once percentage or duration is on. Only provider
 | Both | `62% · 4:40` |
 | With a secondary quota | `5h 62% · 4:40 \| 7d 34% · 2d` |
 
-- **Quota Display** (top of the pane) picks what the percentage means: remaining or used. The third, gauge-icon choice is Pace: popover cards show "Running hot" / "On track" / "Room to spare", and the menu bar shows the remaining percentage.
+- **Count** picks what the percentage means: remaining or used. The third, gauge-icon choice is Pace: popover cards show "Running hot" / "On track" / "Room to spare", and the menu bar shows the remaining percentage.
 - With two windows, each one starts with a short name: `5h` for a session window, `7d` for a weekly one, or the quota's own name (`Fable`, `Opus`) — see [Name your own label](#name-your-own-label). The label takes the worse of the two statuses, and **Stack in Menu Bar** draws them as two smaller lines with their own colors. Stacked text comes in Small, Medium or Large.
 - With more than one provider, each readout starts with that provider's logo, separated by `|`. Hover the item to see a tooltip with the provider names.
-- With a single provider and a single account there's nothing to tell apart, so by default the readout has no logo, only the numbers. Turn on **Show Provider Logo** (Settings → Menu Bar) to start it with the logo anyway. A logo always appears with a second provider, or when the provider has several enabled accounts (with the account's short name when **Show Names for Multiple Accounts** is on). [Native menu bar icons](#native-menu-bar-icons) changes which logo is drawn, not whether one is.
-- **Show Names for Multiple Accounts** shows short account names beside provider icons when the same provider has more than one enabled account. Turn it off to hide those names and save space. Single accounts never show an account name, regardless of this setting. The hover tooltip shows provider names and quota information; it does not identify a single account.
+- With a single provider and a single account there's nothing to tell apart, so by default the readout has no logo, only the numbers. Turn on **Provider logo** (Settings → Menu bar) to start it with the logo anyway. A logo always appears with a second provider, or when the provider has several enabled accounts (with the account's short name when **Account names** is on). [Native menu bar icons](#native-menu-bar-icons) changes which logo is drawn, not whether one is.
+- **Account names** shows short account names beside provider icons when the same provider has more than one enabled account. Turn it off to hide those names and save space. Single accounts never show an account name, regardless of this setting. The hover tooltip shows provider names and quota information; it does not identify a single account.
 - The color of each readout follows its quota status; see [status colors](../../quota/status-colors/README.md).
 
 ## Name your own label
 
 The readout is built from your choices, so "your own label" is two things: which quotas it shows, and what they're called.
 
-**What it shows** — Settings → **Menu Bar**: turn on percentage and/or duration, pick up to three providers, and give each a **Quota** and an optional **Secondary Quota**. For example, Claude's 5-hour window plus its Fable weekly window gives `5h 81% · 2:58 | Fable 100% · 16:58`.
+**What it shows** — Settings → **Menu bar**: turn on percentage and/or duration, pick up to three providers, and give each a **Quota** and an optional **Secondary Quota**. For example, Claude's 5-hour window plus its Fable weekly window gives `5h 81% · 2:58 | Fable 100% · 16:58`.
 
 **What each window is called** comes from the quota's kind, the same for every provider:
 
@@ -64,7 +64,7 @@ With the [Pop theme](../themes/README.md), each provider's readout is drawn as a
 
 ## Native menu bar icons
 
-Settings → **Appearance** → **Native menu bar icons** replaces colored provider tiles with monochrome marks for every account in the menu bar. It is off by default. The marks switch between dark and light ink using the menu bar's actual appearance, including when the wallpaper gives the bar a different appearance from the app's theme.
+Settings → **Menu bar** → **Native menu bar icons** replaces colored provider tiles with monochrome marks for every account in the menu bar. It is off by default. The marks switch between dark and light ink using the menu bar's actual appearance, including when the wallpaper gives the bar a different appearance from the app's theme.
 
 Quota/status colors, account labels, and the popover's provider artwork keep their current appearance. Providers without a prepared logo mask, including custom providers and extensions, use their configured SF Symbol in the same monochrome ink.
 
@@ -104,7 +104,7 @@ While a duration is shown the countdown refreshes itself, and in the `H:MM` rang
 
 ## Gotchas
 
-- **Background refresh is off by default.** With Settings → **Sync & Alerts** → Refresh Interval set to Off, the numbers update only when you open the popover. Choose 1, 5, 10 or 15 minutes to keep the menu bar current. Background refresh covers only the menu bar providers and the selected one. To wait less only while a quota is being used, turn on [Refresh faster while a quota moves](../../monitoring/adaptive-refresh/README.md).
+- **Background refresh is off by default.** With Settings → **General** → **Refresh every** set to Manual, the numbers update only when you open the popover. Choose 1, 5, 10 or 15 minutes to keep the menu bar current. Background refresh covers only the menu bar providers and the selected one. To wait less only while a quota is being used, turn on [Refresh faster while a quota moves](../../monitoring/adaptive-refresh/README.md).
 - The countdown ticks between refreshes, but the percentage only changes when a refresh arrives.
 - With **Warn when a quota will run out before it resets** on (Settings → General), a quota turns warning when, at its pace, it runs out before it refills, not at the fixed 50%. See [Status colors](../../quota/status-colors/README.md).
 - While a Claude Code session is working, a terminal glyph appears in front of the readout. It needs [session hooks](../../activity/session-hooks/README.md).

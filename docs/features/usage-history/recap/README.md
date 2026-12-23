@@ -43,7 +43,7 @@ read that adds them up. It needs **two or more providers** to appear, because
 that is when the All page is offered.
 
 It is **on by default**; turn it off or on in Settings → **General** →
-**Usage in the popover** → **Recap**. It reads the same logs as the
+**In the popover** → **Recap**. It reads the same logs as the
 daily cards, on the same cadence: when you open the popover, never in the
 background.
 

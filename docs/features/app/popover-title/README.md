@@ -10,7 +10,7 @@ The popover's header says **ay-bar** above *AI Usage Monitor*. You can put your 
 
 1. Settings → **Appearance** → **Popover Title**.
 2. Type a name. The popover header changes as you type.
-3. Clear the field, or click **Reset**, to go back to **ay-bar**.
+3. Clear the field to go back to **ay-bar**.
 
 ## What it changes
 

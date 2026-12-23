@@ -6,22 +6,21 @@ import Domain
 enum WebhookWords {
     static let title = "Webhooks"
     static let subtitle = "Send these alerts to Slack or a URL you own, as well as this Mac."
-    static let add = "Add Webhook"
-    static let emptyTitle = "No webhooks yet"
-    static let emptyHint = "Add a Slack or JSON URL, and your quota alerts go there too."
-    static let sendTest = "Send a test"
+    static let add = "Add webhook"
+    static let empty = "None yet. Add a Slack or JSON URL, and your alerts go there too."
+    static let sendTest = "Test"
     static let edit = "Edit"
     static let cancel = "Cancel"
     static let remove = "Remove"
     static let save = "Save"
     static let urlLabel = "URL"
     static let urlPlaceholder = "https://hooks.slack.com/services/…"
-    static let urlUnchanged = "Unchanged — paste a new URL to replace it"
-    static let nameLabel = "NAME"
-    static let namePlaceholder = "the URL's host"
-    static let channelLabel = "CHANNEL"
-    static let scopeLabel = "FOR"
-    static let sendsLabel = "SENDS"
+    static let urlUnchanged = "Unchanged. Paste a new URL to replace it"
+    static let nameLabel = "Name"
+    static let namePlaceholder = "The URL's host"
+    static let channelLabel = "Format"
+    static let scopeLabel = "For"
+    static let sendsLabel = "Events"
     static let quotaAlerts = "Quota alerts"
     static let statusAlerts = "Status alerts"
     static let statusAlertsHint = "When a login gets worse: running low, critically low, depleted"
@@ -29,15 +28,15 @@ enum WebhookWords {
     static let recapHint = "When your week turns: the week that closed, across every provider"
     static let signedOutAlerts = "Signed-out alerts"
     static let signedOutAlertsHint = "When a login's sign-in ends: sign in again"
-    static let inKeychain = "Stored in the Keychain — a Slack URL carries a token. Never written to settings.json or a log."
-    static let outsideKeychain = "This build can’t use the Keychain, so the URL is kept in ay-bar’s app credential store instead — not encrypted beyond your account’s file protection. A release build keeps it in the Keychain."
+    static let inKeychain = "Stored in the Keychain, because a Slack URL carries a token. Never written to settings.json or a log."
+    static let outsideKeychain = "This build can’t use the Keychain, so the URL is kept in ay-bar’s app credential store instead, not encrypted beyond your account’s file protection. A release build keeps it in the Keychain."
     static let listOutsideKeychain = "This build can’t use the Keychain, so these URLs are kept in the app credential store."
 
     static func editTitle(_ name: String) -> String { "Edit \(name)" }
 
-    /// *Your percentages above: 60%, 35%*.
+    /// *Your percentages in Notify: 60%, 35%*.
     static func quotaAlertsHint(_ percents: [Int]) -> String {
-        percents.isEmpty ? "Your percentages above — none yet" : "Your percentages above: " + percents.map { "\($0)%" }.joined(separator: ", ")
+        percents.isEmpty ? "Your percentages in Notify, none yet" : "Your percentages in Notify: " + percents.map { "\($0)%" }.joined(separator: ", ")
     }
 
     static func channel(_ channel: WebhookChannel) -> String {
@@ -66,7 +65,7 @@ enum WebhookWords {
         case .neverSent: "Nothing sent yet"
         case .sending: "Sending…"
         case .sent(let at): "Sent \(ago(at, now: now))"
-        case .failed(let failure, _): "Failed — \(code(failure))"
+        case .failed(let failure, _): "Failed, \(code(failure))"
         }
     }
 
@@ -82,25 +81,25 @@ enum WebhookWords {
 
     static func failureHelp(_ failure: WebhookFailure) -> String {
         switch failure {
-        case .status(404), .status(410): "The URL wasn’t found — it may be wrong or revoked."
-        case .status(401), .status(403): "The URL refused it — its token may be revoked."
+        case .status(404), .status(410): "The URL wasn’t found. It may be wrong or revoked."
+        case .status(401), .status(403): "The URL refused it. Its token may be revoked."
         case .timedOut: "No answer within 10 seconds."
         case .unreachable: "The host couldn’t be reached."
         case .redirectedAway: "The URL sent it to another site, which ay-bar never follows."
-        case .noURL: "Its URL is no longer kept — edit it and paste the URL again."
+        case .noURL: "Its URL is no longer kept. Edit it and paste the URL again."
         case .status: "The last send didn’t arrive."
         }
     }
 
     /// The line under a failure: what happens next.
     static func failure(_ failure: WebhookFailure) -> String {
-        "Failed — \(code(failure)). \(failureHelp(failure)) The alert isn’t sent again — check the URL, then send a test."
+        "\(failureHelp(failure)) The alert isn’t sent again. Check the URL, then send a test."
     }
 
     static func refusal(_ refusal: Webhooks.Refusal) -> String {
         switch refusal {
         case .address(.notAURL): "Paste a full URL, starting https://"
-        case .address(.notHTTPS): "Use an https URL — http is only for this Mac or your network."
+        case .address(.notHTTPS): "Use an https URL. Plain http is only for this Mac or your network."
         case .sendsNothing: "Tick at least one kind of alert."
         }
     }

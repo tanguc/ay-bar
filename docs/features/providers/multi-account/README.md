@@ -11,7 +11,7 @@ Claude and Codex can each watch more than one login: a personal and a work accou
 Open **Settings → Providers → Claude** (or **Codex**) **→ Accounts → Add Account**, then pick one of two ways:
 
 - **Sign in with browser.** ay-bar makes a new folder for this login and runs the provider's own sign-in in it (`claude auth login`, or `codex login`). Finish signing in in your browser. Your usual login isn't touched.
-- **Choose Signed-in Folder.** Pick a folder a login already lives in. For Claude that's a `CLAUDE_CONFIG_DIR` folder; for Codex it's a `CODEX_HOME` folder that uses file credential storage (`cli_auth_credentials_store = "file"`).
+- **Choose signed-in folder.** Pick a folder a login already lives in. For Claude that's a `CLAUDE_CONFIG_DIR` folder; for Codex it's a `CODEX_HOME` folder that uses file credential storage (`cli_auth_credentials_store = "file"`).
 
 ay-bar then checks the login before keeping it:
 

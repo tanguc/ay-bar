@@ -23,7 +23,7 @@ Change the first two in Settings → **Notify**. They apply everywhere at once.
 
 A fixed cutoff warns you at 20% left even when the window resets in ten minutes, and says nothing at 60% left when you are burning through it in the first hour. This switch judges the pace instead.
 
-Turn it on in Settings → **General** → **Warn when a quota will run out before it resets**. There is nothing else to set.
+Turn it on in Settings → **Notify** → **When the pace says a quota runs out before its reset**. There is nothing else to set.
 
 With it on, a quota's status follows the same answer as its **Pace** badge and its forecast line:
 

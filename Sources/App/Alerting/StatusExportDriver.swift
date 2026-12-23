@@ -73,6 +73,11 @@ public final class StatusExportDriver {
         }
     }
 
+    /// Where scripts read it: `~/.aybar/status.json`
+    nonisolated static var defaultFileURL: URL {
+        FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(".aybar/status.json")
+    }
+
     private let monitor: QuotaMonitor
     private let settings: AppSettings
     private let fileURL: URL
@@ -85,12 +90,7 @@ public final class StatusExportDriver {
     ) {
         self.monitor = monitor
         self.settings = settings
-        if let fileURL {
-            self.fileURL = fileURL
-        } else {
-            let home = FileManager.default.homeDirectoryForCurrentUser
-            self.fileURL = home.appendingPathComponent(".aybar/status.json")
-        }
+        self.fileURL = fileURL ?? Self.defaultFileURL
     }
 
     /// Starts observing state changes and writes the initial payload.

@@ -4,68 +4,87 @@ import Domain
 import Infrastructure
 import Providers
 
-/// Providers pane: master list of every registered provider with enable
-/// toggles; selecting a row drills into that provider's configuration.
+/// Providers: every provider on the left, the chosen one's accounts and
+/// settings on the right. Each side scrolls on its own, so a long list never
+/// pushes the accounts away.
 struct ProvidersPane: View {
     let monitor: QuotaMonitor
+    @Binding var selection: String?
 
     @Environment(\.appTheme) private var theme
-    @State private var selectedProviderId: String?
+    @Environment(\.settingsTarget) private var target
+    @State private var settings = AppSettings.shared
+    @State private var addingAccount = false
     @State private var addingProvider = false
     @State private var importing: IdentifiedReview?
     @State private var importError: String?
-    /// The list's order, taken when it appears — enabled providers first (#141).
+    /// The list's order, taken when it appears: enabled providers first (#141).
     @State private var listOrder: [String] = []
+    @FocusState private var isListFocused: Bool
 
-    var body: some View {
-        if let productId = selectedProviderId,
-           let tab = monitor.productTabs.first(where: { $0.id == productId }) {
-            ProviderDetailView(monitor: monitor, tab: tab, provider: tab.page) {
-                withAnimation(.easeInOut(duration: 0.2)) {
-                    selectedProviderId = nil
-                }
-            }
-        } else {
-            providerList
-        }
+    init(monitor: QuotaMonitor, selection: Binding<String?>, addingAccount: Bool = false) {
+        self.monitor = monitor
+        _selection = selection
+        _addingAccount = State(initialValue: addingAccount)
     }
 
-    private var providerList: some View {
-        SettingsPane(
-            title: "Providers",
-            subtitle: "Enable the assistants you use and order them — the menu bar follows this order (⌘1–⌘9 included). Click a provider to configure it."
-        ) {
-            VStack(spacing: 8) {
-                ForEach(Array(listedProducts.enumerated()), id: \.element.id) { index, tab in
-                    ProviderListRow(
-                        monitor: monitor,
-                        tab: tab,
-                        canMoveUp: index > 0,
-                        canMoveDown: index < listedProducts.count - 1,
-                        onMove: { listOrder = monitor.productTabs.map(\.id) }
-                    ) {
-                        withAnimation(.easeInOut(duration: 0.2)) {
-                            selectedProviderId = tab.id
-                        }
-                    }
-                }
+    private var chosen: ProductTab? {
+        listedProducts.first { $0.id == selection } ?? listedProducts.first
+    }
 
-                HStack {
-                    if let importError {
-                        Text(importError)
-                            .font(theme.font(size: 10, weight: .semibold))
-                            .foregroundStyle(theme.statusWarning)
+    /// Every product, in the order the list took when it appeared.
+    private var listedProducts: [ProductTab] {
+        let all = monitor.productTabs
+        let order = listOrder.isEmpty ? Self.freshOrder(all) : ProviderListOrder.keeping(listOrder, current: all.map(\.id))
+        return order.compactMap { id in all.first { $0.id == id } }
+    }
+
+    private static func freshOrder(_ tabs: [ProductTab]) -> [String] {
+        ProviderListOrder.listed(tabs.map { ($0.id, $0.isEnabled) })
+    }
+
+    private var canAddAccount: Bool {
+        chosen.map { ProviderOffers.has(.addAccount, $0) } ?? false
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            SettingsPaneHeader(title: "Providers", subtitle: "Pick a provider to manage its accounts.") {
+                // hidden everywhere is a choice made in General, not undone from here
+                if !settings.hideAccountEmail {
+                    AyButton(settings.accountEmails == .shown ? "Mask emails" : "Show emails", height: 24) {
+                        settings.accountEmails = settings.accountEmails == .shown ? .masked : .shown
                     }
-                    Spacer()
-                    Button("Import…", action: chooseImport)
-                    Button("Add Provider…") { addingProvider = true }
+                    .settingsItem(.showEmails)
                 }
-                .padding(.top, 4)
+                AyButton("Add account", kind: .main, height: 24) { addingAccount = true }
+                    .disabled(!canAddAccount || addingAccount)
+                    .help(canAddAccount ? "Add another account to \(chosen?.name ?? "")"
+                                        : "\(chosen?.name ?? "This provider") can't have more accounts here.")
             }
+            .padding(.bottom, 16)
+            AyDivider()
+
+            HStack(alignment: .top, spacing: 20) {
+                list.frame(width: 176)
+                if let chosen {
+                    ProviderDetail(monitor: monitor, tab: chosen, addingAccount: $addingAccount,
+                                   canMoveUp: listedProducts.first?.id != chosen.id,
+                                   canMoveDown: listedProducts.last?.id != chosen.id,
+                                   move: { move(chosen, by: $0) }, onDeleted: { selection = nil })
+                        .id(chosen.id)
+                }
+            }
+            .frame(maxHeight: .infinity, alignment: .top)
         }
+        .padding(.horizontal, 28)
+        .padding(.top, 6)
         .onAppear {
-            listOrder = ProviderListOrder.listed(monitor.productTabs.map { ($0.id, $0.isEnabled) })
+            listOrder = Self.freshOrder(monitor.productTabs)
+            followTarget()
         }
+        .onChange(of: target) { followTarget() }
+        .onChange(of: chosen?.id) { addingAccount = false }
         .sheet(isPresented: $addingProvider) {
             AddProviderSheet(monitor: monitor) { addingProvider = false }.themedSheet()
         }
@@ -74,14 +93,83 @@ struct ProvidersPane: View {
         }
     }
 
-    /// Every product, in the order the list took when it appeared.
-    private var listedProducts: [ProductTab] {
-        let all = monitor.productTabs
-        let order = ProviderListOrder.keeping(listOrder, current: all.map(\.id))
-        return order.compactMap { id in all.first { $0.id == id } }
+    // MARK: - The list
+
+    private var list: some View {
+        ScrollViewReader { proxy in
+            ScrollView(.vertical) {
+                VStack(alignment: .leading, spacing: 2) {
+                    ForEach(listedProducts) { tab in
+                        ProviderRow(tab: tab, isSelected: tab.id == chosen?.id, isListFocused: isListFocused) {
+                            selection = tab.id
+                            isListFocused = true
+                        }
+                        .contextMenu {
+                            Button(tab.isEnabled ? "Turn off" : "Turn on") { monitor.setProductEnabled(tab, enabled: !tab.isEnabled) }
+                            Button("Move up") { move(tab, by: -1) }.disabled(tab.id == listedProducts.first?.id)
+                            Button("Move down") { move(tab, by: 1) }.disabled(tab.id == listedProducts.last?.id)
+                        }
+                        .id(tab.id)
+                    }
+                    VStack(alignment: .leading, spacing: 6) {
+                        AyButton("Add provider", height: 24) { addingProvider = true }
+                            .settingsItem(.addProvider)
+                        AyButton("Import provider", height: 24, action: chooseImport)
+                            .settingsItem(.importProvider)
+                        if let importError { SettingsNote(importError, tone: .error) }
+                    }
+                    .padding(.top, 14)
+                }
+                .padding(.vertical, 16)
+                .padding(.horizontal, 4)
+            }
+            .scrollIndicators(.automatic)
+            .scrollBounceBehavior(.basedOnSize)
+            .ayEdgeFade()
+            .padding(.horizontal, -4)
+            .focusable()
+            .focused($isListFocused)
+            .focusEffectDisabled()
+            .onMoveCommand(perform: step)
+            .onAppear { proxy.scrollTo(chosen?.id) }
+            .onChange(of: chosen?.id) { _, id in proxy.scrollTo(id) }
+        }
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel("Providers")
     }
 
-    /// *Import…*: a shared file is read and reviewed — nothing is saved or run yet.
+    private func step(_ direction: MoveCommandDirection) {
+        guard direction == .up || direction == .down,
+              let index = listedProducts.firstIndex(where: { $0.id == chosen?.id }) else { return }
+        let next = index + (direction == .down ? 1 : -1)
+        if listedProducts.indices.contains(next) { selection = listedProducts[next].id }
+    }
+
+    /// Persists the order (#141). The popover's tabs, the All page and ⌘1 to
+    /// ⌘9 read the same one through the monitor. The list may show it with the
+    /// providers that are off at its end, so a move goes past the neighbour the
+    /// person sees, however far it is in the stored order.
+    private func move(_ tab: ProductTab, by offset: Int) {
+        let shown = listedProducts.map(\.id)
+        guard let index = shown.firstIndex(of: tab.id), shown.indices.contains(index + offset) else { return }
+        let stored = monitor.productTabs.map(\.id)
+        guard let from = stored.firstIndex(of: tab.id), let to = stored.firstIndex(of: shown[index + offset]) else { return }
+        monitor.providers.move(tab.id, by: to - from)
+        var order = shown
+        order.swapAt(index, index + offset)
+        listOrder = order
+    }
+
+    /// A search result can name a setting only some providers have: the pane
+    /// opens on one that does.
+    private func followTarget() {
+        guard let target, target.section == .providers else { return }
+        if target == .addAccount, chosen.map({ ProviderOffers.has(target, $0) }) == true { addingAccount = true }
+        if let chosen, ProviderOffers.has(target, chosen) { return }
+        selection = listedProducts.first { ProviderOffers.has(target, $0) }?.id ?? selection
+    }
+
+    /// A shared file is read and reviewed; nothing is saved or run yet.
     private func chooseImport() {
         let panel = NSOpenPanel()
         panel.canChooseFiles = true
@@ -98,318 +186,242 @@ struct ProvidersPane: View {
     }
 }
 
-// MARK: - List Row
+/// Which settings a provider's page has.
+@MainActor
+enum ProviderOffers {
+    static func has(_ item: SettingsItem, _ tab: ProductTab) -> Bool {
+        let definition = tab.provider.definition
+        switch item {
+        case .providerList, .providerOrder, .showEmails, .addProvider, .importProvider: return true
+        case _ where !tab.isEnabled: return false
+        case .addAccount: return !(definition.accounts?.ways ?? []).isEmpty
+        case .newSessions: return tab.provider.inUse?.offersChoice == true
+        case .cliLocation: return definition.cli != nil
+        case .providerForm: return tab.id == "deepseek" || !definition.defaultLoginSettings.isEmpty
+        case .apiBudget: return tab.id == "claude"
+        case .customProvider: return definition.profile.origin == .custom
+        default: return true
+        }
+    }
+}
 
-private struct ProviderListRow: View {
-    let monitor: QuotaMonitor
-    /// The product — one row, however many logins it has (CANONICAL §1: the product's switch).
+/// A provider in the list: its name, and its accounts, *Login broken* or *Off*.
+private struct ProviderRow: View {
     let tab: ProductTab
-    let canMoveUp: Bool
-    let canMoveDown: Bool
-    /// Runs after a move persists, so the pane's frozen list order picks the
-    /// change up immediately instead of waiting for the next appear.
-    let onMove: () -> Void
-    let onSelect: () -> Void
+    let isSelected: Bool
+    /// The list takes the arrow keys; its selected row wears the ring
+    let isListFocused: Bool
+    let action: () -> Void
 
     @Environment(\.appTheme) private var theme
     @Environment(RestWhenEmpty.self) private var restWhenEmpty
     @State private var isHovering = false
 
-    private var statusText: String {
-        guard tab.isEnabled else { return "Disabled" }
-        if restWhenEmpty.isResting(tab.provider) { return RestText.row }
-        let updated = tab.logins.compactMap { $0.snapshot?.capturedAt }.max()
-        let formatter = RelativeDateTimeFormatter()
-        formatter.unitsStyle = .abbreviated
-        let when = updated.map { "Updated \(formatter.localizedString(for: $0, relativeTo: Date()))" } ?? "No data yet"
-        return tab.logins.count > 1 ? "\(tab.logins.count) accounts · \(when)" : when
+    private var isBroken: Bool {
+        let text = AccountsCardText(provider: tab.provider)
+        return tab.unpaused.contains(where: text.needsReauth)
+    }
+
+    private var note: String {
+        if !tab.isEnabled { return "Off" }
+        if isBroken { return "Login broken" }
+        if restWhenEmpty.isResting(tab.provider) { return "Resting" }
+        return "\(tab.logins.count)"
+    }
+
+    private var spokenNote: String {
+        tab.isEnabled && Int(note) != nil ? (tab.logins.count == 1 ? "1 account" : "\(tab.logins.count) accounts") : note
     }
 
     var body: some View {
-        Button(action: onSelect) {
-            HStack(spacing: 12) {
-                ProviderIconView(providerId: tab.id, size: 26)
-
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(AppSettings.shared.shown(tab.name))
-                        .font(theme.font(size: 13, weight: .semibold))
-                        .foregroundStyle(theme.textPrimary)
-
-                    Text(statusText)
-                        .font(theme.font(size: 10, weight: .medium))
-                        .foregroundStyle(theme.textTertiary)
-                }
-
-                Spacer()
-
-                if tab.isEnabled {
-                    // Each login's usage, one meter per login (by name when there are several).
-                    VStack(alignment: .trailing, spacing: 4) {
-                        ForEach(tab.logins, id: \.id) { login in
-                            if let quota = monitor.usage(of: login)?.lowestQuota {
-                                LoginMeter(name: tab.loginName(login).map(AppSettings.shared.shown), quota: quota)
-                            }
-                        }
-                    }
-                }
-
-                reorderControls
-
-                SettingsSwitch(isOn: Binding(
-                    get: { tab.isEnabled },
-                    set: { newValue in
-                        withAnimation(.easeInOut(duration: 0.2)) {
-                            monitor.setProductEnabled(tab, enabled: newValue)
-                        }
-                    }
-                ))
-
-                Image(systemName: "chevron.right")
-                    .font(.system(size: 10, weight: .bold))
-                    .foregroundStyle(theme.textTertiary)
+        Button(action: action) {
+            HStack(spacing: 8) {
+                Text(AppSettings.shared.shown(tab.name))
+                    .ayFont(13, isSelected ? .semibold : .medium)
+                    .foregroundStyle(isSelected || tab.isEnabled ? theme.textPrimary : theme.textTertiary)
+                    .lineLimit(1)
+                    .truncationMode(.tail)
+                Spacer(minLength: 0)
+                Text(note)
+                    .ayFont(11.5)
+                    .foregroundStyle(tab.isEnabled && isBroken ? theme.errorColor : theme.textTertiary)
+                    .fixedSize()
             }
-            .padding(.horizontal, 14)
-            .padding(.vertical, 10)
-            .background(
-                RoundedRectangle(cornerRadius: theme.cardCornerRadius)
-                    .fill(theme.cardGradient).themeShadow(theme)
-                    .overlay(
-                        RoundedRectangle(cornerRadius: theme.cardCornerRadius)
-                            .stroke(isHovering ? theme.glassHighlight : theme.glassBorder, lineWidth: theme.cardBorderWidth)
-                    )
-                    .overlay(
-                        RoundedRectangle(cornerRadius: theme.cardCornerRadius)
-                            .fill(isHovering ? theme.hoverOverlay : Color.clear)
-                    )
-            )
-            .opacity(tab.isEnabled ? 1 : 0.55)
+            .padding(.horizontal, 10)
+            .frame(height: 34)
+            .background(RoundedRectangle(cornerRadius: 7)
+                .fill(isSelected ? theme.accentPrimary.opacity(0.18) : (isHovering ? theme.raised : .clear)))
             .contentShape(.rect)
         }
-        .buttonStyle(.plain)
+        .ayButtonStyle(radius: 7)
+        .ayFocusRing(radius: 7, isFocused: isSelected && isListFocused)
         .onHover { isHovering = $0 }
-    }
-
-    /// Up/down controls that persist the provider order (issue #141). The
-    /// menu bar pills, the overview and ⌘1–⌘9 all read the same order through
-    /// QuotaMonitor, so this is the single place users shape it.
-    private var reorderControls: some View {
-        VStack(spacing: 0) {
-            moveButton(symbol: "chevron.up", offset: -1, enabled: canMoveUp, label: "Move \(tab.name) up")
-            moveButton(symbol: "chevron.down", offset: 1, enabled: canMoveDown, label: "Move \(tab.name) down")
-        }
-    }
-
-    private func moveButton(symbol: String, offset: Int, enabled: Bool, label: String) -> some View {
-        Button {
-            withAnimation(.easeInOut(duration: 0.2)) {
-                monitor.providers.move(tab.id, by: offset)
-                onMove()
-            }
-        } label: {
-            Image(systemName: symbol)
-                .font(.system(size: 8, weight: .bold))
-                .foregroundStyle(enabled ? theme.textSecondary : theme.textTertiary.opacity(0.35))
-                .frame(width: 18, height: 13)
-                .contentShape(.rect)
-        }
-        .buttonStyle(.plain)
-        .disabled(!enabled)
-        .accessibilityLabel(label)
+        .help(tab.name)
+        .accessibilityLabel("\(tab.name), \(spokenNote)")
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 }
 
-// MARK: - Detail
-
-/// Per-provider configuration: reuses the existing provider config cards
-/// from the popover settings, plus the custom web card URL field.
-private struct ProviderDetailView: View {
+/// The chosen provider: its switch, its accounts, then everything about it.
+private struct ProviderDetail: View {
     let monitor: QuotaMonitor
     /// The product: its name and its switch head the page.
     let tab: ProductTab
-    /// What the page configures — the product's plain login (`tab.page`).
-    let provider: Account
-    let onBack: () -> Void
+    @Binding var addingAccount: Bool
+    let canMoveUp: Bool
+    let canMoveDown: Bool
+    let move: (Int) -> Void
+    let onDeleted: () -> Void
 
     @Environment(\.appTheme) private var theme
+    @Environment(\.settingsTarget) private var target
+
+    private var product: Provider { tab.provider }
+
+    private var subtitle: String {
+        guard tab.isEnabled else { return "Off. Turn it on to see its accounts and settings." }
+        let text = DataSourceSectionText(definition: product.configuration.definitionAsRun)
+        let source = text.choices.first { $0.kind == product.configuration.activeKind }?.label
+        let count = AccountsCardText(provider: product).count
+        return source.map { "\(count), read through \($0)" } ?? count
+    }
 
     var body: some View {
-        ScrollView(.vertical, showsIndicators: true) {
-            VStack(alignment: .leading, spacing: 14) {
-                backButton
-
-                HStack(spacing: 14) {
-                    ProviderIconView(providerId: provider.id, size: 40)
-
-                    VStack(alignment: .leading, spacing: 3) {
-                        Text(AppSettings.shared.shown(tab.name))
-                            .font(theme.font(size: 21, weight: .bold))
-                            .foregroundStyle(theme.textPrimary)
-
-                        Text(tab.isEnabled ? "Enabled" : "Disabled")
-                            .font(theme.font(size: 11, weight: .semibold))
-                            .foregroundStyle(tab.isEnabled ? theme.statusHealthy : theme.textTertiary)
-                    }
-
-                    Spacer()
-
-                    SettingsSwitch(isOn: Binding(
-                        get: { tab.isEnabled },
-                        set: { newValue in
-                            withAnimation(.easeInOut(duration: 0.2)) {
-                                monitor.setProductEnabled(tab, enabled: newValue)
-                            }
+        ScrollViewReader { proxy in
+            ScrollView(.vertical) {
+                VStack(alignment: .leading, spacing: 20) {
+                    VStack(alignment: .leading, spacing: 10) {
+                        header
+                        if tab.isEnabled {
+                            AccountCards(provider: product, monitor: monitor, adding: $addingAccount)
                         }
-                    ))
-                }
-                .padding(.bottom, 6)
-
-                if tab.isEnabled {
-                    configCard
-
-                    QuotaVisibilityCard(provider: provider, monitor: monitor)
-
-                    RestWhenEmptyCard(product: tab.provider)
-
-                    SettingsCard {
-                        SettingsFieldLabel(text: "CUSTOM WEB CARD")
-                            .padding(.bottom, 8)
-
-                        CustomCardURLField(providerId: provider.id)
                     }
-                } else {
-                    Text("Enable \(tab.name) to configure it.")
-                        .font(theme.font(size: 12, weight: .medium))
-                        .foregroundStyle(theme.textTertiary)
+                    if tab.isEnabled {
+                        DataSourceSection(provider: product, monitor: monitor)
+                        ownCards
+                        QuotaVisibilityCard(provider: tab.page, monitor: monitor)
+                        moreCard
+                    } else {
+                        SettingsGroup { orderRow }
+                    }
                 }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.top, 16)
+                .padding(.bottom, 28)
+                .padding(.horizontal, 4)
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, 28)
-            .padding(.top, 18)
-            .padding(.bottom, 32)
+            .scrollBounceBehavior(.basedOnSize)
+            .ayEdgeFade()
+            .padding(.horizontal, -4)
+            .onAppear { show(target, with: proxy) }
+            .onChange(of: target) { _, target in show(target, with: proxy) }
+            .onChange(of: addingAccount) { _, adding in if adding { show(.addAccount, with: proxy) } }
         }
     }
 
-    private var backButton: some View {
-        Button(action: onBack) {
-            HStack(spacing: 5) {
-                Image(systemName: "chevron.left")
-                    .font(.system(size: 10, weight: .bold))
-                Text("All Providers")
-                    .font(theme.font(size: 11, weight: .semibold))
-            }
-            .foregroundStyle(theme.textSecondary)
-            .padding(.horizontal, 10)
-            .padding(.vertical, 6)
-            .background(
-                Capsule()
-                    .fill(theme.glassBackground)
-                    .overlay(Capsule().stroke(theme.glassBorder, lineWidth: theme.cardBorderWidth))
-            )
-            .contentShape(.rect)
-        }
-        .buttonStyle(.plain)
+    private func show(_ target: SettingsItem?, with proxy: ScrollViewProxy) {
+        guard let target else { return }
+        Task { proxy.scrollTo(target, anchor: .center) }
     }
 
-    /// A provider made from a definition gets the same sections as every
-    /// other: its data source, its settings form and its accounts. A provider
-    /// still on its own card keeps that card beside them until it moves to JSON.
+    private var header: some View {
+        HStack(spacing: 16) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(AppSettings.shared.shown(tab.name))
+                    .ayFont(15, .semibold)
+                    .foregroundStyle(theme.textPrimary)
+                    .accessibilityAddTraits(.isHeader)
+                Text(subtitle)
+                    .ayFont(12)
+                    .foregroundStyle(theme.textTertiary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer(minLength: 0)
+            AySwitch(tab.name, isOn: Binding(get: { tab.isEnabled },
+                                             set: { monitor.setProductEnabled(tab, enabled: $0) }))
+        }
+        .settingsItem(.providerList)
+    }
+
+    /// A provider made from a definition has its form; Claude's budget and
+    /// DeepSeek's key are still cards of their own.
     @ViewBuilder
-    private var configCard: some View {
-        let product = tab.provider
-        let legacy = legacyCard(for: product.id)
-        DataSourceSection(provider: product, monitor: monitor)
-        if legacy == nil, !product.definition.defaultLoginSettings.isEmpty {
-            ProviderSettingsSection(provider: product)
-        }
-        if product.definition.accounts != nil {
-            ProviderAccountsCard(provider: product, monitor: monitor)
-        }
-        if let legacy { legacy }
-        if product.definition.profile.origin == .custom {
-            CustomProviderCard(provider: product, monitor: monitor, onDeleted: onBack)
+    private var ownCards: some View {
+        switch product.id {
+        case "claude": ClaudeBudgetCard()
+        case "deepseek": DeepSeekConfigCard(monitor: monitor)
+        default:
+            if !product.definition.defaultLoginSettings.isEmpty { ProviderSettingsSection(provider: product) }
         }
     }
 
-    /// The card a provider has before its settings are a form — gone as each
-    /// one moves to JSON (ENGINE_DESIGN §2.2).
-    private func legacyCard(for id: String) -> AnyView? {
-        switch id {
-        case "claude": AnyView(ClaudeBudgetCard())
-        case "deepseek": AnyView(DeepSeekConfigCard(monitor: monitor))
-        default: nil
+    private var moreCard: some View {
+        SettingsGroup("More") {
+            RestWhenEmptyRow(product: product)
+            CustomCardURLField(providerId: tab.page.id)
+            orderRow
+            if product.definition.profile.origin == .custom {
+                CustomProviderCard(provider: product, monitor: monitor, onDeleted: onDeleted)
+            }
+        }
+    }
+
+    private var orderRow: some View {
+        SettingsRow(.providerOrder, subtitle: "Its place in this list, in the popover and in the \u{2318}1 to \u{2318}9 shortcuts.") {
+            HStack(spacing: 4) {
+                AyIconButton(icon: "chevron.up", label: "Move \(tab.name) up") { move(-1) }.disabled(!canMoveUp)
+                AyIconButton(icon: "chevron.down", label: "Move \(tab.name) down") { move(1) }.disabled(!canMoveDown)
+            }
         }
     }
 }
 
-// MARK: - Rest when empty
-
-/// *Rest when empty* — while every counted login of the product is out, it
-/// is dimmed until a refresh shows room. Its switch is never touched. It
-/// renders and tells; `RestWhenEmpty` decides.
-private struct RestWhenEmptyCard: View {
+/// While every counted login of the product is out, it is dimmed until a
+/// refresh shows room. Its switch is never touched. It renders and tells;
+/// `RestWhenEmpty` decides.
+private struct RestWhenEmptyRow: View {
     let product: Provider
 
     @Environment(RestWhenEmpty.self) private var restWhenEmpty
 
     var body: some View {
-        SettingsCard {
-            SettingsRow(title: RestText.cardTitle, subtitle: RestText.cardSubtitle) {
-                SettingsSwitch(isOn: Binding(
-                    get: { restWhenEmpty.isOn(product) },
-                    set: { restWhenEmpty.turn($0, product: product) }
-                ))
-            }
-        }
+        SettingsToggle(.restWhenEmpty, subtitle: "When every account has run out, dim it until a refresh shows room. Its switch stays on.",
+                       isOn: Binding(get: { restWhenEmpty.isOn(product) }, set: { restWhenEmpty.turn($0, product: product) }))
     }
 }
 
-// MARK: - Quotas (issue #140)
-
-/// *QUOTAS* — one switch per quota the provider reports, so a person can
-/// stop watching the ones they never use (Gemini Flash 2.0, …). A hidden
-/// quota is never shown and never sets a status or an alert, anywhere: the
-/// monitor leaves it out of the usage every surface reads.
+/// One switch per quota the provider reports (#140), so a person can stop
+/// watching the ones they never use. A hidden quota is never shown and never
+/// sets a status or an alert, anywhere: the monitor leaves it out of the usage
+/// every surface reads.
 private struct QuotaVisibilityCard: View {
     let provider: Account
     let monitor: QuotaMonitor
 
-    @Environment(\.appTheme) private var theme
     @State private var refused: String?
 
     var body: some View {
-        SettingsCard {
-            SettingsFieldLabel(text: "QUOTAS")
-                .padding(.bottom, 12)
-
+        SettingsGroup(SettingsItem.watchedQuotas.title, subtitle: "One you turn off disappears everywhere and sets no status and no alert.") {
             if let quotas = provider.snapshot?.quotas, quotas.count > 1 {
-                VStack(spacing: 0) {
-                    ForEach(Array(quotas.enumerated()), id: \.element.quotaType) { index, quota in
-                        if index > 0 {
-                            SettingsRowDivider()
-                        }
-                        toggleRow(quota)
-                    }
-                }
-                Text(refused ?? "Turn off a quota you don't use: it disappears everywhere and no longer sets \(monitor.lineupName(of: provider))'s status or alerts.")
-                    .font(theme.font(size: 10, weight: .medium))
-                    .foregroundStyle(refused == nil ? theme.textTertiary : theme.statusWarning)
-                    .padding(.top, 8)
+                ForEach(quotas, id: \.quotaType) { row($0) }
+                if let refused { SettingsNote(refused, tone: .warning).settingsRowPadding() }
             } else {
-                Text("No quotas to choose from yet. Refresh \(monitor.lineupName(of: provider)) once, then pick the ones you watch.")
-                    .font(theme.font(size: 11, weight: .medium))
-                    .foregroundStyle(theme.textTertiary)
+                SettingsNote("Nothing to choose from yet. The quotas show up here after a refresh that finds more than one.")
+                    .settingsRowPadding()
             }
         }
+        .settingsItem(.watchedQuotas)
     }
 
-    private func toggleRow(_ quota: UsageQuota) -> some View {
+    private func row(_ quota: UsageQuota) -> some View {
         let key = quota.quotaType.quotaKey
-        return SettingsRow(title: QuotaLabel(quota).name, subtitle: nil) {
-            SettingsSwitch(isOn: Binding(
+        let name = QuotaLabel(quota).name
+        return SettingsRow(title: name) {
+            AySwitch(name, isOn: Binding(
                 get: { !monitor.hiddenQuotaKeys(for: provider).contains(key) },
                 set: { watched in
                     refused = monitor.setQuota(key, hidden: !watched, for: provider)
-                        ? nil : "Keep at least one quota: \(monitor.lineupName(of: provider)) needs something to watch."
+                        ? nil : "Keep at least one quota: \(monitor.lineupLabel(of: provider)) needs something to watch."
                 }
             ))
         }
@@ -420,38 +432,4 @@ private struct QuotaVisibilityCard: View {
 struct IdentifiedReview: Identifiable {
     let id = UUID()
     let value: ImportReview
-}
-
-/// One login's usage on a product's row: its name when the product has
-/// several, the tightest quota's share or money left, and a meter.
-private struct LoginMeter: View {
-    let name: String?
-    let quota: UsageQuota
-    @Environment(\.appTheme) private var theme
-
-    var body: some View {
-        let color = theme.statusColor(for: quota.status(under: AppSettings.shared.statusPolicy))
-        HStack(spacing: 6) {
-            if let name {
-                Text(name)
-                    .font(theme.font(size: 10, weight: .medium))
-                    .foregroundStyle(theme.textSecondary)
-                    .lineLimit(1)
-            }
-            if let percent = quota.percentLeft {
-                GeometryReader { geo in
-                    ZStack(alignment: .leading) {
-                        Capsule().fill(theme.progressTrack)
-                        Capsule().fill(color).frame(width: geo.size.width * max(0, min(100, percent)) / 100)
-                    }
-                }
-                .frame(width: 70, height: 4)
-            }
-            Text(quota.percentLeft.map { "\(Int($0))%" } ?? quota.formattedDollarRemaining ?? "—")
-                .font(theme.font(size: 11, weight: .bold))
-                .foregroundStyle(color)
-                .monospacedDigit()
-                .frame(minWidth: 30, alignment: .trailing)
-        }
-    }
 }
