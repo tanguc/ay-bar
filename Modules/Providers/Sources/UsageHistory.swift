@@ -74,14 +74,22 @@ public final class UsageHistory {
         let calendar = log.calendar
         let now = log.currentTime
         let kept = ledger.days(readAs: log.fingerprint)
+        let recount = !ledger.countsRequests(readAs: log.fingerprint)
         let dates = range.days(in: calendar)
         guard let firstMissing = dates.first(where: { day in
-            !DayLedger.isClosed(day, at: now, calendar: calendar) || kept[DayLedger.name(of: day, calendar: calendar)] == nil
+            guard DayLedger.isClosed(day, at: now, calendar: calendar),
+                  let stat = kept[DayLedger.name(of: day, calendar: calendar)] else { return true }
+            return recount && !stat.isEmpty && stat.lines.contains { $0.spend.requests == nil }
         }) else {
             return Quotas.Days(dates.compactMap { kept[DayLedger.name(of: $0, calendar: calendar)] }, knowsCost: knowsCost)
         }
 
-        let read = await log.days(in: DateRange(first: firstMissing, last: range.last, calendar: calendar))
+        let read = await log.days(in: DateRange(first: firstMissing, last: range.last, calendar: calendar)).map { day in
+            // read again only for its calls: a tool may have deleted part of its logs since
+            guard recount, let old = kept[DayLedger.name(of: day.date, calendar: calendar)],
+                  old.totalTokens > day.totalTokens else { return day }
+            return old
+        }
         var closed: [String: DailyUsageStat] = [:]
         for day in read where DayLedger.isClosed(day.date, at: now, calendar: calendar) {
             closed[DayLedger.name(of: day.date, calendar: calendar)] = day
@@ -107,6 +115,20 @@ public final class UsageHistory {
         let month = await self.days(in: .last(30, endingOn: log.currentTime, calendar: log.calendar))
         lastThirtyDays = month.stats.allSatisfy(\.isEmpty) ? nil : month
     }
+
+    /// Whether the days come from ay-gateway's usage file, not a tool's own logs.
+    public var readsGateway: Bool { log.readsGateway }
+
+    /// The local calendar its days and hours are counted in.
+    public var calendar: Calendar { log.calendar }
+
+    /// Hours of a day or minutes of an hour, read when someone clicks a bar.
+    public func spans(in intervals: [DateInterval]) async -> [UsageSpan] {
+        await log.spans(in: intervals)
+    }
+
+    /// A reader of the last minutes, `nil` when the log can't be followed.
+    public func follower() -> UsageFollower? { log.follower() }
 
     /// Reads the last year, for the insights — asked for only while the
     /// *Last year* or *Model mix* section is shown, since a first read of a
