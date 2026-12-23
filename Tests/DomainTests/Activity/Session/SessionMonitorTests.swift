@@ -290,7 +290,7 @@ struct SessionMonitorTests {
         monitor.processEvent(makeEvent(sessionId: "b", eventName: .stop, cwd: "/code/aybar", receivedAt: start.addingTimeInterval(60)))
         monitor.processEvent(makeEvent(sessionId: "c", eventName: .userPromptSubmit, cwd: "/code/aybar", receivedAt: start.addingTimeInterval(90)))
 
-        #expect(monitor.doneByRepo == [DoneRepo(repoName: "aybar", count: 2, lastFinishedAt: start.addingTimeInterval(60), place: nil)])
+        #expect(monitor.doneByRepo == [DoneRepo(repoName: "aybar", count: 2, lastFinishedAt: start.addingTimeInterval(60), place: nil, folder: "/code/aybar")])
     }
 
     @Test
@@ -309,7 +309,7 @@ struct SessionMonitorTests {
         let opened = Date()
         monitor.processEvent(makeEvent(sessionId: "fresh", eventName: .sessionStart, cwd: "/code/tinyshop", receivedAt: opened))
 
-        #expect(monitor.doneByRepo == [DoneRepo(repoName: "tinyshop", count: 1, lastFinishedAt: opened, place: nil)])
+        #expect(monitor.doneByRepo == [DoneRepo(repoName: "tinyshop", count: 1, lastFinishedAt: opened, place: nil, folder: "/code/tinyshop")])
     }
 
     @Test

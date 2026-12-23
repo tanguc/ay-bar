@@ -154,7 +154,8 @@ public final class SessionMonitor {
                     count: sessions.count,
                     lastFinishedAt: finished(latest),
                     place: latest.place,
-                    title: sessions.count == 1 ? sessions[0].title : nil
+                    title: sessions.count == 1 ? sessions[0].title : nil,
+                    folder: latest.cwd
                 )
             }
             .sorted { lhs, rhs in

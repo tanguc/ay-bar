@@ -1,14 +1,9 @@
 import SwiftUI
 import Domain
 
-/// The one Claude Code card in the menu popover.
-///
-/// A single session shows as `SessionIndicatorView`. Several sessions share
-/// one card that stays small however many terminals are open: a strip with a
-/// square per session and the count line (*1 needs you · 2 working · 5 done*),
-/// then a row for each session still in play. Done sessions need nothing from
-/// the person, so they wait behind ▾, folded by repo
-/// (docs/features/activity/session-hooks/design.md).
+/// The popover's Claude Code section: a row per session, the ones waiting for
+/// the person first. Done sessions are folded by repo and fill the rows left;
+/// the rest wait behind a button (docs/features/activity/session-hooks/design.md).
 ///
 /// A row whose session said where it runs is a button: clicking it, or
 /// pressing its number (1–9, 0 for the tenth), brings its terminal forward.
@@ -18,10 +13,8 @@ struct SessionsCardView: View {
     /// Closes the popover once a session's terminal is on its way forward.
     var onBroughtForward: (() -> Void)?
 
-    /// How many rows of sessions in play the closed card shows before "+N more".
+    /// How many rows show before "N more".
     static let maxRows = 5
-    /// How many squares the strip draws; the count line carries the rest.
-    static let maxSquares = 12
 
     @Environment(\.appTheme) private var theme
     private var card = SessionsCardState.shared
@@ -33,15 +26,42 @@ struct SessionsCardView: View {
     }
 
     var body: some View {
-        // The durations read the clock, which no observable change drives;
-        // ticking once a second keeps them moving while the popover is open.
-        WindowFrameTicker(interval: 1) { date in
-            if sessionMonitor.sessions.count == 1, let session = sessionMonitor.activeSession {
-                oneSession(session)
-            } else {
-                manySessions(now: date)
+        // Durations count minutes, so the clock is read four times in one.
+        WindowFrameTicker(interval: 15) { date in
+            section(now: date)
+        }
+    }
+
+    private func section(now: Date) -> some View {
+        let inPlay = sessionMonitor.sessionsInPlay
+        let done = sessionMonitor.doneByRepo
+        let shownInPlay = card.showsDone ? inPlay : Array(inPlay.prefix(Self.maxRows))
+        let shownDone = card.showsDone ? done : Array(done.prefix(Self.maxRows - shownInPlay.count))
+        let hidden = inPlay.count + done.count - shownInPlay.count - shownDone.count
+        let targets = targets(shownInPlay, shownDone)
+
+        return AySection(title: "Claude Code sessions", note: note) {
+            VStack(alignment: .leading, spacing: 6) {
+                ForEach(shownInPlay) { session in
+                    pickable(row(session, now: now), target: .session(session), in: targets)
+                }
+                ForEach(shownDone) { repo in
+                    pickable(row(repo, now: now), target: .repo(repo), in: targets)
+                }
+                if hidden > 0 || card.showsDone, inPlay.count + done.count > Self.maxRows {
+                    AyButton(card.showsDone ? "Show fewer" : "\(hidden) more", kind: .plain, height: 20) {
+                        card.showsDone.toggle()
+                    }
+                }
             }
         }
+        .background(digitShortcuts(targets))
+    }
+
+    private var note: String {
+        let tally = sessionMonitor.tally
+        let live = tally.needsYou + tally.working
+        return live > 0 ? "\(live) live" : "\(tally.done) finished"
     }
 
     // MARK: - Bringing a session forward
@@ -61,10 +81,8 @@ struct SessionsCardView: View {
 
     /// The rows drawn that can be brought forward, top to bottom: their place
     /// is their number.
-    private func targets(shown: [ClaudeSession]) -> [Target] {
-        let sessions = shown.filter(\.canBringForward).map(Target.session)
-        let repos = card.showsDone ? sessionMonitor.doneByRepo.filter(\.canBringForward).map(Target.repo) : []
-        return sessions + repos
+    private func targets(_ inPlay: [ClaudeSession], _ done: [DoneRepo]) -> [Target] {
+        inPlay.filter(\.canBringForward).map(Target.session) + done.filter(\.canBringForward).map(Target.repo)
     }
 
     private func bringForward(_ target: Target) {
@@ -90,265 +108,95 @@ struct SessionsCardView: View {
                 }
             }
         }
-        .buttonStyle(.plain)
+        .ayButtonStyle()
         .opacity(0)
         .frame(width: 0, height: 0)
         .accessibilityHidden(true)
     }
 
-    /// `row`, as a button that brings `target` forward with its number before
-    /// it; as it is when it can't be brought forward. `numbered` keeps the
-    /// rows lined up when any of them has a number.
+    /// `row`, as a button that brings `target` forward when it can be.
     @ViewBuilder
-    private func pickable(_ row: some View, target: Target?, in targets: [Target]) -> some View {
-        let index = target.flatMap { target in targets.firstIndex { $0.id == target.id } }
-        let numbered = HStack(alignment: .firstTextBaseline, spacing: 5) {
-            if !targets.isEmpty {
-                Text(index.flatMap(Self.key(at:)) ?? " ")
-                    .popoverFont(8, weight: .bold, design: theme.fontDesign)
-                    .foregroundStyle(theme.textTertiary)
-                    .frame(width: 7, alignment: .trailing)
-            }
+    private func pickable(_ row: some View, target: Target, in targets: [Target]) -> some View {
+        if let index = targets.firstIndex(where: { $0.id == target.id }) {
+            Button { bringForward(target) } label: { row.contentShape(.rect) }
+                .ayButtonStyle()
+                .help("Bring its terminal forward" + (Self.key(at: index).map { " (\($0))" } ?? ""))
+        } else {
             row
         }
-        if let target, index != nil {
-            Button { bringForward(target) } label: {
-                numbered.contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .help("Bring its terminal forward")
-        } else {
-            numbered
-        }
     }
 
-    // MARK: - One session
+    // MARK: - Rows
 
-    private func oneSession(_ session: ClaudeSession) -> some View {
-        let targets = session.canBringForward ? [Target.session(session)] : []
-        return pickable(SessionIndicatorView(session: session), target: targets.first, in: targets)
-            .background(digitShortcuts(targets))
+    private func row(_ session: ClaudeSession, now: Date) -> some View {
+        line(tag: Self.word(for: session.phase), phase: session.phase, path: Self.short(session.cwd), title: session.title,
+             extra: [session.backgroundWorkText,
+                     session.activeSubagentCount > 0 ? "\(session.activeSubagentCount) agents" : nil,
+                     session.completedTaskCount > 0 ? "\(session.completedTaskCount) tasks done" : nil],
+             time: Self.length(now.timeIntervalSince(session.startedAt)))
     }
 
-    // MARK: - Several sessions
+    private func row(_ repo: DoneRepo, now: Date) -> some View {
+        line(tag: Self.word(for: .stopped), phase: .stopped, path: repo.folder.map { Self.short($0) } ?? repo.repoName,
+             title: repo.title, extra: [repo.count > 1 ? "\(repo.count) sessions" : nil],
+             time: Self.ago(repo.lastFinishedAt, now: now))
+    }
 
-    private func manySessions(now: Date) -> some View {
-        let inPlay = sessionMonitor.sessionsInPlay
-        let tally = sessionMonitor.tally
-        let shown = card.showsDone ? inPlay : Array(inPlay.prefix(Self.maxRows))
-        let hidden = inPlay.count - shown.count
-        let targets = targets(shown: shown)
-
-        return VStack(alignment: .leading, spacing: 8) {
-            VStack(alignment: .leading, spacing: 3) {
-                HStack(spacing: 6) {
-                    strip
-                    Text("Claude Code")
-                        .popoverFont(11, weight: .bold, design: theme.fontDesign)
-                        .foregroundStyle(theme.textPrimary)
-                    Spacer(minLength: 4)
-                    toggle
-                }
-                countLine(tally, now: now)
-            }
-
-            if !shown.isEmpty || card.showsDone {
-                VStack(alignment: .leading, spacing: 6) {
-                    ForEach(shown) { session in
-                        pickable(sessionRow(session), target: .session(session), in: targets)
-                    }
-                    if hidden > 0 {
-                        moreButton("+\(hidden) more", numbered: !targets.isEmpty)
-                    } else if !shown.isEmpty, !card.showsDone, tally.done > 0 {
-                        moreButton("\(tally.done) done ›", numbered: !targets.isEmpty)
-                    }
-                    if card.showsDone {
-                        if !shown.isEmpty, tally.done > 0 {
-                            Text("DONE")
-                                .popoverFont(8, weight: .bold, design: theme.fontDesign)
-                                .tracking(1)
-                                .foregroundStyle(theme.textTertiary)
-                                .padding(.top, 2)
-                        }
-                        ForEach(sessionMonitor.doneByRepo) { repo in
-                            pickable(doneRow(repo, now: now), target: .repo(repo), in: targets)
-                        }
-                    }
+    private func line(tag: String, phase: ClaudeSession.Phase, path: String, title: String?, extra: [String?], time: String) -> some View {
+        let details = ([title] + extra).compactMap { $0 }
+        return HStack(alignment: .top, spacing: 8) {
+            AyTag(text: tag, fill: fill(phase), words: words(phase), width: textSize.scaled(104))
+            VStack(alignment: .leading, spacing: 1) {
+                Text(path).ayNumber(11).foregroundStyle(theme.textPrimary).lineLimit(1).truncationMode(.head)
+                    .frame(minHeight: 20)
+                if !details.isEmpty {
+                    Text(details.joined(separator: ", ")).ayFont(10.5).foregroundStyle(theme.textTertiary).lineLimit(1)
                 }
             }
+            Spacer(minLength: 0)
+            Text(time).ayNumber(11).foregroundStyle(theme.textTertiary).fixedSize().frame(minHeight: 20)
         }
-        .padding(12)
-        .background(
-            ZStack {
-                RoundedRectangle(cornerRadius: theme.cardCornerRadius)
-                    .fill(theme.cardGradient).themeShadow(theme)
-
-                RoundedRectangle(cornerRadius: theme.cardCornerRadius)
-                    .stroke(theme.glassBorder, lineWidth: theme.cardBorderWidth)
-            }
-        )
-        .themeRivets()
-        .background(digitShortcuts(targets))
+        .accessibilityElement(children: .combine)
     }
 
-    /// A square per session in its phase colour, most pressing first.
-    private var strip: some View {
-        HStack(spacing: 3) {
-            ForEach(sessionMonitor.sessionsByProminence.prefix(Self.maxSquares)) { session in
-                RoundedRectangle(cornerRadius: 1.5)
-                    .fill(theme.color(for: session.phase))
-                    .overlay(RoundedRectangle(cornerRadius: 1.5)
-                        .stroke(theme.glassBorder, lineWidth: theme.isOutlined ? 1.5 : 0))
-                    .frame(width: 8, height: 8)
-            }
-        }
-        .accessibilityHidden(true)
-    }
+    @Environment(\.popoverTextSize) private var textSize
 
-    private var toggle: some View {
-        Button {
-            withAnimation(.easeInOut(duration: 0.2)) { card.showsDone.toggle() }
-        } label: {
-            Image(systemName: card.showsDone ? "chevron.up" : "chevron.down")
-                .font(.system(size: 8, weight: .bold))
-                .foregroundStyle(theme.textPrimary)
-                .padding(.horizontal, 8)
-                .padding(.vertical, 3)
-                .background(Capsule().fill(theme.cardGradient))
-                .overlay(Capsule().stroke(theme.glassBorder, lineWidth: max(1, theme.cardBorderWidth * 0.6)))
-                .contentShape(Capsule())
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(card.showsDone ? "Hide done sessions" : "Show done sessions")
-    }
-
-    /// *1 needs you · 2 working · 5 done*, a kind with none left out; when
-    /// all are done, when the last one finished: *7 done · finished 2m ago*.
-    private func countLine(_ tally: SessionTally, now: Date) -> some View {
-        var parts: [Text] = []
-        if tally.needsYou > 0 {
-            parts.append(Text("\(tally.needsYou) needs you").foregroundStyle(theme.color(for: .awaitingInput)).bold())
-        }
-        if tally.working > 0 { parts.append(Text("\(tally.working) working")) }
-        if tally.done > 0 {
-            let allDone = tally.needsYou == 0 && tally.working == 0
-            let last = sessionMonitor.doneByRepo.first.map { " · finished \(Self.ago($0.lastFinishedAt, now: now))" } ?? ""
-            parts.append(Text("\(tally.done) done" + (allDone ? last : "")))
-        }
-        let line = parts.dropFirst().reduce(parts.first ?? Text("")) { Text("\($0) · \($1)") }
-        return line
-            .popoverFont(9, weight: .medium, design: theme.fontDesign)
-            .foregroundStyle(theme.textTertiary)
-            .lineLimit(1)
-    }
-
-    private func sessionRow(_ session: ClaudeSession) -> some View {
-        VStack(alignment: .leading, spacing: 1) {
-            sessionLine(session)
-            if let title = session.title {
-                titleLine(title)
-            }
+    private func fill(_ phase: ClaudeSession.Phase) -> Color {
+        switch phase {
+        case .awaitingInput: theme.statusColor(for: .warning)
+        case .active, .subagentsWorking, .inBackground: theme.selectedFill
+        case .stopped, .ended: theme.raised
         }
     }
 
-    private func sessionLine(_ session: ClaudeSession) -> some View {
-        HStack(spacing: 8) {
-            Circle()
-                .fill(theme.color(for: session.phase))
-                .frame(width: 7, height: 7)
-
-            Text(session.repoName)
-                .popoverFont(10, weight: .semibold, design: theme.fontDesign)
-                .foregroundStyle(theme.textPrimary)
-                .lineLimit(1)
-
-            Text(session.phase.label.uppercased())
-                .badge(theme.color(for: session.phase))
-
-            if let background = session.backgroundWorkText {
-                Text(background)
-                    .popoverFont(9, weight: .medium, design: theme.fontDesign)
-                    .foregroundStyle(theme.textSecondary)
-            }
-
-            Spacer()
-
-            if session.completedTaskCount > 0 {
-                Label("\(session.completedTaskCount)", systemImage: "checkmark.circle.fill")
-                    .popoverFont(9, weight: .medium, design: theme.fontDesign)
-                    .foregroundStyle(theme.textSecondary)
-            }
-
-            if session.activeSubagentCount > 0 {
-                Label("\(session.activeSubagentCount)", systemImage: "person.2.fill")
-                    .popoverFont(9, weight: .medium, design: theme.fontDesign)
-                    .foregroundStyle(theme.textSecondary)
-            }
-
-            Text(session.durationDescription)
-                .popoverFont(9, weight: .medium, design: theme.fontDesign)
-                .foregroundStyle(theme.textTertiary)
+    private func words(_ phase: ClaudeSession.Phase) -> Color {
+        switch phase {
+        case .awaitingInput: theme.textOnStatus
+        case .active, .subagentsWorking, .inBackground: theme.textOnSelected
+        case .stopped, .ended: theme.textSecondary
         }
     }
 
-    /// One repo's Done sessions: *aybar ×3 · just now*, with the
-    /// session's title when the row stands for one.
-    private func doneRow(_ repo: DoneRepo, now: Date) -> some View {
-        VStack(alignment: .leading, spacing: 1) {
-            doneLine(repo, now: now)
-            if let title = repo.title {
-                titleLine(title)
-            }
+    static func word(for phase: ClaudeSession.Phase) -> String {
+        switch phase {
+        case .awaitingInput: "Waiting for you"
+        case .active: "Running"
+        case .subagentsWorking: "Agents running"
+        case .inBackground: "In background"
+        case .stopped, .ended: "Finished"
         }
     }
 
-    private func doneLine(_ repo: DoneRepo, now: Date) -> some View {
-        HStack(spacing: 8) {
-            Circle()
-                .fill(theme.color(for: .stopped))
-                .frame(width: 7, height: 7)
-
-            Text(repo.repoName)
-                .popoverFont(10, weight: .medium, design: theme.fontDesign)
-                .foregroundStyle(theme.textSecondary)
-                .lineLimit(1)
-
-            if repo.count > 1 {
-                Text("×\(repo.count)")
-                    .popoverFont(9, weight: .bold, design: theme.fontDesign)
-                    .foregroundStyle(theme.textSecondary)
-            }
-
-            Spacer()
-
-            Text(Self.ago(repo.lastFinishedAt, now: now))
-                .popoverFont(9, weight: .medium, design: theme.fontDesign)
-                .foregroundStyle(theme.textTertiary)
-        }
+    /// "~/code/aybar"
+    static func short(_ path: String, home: String = FileManager.default.homeDirectoryForCurrentUser.path) -> String {
+        guard path == home || path.hasPrefix(home + "/") else { return path }
+        return "~" + path.dropFirst(home.count)
     }
 
-    /// A session's title under its repo, lined up with the repo name past the dot.
-    private func titleLine(_ title: String) -> some View {
-        Text(title)
-            .popoverFont(9, weight: .medium, design: theme.fontDesign)
-            .foregroundStyle(theme.textTertiary)
-            .lineLimit(1)
-            .truncationMode(.tail)
-            .padding(.leading, 15)
-    }
-
-    /// `numbered`: the rows carry their numbers, so it lines up past them too.
-    private func moreButton(_ title: String, numbered: Bool) -> some View {
-        Button {
-            withAnimation(.easeInOut(duration: 0.2)) { card.showsDone = true }
-        } label: {
-            Text(title)
-                .popoverFont(9, weight: .medium, design: theme.fontDesign)
-                .foregroundStyle(theme.textTertiary)
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .padding(.leading, numbered ? 27 : 15)
+    /// "3m", "1h 12m"
+    static func length(_ seconds: TimeInterval) -> String {
+        let minutes = max(0, Int(seconds)) / 60
+        return minutes < 60 ? "\(minutes)m" : "\(minutes / 60)h \(minutes % 60)m"
     }
 
     /// *just now*, *21m ago*, *2h 32m ago*.
@@ -362,7 +210,7 @@ struct SessionsCardView: View {
     }
 }
 
-/// Whether the Claude Code card shows its Done sessions. Kept while
+/// Whether the section shows every session. Kept while
 /// ay-bar runs, so closing and reopening the popover leaves it as it was;
 /// closed at launch, and never a setting.
 @MainActor

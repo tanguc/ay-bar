@@ -1,0 +1,136 @@
+import Domain
+import Providers
+import SwiftUI
+
+/// Today against yesterday: cost, tokens, working time, and the other apps
+/// that use the same accounts.
+struct TodaySection: View {
+    let title: String
+    let today: TodayUsage
+
+    var body: some View {
+        if !today.isEmpty {
+            AySection(title: title, note: "Against all of yesterday") {
+                QuotaGrid(count: today.tiles.count, columns: 2, spacing: 8) { index in
+                    TodayTile(tile: today.tiles[index])
+                }
+            }
+        }
+    }
+}
+
+/// What a set of accounts used today, added up from what each has read.
+struct TodayUsage: Equatable {
+    struct Tile: Equatable, Identifiable {
+        let label: String
+        let value: String
+        /// "$57.90"; `nil` when yesterday was empty
+        let was: String?
+        /// Nothing used yet, which is not a count of zero
+        var isUnused = false
+        /// Today as a share of yesterday, 0 and up
+        let share: Double?
+        let detail: String?
+        var id: String { label }
+
+        /// One block for every tenth of yesterday: at least one once there is
+        /// something, and the last only when yesterday is reached
+        var blocks: Int {
+            guard let share, share > 0 else { return 0 }
+            return share >= 1 ? 10 : min(9, max(1, Int((share * 10).rounded())))
+        }
+
+        /// More than all of yesterday
+        var isAhead: Bool { share.map { ($0 * 100).rounded() > 100 } ?? false }
+
+        var caption: String {
+            guard let share else { return "nothing yesterday" }
+            return isUnused ? "not used yet today" : "\(Int((share * 100).rounded()))% of yesterday"
+        }
+    }
+
+    let tiles: [Tile]
+    var isEmpty: Bool { tiles.isEmpty }
+
+    init(report: DailyUsageReport?, hasCost: Bool, apps: [(label: String, report: DailyUsageReport)]) {
+        var tiles: [Tile] = []
+        if let report {
+            let (now, before) = (report.today, report.previous)
+            if hasCost {
+                let saved = now.cachedSavings > 0 ? "Caching saved \(now.formattedSavings)" : nil
+                tiles.append(Tile(label: "Cost", value: now.formattedCost, was: before.totalCost > 0 ? before.formattedCost : nil,
+                                  isUnused: now.isEmpty,
+                                  share: Self.share(now.totalCost, of: before.totalCost), detail: saved))
+            }
+            tiles.append(Self.tokens("Tokens", report))
+            if report.hasWorkingTime {
+                tiles.append(Tile(label: "Working time", value: now.formattedWorkingTime,
+                                  was: before.workingTime > 0 ? before.formattedWorkingTime : nil,
+                                  share: before.workingTime > 0 ? now.workingTime / before.workingTime : nil, detail: nil))
+            }
+        }
+        tiles += apps.map { Self.tokens("\($0.label) tokens", $0.report) }
+        self.tiles = tiles
+    }
+
+    /// Each account counts its own log, so their days add up.
+    @MainActor
+    init(of accounts: [Account]) {
+        let histories = accounts.compactMap(\.usageHistory)
+        let reports = histories.compactMap(\.report)
+        let report = reports.dropFirst().reduce(reports.first) { sum, next in
+            sum.map { DailyUsageReport(today: $0.today + next.today, previous: $0.previous + next.previous) }
+        }
+        var apps: [(label: String, report: DailyUsageReport)] = []
+        for app in histories.flatMap(\.usedOtherApps) {
+            guard let label = app.label, let report = app.report, !apps.contains(where: { $0.label == label }) else { continue }
+            apps.append((label, report))
+        }
+        self.init(report: report ?? accounts.compactMap { $0.snapshot?.dailyUsageReport }.first,
+                  hasCost: histories.isEmpty || histories.contains(where: \.hasCost), apps: apps)
+    }
+
+    private static func tokens(_ label: String, _ report: DailyUsageReport) -> Tile {
+        let (now, before) = (report.today, report.previous)
+        let cached = now.totalCacheTokens > 0
+            ? "\(Int((Double(now.totalCacheTokens) / Double(max(1, now.totalTokensWithCache)) * 100).rounded()))% from cache" : nil
+        return Tile(label: label, value: now.formattedTotalTokensWithCache,
+                    was: before.totalTokensWithCache > 0 ? before.formattedTotalTokensWithCache : nil,
+                    isUnused: now.isEmpty,
+                    share: before.totalTokensWithCache > 0 ? Double(now.totalTokensWithCache) / Double(before.totalTokensWithCache) : nil,
+                    detail: cached)
+    }
+
+    private static func share(_ now: Decimal, of before: Decimal) -> Double? {
+        before > 0 ? NSDecimalNumber(decimal: now / before).doubleValue : nil
+    }
+}
+
+struct TodayTile: View {
+    let tile: TodayUsage.Tile
+    @Environment(\.appTheme) private var theme
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(alignment: .firstTextBaseline, spacing: 6) {
+                Text(tile.label).ayFont(11).foregroundStyle(theme.textSecondary)
+                Spacer(minLength: 0)
+                if let was = tile.was {
+                    Text("was \(was)").ayNumber(11).foregroundStyle(theme.textTertiary)
+                }
+            }
+            .lineLimit(1)
+            Text(tile.value).ayNumber(18, .semibold).foregroundStyle(theme.textPrimary).lineLimit(1).minimumScaleFactor(0.6)
+            AyBlockBar(percent: Double(tile.blocks) * 10, count: 10, gap: 2, fill: theme.barColor(for: .healthy))
+            Text(tile.caption).ayFont(10.5, tile.isAhead ? .semibold : .regular)
+                .foregroundStyle(tile.isAhead ? theme.textPrimary : theme.textTertiary).lineLimit(1)
+        }
+        .padding(.horizontal, 11)
+        .padding(.vertical, 9)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .ayCard()
+        .help(tile.detail ?? "")
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(["\(tile.label): \(tile.value)", tile.caption, tile.detail].compactMap { $0 }.joined(separator: ", "))
+    }
+}

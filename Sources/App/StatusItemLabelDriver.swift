@@ -445,7 +445,7 @@ final class StatusItemLabelDriver {
 
     /// ay-bar's own mark, for the style that shows no quota
     static var mark: NSImage {
-        guard let logo = NSImage(named: "AppLogo") else { return NSImage(size: .zero) }
+        guard let logo = NSImage(named: "AppMark") else { return NSImage(size: .zero) }
         let side: CGFloat = 18
         return NSImage(size: NSSize(width: side, height: side), flipped: false) { rect in
             logo.draw(in: rect)

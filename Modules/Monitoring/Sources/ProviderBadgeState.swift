@@ -75,9 +75,9 @@ public enum ProviderBadgeState: Equatable, Sendable {
 
     /// What the badge reads of one login.
     public struct Login: Sendable {
-        let isSyncing: Bool
-        let failed: Bool
-        let needsSetup: Bool
+        public let isSyncing: Bool
+        public let failed: Bool
+        public let needsSetup: Bool
         let readsUsage: Bool
 
         public init(isSyncing: Bool = false, failed: Bool = false, needsSetup: Bool = false, readsUsage: Bool = false) {

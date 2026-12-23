@@ -154,7 +154,6 @@ struct WindowFrameTickerTests {
         let state: SyncState
         var body: some View {
             VStack(spacing: 0) {
-                PulsingStatusDot(color: .green, isSyncing: state.isSyncing)
                 QuestionBlockButton(isSyncing: state.isSyncing, action: {})
                 ScrollView(.vertical, showsIndicators: false) {
                     Text(state.isSyncing ? "Syncing" : "Idle")
@@ -205,7 +204,6 @@ struct WindowFrameTickerTests {
         )
         let hosting = CountingHostingView(
             rootView: VStack(spacing: 0) {
-                PulsingStatusDot(color: .green, isSyncing: true)
                 QuestionBlockButton(isSyncing: true, action: {})
                 ScrollView(.vertical, showsIndicators: false) {
                     Text("Quota card")
@@ -251,7 +249,7 @@ struct WindowFrameTickerTests {
 
         hosting.layoutCount = 0
         RunLoop.main.run(until: Date().addingTimeInterval(0.2))
-        // At 30 FPS across two indicators in 0.2s, layout passes stay in single
+        // At 30 FPS for the refresh block in 0.2s, layout passes stay in single
         // or low double digits rather than spinning thousands of times per second.
         #expect(hosting.layoutCount <= 20)
 
@@ -263,7 +261,7 @@ struct WindowFrameTickerTests {
         #expect(hosting.layoutCount == 0)
     }
 
-    @Test func `should stop laying out the status dot when its window closes during a refresh`() {
+    @Test func `should keep sync indicators still with Reduce Motion`() {
         let window = NSWindow(
             contentRect: NSRect(x: 0, y: 0, width: 380, height: 200),
             styleMask: [.borderless],
@@ -272,45 +270,6 @@ struct WindowFrameTickerTests {
         )
         let hosting = CountingHostingView(
             rootView: VStack {
-                PulsingStatusDot(color: .green, isSyncing: true)
-                ScrollView {
-                    Text("Quota card").frame(height: 40)
-                }
-                .frame(maxHeight: 560)
-            }
-            .frame(width: 380)
-            .fixedSize(horizontal: false, vertical: true)
-        )
-        window.contentView = hosting
-        defer {
-            window.orderOut(nil)
-            window.contentView = nil
-        }
-        window.orderFrontRegardless()
-        RunLoop.main.run(until: Date().addingTimeInterval(0.08))
-
-        hosting.layoutCount = 0
-        RunLoop.main.run(until: Date().addingTimeInterval(0.2))
-        #expect(hosting.layoutCount <= 20)
-
-        window.orderOut(nil)
-        RunLoop.main.run(until: Date().addingTimeInterval(0.05))
-        hosting.layoutCount = 0
-        RunLoop.main.run(until: Date().addingTimeInterval(0.25))
-        #expect(hosting.layoutCount == 0)
-    }
-
-    @Test func `should keep loading and sync indicators still with Reduce Motion`() {
-        let window = NSWindow(
-            contentRect: NSRect(x: 0, y: 0, width: 380, height: 200),
-            styleMask: [.borderless],
-            backing: .buffered,
-            defer: false
-        )
-        let hosting = CountingHostingView(
-            rootView: VStack {
-                LoadingSpinnerView()
-                PulsingStatusDot(color: .green, isSyncing: true)
                 QuestionBlockButton(isSyncing: true, action: {})
             }
             // The public accessibility value is read-only; this overrides it

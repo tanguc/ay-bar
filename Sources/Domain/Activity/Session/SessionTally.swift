@@ -24,6 +24,8 @@ public struct DoneRepo: Sendable, Equatable, Identifiable {
     /// Where the session that finished last runs: the one the row brings
     /// forward; nil when it never said.
     public let place: TerminalPlace?
+    /// The folder its latest session worked in.
+    public let folder: String?
     /// The session's title when the row stands for one session; a folded row has none.
     public let title: String?
 
@@ -32,11 +34,13 @@ public struct DoneRepo: Sendable, Equatable, Identifiable {
     /// Whether the row can be brought forward: its latest session has a place.
     public var canBringForward: Bool { place != nil }
 
-    public init(repoName: String, count: Int, lastFinishedAt: Date, place: TerminalPlace? = nil, title: String? = nil) {
+    public init(repoName: String, count: Int, lastFinishedAt: Date, place: TerminalPlace? = nil, title: String? = nil,
+                folder: String? = nil) {
         self.repoName = repoName
         self.count = count
         self.lastFinishedAt = lastFinishedAt
         self.place = place
         self.title = title
+        self.folder = folder
     }
 }
