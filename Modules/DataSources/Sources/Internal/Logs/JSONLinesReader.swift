@@ -62,6 +62,8 @@ actor JSONLinesReader {
     /// which only costs it one full read.
     static let keptFor: TimeInterval = 7 * 24 * 3600
     private static let readChunkSize = 1 << 20
+    /// How much of a file's end `readEnd` tries first.
+    static let endBytes: UInt64 = 512 * 1024
     private static let newline = UInt8(ascii: "\n")
 
     let glob: String
@@ -100,7 +102,12 @@ actor JSONLinesReader {
 
     /// Records from `files`, in file order and line order within each file.
     /// Files not in `files` are forgotten; unreadable ones are skipped.
-    func records(in files: [URL]) -> [LogRecord] {
+    ///
+    /// With `since`, a file read for the first time is read from its end back
+    /// to a record older than that, so a day's log isn't parsed for its last
+    /// minutes. What it skips stays unread, so only a reader that always asks
+    /// for the newest records may pass it.
+    func records(in files: [URL], since: Date? = nil) -> [LogRecord] {
         if !readKept {
             readKept = true
             if entries.isEmpty, let saved = loadKept() { entries = saved }
@@ -109,7 +116,7 @@ actor JSONLinesReader {
         var kept: [String: Entry] = [:]
         var records: [LogRecord] = []
         for url in files {
-            guard let entry = refreshedEntry(for: url, summary: &summary) else { continue }
+            guard let entry = refreshedEntry(for: url, since: since, summary: &summary) else { continue }
             kept[url.path] = entry
             records.append(contentsOf: entry.records)
             records.append(contentsOf: entry.tail)
@@ -179,6 +186,19 @@ actor JSONLinesReader {
         return Chunk(records: records, endOffset: endOffset, tail: parseTail(pending))
     }
 
+    /// Reads the end of a file, further back each time until it meets a record
+    /// from before `since`. The line it lands in the middle of isn't JSON, so
+    /// it is dropped like any other line that isn't a record.
+    private nonisolated func readEnd(of url: URL, size: UInt64, since: Date) throws -> Chunk {
+        var length = Self.endBytes
+        while length < size {
+            let chunk = try read(url, from: size - length)
+            if chunk.records.contains(where: { $0.at < since }) { return chunk }
+            length *= 4
+        }
+        return try read(url, from: 0)
+    }
+
     /// Records in `content`, every line, the last one with or without its newline.
     nonisolated func read(content: String) -> [LogRecord] {
         let data = Data(content.utf8)
@@ -224,7 +244,7 @@ actor JSONLinesReader {
 
     // MARK: - Keeping what was read
 
-    private func refreshedEntry(for url: URL, summary: inout ScanSummary) -> Entry? {
+    private func refreshedEntry(for url: URL, since: Date?, summary: inout ScanSummary) -> Entry? {
         // Stamp first: lines written while reading then show up as a change next scan.
         guard let stamp = FileStamp(url: url) else { return nil }
 
@@ -244,7 +264,7 @@ actor JSONLinesReader {
             }
         }
 
-        guard let chunk = try? read(url, from: 0),
+        guard let chunk = try? since.map({ try readEnd(of: url, size: stamp.size, since: $0) }) ?? read(url, from: 0),
               let guardHash = prefixGuard(of: url, length: chunk.endOffset)
         else { return nil }
         summary.reparsed += 1
