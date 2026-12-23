@@ -45,7 +45,7 @@ import Domain
         HStack(spacing: 12) {
             Text("HEALTHY").badge(theme.statusHealthy)
             Text("WARNING").badge(theme.statusWarning)
-            Text("LOW").badge(theme.statusCritical)
+            Text("CRITICAL").badge(theme.statusCritical)
             Text("EMPTY").badge(theme.statusDepleted)
         }
     }

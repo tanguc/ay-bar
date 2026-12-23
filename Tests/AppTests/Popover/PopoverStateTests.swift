@@ -178,6 +178,21 @@ struct PopoverStateTests {
         #expect(Freshness.line(accounts, nextRead: next).hasSuffix(", next read at \(QuotaTime.briefly(next))"))
     }
 
+    @Test func `should not count an account nobody set up as one that can be read now`() {
+        var paused = PopoverFixture.personal
+        paused.isPaused = true
+        let accounts = fixture([person(UsageError.cliNotFound("claude"), hasNumbers: false), PopoverFixture.work, paused]).products[0].accounts
+        let next = Date().addingTimeInterval(120)
+        #expect(Freshness.nextRead(Array(accounts)) { $0.snapshot == nil || $0.isPaused ? nil : next } == next)
+    }
+
+    @Test func `should say when a quota resets in the few words a bar has room for`() {
+        let hours = { PopoverFixture.quota(.session, 50, hours: $0, window: 5) }
+        #expect(QuotaLineText.shortReset(hours(2.25)) == "in 2h 15m")
+        #expect(QuotaLineText.shortReset(hours(nil)) == nil)
+        #expect(QuotaStatus.critical.badgeText == "CRITICAL")
+    }
+
     @Test func `should count a paused account among a provider's accounts, last`() {
         var paused = PopoverFixture.client
         paused.isPaused = true

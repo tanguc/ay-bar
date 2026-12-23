@@ -611,7 +611,7 @@ extension QuotaStatus {
         switch self {
         case .healthy: "HEALTHY"
         case .warning: "WARNING"
-        case .critical: "LOW"
+        case .critical: "CRITICAL"
         case .depleted: "EMPTY"
         }
     }

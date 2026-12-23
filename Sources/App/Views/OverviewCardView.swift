@@ -190,19 +190,19 @@ private struct OverviewQuotaLineView: View {
                 .popoverFont(10, weight: .semibold)
                 .foregroundStyle(theme.textPrimary)
                 .lineLimit(1)
-            // The line's countdown stays in two units — `resetDescription`
-            // caps itself there — so "2d 1h" fits the held column that the
-            // full "Resets in 1d 18h 59m" would spill out of.
-            if let reset = quota.resetDescriptionWithClock ?? quota.resetText {
+            // "in 2d 1h" fits the held column; the full sentence is in the help
+            if let reset = QuotaLineText.shortReset(quota) {
                 Text(reset)
                     .popoverFont(9, weight: .medium)
                     .foregroundStyle(theme.textTertiary)
                     .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+                    .accessibilityLabel(fullReset ?? reset)
             }
         }
         // The name is what tells two quotas apart, so it stays readable when
         // the column has to cut it.
-        .help(title)
+        .help([title, fullReset].compactMap(\.self).joined(separator: "\n"))
     }
 
     /// The page's own bar, on the mode the person chose. A balance with no
@@ -222,6 +222,8 @@ private struct OverviewQuotaLineView: View {
             .lineLimit(1)
             .minimumScaleFactor(0.7)
     }
+
+    private var fullReset: String? { quota.resetDescriptionWithClock ?? quota.resetText }
 
     private var text: String { QuotaLineText.value(quota, mode: settings.usageDisplayMode) }
 

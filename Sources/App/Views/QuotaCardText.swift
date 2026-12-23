@@ -101,6 +101,14 @@ enum QuotaCardText {
 /// The words a quota line prints — the ring card's rows under the ring and
 /// the *Bars* page's lines, which used to keep a copy each.
 enum QuotaLineText {
+    /// When the quota resets, for a narrow column: "in 2h 15m", "soon". The
+    /// column's place under the quota's name says that it is the reset.
+    static func shortReset(_ quota: UsageQuota) -> String? {
+        guard let text = quota.resetDescription ?? quota.resetText else { return nil }
+        let word = "resets "
+        return text.lowercased().hasPrefix(word) ? String(text.dropFirst(word.count)) : text
+    }
+
     /// The quota's word: its compact title, or its type's name — with the
     /// login's name first when several logins need telling apart.
     static func title(_ quota: UsageQuota, login: String? = nil, shown: (String) -> String = { $0 }) -> String {

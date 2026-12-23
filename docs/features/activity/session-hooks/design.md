@@ -226,7 +226,7 @@ Claude asks Ana to choose between three designs (`AskUserQuestion`) and waits. i
 | `stopped` | Done | orange | **grey**: needs nothing, recedes |
 | `ended` | Ended | grey | grey |
 
-The card sits among the quota cards, so it draws phases in the theme's own palette (`AppThemeProvider.color(for:)`): Needs you in `statusCritical` (the colour of *LOW*), Working in `statusHealthy`, Agents working in `accentPrimary`, Done in `textTertiary`. The meaning is the same as above; only the shade is the theme's.
+The card sits among the quota cards, so it draws phases in the theme's own palette (`AppThemeProvider.color(for:)`): Needs you in `statusCritical` (the colour of *CRITICAL*), Working in `statusHealthy`, Agents working in `accentPrimary`, Done in `textTertiary`. The meaning is the same as above; only the shade is the theme's.
 
 ## Laws and owners
 

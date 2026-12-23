@@ -23,10 +23,11 @@ enum Freshness {
     }
 
     /// The first moment a refresh of `accounts` brings anything new; `nil`
-    /// when at least one of them can be read now.
+    /// when at least one of them can be read now. An account that waits for
+    /// the person, paused or never signed in, has nothing to read.
     @MainActor
     static func nextRead(_ accounts: [Account], of next: (Account) -> Date?) -> Date? {
-        let times = accounts.map(next)
+        let times = accounts.filter { !AccountState.of($0).isIdle }.map(next)
         guard !times.isEmpty, !times.contains(where: { $0 == nil }) else { return nil }
         return times.compactMap(\.self).min()
     }
