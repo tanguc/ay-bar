@@ -9,11 +9,14 @@ public struct TranscriptTitles: Sendable, Equatable, Codable {
     public let named: String?
     /// The title Claude Code wrote for the session, if any.
     public let generated: String?
+    /// The model of the session's latest answer, as the transcript names it.
+    public let model: String?
 
     /// Titles as found; pass nil for one the transcript doesn't hold.
-    public init(named: String?, generated: String?) {
+    public init(named: String?, generated: String?, model: String? = nil) {
         self.named = named
         self.generated = generated
+        self.model = model
     }
 }
 

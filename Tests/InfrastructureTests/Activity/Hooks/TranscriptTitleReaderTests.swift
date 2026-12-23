@@ -53,6 +53,25 @@ struct TranscriptTitleReaderTests {
         #expect(titles == TranscriptTitles(named: "Session names", generated: "Pull latest main"))
     }
 
+    private static func answer(_ model: String, sidechain: Bool = false) -> String {
+        #"{"type":"assistant","isSidechain":\#(sidechain),"message":{"role":"assistant","model":"\#(model)","content":[]}}"#
+    }
+
+    @Test
+    func `should find the model of the latest answer, past a subagent's and an error's`() async throws {
+        let url = try transcript([Self.answer("claude-sonnet-5-5"), Self.answer("claude-opus-5-5"), Self.prompt,
+                                  Self.answer("claude-haiku-5-5", sidechain: true), Self.answer("<synthetic>")])
+        let reader = TranscriptTitleReader()
+        #expect(await reader.read(transcriptAt: url.path).model == "claude-opus-5-5")
+
+        try append([Self.prompt, Self.named("Renamed")], to: url)
+        #expect(await reader.read(transcriptAt: url.path)
+            == TranscriptTitles(named: "Renamed", generated: nil, model: "claude-opus-5-5"))
+
+        try append([Self.answer("claude-fable-5-2")], to: url)
+        #expect(await reader.read(transcriptAt: url.path).model == "claude-fable-5-2")
+    }
+
     @Test
     func `should keep the titles when nothing was appended`() async throws {
         let url = try transcript([Self.named("Session names")])
