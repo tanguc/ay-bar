@@ -50,20 +50,21 @@ public struct ModelAdvice: Sendable, Equatable {
 
     public var isEmpty: Bool { picks.isEmpty && avoid.isEmpty }
 
-    /// - Parameters:
-    ///   - warning: under this many percent left a limit is low.
-    ///   - critical: under this many it is nearly gone.
-    public init(_ accounts: [AccountLimits], warning: Double = 25, critical: Double = 10, at now: Date) {
+    /// - Parameter levels: where the person says low and nearly gone start.
+    public init(_ accounts: [AccountLimits], levels: StatusLevels = .standard, at now: Date) {
         picks = Work.allCases.compactMap { work in
             for family in work.families {
-                if let pick = Self.pick(work, family: family, from: accounts, critical: critical, at: now) { return pick }
+                if let pick = Self.pick(work, family: family, from: accounts, levels: levels, at: now) { return pick }
             }
             return nil
         }
         avoid = accounts.flatMap { account -> [Avoid] in
             let isOut = { (quota: UsageQuota) in
-                quota.percentRemaining < critical
-                    || (quota.percentRemaining < warning && quota.forecast(at: now)?.outlastsReset == false)
+                switch quota.status(at: levels) {
+                case .healthy: false
+                case .warning: quota.forecast(at: now)?.outlastsReset == false
+                case .critical, .depleted: true
+                }
             }
             if let worst = account.shared(at: now).filter(isOut).min() {
                 return [Avoid(model: nil, account: account.name, quota: worst, forecast: worst.forecast(at: now))]
@@ -75,7 +76,7 @@ public struct ModelAdvice: Sendable, Equatable {
         }.sorted { ($0.quota.percentRemaining, $0.account) < ($1.quota.percentRemaining, $1.account) }
     }
 
-    private static func pick(_ work: Work, family: String, from accounts: [AccountLimits], critical: Double,
+    private static func pick(_ work: Work, family: String, from accounts: [AccountLimits], levels: StatusLevels,
                              at now: Date) -> Pick? {
         // the newest version anyone here used, so the row names a real model
         let model = accounts.flatMap(\.models).filter { $0.lowercased().contains(family) }
@@ -84,7 +85,7 @@ public struct ModelAdvice: Sendable, Equatable {
             let own = account.own(of: family, at: now)
             guard own != nil || account.models.contains(where: { $0.lowercased().contains(family) }) else { return nil }
             let limits = account.shared(at: now) + (own.map { [$0] } ?? [])
-            guard let tightest = limits.min(), tightest.percentRemaining >= critical else { return nil }
+            guard let tightest = limits.min(), tightest.status(at: levels) < .critical else { return nil }
             return Pick(work: work, model: model, account: account.name, quota: tightest,
                         forecast: limits.compactMap { $0.forecast(at: now) }.first { !$0.outlastsReset }
                             ?? tightest.forecast(at: now))

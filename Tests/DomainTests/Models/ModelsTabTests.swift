@@ -100,7 +100,7 @@ struct ModelAdviceTests {
     }
 
     @Test func `should follow the person's own levels`() {
-        #expect(ModelAdvice([Sample.work], warning: 80, critical: 70, at: Sample.now).picks.isEmpty)
+        #expect(ModelAdvice([Sample.work], levels: StatusLevels(warning: 80, critical: 70), at: Sample.now).picks.isEmpty)
     }
 }
 

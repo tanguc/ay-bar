@@ -23,6 +23,9 @@ enum UsageFormat {
     /// "19.5M", "1.2K", "500".
     static func count(_ tokens: Int) -> String { UsageNumberFormat.count(tokens) }
 
+    /// "33,144": a whole count, its thousands marked as money's are.
+    static func whole(_ count: Int) -> String { count.formatted(.number.locale(Locale(identifier: "en_US"))) }
+
     /// "46%" — a part of a whole, 0…1.
     static func share(_ share: Double) -> String { UsageNumberFormat.share(share) }
 
