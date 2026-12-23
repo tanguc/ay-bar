@@ -111,6 +111,23 @@ struct UsageLogTests {
         #expect(await follower.last(300) == span)
     }
 
+    @Test func `should follow a long log's last minutes as a full read counts them`() async throws {
+        let older = (0..<9_000).map { line(id: "old\($0)", at: stamp(-20_000 + Double($0) * 2)) }
+        let recent = (0..<40).map { line(id: "new\($0)", at: stamp(-200 + Double($0) * 4)) }
+        try write(older + recent)
+        let interval = DateInterval(start: now.addingTimeInterval(-300), end: now)
+
+        let span = try #require(await log().follower()?.last(300))
+
+        #expect(span.spend.requests == 40)
+        #expect(await log().spans(in: [interval]) == [span])
+    }
+
+    @Test func `should go back as far as the last minutes reach, past the first bytes it tries`() async throws {
+        try write((0..<9_000).map { line(id: "\($0)", at: stamp(-250 + Double($0) * 0.02)) })
+        #expect(await log().follower()?.last(300).spend.requests == 9_000)
+    }
+
     @Test func `should show every day of the range, a day with no usage as empty`() async throws {
         try write([line(at: stamp())])
         let days = await log().days(last: 3)

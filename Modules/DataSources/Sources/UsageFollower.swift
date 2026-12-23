@@ -4,7 +4,7 @@ import Quotas
 /// Reads the end of a usage log again and again while someone looks at it.
 ///
 /// Each read costs a stat per followed file plus the lines appended since the
-/// last one. Listing the log's folder is the expensive part (Codex keeps a
+/// last one, and the first read starts near the file's end. Listing the log's folder is the expensive part (Codex keeps a
 /// file a session), so the list is kept for `relistAfter` seconds.
 public actor UsageFollower {
     static let relistAfter: TimeInterval = 30
@@ -27,7 +27,7 @@ public actor UsageFollower {
             files = LogFileFinder.files(matching: reader.glob, changedSince: interval.start)
             listedAt = now
         }
-        let recent = await reader.records(in: files).filter { $0.at >= interval.start && $0.at < interval.end }
+        let recent = await reader.records(in: files, since: interval.start).filter { $0.at >= interval.start && $0.at < interval.end }
         return log.spans(of: LogRecord.deduplicated(recent), in: [interval])[0]
     }
 

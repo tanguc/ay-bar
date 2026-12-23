@@ -1,4 +1,5 @@
 import SwiftUI
+import Domain
 
 // MARK: - Christmas Theme
 
@@ -88,6 +89,10 @@ public struct ChristmasTheme: AppThemeProvider {
     public var statusWarning: Color { Self.gold }
     public var statusCritical: Color { Self.red }
     public var statusDepleted: Color { Self.red.opacity(0.7) }
+    /// Christmas red is too dark to read on the night sky
+    public func statusWords(for status: QuotaStatus) -> Color {
+        status >= .critical ? Color(red: 1, green: 0.48, blue: 0.45) : statusColor(for: status)
+    }
 
     // MARK: - Accents
 

@@ -38,7 +38,7 @@ public final class ThemeRegistry {
 
     /// Register all built-in themes
     private func registerBuiltInThemes() {
-        register(BlockTheme.ay)
+        BlockTheme.all.forEach(register)
         register(LightTheme())
         register(DarkTheme())
         register(SystemTheme())

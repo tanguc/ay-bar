@@ -103,12 +103,12 @@ struct ClaudeMemTests {
     @Test func `should stay fine when Chroma is turned off rather than disconnected`() throws {
         let metrics = Self.metrics(mode: "disabled", connected: false)
         #expect(try health(metrics: metrics).level == .ok)
-        #expect(ClaudeMemWords.chroma(try decode(ClaudeMemMetrics.self, metrics).chroma) == "disabled")
+        #expect(ClaudeMemWords.chroma(try decode(ClaudeMemMetrics.self, metrics).chroma) == "Disabled")
     }
 
     @Test func `should go red when more than a fifth of the last hour's model calls failed`() throws {
         #expect(try health(Self.usage1h(requests: 10, errors: 3)).reasons == [.highErrorRate(0.3)])
-        #expect(try health(Self.usage1h(requests: 10, errors: 2)).level == .ok)
+        #expect(try health(Self.usage1h(requests: 10, errors: 2)).level == .warning)
     }
 
     @Test func `should go amber when the queue is deep or old`() throws {
@@ -405,9 +405,27 @@ struct ClaudeMemTests {
         #expect(ClaudeMemWords.age(840) == "14m")
         #expect(ClaudeMemWords.percent(0.004) == "<1%")
         let usage = try decode(ClaudeMemUsage.self, Self.usage24h)
-        #expect(ClaudeMemWords.traffic(usage.totals) == "412 req · 9 err · 6.1 s avg")
-        #expect(ClaudeMemWords.errorBreakdown(usage.totals) == "rate limited 7, unavailable 2")
-        #expect(ClaudeMemWords.top(usage.byPurpose) == "observation 400 · summary 12")
-        #expect(ClaudeMemWords.fallback(usage) == "3% (backup 12)")
+        #expect(ClaudeMemWords.errorBreakdown(usage.totals) == "Rate limited 7, unavailable 2")
+        #expect(ClaudeMemWords.purposes(usage.byPurpose) == "Observation 97%, summary 3%")
+        #expect(ClaudeMemWords.mostlyServedBy(usage) == "By backup")
+        #expect(usage.fallbackRequests == 12)
+        let metrics = try decode(ClaudeMemMetrics.self, Self.metrics())
+        #expect(ClaudeMemWords.queue(metrics.queue) == "105 queued, oldest 14m")
+        #expect(ClaudeMemWords.chroma(metrics.chroma) == "Remote, connected, 0 pending")
+        #expect(ClaudeMemWords.otherP95(metrics) == "Search 420 ms, Chroma write 210 ms, ingest 12 ms")
+        #expect(ClaudeMemWords.otherP95(ClaudeMemMetrics()) == nil)
+    }
+
+    @Test(arguments: [(0, "0%"), (0.0004, "<0.1%"), (0.004, "0.4%"), (0.017, "1.7%"), (0.0996, "10%"), (0.19, "19%")])
+    func `should print an error rate to a tenth while that says something`(rate: Double, text: String) {
+        #expect(ClaudeMemWords.rate(rate) == text)
+    }
+
+    @Test func `should go amber above a tenth of failed model calls, before red`() throws {
+        #expect(try health(Self.usage1h(requests: 100, errors: 10)).level == .ok)
+        #expect(try health(Self.usage1h(requests: 100, errors: 19)).reasons == [.highErrorRate(0.19)])
+        #expect(try health(Self.usage1h(requests: 100, errors: 19)).level == .warning)
+        #expect(try health(Self.usage1h(requests: 100, errors: 21)).level == .critical)
+        #expect(ClaudeMemWords.level(.unreachable) == "Not answering")
     }
 }

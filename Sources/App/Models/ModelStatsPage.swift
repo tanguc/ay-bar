@@ -1,0 +1,432 @@
+import SwiftUI
+import Domain
+
+/// *Stats*: what each model used over a range, a day or an hour.
+struct ModelStatsPage: View {
+    let accounts: [ModelsAccount]
+    let settings: AppSettings
+
+    @State private var stats = ModelStats()
+
+    var body: some View {
+        let histories = accounts.compactMap(\.history)
+        let month = Days.merged(histories.compactMap(\.lastThirtyDays))
+        VStack(spacing: 0) {
+            if month.isEmpty {
+                AySection(title: "Usage") {
+                    ModelsNote(histories.isEmpty ? "No usage log to read for these accounts."
+                                                 : "No usage in the last 30 days.")
+                }
+            } else {
+                ModelStatsView(stats: stats, month: month, source: source(histories), calendar: calendar(histories),
+                               showsChart: settings.isShown(.lastThirtyDays), low: low, shown: settings.shown)
+                    .task(id: DetailKey(accounts: accounts.map(\.id), level: stats.level, used: month.stats.last?.spend)) {
+                        await stats.read(histories.map { history in { await history.spans(in: $0) } },
+                                         calendar: calendar(histories))
+                    }
+            }
+            year(histories)
+        }
+        .task(id: YearKey(accounts: accounts.map(\.id), wanted: settings.readsTheYear)) {
+            guard settings.readsTheYear else { return }
+            for history in histories { await history.readYear() }
+        }
+    }
+
+    private struct DetailKey: Equatable {
+        let accounts: [String]
+        let level: ModelStats.Level
+        let used: Spend?
+    }
+
+    private struct YearKey: Equatable {
+        let accounts: [String]
+        let wanted: Bool
+    }
+
+    private func calendar(_ histories: [UsageHistory]) -> Calendar { histories.first?.calendar ?? .current }
+
+    /// Where the numbers come from, in words.
+    private func source(_ histories: [UsageHistory]) -> String {
+        let used = histories.filter { $0.lastThirtyDays != nil }
+        let fromGateway = used.count(where: \.readsGateway)
+        if fromGateway == used.count { return "From ay-logbook" }
+        return fromGateway == 0 ? "From the tools' own logs" : "From ay-logbook and the tools' own logs"
+    }
+
+    /// The account with the least of its week left, when that is low.
+    private var low: ModelStatsView.LowAccount? {
+        accounts.compactMap { account -> (ModelsAccount, UsageQuota)? in
+            guard let week = account.login.snapshot?.quotas.first(where: { $0.quotaType == .weekly }),
+                  week.status(at: settings.statusLevels) != .healthy else { return nil }
+            return (account, week)
+        }
+        .min { $0.1.percentRemaining < $1.1.percentRemaining }
+        .flatMap { account, _ in
+            account.history?.lastThirtyDays.map { ModelStatsView.LowAccount(name: account.name, days: $0) }
+        }
+    }
+
+    /// The year's sections the person turned on in Settings.
+    @ViewBuilder
+    private func year(_ histories: [UsageHistory]) -> some View {
+        let year = Days.merged(histories.compactMap(\.lastYear))
+        if settings.readsTheYear, !year.isEmpty {
+            VStack(spacing: AySize.cardSpacing) {
+                if settings.isShown(.lastYear) { UsageInsightsHeatmapView(days: year) }
+                if settings.isShown(.modelMix), year.hasModels { ModelMixView(days: year) }
+                if settings.isShown(.projectMix), !ByProject(of: year, in: year.defaultUnit).isEmpty { ProjectMixView(days: year) }
+            }
+            .padding(.horizontal, AySize.sectionPadding.width)
+            .padding(.vertical, AySize.sectionPadding.height)
+            .overlay(alignment: .top) { AyDivider() }
+        }
+    }
+}
+
+/// The Stats page from its numbers alone.
+struct ModelStatsView: View {
+    struct LowAccount {
+        let name: String
+        let days: Days
+    }
+
+    @Bindable var stats: ModelStats
+    let month: Days
+    let source: String
+    var calendar: Calendar = .current
+    var showsChart = true
+    var low: LowAccount?
+    var shown: (String) -> String = { $0 }
+
+    @State private var hovered: Date?
+    @State private var showsAll = false
+    @Environment(\.appTheme) private var theme
+
+    private static let firstRows = 8
+
+    var body: some View {
+        let bars = bars
+        let lines = ModelUsageLine.summed(bars.flatMap(\.lines))
+        let total = lines.reduce(Spend.none) { $0 + $1.spend }
+        let colors = ModelColorKey(ModelName.named(month.stats.flatMap(\.lines)).map(\.model))
+        VStack(spacing: 0) {
+            VStack(alignment: .leading, spacing: 0) {
+                HStack(spacing: 8) {
+                    AySegmentedControl(options: ModelStats.Range.allCases, label: \.label, selection: range).fixedSize()
+                    Spacer(minLength: 0)
+                    Text(sourceLine(total))
+                        .ayFont(10.5)
+                        .foregroundStyle(theme.textTertiary)
+                        .multilineTextAlignment(.trailing)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .padding(.bottom, showsChart ? 12 : 0)
+                if showsChart { chart(bars, total: total, colors: colors) }
+            }
+            .padding(.horizontal, AySize.sectionPadding.width)
+            .padding(.vertical, AySize.sectionPadding.height)
+            if !lines.isEmpty {
+                table(lines.sorted { $0.spend.amount(in: stats.unit) > $1.spend.amount(in: stats.unit) },
+                      total: total, colors: colors)
+                facts(lines)
+            }
+        }
+    }
+
+    // MARK: - What is on show
+
+    private var range: Binding<ModelStats.Range> {
+        Binding(get: { stats.range }, set: { stats.choose($0, today: month.stats.last?.date ?? .now); hovered = nil })
+    }
+
+    private var bars: [UsageSpan] {
+        stats.level == .days ? ModelStats.bars(month, last: stats.range.days, calendar: calendar) : stats.detail ?? []
+    }
+
+    private func sourceLine(_ total: Spend) -> String {
+        guard let requests = total.requests, requests > 0 else { return source }
+        return "\(source), \(UsageFormat.whole(requests)) \(requests == 1 ? "request" : "requests")"
+    }
+
+    private var title: String {
+        switch stats.level {
+        case .days: "Daily usage"
+        case .day: "Hourly usage"
+        case .hour: "Usage by minute"
+        }
+    }
+
+    private var span: String {
+        switch stats.level {
+        case .days: "Last \(stats.range.days) days"
+        case .day(let day): calendar.isDateInToday(day) ? "Today" : ModelStatsWords.day(day)
+        case .hour(let hour, _): "\(ModelStatsWords.day(hour)), \(ModelStatsWords.hour(hour))"
+        }
+    }
+
+    // MARK: - Chart
+
+    @ViewBuilder
+    private func chart(_ bars: [UsageSpan], total: Spend, colors: ModelColorKey) -> some View {
+        let one = bars.first { $0.interval.start == hovered }
+        let spend = one?.spend ?? total
+        HStack(spacing: 8) {
+            if stats.canGoBack {
+                AyIconButton(icon: "chevron.left", label: "Back", size: 24) { hovered = nil; stats.back() }
+            }
+            Text(title).ayFont(12, .semibold).foregroundStyle(theme.textPrimary).accessibilityAddTraits(.isHeader)
+            Spacer(minLength: 0)
+            if units.count > 1 {
+                AySegmentedControl(options: units, label: \.label, selection: unit, height: 18, fontSize: 10.5).fixedSize()
+            }
+        }
+        .frame(minHeight: 24)
+        .padding(.bottom, 8)
+
+        HStack(alignment: .firstTextBaseline, spacing: 10) {
+            Text(one.map(name) ?? span).ayFont(11.5).foregroundStyle(theme.textSecondary).lineLimit(1)
+            Spacer(minLength: 0)
+            Text(ModelStatsWords.tokens(spend, in: stats.unit)).ayNumber(12, .semibold).foregroundStyle(theme.textPrimary)
+            if month.hasCost {
+                Text(UsageFormat.money(spend.cost)).ayNumber(12).foregroundStyle(theme.textSecondary)
+            }
+        }
+        .padding(.bottom, 6)
+
+        if stats.level != .days, stats.detail == nil {
+            ModelsNote("Reading the usage logs").frame(height: 129, alignment: .center)
+        } else {
+            UsageBars(bars: bars, unit: stats.unit, colors: colors, name: name, axis: axis, hovered: $hovered,
+                      open: opens ? { hovered = nil; stats.open($0) } : nil)
+        }
+        if let hint { ModelsNote(hint).padding(.top, 6) }
+    }
+
+    private var units: [Days.Unit] { [.tokens] + month.units.filter { $0 != .tokens } }
+    private var unit: Binding<Days.Unit> { Binding(get: { stats.unit }, set: { stats.unit = $0 }) }
+
+    private var opens: Bool {
+        if case .hour = stats.level { return false }
+        return true
+    }
+
+    private var hint: String? {
+        switch stats.level {
+        case .days: "Click a day to see its hours."
+        case .day: "Click an hour to see its minutes."
+        case .hour: nil
+        }
+    }
+
+    private func name(_ bar: UsageSpan) -> String {
+        switch stats.level {
+        case .days: ModelStatsWords.day(bar.interval.start)
+        case .day: ModelStatsWords.hour(bar.interval.start)
+        case .hour: ModelStatsWords.minute(bar.interval.start)
+        }
+    }
+
+    /// The bars that carry a date or time under them.
+    private func axis(_ bar: UsageSpan) -> String? {
+        let start = bar.interval.start
+        let parts = calendar.dateComponents([.weekday, .hour, .minute], from: start)
+        switch stats.level {
+        case .days:
+            if stats.range == .week { return ModelStatsWords.weekday(start) }
+            return parts.weekday == 2 ? ModelStatsWords.shortDay(start) : nil
+        case .day: return (parts.hour ?? 0) % 6 == 0 ? ModelStatsWords.minute(start) : nil
+        case .hour: return (parts.minute ?? 0) % 15 == 0 ? ModelStatsWords.minute(start) : nil
+        }
+    }
+
+    // MARK: - Table
+
+    private func table(_ lines: [ModelUsageLine], total: Spend, colors: ModelColorKey) -> some View {
+        let whole = total.amount(in: stats.unit)
+        let knowsRequests = lines.contains { $0.spend.costPerRequest != nil } && month.hasCost
+        let part = { (line: ModelUsageLine) in whole > 0 ? line.spend.amount(in: stats.unit) / whole : 0 }
+        return VStack(alignment: .leading, spacing: 12) {
+            GeometryReader { proxy in
+                HStack(spacing: 2) {
+                    let room = proxy.size.width - 2 * CGFloat(lines.count - 1)
+                    ForEach(lines, id: \.model) { line in
+                        RoundedRectangle(cornerRadius: 2).fill(colors.color(of: line.model, in: theme))
+                            .frame(width: max(0, room * part(line)))
+                    }
+                }
+            }
+            .frame(height: 14)
+            .clipped()
+            .accessibilityHidden(true)
+
+            Grid(alignment: .trailing, horizontalSpacing: 10, verticalSpacing: 0) {
+                GridRow {
+                    Text("Model").frame(maxWidth: .infinity, alignment: .leading)
+                    Text("Share")
+                    Text(stats.unit == .cache ? "Cache" : "Tokens")
+                    if month.hasCost { Text("Cost") }
+                    if knowsRequests { Text("Per request") }
+                }
+                .ayFont(10.5)
+                .foregroundStyle(theme.textTertiary)
+                .padding(.bottom, 6)
+                .accessibilityHidden(true)
+                ForEach(showsAll ? lines : Array(lines.prefix(Self.firstRows)), id: \.model) { line in
+                    AyDivider()
+                    GridRow {
+                        HStack(spacing: 7) {
+                            RoundedRectangle(cornerRadius: 2).fill(colors.color(of: line.model, in: theme)).frame(width: 9, height: 9)
+                                .accessibilityHidden(true)
+                            Text(ModelWords.name(line.model)).ayFont(11.5, .medium).lineLimit(3).fixedSize(horizontal: false, vertical: true)
+                                .help(line.model)
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        number(ModelWords.share(part(line)), spoken: "share")
+                        number(ModelStatsWords.count(line.spend, in: stats.unit), spoken: "tokens")
+                        if month.hasCost { number(UsageFormat.money(line.spend.cost), spoken: "") }
+                        if knowsRequests { number(line.spend.costPerRequest.map(ModelWords.perRequest) ?? "-", spoken: "per request") }
+                    }
+                    .foregroundStyle(theme.textPrimary)
+                    .padding(.vertical, 8)
+                }
+                if lines.count > 1 {
+                    AyDivider()
+                    GridRow {
+                        Text("Total").ayFont(11.5, .semibold).frame(maxWidth: .infinity, alignment: .leading)
+                        Text("")
+                        number(ModelStatsWords.count(total, in: stats.unit), .semibold, spoken: "tokens")
+                        if month.hasCost { number(UsageFormat.money(total.cost), .semibold, spoken: "") }
+                        if knowsRequests { Text("") }
+                    }
+                    .foregroundStyle(theme.textPrimary)
+                    .padding(.top, 8)
+                }
+            }
+            ShowMoreButton(hidden: lines.count - Self.firstRows, showsAll: $showsAll)
+            if let kinds = ModelStatsWords.kinds(total) { ModelsNote(kinds) }
+        }
+        .padding(.horizontal, AySize.sectionPadding.width)
+        .padding(.vertical, AySize.sectionPadding.height)
+        .overlay(alignment: .top) { AyDivider() }
+    }
+
+    private func number(_ text: String, _ weight: Font.Weight = .regular, spoken: String) -> some View {
+        Text(text).ayNumber(11.5, weight).lineLimit(1).fixedSize()
+            .accessibilityLabel(spoken.isEmpty ? text : "\(text) \(spoken)")
+    }
+
+    // MARK: - What this tells you
+
+    @ViewBuilder
+    private func facts(_ lines: [ModelUsageLine]) -> some View {
+        let facts = stats.level == .days ? ModelFact.from(
+            lines, cacheSavings: month.stats.suffix(stats.range.days).reduce(0) { $0 + $1.cachedSavings },
+            low: low.map { low in
+                (low.name, ModelName.named(low.days.stats.suffix(stats.range.days).flatMap(\.lines)))
+            }) : []
+        if !facts.isEmpty {
+            AySection(title: "What this tells you") {
+                VStack(alignment: .leading, spacing: 6) {
+                    ForEach(Array(facts.enumerated()), id: \.offset) { _, fact in
+                        let words = ModelWords.fact(fact, range: "in the \(span.lowercased())", shown: shown)
+                        HStack(alignment: .firstTextBaseline, spacing: 10) {
+                            Text(words.number).ayNumber(12, .semibold)
+                                .foregroundStyle(words.isWarning ? theme.statusWords(for: .critical) : theme.textPrimary)
+                                .lineLimit(1).fixedSize()
+                                .frame(minWidth: 46, alignment: .leading)
+                                .accessibilityHidden(true)
+                            Text(words.text).ayFont(12).foregroundStyle(theme.textSecondary)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/// The stacked bars: hovering one dims the others at once, a click opens it.
+private struct UsageBars: View {
+    let bars: [UsageSpan]
+    let unit: Days.Unit
+    let colors: ModelColorKey
+    let name: (UsageSpan) -> String
+    let axis: (UsageSpan) -> String?
+    @Binding var hovered: Date?
+    /// `nil` where there is nothing finer to open
+    let open: ((UsageSpan) -> Void)?
+
+    static let height: CGFloat = 110
+    @Environment(\.appTheme) private var theme
+
+    var body: some View {
+        let top = max(bars.map { $0.spend.amount(in: unit) }.max() ?? 0, 1)
+        let gap: CGFloat = bars.count > 31 ? 1 : 3
+        VStack(spacing: 5) {
+            HStack(alignment: .bottom, spacing: gap) {
+                ForEach(bars) { bar in
+                    Button { open?(bar) } label: {
+                        VStack(spacing: 0) {
+                            Spacer(minLength: 0)
+                            ForEach(bar.lines.sorted { colors.order($1.model, $0.model) }, id: \.model) { line in
+                                Rectangle().fill(colors.color(of: line.model, in: theme))
+                                    .frame(height: Self.height * line.spend.amount(in: unit) / top)
+                            }
+                            if bar.isEmpty { Rectangle().fill(theme.blockEmpty).frame(height: 1) }
+                        }
+                        .frame(maxWidth: .infinity)
+                        .frame(height: Self.height)
+                        .contentShape(.rect)
+                    }
+                    .buttonStyle(.plain)
+                    .disabled(bar.isEmpty)
+                    .opacity(hovered == nil || hovered == bar.interval.start ? 1 : 0.35)
+                    .onHover { inside in
+                        if inside { hovered = bar.isEmpty ? nil : bar.interval.start } else if hovered == bar.interval.start { hovered = nil }
+                    }
+                    .accessibilityLabel("\(name(bar)), \(ModelStatsWords.tokens(bar.spend, in: unit))")
+                    .accessibilityHidden(bar.isEmpty)
+                    .accessibilityRemoveTraits(open == nil ? .isButton : [])
+                }
+            }
+            HStack(spacing: gap) {
+                ForEach(Array(bars.enumerated()), id: \.element.id) { index, bar in
+                    Color.clear.frame(maxWidth: .infinity).frame(height: 14)
+                        .overlay(alignment: index < 2 ? .leading : index > bars.count - 3 ? .trailing : .center) {
+                            if let label = axis(bar) {
+                                Text(label).ayFont(10.5).foregroundStyle(theme.textTertiary).fixedSize()
+                            }
+                        }
+                }
+            }
+            .accessibilityHidden(true)
+        }
+    }
+}
+
+/// Dates, times and counts as the Stats page prints them.
+enum ModelStatsWords {
+    static func day(_ date: Date) -> String { date.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated)) }
+    static func shortDay(_ date: Date) -> String { date.formatted(.dateTime.day().month(.abbreviated)) }
+    static func weekday(_ date: Date) -> String { date.formatted(.dateTime.weekday(.abbreviated)) }
+    static func minute(_ date: Date) -> String { date.formatted(.dateTime.hour().minute()) }
+    static func hour(_ date: Date) -> String { "\(minute(date)) to \(minute(date.addingTimeInterval(3600)))" }
+
+    static func count(_ spend: Spend, in unit: Days.Unit) -> String {
+        UsageFormat.count(unit == .cache ? spend.cacheCreationTokens + spend.cacheReadTokens : spend.tokensWithCache)
+    }
+
+    /// "3.5B tokens", "3.1B cache tokens"
+    static func tokens(_ spend: Spend, in unit: Days.Unit) -> String {
+        "\(count(spend, in: unit)) \(unit == .cache ? "cache tokens" : "tokens")"
+    }
+
+    /// The tokens by kind, `nil` when the log gives a total only.
+    static func kinds(_ spend: Spend) -> String? {
+        let parts = [(spend.inputTokens, "in"), (spend.outputTokens, "out"),
+                     (spend.cacheCreationTokens, "cache write"), (spend.cacheReadTokens, "cache read")].filter { $0.0 > 0 }
+        guard parts.count > 1 else { return nil }
+        return parts.map { "\(UsageFormat.count($0.0)) \($0.1)" }.joined(separator: ", ")
+    }
+}

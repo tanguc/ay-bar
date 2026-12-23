@@ -1,4 +1,5 @@
 import SwiftUI
+import Domain
 
 // MARK: - Light Theme
 
@@ -86,6 +87,16 @@ public struct LightTheme: AppThemeProvider {
 
     public var statusDepleted: Color {
         Color(red: 0.72, green: 0.18, blue: 0.28)
+    }
+
+    /// The same hues darker: on white the bar colours are under 4 to 1
+    public func statusWords(for status: QuotaStatus) -> Color {
+        switch status {
+        case .healthy: Color(red: 0.04, green: 0.45, blue: 0.31)
+        case .warning: Color(red: 0.58, green: 0.34, blue: 0.02)
+        case .critical: Color(red: 0.72, green: 0.14, blue: 0.26)
+        case .depleted: statusDepleted
+        }
     }
 
     // MARK: - Accents (more saturated for light mode)

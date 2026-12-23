@@ -1,9 +1,11 @@
 import Foundation
 
-/// fork: every line past which the claude-mem card turns amber or red, in
+/// fork: every line past which claude-mem's row turns amber or red, in
 /// one place
 enum ClaudeMemThresholds {
-    /// Red above this share of failed model calls in the last hour
+    /// Amber above this share of failed model calls in the last hour
+    static let highErrorRate = 0.10
+    /// Red above this one
     static let maxErrorRate = 0.20
     /// Amber above this many queued observations
     static let maxQueued = 200
@@ -35,7 +37,8 @@ struct ClaudeMemHealth: Equatable {
 
         var level: Level {
             switch self {
-            case .unreachable, .chromaDisconnected, .highErrorRate: .critical
+            case .unreachable, .chromaDisconnected: .critical
+            case .highErrorRate(let rate): rate > ClaudeMemThresholds.maxErrorRate ? .critical : .warning
             case .queueDeep, .queueOld, .keywordFallback, .fallbackEndpoint, .slowSearch: .warning
             }
         }
@@ -53,7 +56,7 @@ struct ClaudeMemHealth: Equatable {
         if let metrics, !metrics.chroma.connected, !metrics.chroma.isDisabled {
             reasons.append(.chromaDisconnected)
         }
-        if let rate = lastHour.totals.errorRate, rate > T.maxErrorRate {
+        if let rate = lastHour.totals.errorRate, rate > T.highErrorRate {
             reasons.append(.highErrorRate(rate))
         }
         if let metrics {
