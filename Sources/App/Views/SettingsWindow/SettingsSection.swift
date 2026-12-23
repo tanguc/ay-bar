@@ -1,20 +1,18 @@
 import Foundation
 
-/// Navigation model for the standalone Settings window sidebar.
-/// Sections are grouped the way the sidebar renders them:
-/// App → Monitoring → System.
+/// The panes of the Settings window, as the sidebar lists them.
 enum SettingsSection: String, CaseIterable, Identifiable {
     case general
     case appearance
     case menuBar
     case providers
+    case notify
     case syncAlerts
     case hooks
     case localAPI
     case gateway
-    case notify
-    case updates
     case logs
+    case updates
     case about
 
     var id: String { rawValue }
@@ -23,62 +21,41 @@ enum SettingsSection: String, CaseIterable, Identifiable {
         switch self {
         case .general: "General"
         case .appearance: "Appearance"
-        case .menuBar: "Menu Bar"
+        case .menuBar: "Menu bar"
         case .providers: "Providers"
-        case .syncAlerts: "Sync & Alerts"
+        case .notify: "Notify"
+        case .syncAlerts: "Sync and alerts"
         case .hooks: "Hooks"
         case .localAPI: "Local API"
         case .gateway: "Gateway"
-        case .notify: "Notify!"
-        case .updates: "Updates"
         case .logs: "Logs"
+        case .updates: "Updates"
         case .about: "About"
         }
     }
 
-    /// Keywords beyond the title that the settings search matches against.
-    var searchKeywords: [String] {
-        switch self {
-        case .general: ["launch", "login", "claude-mem", "memory", "overview", "daily usage", "burn rate", "pace", "forecast", "run out"]
-        case .appearance: ["theme", "dark", "light", "cli", "christmas", "import", "color", "contrast", "status", "high contrast", "native", "icon", "monochrome", "grayscale"]
-        case .menuBar: ["percentage", "duration", "quota display", "stacked", "status bar", "account", "email", "label"]
-        case .providers: ["claude", "codex", "gemini", "copilot", "zai", "bedrock", "kimi", "minimax", "enable"]
-        case .syncAlerts: ["background", "refresh", "interval", "notification", "alert", "quota alert", "percent", "webhook", "slack", "json", "status alert"]
-        case .hooks: ["claude code", "session", "install"]
-        case .localAPI: ["mcp", "model context protocol", "localhost", "127.0.0.1", "server", "port", "api", "agent", "curl"]
-        case .gateway: ["ay-gateway", "plugin", "plugins", "archive", "account-scope", "tellme", "management", "key", "switch", "account", "add account", "sign in", "login", "oauth"]
-        case .notify: ["iphone", "phone", "lock screen", "live activity", "widget", "gauge", "push", "device"]
-        case .updates: ["sparkle", "beta", "version", "check"]
-        case .logs: ["log file", "debug", "report"]
-        case .about: ["version", "github", "license"]
-        }
-    }
-
-    /// Sections whose title or keywords match the search filter.
-    /// An empty filter matches everything.
+    /// Panes whose title or settings match. An empty filter matches everything.
     static func matching(filter: String) -> [SettingsSection] {
         let query = filter.trimmingCharacters(in: .whitespaces).lowercased()
         guard !query.isEmpty else { return allCases }
-        return allCases.filter { section in
-            section.title.lowercased().contains(query)
-                || section.searchKeywords.contains { $0.contains(query) }
-        }
+        let found = Set(SettingsItem.matching(filter).map(\.section))
+        return allCases.filter { found.contains($0) || $0.title.lowercased().contains(query) }
     }
 
     var symbolName: String {
         switch self {
-        case .general: "gearshape.fill"
+        case .general: "gearshape"
         case .appearance: "circle.lefthalf.filled"
         case .menuBar: "menubar.rectangle"
         case .providers: "cpu"
-        case .syncAlerts: "arrow.triangle.2.circlepath"
-        case .hooks: "antenna.radiowaves.left.and.right"
-        case .localAPI: "server.rack"
-        case .gateway: "puzzlepiece.extension.fill"
-        case .notify: "iphone.radiowaves.left.and.right"
-        case .updates: "arrow.down.circle.fill"
-        case .logs: "doc.text.fill"
-        case .about: "info.circle.fill"
+        case .notify: "bell"
+        case .syncAlerts: "arrow.clockwise"
+        case .hooks: "arrow.turn.right.up"
+        case .localAPI: "curlybraces"
+        case .gateway: "point.3.connected.trianglepath.dotted"
+        case .logs: "text.alignleft"
+        case .updates: "arrow.down.to.line"
+        case .about: "info.circle"
         }
     }
 }
@@ -102,8 +79,8 @@ enum SettingsSectionGroup: String, CaseIterable, Identifiable {
     var sections: [SettingsSection] {
         switch self {
         case .app: [.general, .appearance, .menuBar]
-        case .monitoring: [.providers, .syncAlerts, .hooks, .localAPI, .gateway, .notify]
-        case .system: [.updates, .logs, .about]
+        case .monitoring: [.providers, .notify, .syncAlerts, .hooks, .localAPI, .gateway]
+        case .system: [.logs, .updates, .about]
         }
     }
 }

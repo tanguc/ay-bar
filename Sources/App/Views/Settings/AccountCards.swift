@@ -1,42 +1,28 @@
-import SwiftUI
 import AppKit
+import SwiftUI
 import Domain
 import Providers
 
-/// *Accounts* — every login of a provider whose definition can add them:
-/// reorder by dragging, pin to the menu bar, rename, pause, remove, and sign
-/// in again. Its words are the definition's (`AccountsCardText`).
-struct ProviderAccountsCard: View {
+/// Every account of a provider, a card each, and the card that adds one in
+/// place. *Edit* opens a card for its name, its pause, its menu bar pin, its
+/// place and its removal. The words are the definition's (`AccountsCardText`).
+struct AccountCards: View {
     let provider: Provider
     let monitor: QuotaMonitor
-    @Environment(\.appTheme) private var theme
-    @State private var adding = false
-    @State private var renaming: Account?
-    @State private var newName = ""
-    @State private var removing: Account?
-    @State private var reauthMessage: String?
+    @Binding var adding: Bool
+
+    @State private var editing: String?
 
     private var text: AccountsCardText { AccountsCardText(provider: provider) }
+    /// Without an `accounts` part in its definition a provider has the one login
+    private var canEdit: Bool { provider.definition.accounts != nil }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            HStack {
-                Image(systemName: "person.2.fill").foregroundStyle(theme.textSecondary)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Accounts").font(.headline).foregroundStyle(theme.textPrimary)
-                    Text(text.count).font(.caption).foregroundStyle(theme.textSecondary)
-                }
-                Spacer()
-                if provider.accounts.hasSeveral {
-                    StatusBadge(status: monitor.status(of: provider) ?? .healthy)
-                }
-            }
-
+        VStack(alignment: .leading, spacing: 10) {
             ForEach(Array(provider.accounts.enumerated()), id: \.element.id) { index, account in
-                AccountRow(account: account, inUse: provider.inUse, index: index, text: text, monitor: monitor,
-                           onRename: { newName = account.label.isEmpty ? (account.accountEmail ?? "") : account.label; renaming = account },
-                           onRemove: { removing = account },
-                           onReauth: { reauth(account) })
+                AccountCard(provider: provider, account: account, index: index, text: text, monitor: monitor,
+                            isEditing: editing == account.id,
+                            edit: canEdit ? { editing = editing == account.id ? nil : account.id } : nil)
                     .draggable(account.id)
                     .dropDestination(for: String.self) { ids, _ in
                         guard let moved = provider.accounts.first(where: { $0.id == ids.first }) else { return false }
@@ -44,182 +30,190 @@ struct ProviderAccountsCard: View {
                         return true
                     }
             }
+        }
+        .settingsItem(.accounts)
 
-            if let inUse = provider.inUse, inUse.offersChoice {
-                InUseSettingsSection(inUse: inUse)
+        if adding {
+            NewAccountCard(provider: provider) { adding = false }
+                .settingsItem(.addAccount)
+        }
+
+        if let inUse = provider.inUse, inUse.offersChoice {
+            SettingsGroup(SettingsItem.newSessions.title) {
+                InUseSettingsSection(inUse: inUse).settingsRowPadding()
             }
-
-            if !text.ways.isEmpty {
-                Button { adding = true } label: {
-                    Label("Add Account", systemImage: "plus.circle")
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 8)
-                        .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(theme.glassBorder, style: StrokeStyle(lineWidth: 1, dash: [4])))
-                }
-                .buttonStyle(.plain)
-                .foregroundStyle(theme.textSecondary)
-            }
+            .settingsItem(.newSessions)
         }
-        .padding(14)
-        .background(RoundedRectangle(cornerRadius: theme.cardCornerRadius).fill(theme.cardGradient).themeShadow(theme))
-        .overlay(RoundedRectangle(cornerRadius: theme.cardCornerRadius).stroke(theme.glassBorder, lineWidth: theme.cardBorderWidth))
-        .sheet(isPresented: $adding) {
-            AddAccountSheet(provider: provider, monitor: monitor).themedSheet()
-        }
-        .alert("Rename Account", isPresented: Binding(get: { renaming != nil }, set: { if !$0 { renaming = nil } })) {
-            TextField("Name", text: $newName)
-            Button("Save") { if let renaming { provider.accounts.rename(renaming, to: newName) } }
-            Button("Cancel", role: .cancel) {}
-        } message: {
-            Text("A name for this account. Leave it empty to show its email.")
-        }
-        .confirmationDialog("Remove Account?", isPresented: Binding(get: { removing != nil }, set: { if !$0 { removing = nil } }),
-                            presenting: removing) { account in
-            Button("Remove", role: .destructive) { remove(account) }
-        } message: { account in
-            Text(text.removeMessage(for: account))
-        }
-        .alert("Sign In Again", isPresented: Binding(get: { reauthMessage != nil }, set: { if !$0 { reauthMessage = nil } })) {
-            Button("OK", role: .cancel) {}
-        } message: {
-            Text(reauthMessage ?? "")
-        }
-    }
-
-    private func reauth(_ account: Account) {
-        if let help = text.reauthHelp(for: account) {
-            reauthMessage = help
-            return
-        }
-        Task {
-            do {
-                try await provider.accounts.signInAgain(account)
-                try await provider.refresh(account)
-            } catch {
-                reauthMessage = error.localizedDescription
-            }
-        }
-    }
-
-    private func remove(_ account: Account) {
-        provider.accounts.remove(account)
-        let settings = AppSettings.shared
-        let remaining = settings.menuBarProviderIds.filter { $0 != account.id }
-        settings.setMenuBarProviderIds(remaining.isEmpty ? [provider.id] : remaining)
-        if monitor.selectedProviderId == account.id { monitor.selectedProviderId = provider.id }
     }
 }
 
-/// One login: its avatar, name and email, its menu-bar pin, and its actions.
-private struct AccountRow: View {
+/// One account: its name and plan, its address, and what it needs.
+private struct AccountCard: View {
+    let provider: Provider
     let account: Account
-    /// Its product's *In use* — the terminal's choice, asked about this login.
-    let inUse: InUse?
     let index: Int
     let text: AccountsCardText
     let monitor: QuotaMonitor
-    let onRename: () -> Void
-    let onRemove: () -> Void
-    let onReauth: () -> Void
+    let isEditing: Bool
+    let edit: (() -> Void)?
+
     @Environment(\.appTheme) private var theme
     @Environment(NewSessions.self) private var newSessions
+    @State private var settings = AppSettings.shared
+    @State private var name = ""
+    @State private var isRemoving = false
+    @State private var isSigningIn = false
+    @State private var help: String?
 
-    /// The avatar's colour is the page's, by position — not a setting.
-    private static let palette: [Color] = [.purple, .orange, .teal, .pink, .blue, .green]
+    private var isPinned: Bool { settings.menuBarProviderIds.contains(account.id) }
+    private var shownName: String { settings.shown(account.displayName) }
 
-    private var isPinned: Bool { AppSettings.shared.menuBarProviderIds.contains(account.id) }
+    private var detail: String {
+        if let email = account.accountEmail, email != account.displayName { return settings.shown(email) }
+        return account.isDefault ? text.defaultLoginDescription : ""
+    }
+
+    private var state: (text: String, isProblem: Bool)? {
+        if account.isPaused { return ("Paused", false) }
+        if text.needsReauth(account) { return ("Login broken", true) }
+        if provider.inUse?.isInUse(account) == true { return ("In use", false) }
+        return account.percentLeft.map { ("\(Int($0))% left", false) }
+    }
 
     var body: some View {
-        HStack(spacing: 10) {
-            Image(systemName: "line.3.horizontal")
-                .foregroundStyle(theme.textTertiary)
-                .help("Drag to reorder")
-            if let inUse, inUse.canBeInUse(account) {
-                Button { newSessions.use(account) } label: {
-                    Image(systemName: inUse.isInUse(account) ? "largecircle.fill.circle" : "circle")
-                        .foregroundStyle(inUse.isInUse(account) ? theme.accentPrimary : theme.textTertiary)
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(spacing: 12) {
+                VStack(alignment: .leading, spacing: 2) {
+                    HStack(alignment: .firstTextBaseline, spacing: 8) {
+                        Text(shownName)
+                            .ayFont(13, .semibold)
+                            .foregroundStyle(account.isPaused ? theme.textTertiary : theme.textPrimary)
+                            .lineLimit(1)
+                            .truncationMode(.middle)
+                        if let plan = account.snapshot?.accountTier?.badgeText {
+                            Text(plan).ayFont(11).foregroundStyle(theme.textTertiary).lineLimit(1).fixedSize()
+                        }
+                    }
+                    if !detail.isEmpty {
+                        Text(detail)
+                            .ayNumber(11.5)
+                            .foregroundStyle(theme.textTertiary)
+                            .lineLimit(1)
+                            .truncationMode(.middle)
+                    }
                 }
-                .buttonStyle(.plain)
-                .help("Use for new terminal sessions")
-                .accessibilityLabel(inUse.isInUse(account) ? "In use for new terminal sessions" : "Use for new terminal sessions")
-            }
-            Text(String(account.displayName.prefix(1)).uppercased())
-                .font(.caption.bold())
-                .foregroundStyle(.white)
-                .frame(width: 24, height: 24)
-                .background(Circle().fill(Self.palette[index % Self.palette.count]))
-                .opacity(account.isPaused ? 0.4 : 1)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(account.displayName)
-                    .foregroundStyle(account.isPaused ? theme.textTertiary : theme.textPrimary)
-                if let email = account.accountEmail, email != account.displayName {
-                    Text(email).font(.caption).foregroundStyle(theme.textSecondary).textSelection(.enabled)
-                } else if account.isDefault {
-                    Text(text.defaultLoginDescription).font(.caption).foregroundStyle(theme.textSecondary)
+                .help(shownName)
+                .accessibilityElement(children: .combine)
+                Spacer(minLength: 0)
+                if let state {
+                    Text(state.text).ayFont(12).foregroundStyle(state.isProblem ? theme.errorColor : theme.textSecondary).fixedSize()
+                }
+                if text.needsReauth(account) {
+                    AyButton("Sign in again", height: 24, isBusy: isSigningIn, action: signInAgain)
+                        .accessibilityLabel("Sign in to \(shownName) again")
+                }
+                if let edit {
+                    AyButton(isEditing ? "Done" : "Edit", height: 24) {
+                        if isEditing { rename() }
+                        edit()
+                    }
+                    .accessibilityLabel(isEditing ? "Done editing \(shownName)" : "Edit \(shownName)")
                 }
             }
-            Spacer(minLength: 8)
-            if let left = account.percentLeft {
-                Text("\(Int(left))% left")
-                    .font(.caption.monospacedDigit())
-                    .foregroundStyle(theme.textSecondary)
+            if let help { SettingsNote(help) }
+            if isEditing { editor }
+        }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .ayCard(radius: AySize.settingsCardRadius)
+        .confirmationDialog("Remove \(shownName)?", isPresented: $isRemoving) {
+            Button("Remove", role: .destructive, action: remove)
+        } message: {
+            Text(text.removeMessage(for: account))
+        }
+    }
+
+    private var editor: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            AyDivider()
+            VStack(alignment: .leading, spacing: 5) {
+                SettingsFieldLabel(text: "Name")
+                SettingsTextField(placeholder: account.accountEmail.map(settings.shown) ?? "Name", text: $name, label: "Account name")
+                    .onSubmit(rename)
             }
-            if inUse?.isInUse(account) == true { InUseBadge() }
-            if text.needsReauth(account) {
-                Button("Re-auth", action: onReauth)
-                    .controlSize(.small)
-                    .help("This login needs signing in again.")
+            .onAppear { name = account.label }
+            option("Show in the menu bar", isOn: Binding(get: { isPinned }, set: { pin($0) }))
+                .disabled(isPinned ? settings.menuBarProviderIds.count == 1 : settings.menuBarProviderIds.count >= 3)
+            // the same door the popover's account menu comes through
+            option("Pause", isOn: Binding(get: { account.isPaused },
+                                          set: { $0 ? monitor.pause(account) : monitor.resume(account) }))
+            if let inUse = provider.inUse, inUse.canBeInUse(account) {
+                option("Use for new terminal sessions", isOn: Binding(get: { inUse.isInUse(account) },
+                                                                      set: { if $0 { newSessions.use(account) } }))
             }
-            Button { togglePin() } label: {
-                Image(systemName: isPinned ? "pin.fill" : "pin")
-            }
-            .buttonStyle(.plain)
-            .foregroundStyle(isPinned ? theme.accentPrimary : theme.textTertiary)
-            .help(isPinned ? "Shown in the menu bar" : "Show in the menu bar")
-            Menu {
-                Button("Rename…", action: onRename)
-                // The same door the popover's account menu comes through.
-                Button(account.isPaused ? "Resume" : "Pause") {
-                    if account.isPaused { monitor.resume(account) } else { monitor.pause(account) }
+            HStack(spacing: 6) {
+                if provider.accounts.count > 1 {
+                    AyIconButton(icon: "chevron.up", label: "Move \(shownName) up") { provider.accounts.move(account, to: index - 1) }
+                        .disabled(index == 0)
+                    AyIconButton(icon: "chevron.down", label: "Move \(shownName) down") { provider.accounts.move(account, to: index + 1) }
+                        .disabled(index == provider.accounts.count - 1)
                 }
+                Spacer(minLength: 0)
                 if !account.isDefault {
-                    Divider()
-                    Button("Remove…", role: .destructive, action: onRemove)
+                    AyButton("Remove account", kind: .destructive, height: 24) { isRemoving = true }
                 }
-            } label: {
-                Image(systemName: "ellipsis.circle")
             }
-            .menuStyle(.borderlessButton)
-            .menuIndicator(.hidden)
-            .fixedSize()
-        }
-        .contentShape(.rect)
-    }
-
-    private func togglePin() {
-        let settings = AppSettings.shared
-        let ids = settings.menuBarProviderIds
-        if isPinned {
-            let remaining = ids.filter { $0 != account.id }
-            guard !remaining.isEmpty else { return }
-            settings.setMenuBarProviderIds(remaining)
-        } else {
-            settings.setMenuBarProviderIds(ids + [account.id])
         }
     }
-}
 
-/// The provider's worst status across its enabled logins.
-private struct StatusBadge: View {
-    let status: QuotaStatus
-    @Environment(\.appTheme) private var theme
+    private func option(_ title: String, isOn: Binding<Bool>) -> some View {
+        HStack {
+            Text(title).ayFont(12.5).foregroundStyle(theme.textPrimary)
+            Spacer(minLength: 0)
+            AySwitch("\(title), \(shownName)", isOn: isOn)
+        }
+    }
 
-    var body: some View {
-        Text(status.badgeText)
-            .font(.caption2.bold())
-            .padding(.horizontal, 8)
-            .padding(.vertical, 2)
-            .background(Capsule().fill(theme.statusColor(for: status).opacity(0.2)))
-            .foregroundStyle(theme.statusColor(for: status))
+    private func rename() {
+        guard name != account.label else { return }
+        provider.accounts.rename(account, to: name)
+    }
+
+    private func pin(_ wanted: Bool) {
+        let others = settings.menuBarProviderIds.filter { $0 != account.id }
+        if wanted {
+            // a pin is a choice of one's own, so the item stops following the tightest quota
+            settings.menuBarShows = .chosen
+            settings.setMenuBarProviderIds(others + [account.id])
+        } else if !others.isEmpty {
+            settings.setMenuBarProviderIds(others)
+        }
+    }
+
+    private func signInAgain() {
+        if let words = text.reauthHelp(for: account) {
+            help = words
+            return
+        }
+        isSigningIn = true
+        help = "Finish signing in in your browser."
+        Task {
+            defer { isSigningIn = false }
+            do {
+                try await provider.accounts.signInAgain(account)
+                try await provider.refresh(account)
+                help = nil
+            } catch {
+                help = error.localizedDescription
+            }
+        }
+    }
+
+    private func remove() {
+        provider.accounts.remove(account)
+        let remaining = settings.menuBarProviderIds.filter { $0 != account.id }
+        settings.setMenuBarProviderIds(remaining.isEmpty ? [provider.id] : remaining)
+        if monitor.selectedProviderId == account.id { monitor.selectedProviderId = provider.id }
     }
 }

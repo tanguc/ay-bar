@@ -7,6 +7,8 @@ struct UpdateStatus: Equatable {
     let currentVersion: String
     /// The update Sparkle found — `nil` when none was found.
     let availableVersion: String?
+    /// Whether this build can look for updates at all.
+    var canCheck = true
 
     /// The Updates page's subtitle.
     var summary: String {
@@ -15,19 +17,23 @@ struct UpdateStatus: Equatable {
     }
 
     /// The sidebar footer.
-    var footer: String {
-        guard let availableVersion else { return "v\(currentVersion) · up to date" }
-        return "v\(currentVersion) · \(availableVersion) available"
+    var footer: String { currentVersion + footerNote }
+
+    /// What follows the version in the footer. "Up to date" is said only by a
+    /// build that can check.
+    var footerNote: String {
+        if let availableVersion { return ", \(availableVersion) available" }
+        return canCheck ? ", up to date" : ""
     }
 
     /// The title of the card that checks or installs.
     var actionTitle: String {
-        guard let availableVersion else { return "Check for Updates" }
+        guard let availableVersion else { return "Check for updates" }
         return "Version \(availableVersion) is available"
     }
 
     /// Its button.
-    var buttonTitle: String { availableVersion == nil ? "Check Now" : "Install Update" }
+    var buttonTitle: String { availableVersion == nil ? "Check now" : "Install update" }
 }
 
 extension UpdateStatus {
@@ -37,7 +43,7 @@ extension UpdateStatus {
     }
 
     /// No updater (a build without Sparkle): only the version you're on.
-    static var installed: UpdateStatus { UpdateStatus(currentVersion: installedVersion, availableVersion: nil) }
+    static var installed: UpdateStatus { UpdateStatus(currentVersion: installedVersion, availableVersion: nil, canCheck: false) }
 }
 
 #if ENABLE_SPARKLE
@@ -46,7 +52,8 @@ extension UpdateStatus {
     @MainActor
     init(updater: SparkleUpdater?) {
         self.init(currentVersion: Self.installedVersion,
-                  availableVersion: updater?.isUpdateAvailable == true ? updater?.availableVersion : nil)
+                  availableVersion: updater?.isUpdateAvailable == true ? updater?.availableVersion : nil,
+                  canCheck: updater?.isAvailable == true)
     }
 }
 #endif

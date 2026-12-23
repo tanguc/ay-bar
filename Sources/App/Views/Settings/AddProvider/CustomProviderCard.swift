@@ -12,29 +12,18 @@ struct CustomProviderCard: View {
     let monitor: QuotaMonitor
     let onDeleted: () -> Void
 
-    @Environment(\.appTheme) private var theme
     @State private var confirming = false
     @State private var error: String?
 
     var body: some View {
-        SettingsCard {
-            HStack {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Custom provider")
-                        .font(theme.font(size: 12, weight: .semibold))
-                    Text("Export shares it without keys — they stay in your Keychain. Deleting removes it and forgets its key.")
-                        .font(theme.font(size: 10, weight: .medium))
-                        .foregroundStyle(theme.textTertiary)
-                    if let error {
-                        Text(error)
-                            .font(theme.font(size: 10, weight: .semibold))
-                            .foregroundStyle(theme.statusWarning)
-                    }
+        VStack(alignment: .leading, spacing: 0) {
+            SettingsRow(.customProvider, subtitle: "The exported file names its key and never holds it. Deleting forgets the key.") {
+                HStack(spacing: 8) {
+                    AyButton("Export", height: 24, action: export)
+                    AyButton("Delete", kind: .destructive, height: 24) { confirming = true }
                 }
-                Spacer()
-                Button("Export…", action: export)
-                Button("Delete Provider…", role: .destructive) { confirming = true }
             }
+            if let error { SettingsNote(error, tone: .error).settingsRowPadding() }
         }
         .confirmationDialog("Delete \(provider.name)?", isPresented: $confirming) {
             Button("Delete", role: .destructive, action: delete)

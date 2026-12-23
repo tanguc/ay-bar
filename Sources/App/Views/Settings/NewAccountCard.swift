@@ -1,187 +1,152 @@
-import SwiftUI
 import AppKit
+import SwiftUI
 import Domain
 import Providers
 
-/// *Add Account*: how (the definition's ways) → verify (who it is, then a
-/// first fetch) → an optional name. Nothing is added until ay-bar knows
-/// who the login is; *Add anyway* exists only after that.
-struct AddAccountSheet: View {
+/// Adds an account in place: a name if the person wants one, then one of the
+/// ways the provider's definition has. The account is kept once ay-bar knows
+/// whose it is; a first refresh then says whether its numbers can be read.
+struct NewAccountCard: View {
     let provider: Provider
-    let monitor: QuotaMonitor
-    @Environment(\.dismiss) private var dismiss
-    @Environment(\.appTheme) private var theme
+    let close: () -> Void
 
     private enum Step {
-        case how
-        case form
+        case filling
         case signingIn(Task<Void, Never>)
-        case verify(Account, fetch: FetchCheck)
-        case name(Account)
-        case failed(String)
+        case checking(Account)
+        case unreadable(Account, String)
     }
 
-    private enum FetchCheck {
-        case running
-        case passed
-        case failed(String)
-    }
-
-    @State private var step: Step = .how
+    @Environment(\.appTheme) private var theme
+    @State private var step: Step = .filling
+    @State private var way: AddAccountWay?
     @State private var name = ""
     @State private var entered: [String: String] = [:]
+    @State private var problem: String?
 
     private var text: AccountsCardText { AccountsCardText(provider: provider) }
+    private var chosenWay: AddAccountWay? { way ?? text.ways.first?.way }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            Text("Add \(provider.name) Account").font(.title3.bold()).foregroundStyle(theme.textPrimary)
+        VStack(alignment: .leading, spacing: 12) {
+            Text("New \(provider.name) account")
+                .ayFont(13, .semibold)
+                .foregroundStyle(theme.textPrimary)
+                .accessibilityAddTraits(.isHeader)
             content
         }
-        .padding(24)
-        .frame(width: 440)
-        .onAppear {
-            if text.ways.count == 1, let only = text.ways.first { start(only.way) }
-        }
+        .padding(14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .ayCard(radius: AySize.settingsCardRadius, border: theme.accentPrimary)
+        .onDisappear { if case .signingIn(let task) = step { task.cancel() } }
     }
 
     @ViewBuilder
     private var content: some View {
         switch step {
-        case .how:
-            Text("How do you want to add it?")
-                .font(theme.font(size: 12))
-                .foregroundStyle(theme.textSecondary)
-            ForEach(text.ways, id: \.label) { way in
-                Button { start(way.way) } label: {
-                    Label(way.label, systemImage: way.way == .signIn ? "globe" : way.way == .folder ? "folder" : "key")
-                        .font(theme.font(size: 13, weight: .medium))
-                        .foregroundStyle(theme.textPrimary)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(.horizontal, 12)
-                        .padding(.vertical, 10)
-                        .background(RoundedRectangle(cornerRadius: 8).fill(theme.glassBackground))
-                        .overlay(RoundedRectangle(cornerRadius: 8).stroke(theme.glassBorder, lineWidth: theme.cardBorderWidth))
-                        .contentShape(.rect)
+        case .filling:
+            VStack(alignment: .leading, spacing: 5) {
+                SettingsFieldLabel(text: "Name")
+                SettingsTextField(placeholder: "Optional, its email otherwise", text: $name, label: "Name of the new account")
+                    .onSubmit(start)
+            }
+            if text.ways.count > 1 {
+                SettingsPills(options: text.ways.map(\.label), label: { $0 },
+                              isSelected: { label in text.ways.first { $0.label == label }?.way == chosenWay },
+                              choose: { label in way = text.ways.first { $0.label == label }?.way })
+            }
+            if chosenWay == .form {
+                ForEach(text.fields) { setting in
+                    SettingField(setting: setting, value: Binding(
+                        get: { setting.value(from: entered[setting.id]) },
+                        set: { entered[setting.id] = $0 }
+                    ))
                 }
-                .buttonStyle(.plain)
             }
-            HStack { Spacer(); Button("Cancel") { dismiss() }.keyboardShortcut(.cancelAction) }
-
-        case .form:
-            ForEach(text.fields) { setting in
-                SettingField(setting: setting, value: Binding(
-                    get: { setting.value(from: entered[setting.id]) },
-                    set: { entered[setting.id] = $0 }
-                ))
-            }
-            Text("Kept for this account only. Keys are saved in your Keychain.")
-                .font(.caption).foregroundStyle(theme.textSecondary)
-            HStack {
-                Spacer()
-                Button("Cancel") { dismiss() }.keyboardShortcut(.cancelAction)
-                Button("Add") { addFromForm() }.keyboardShortcut(.defaultAction)
+            if let problem { SettingsNote(problem, tone: .error) }
+            HStack(spacing: 8) {
+                SettingsNote(hint)
+                Spacer(minLength: 0)
+                cancelButton(close)
+                AyButton(actionTitle, kind: .main, height: 24, action: start)
             }
 
         case .signingIn(let task):
-            HStack(spacing: 10) {
+            HStack(spacing: 8) {
                 ProgressView().controlSize(.small)
-                Text("Finish signing in in your browser…").foregroundStyle(theme.textPrimary)
+                Text("Finish signing in in your browser.").ayFont(12).foregroundStyle(theme.textPrimary)
             }
-            Text("ay-bar made a new folder for this login. Your usual \(provider.name) login isn't touched.")
-                .font(.callout).foregroundStyle(theme.textSecondary)
-            HStack { Spacer(); Button("Cancel") { task.cancel(); step = .how }.keyboardShortcut(.cancelAction) }
+            HStack(spacing: 8) {
+                SettingsNote("ay-bar made a new folder for this login. Your usual \(provider.name) login isn't touched.")
+                Spacer(minLength: 0)
+                cancelButton { task.cancel(); step = .filling }
+            }
 
-        case .verify(let account, let fetch):
-            if account.madeBy == .form {
-                check(true, "Saved for this account")
-            } else {
-                check(true, "Found a login")
-                check(true, "Signed in as \(account.accountEmail ?? account.displayName)")
+        case .checking(let account):
+            HStack(spacing: 8) {
+                ProgressView().controlSize(.small)
+                Text("Added \(AppSettings.shared.shown(account.displayName)). Reading its usage.")
+                    .ayFont(12)
+                    .foregroundStyle(theme.textPrimary)
             }
-            switch fetch {
-            case .running:
-                HStack(spacing: 8) { ProgressView().controlSize(.small); Text("Fetching usage…") }
-            case .passed:
-                check(true, "Fetched usage")
-            case .failed(let reason):
-                check(false, reason)
-            }
-            HStack {
-                if case .failed = fetch {
-                    Button("Remove") { provider.accounts.remove(account); dismiss() }
-                    Spacer()
-                    Button("Retry") { verify(account) }
-                    // Only a login ay-bar knows the owner of may stay unchecked.
-                    if account.madeBy != .form {
-                        Button("Add anyway") { name = account.accountEmail ?? ""; step = .name(account) }
-                    }
-                } else {
-                    Spacer()
-                    Button("Next") { name = account.accountEmail ?? ""; step = .name(account) }
-                        .keyboardShortcut(.defaultAction)
-                        .disabled({ if case .running = fetch { return true }; return false }())
+
+        case .unreadable(let account, let reason):
+            SettingsNote("Its usage can't be read: \(reason)", tone: .error)
+            HStack(spacing: 8) {
+                AyButton("Remove it", kind: .destructive, height: 24) {
+                    provider.accounts.remove(account)
+                    step = .filling
                 }
-            }
-
-        case .name(let account):
-            Text("Name (optional)").font(.callout).foregroundStyle(theme.textSecondary)
-            TextField(account.accountEmail ?? "Name", text: $name).textFieldStyle(.roundedBorder)
-            HStack {
-                Spacer()
-                Button("Done") {
-                    provider.accounts.rename(account, to: name == account.accountEmail ? "" : name)
-                    dismiss()
-                }
-                .keyboardShortcut(.defaultAction)
-            }
-
-        case .failed(let message):
-            check(false, message)
-            HStack {
-                Spacer()
-                Button("Cancel") { dismiss() }.keyboardShortcut(.cancelAction)
-                Button("Try Again") { step = .how }.keyboardShortcut(.defaultAction)
+                Spacer(minLength: 0)
+                // only a login ay-bar knows the owner of may stay unread
+                if account.madeBy != .form { AyButton("Keep it", height: 24, action: close) }
+                AyButton("Try again", kind: .main, height: 24) { check(account) }
             }
         }
     }
 
-    private func check(_ passed: Bool, _ line: String) -> some View {
-        Label {
-            Text(line).foregroundStyle(theme.textPrimary).fixedSize(horizontal: false, vertical: true)
-        } icon: {
-            Image(systemName: passed ? "checkmark.circle.fill" : "xmark.circle.fill")
-                .foregroundStyle(passed ? theme.statusHealthy : theme.statusCritical)
+    private func cancelButton(_ action: @escaping () -> Void) -> some View {
+        AyButton("Cancel", kind: .plain, height: 24, action: action).keyboardShortcut(.cancelAction)
+    }
+
+    private var hint: String {
+        switch chosenWay {
+        case .signIn: "Opens your browser to sign in"
+        case .folder: "Uses a login that is already on this Mac"
+        case .form: "Keys are saved in your Keychain"
+        case nil: ""
         }
     }
 
-    private func start(_ way: AddAccountWay) {
-        switch way {
-        case .signIn:
-            let task = Task { @MainActor in
-                do {
-                    let account = try await provider.accounts.signIn()
-                    added(account)
-                } catch is CancellationError {
-                    step = .how
-                } catch {
-                    if !Task.isCancelled { step = .failed(error.localizedDescription) }
-                }
+    private var actionTitle: String {
+        switch chosenWay {
+        case .folder: "Choose folder"
+        case .form: "Add"
+        case .signIn, nil: "Sign in"
+        }
+    }
+
+    private func start() {
+        problem = nil
+        switch chosenWay {
+        case .signIn: signIn()
+        case .folder: chooseFolder()
+        case .form: add { try provider.accounts.add(filling: entered) }
+        case nil: break
+        }
+    }
+
+    private func signIn() {
+        step = .signingIn(Task { @MainActor in
+            do {
+                let account = try await provider.accounts.signIn()
+                added(account)
+            } catch {
+                guard !Task.isCancelled, !(error is CancellationError) else { return }
+                problem = error.localizedDescription
+                step = .filling
             }
-            step = .signingIn(task)
-        case .folder:
-            chooseFolder()
-        case .form:
-            step = .form
-        }
-    }
-
-    private func addFromForm() {
-        do {
-            added(try provider.accounts.add(filling: entered))
-        } catch {
-            step = .failed(error.localizedDescription)
-        }
+        })
     }
 
     private func chooseFolder() {
@@ -190,30 +155,36 @@ struct AddAccountSheet: View {
         panel.canChooseFiles = false
         panel.allowsMultipleSelection = false
         panel.showsHiddenFiles = true
-        panel.prompt = "Add Account"
+        panel.prompt = "Add account"
         panel.message = "Choose the folder this \(provider.name) login lives in."
         panel.begin { response in
             guard response == .OK, let url = panel.url else { return }
-            do {
-                added(try provider.accounts.add(signedInAt: url))
-            } catch {
-                step = .failed(error.localizedDescription)
-            }
+            add { try provider.accounts.add(signedInAt: url) }
+        }
+    }
+
+    private func add(_ make: () throws -> Account) {
+        do {
+            added(try make())
+        } catch {
+            problem = error.localizedDescription
         }
     }
 
     private func added(_ account: Account) {
-        verify(account)
+        let typed = name.trimmingCharacters(in: .whitespaces)
+        if !typed.isEmpty, typed != account.accountEmail { provider.accounts.rename(account, to: typed) }
+        check(account)
     }
 
-    private func verify(_ account: Account) {
-        step = .verify(account, fetch: .running)
+    private func check(_ account: Account) {
+        step = .checking(account)
         Task { @MainActor in
             do {
                 try await provider.refresh(account)
-                step = .verify(account, fetch: .passed)
+                close()
             } catch {
-                step = .verify(account, fetch: .failed(error.localizedDescription))
+                step = .unreadable(account, error.localizedDescription)
             }
         }
     }

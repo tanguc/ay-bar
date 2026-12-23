@@ -103,6 +103,12 @@ final class SparkleUpdater {
         set { controller?.updater.automaticallyChecksForUpdates = newValue }
     }
 
+    /// Whether a found update is downloaded and installed without asking
+    var automaticallyInstallsUpdates: Bool {
+        get { controller?.updater.automaticallyDownloadsUpdates ?? false }
+        set { controller?.updater.automaticallyDownloadsUpdates = newValue }
+    }
+
     init() {
         // Check if we're in a proper app bundle
         if Self.isProperAppBundle() {

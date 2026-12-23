@@ -26,7 +26,7 @@ struct AccountsCardText {
         (provider.definition.accounts?.ways ?? []).map { way in
             switch way {
             case .signIn: Way(way: way, label: "Sign in with browser")
-            case .folder: Way(way: way, label: "Choose Signed-in Folder")
+            case .folder: Way(way: way, label: "Choose signed-in folder")
             case .form: Way(way: way, label: "Enter \(fields.first?.label ?? "Details")")
             }
         }

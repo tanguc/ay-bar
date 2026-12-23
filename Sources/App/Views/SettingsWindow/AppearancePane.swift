@@ -2,155 +2,194 @@ import SwiftUI
 import Domain
 import Infrastructure
 
-/// Appearance pane: theme selection, custom theme import, and status colors.
+/// Appearance: the theme, themes of your own, the popover's text and the
+/// status colours.
 struct AppearancePane: View {
-    @Environment(\.appTheme) private var theme
     @State private var settings = AppSettings.shared
 
+    private var current: (any AppThemeProvider)? { ThemeRegistry.shared.theme(for: settings.themeMode) }
+    private var imported: [any AppThemeProvider] {
+        ThemeRegistry.shared.allThemes.filter { ThemeRegistry.shared.isImported(id: $0.id) }
+    }
+
     var body: some View {
-        SettingsPane(
-            title: "Appearance",
-            subtitle: "Themes apply across the popover, menu bar, and this window."
-        ) {
-            SettingsCard {
-                SettingsFieldLabel(text: "THEME")
-                    .padding(.bottom, 10)
-
-                LazyVGrid(columns: [
-                    GridItem(.flexible(), spacing: 10),
-                    GridItem(.flexible(), spacing: 10),
-                    GridItem(.flexible(), spacing: 10)
-                ], spacing: 10) {
-                    ForEach(ThemeRegistry.shared.allThemes, id: \.id) { registeredTheme in
-                        ThemeOptionButton(
-                            themeProvider: registeredTheme,
-                            isSelected: settings.themeMode == registeredTheme.id
-                        ) {
-                            withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
-                                settings.themeMode = registeredTheme.id
-                            }
-                        }
-                    }
-                }
-
-                ThemeImportButton()
-                    .frame(maxWidth: .infinity)
-                    .padding(.top, 12)
-            }
-
-            // A theme with its own fonts lets the person keep its look in
-            // normal ones (Platformer: Pixel or Classic).
-            if let styleName = ThemeRegistry.shared.theme(for: settings.themeMode)?.textStyleName {
-                SettingsCard {
-                    SettingsRow(
-                        title: "Text",
-                        subtitle: "\(styleName) prints every word and number in the theme's own fonts. Classic keeps the look in normal fonts, easier to read."
-                    ) {
-                        SettingsSegmentedControl(
-                            options: ThemeTextStyle.allCases,
-                            label: { $0 == .themed ? styleName : "Classic" },
-                            selection: $settings.themeTextStyle
-                        )
-                        .frame(width: 160)
-                    }
-                }
-            }
-
-            // A theme with a runner lets the person take it off the floor.
-            if ThemeRegistry.shared.theme(for: settings.themeMode)?.runner != nil {
-                SettingsCard {
-                    SettingsRow(
-                        title: "Runner",
-                        subtitle: "A small runner walks the floor: it runs when a quota is low and jumps for a coin after each refresh."
-                    ) {
-                        SettingsSwitch(isOn: $settings.themeRunnerShown)
-                    }
-                }
-            }
-
-            SettingsCard {
-                SettingsRow(
-                    title: "Popover Title",
-                    subtitle: "The name at the top of the popover. Leave blank for \(PopoverTitle.productName)."
-                ) {
-                    HStack(spacing: 8) {
-                        SettingsTextField(
-                            placeholder: PopoverTitle.productName,
-                            text: Binding(
-                                get: { settings.popoverTitle.typed },
-                                set: { settings.popoverTitle = PopoverTitle($0) }
-                            )
-                        )
-                        .frame(width: 160)
-                        .accessibilityLabel("Popover Title")
-
-                        if !settings.popoverTitle.isDefault {
-                            Button("Reset") {
-                                settings.popoverTitle = PopoverTitle("")
-                            }
-                            .buttonStyle(.plain)
-                            .font(theme.font(size: 11, weight: .semibold))
-                            .foregroundStyle(theme.accentPrimary)
+        SettingsPane(title: "Appearance", subtitle: "Theme presets, text and status colors.") {
+            VStack(alignment: .leading, spacing: 8) {
+                SettingsGroupTitle(title: SettingsItem.theme.title,
+                                   subtitle: "It changes the popover, the menu bar and this window.")
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: 132), spacing: 10, alignment: .top)], spacing: 10) {
+                    ForEach(ThemeRegistry.shared.allThemes, id: \.id) { choice in
+                        ThemeCard(choice: choice, isSelected: settings.themeMode == choice.id) {
+                            settings.themeMode = choice.id
                         }
                     }
                 }
             }
+            .settingsItem(.theme)
 
-            SettingsCard {
-                SettingsRow(
-                    title: "Popover Text Size",
-                    subtitle: "Scale every label in the menu bar popover. The popover widens to fit."
-                ) {
-                    SettingsSegmentedControl(
-                        options: PopoverTextSize.allCases,
-                        label: { $0.displayLabel },
-                        selection: $settings.popoverTextSize
-                    )
+            // a theme with fonts or a runner of its own lets the person keep its look without them
+            if let current, current.textStyleName != nil || current.runner != nil {
+                SettingsGroup {
+                    if let styleName = current.textStyleName {
+                        SettingsChoice(.textStyle, subtitle: "\(styleName) uses the theme's own fonts. Classic keeps the look in normal ones.",
+                                       options: ThemeTextStyle.allCases, selection: $settings.themeTextStyle) {
+                            $0 == .themed ? styleName : "Classic"
+                        }
+                    }
+                    if current.runner != nil {
+                        SettingsToggle(.runner, subtitle: "It runs when a quota is low and jumps for a coin after each refresh.",
+                                       isOn: $settings.themeRunnerShown)
+                    }
                 }
             }
 
-            SettingsCard {
-                SettingsRow(
-                    title: "Native menu bar icons",
-                    subtitle: "Monochrome provider icons adapt to light and dark menu bars. Usage colors stay the same."
-                ) {
-                    SettingsSwitch(isOn: $settings.nativeMenuBarIconsEnabled)
+            SettingsGroup("Popover") {
+                SettingsRow(.popoverTitle, subtitle: "The name at its top. Leave it empty for \(PopoverTitle.productName).") {
+                    SettingsTextField(placeholder: PopoverTitle.productName, text: Binding(
+                        get: { settings.popoverTitle.typed },
+                        set: { settings.popoverTitle = PopoverTitle($0) }
+                    ), height: 24, label: SettingsItem.popoverTitle.title)
+                    .frame(width: 160)
+                    if !settings.popoverTitle.isDefault {
+                        AyButton("Reset", height: 24) { settings.popoverTitle = PopoverTitle("") }
+                    }
                 }
+                SettingsChoice(.popoverTextSize, subtitle: "Scales every label. The popover widens to fit.",
+                               options: PopoverTextSize.allCases, selection: $settings.popoverTextSize) { $0.displayLabel }
             }
 
-            SettingsCard {
-                SettingsFieldLabel(text: "STATUS COLORS")
-                    .padding(.bottom, 10)
-
-                SettingsRow(
-                    title: "High Contrast",
-                    subtitle: "Use a built-in palette that reads clearly on light and dark menu bars."
-                ) {
-                    SettingsSwitch(isOn: $settings.highContrastEnabled)
+            SettingsGroup("Status colors", subtitle: "They follow the theme unless you pick your own.") {
+                if !settings.statusColorOverrides.isEmpty {
+                    AyButton("Reset all", height: 24) { settings.resetStatusColors() }
                 }
-
+            } content: {
+                SettingsToggle(.highContrast, subtitle: "A palette that reads clearly on light and dark menu bars.",
+                               isOn: $settings.highContrastEnabled)
                 ForEach([QuotaStatus.healthy, .warning, .critical, .depleted], id: \.self) { status in
-                    SettingsRowDivider()
                     StatusColorRow(status: status, settings: settings)
                 }
+            }
 
-                Button("Reset to defaults") {
-                    settings.resetStatusColors()
+            SettingsGroup("Your own theme") {
+                ThemeImportRow()
+                if imported.isEmpty {
+                    SettingsRow(.importedThemes, subtitle: "None yet. An imported theme shows up next to the presets.") {}
+                } else {
+                    ForEach(imported, id: \.id) { choice in
+                        SettingsRow(title: choice.displayName, subtitle: "Imported") {
+                            AyButton("Remove", kind: .destructive, height: 24) {
+                                ThemeRegistry.shared.removeImportedTheme(id: choice.id)
+                            }
+                            .accessibilityLabel("Remove \(choice.displayName)")
+                        }
+                    }
                 }
-                .buttonStyle(.plain)
-                .font(theme.font(size: 11, weight: .semibold))
-                .foregroundStyle(settings.statusColorOverrides.isEmpty ? theme.textTertiary : theme.accentPrimary)
-                .disabled(settings.statusColorOverrides.isEmpty)
-                .padding(.top, 14)
             }
         }
     }
 }
 
-// MARK: - StatusColorRow
+/// A theme to pick: a small popover drawn in its own colours, its name and
+/// what it is.
+private struct ThemeCard: View {
+    let choice: any AppThemeProvider
+    let isSelected: Bool
+    let action: () -> Void
 
-/// One status level: name and threshold, a "Custom" marker with a clear
-/// button when the user has picked their own color, and the color well.
+    @Environment(\.appTheme) private var theme
+    @State private var isHovering = false
+
+    private var isDefault: Bool { choice.id == ThemeRegistry.defaultThemeId }
+
+    private var note: String {
+        switch (isDefault, isSelected) {
+        case (true, true): "Default, in use"
+        case (true, false): "Default"
+        case (false, true): "In use"
+        case (false, false): ThemeRegistry.shared.isImported(id: choice.id) ? "Imported" : "Preset"
+        }
+    }
+
+    var body: some View {
+        Button(action: action) {
+            VStack(alignment: .leading, spacing: 8) {
+                ThemePreview(choice: choice).frame(height: 82)
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(choice.displayName)
+                        .ayFont(12.5, .semibold)
+                        .foregroundStyle(theme.textPrimary)
+                        .lineLimit(1)
+                        .truncationMode(.middle)
+                    if let subtitle = choice.subtitle {
+                        Text(subtitle)
+                            .ayFont(11)
+                            .foregroundStyle(theme.textTertiary)
+                            .lineLimit(2)
+                            .multilineTextAlignment(.leading)
+                    }
+                    Text(note)
+                        .ayFont(10.5, isSelected ? .semibold : .regular)
+                        .foregroundStyle(isSelected ? theme.accentPrimary : theme.textTertiary)
+                }
+                .padding(.horizontal, 2)
+                Spacer(minLength: 0)
+            }
+            .padding(8)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            .ayCard(radius: AySize.settingsCardRadius, isRaised: isHovering && !isSelected)
+            .overlay(RoundedRectangle(cornerRadius: AySize.settingsCardRadius)
+                .strokeBorder(isSelected ? theme.accentPrimary : .clear, lineWidth: 2))
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .onHover { isHovering = $0 }
+        .help(choice.displayName)
+        .accessibilityLabel("\(choice.displayName) theme, \(note)")
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
+    }
+}
+
+/// A theme in small: its background, a chosen tab, a card and two bars.
+private struct ThemePreview: View {
+    let choice: any AppThemeProvider
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 5) {
+            HStack(spacing: 3) {
+                RoundedRectangle(cornerRadius: 2).fill(choice.accentGradient).frame(width: 26, height: 7)
+                RoundedRectangle(cornerRadius: 2).fill(choice.cardGradient).frame(width: 22, height: 7)
+                RoundedRectangle(cornerRadius: 2).fill(choice.cardGradient).frame(width: 22, height: 7)
+            }
+            VStack(spacing: 3) {
+                Spacer(minLength: 0)
+                bar(filled: 4, choice.statusWarning)
+                bar(filled: 7, choice.statusHealthy)
+            }
+            .padding(6)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(RoundedRectangle(cornerRadius: 4).fill(choice.cardGradient))
+            .overlay(RoundedRectangle(cornerRadius: 4)
+                .strokeBorder(choice.isOutlined ? choice.glassBorder : .clear, lineWidth: min(choice.cardBorderWidth, 2)))
+        }
+        .padding(8)
+        .background(choice.backgroundGradient)
+        .clipShape(RoundedRectangle(cornerRadius: 6))
+        .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(choice.glassBorder, lineWidth: 1))
+        .accessibilityHidden(true)
+    }
+
+    private func bar(filled: Int, _ color: Color) -> some View {
+        HStack(spacing: 2) {
+            ForEach(0..<10, id: \.self) { index in
+                RoundedRectangle(cornerRadius: 1).fill(index < filled ? color : choice.blockEmpty)
+            }
+        }
+        .frame(height: 5)
+    }
+}
+
+/// One status: where it starts, and its colour. A colour of your own has a
+/// button that gives the theme's back.
 private struct StatusColorRow: View {
     let status: QuotaStatus
     let settings: AppSettings
@@ -158,58 +197,44 @@ private struct StatusColorRow: View {
     @Environment(\.appTheme) private var theme
 
     var body: some View {
-        SettingsRow(title: title, subtitle: subtitle) {
+        SettingsRow(item, subtitle: subtitle) {
             HStack(spacing: 8) {
-                if isOverridden {
-                    Text("Custom")
-                        .font(theme.font(size: 9, weight: .semibold))
-                        .foregroundStyle(theme.accentPrimary)
-                    Button {
-                        settings.setStatusColorOverride(nil, for: status)
-                    } label: {
-                        Image(systemName: "xmark.circle.fill")
-                            .font(.system(size: 12))
-                            .foregroundStyle(theme.textTertiary)
-                    }
-                    .buttonStyle(.plain)
-                    .help("Use the theme's \(title.lowercased()) color")
-                    .accessibilityLabel("Clear custom \(title.lowercased()) color")
+                if settings.statusColorOverrides[status] != nil {
+                    AyButton("Use the theme's", height: 24) { settings.setStatusColorOverride(nil, for: status) }
+                        .accessibilityLabel("Use the theme's color for \(name)")
                 }
-
-                ColorPicker("", selection: pickerBinding, supportsOpacity: false)
+                ColorPicker("", selection: picked, supportsOpacity: false)
                     .labelsHidden()
-                    .frame(width: 32)
-                    .accessibilityLabel("\(title) color")
+                    .accessibilityLabel("\(name) color")
             }
         }
     }
 
-    private var isOverridden: Bool {
-        settings.statusColorOverrides[status] != nil
-    }
-
     /// Setting always writes an override; ColorPicker only sets on a real change.
-    private var pickerBinding: Binding<Color> {
+    private var picked: Binding<Color> {
         Binding(
             get: { settings.statusColorOverrides[status].map { Color($0) } ?? theme.statusColor(for: status) },
             set: { settings.setStatusColorOverride($0.rgbColorValue, for: status) }
         )
     }
 
-    private var title: String {
+    private var item: SettingsItem {
         switch status {
-        case .healthy: "Healthy"
-        case .warning: "Warning"
-        case .critical: "Critical"
-        case .depleted: "Depleted"
+        case .healthy: .healthyColor
+        case .warning: .warningColor
+        case .critical: .criticalColor
+        case .depleted: .depletedColor
         }
     }
 
+    private var name: String { item.title }
+
     private var subtitle: String {
-        switch status {
-        case .healthy: "\(settings.statusLevels.warning)% or more left"
-        case .warning: "Under \(settings.statusLevels.warning)% left"
-        case .critical: "Under \(settings.statusLevels.critical)% left"
+        let levels = settings.statusLevels
+        return switch status {
+        case .healthy: "\(levels.warning)% left or more"
+        case .warning: "\(levels.critical)% to \(levels.warning)% left"
+        case .critical: "Under \(levels.critical)% left"
         case .depleted: "Nothing left"
         }
     }

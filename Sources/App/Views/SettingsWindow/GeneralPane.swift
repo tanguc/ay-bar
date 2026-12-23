@@ -2,125 +2,49 @@ import SwiftUI
 import Domain
 import Infrastructure
 
-/// General pane: startup behavior, popover overview, the usage sections the
-/// popover shows, and whether a quota warns when it will run out before it resets.
+/// General: startup, refresh and what the popover shows.
 struct GeneralPane: View {
-    @Environment(\.appTheme) private var theme
     @Environment(ClaudeMemWatch.self) private var claudeMem
     @State private var settings = AppSettings.shared
 
     var body: some View {
-        SettingsPane(
-            title: "General",
-            subtitle: "Startup behavior and core app preferences."
-        ) {
-            SettingsCard {
-                SettingsRow(
-                    title: "Launch at Login",
-                    subtitle: "Start ay-bar automatically when you sign in to your Mac."
-                ) {
-                    SettingsSwitch(isOn: $settings.launchAtLogin)
+        SettingsPane(title: "General", subtitle: "Startup, refresh and what the popover shows.") {
+            SettingsGroup {
+                SettingsToggle(.launchAtLogin, subtitle: "Start ay-bar when you sign in to your Mac.", isOn: $settings.launchAtLogin)
+                SettingsChoice(.opensOn, subtitle: "Where the popover lands each time it opens.",
+                               options: PopoverOpensOn.allCases, selection: $settings.popoverOpensOn) {
+                    $0 == .all ? "All providers" : "Where I left it"
                 }
-
-                SettingsRowDivider()
-
-                SettingsRow(
-                    title: "Open On",
-                    subtitle: "Where the popover lands each time it opens."
-                ) {
-                    SettingsSegmentedControl(
-                        options: PopoverOpensOn.allCases,
-                        label: { $0 == .all ? "All" : "Where I Left It" },
-                        selection: $settings.popoverOpensOn
-                    )
-                }
-
-                SettingsRowDivider()
-
-                SettingsRow(
-                    title: "All Page Style",
-                    subtitle: "How each provider reads on the All page. Rings answer \"which one runs out first\"; bars show every quota, lined up."
-                ) {
-                    SettingsSegmentedControl(
-                        options: AllPageStyle.allCases,
-                        label: \.displayLabel,
-                        selection: $settings.allPageStyle
-                    )
-                }
-
-                SettingsRowDivider()
-
-                SettingsRow(
-                    title: "Notch Live Activity",
-                    subtitle: "Show session and quota state in the notch. Appears only while there is something to report."
-                ) {
-                    SettingsSwitch(isOn: $settings.notchEnabled)
-                }
-
+                SettingsChoice(.refreshEvery, subtitle: "How often ay-bar asks for new numbers.",
+                               options: RefreshInterval.settingsOrder, selection: $settings.refreshInterval) { $0.settingsLabel }
+                SettingsToggle(.refreshFaster,
+                               subtitle: "Waits half as long while a quota is being used, down to a minute.",
+                               isOn: $settings.adaptiveRefreshEnabled)
+                    .disabled(!settings.refreshInterval.isEnabled)
+                SettingsToggle(.notch, subtitle: "Show Claude Code sessions and low quotas in the notch.", isOn: $settings.notchEnabled)
                 if settings.notchEnabled {
-                    SettingsRowDivider()
-
-                    SettingsRow(
-                        title: "When Nothing's Happening",
-                        subtitle: "Keep the quota in the notch, or hide it until a session works, waits for you or a quota runs low."
-                    ) {
-                        SettingsSegmentedControl(
-                            options: NotchWhenIdle.allCases,
-                            label: { $0 == .hide ? "Hide" : "Show the Quota" },
-                            selection: $settings.notchWhenIdle
-                        )
+                    SettingsChoice(.notchWhenIdle, subtitle: "Keep the quota in the notch, or hide it until something happens.",
+                                   options: NotchWhenIdle.allCases, selection: $settings.notchWhenIdle) {
+                        $0 == .hide ? "Hide" : "Show the quota"
                     }
                 }
-
-                SettingsRowDivider()
-
-                SettingsRow(
-                    title: "Touch Bar",
-                    subtitle: "Show persistent quota and status on the MacBook Touch Bar."
-                ) {
-                    SettingsSwitch(isOn: $settings.touchBarEnabled)
-                }
+                SettingsToggle(.touchBar, subtitle: "Show the tightest quota on the Touch Bar.", isOn: $settings.touchBarEnabled)
             }
 
-            SettingsCard {
-                SettingsRow(
-                    title: "Usage in the popover",
-                    subtitle: "Choose which sections show under the quotas."
-                ) {
-                    EmptyView()
-                }
-
+            SettingsGroup("In the popover", subtitle: "Sections shown under the quotas.") {
                 ForEach(UsageSection.allCases, id: \.self) { section in
-                    SettingsRowDivider()
-
-                    SettingsRow(title: section.title, subtitle: section.subtitle) {
-                        SettingsSwitch(isOn: Binding(
-                            get: { settings.isShown(section) },
-                            set: { settings.setShown(section, $0) }
-                        ))
-                    }
+                    SettingsToggle(section.item, subtitle: section.subtitle, isOn: Binding(
+                        get: { settings.isShown(section) },
+                        set: { settings.setShown(section, $0) }
+                    ))
                 }
-            }
-
-            SettingsCard {
-                SettingsRow(
-                    title: "Warn when a quota will run out before it resets",
-                    subtitle: "Colours and alerts follow the forecast: a quota turns low when, at its pace, it runs out before it refills."
-                ) {
-                    SettingsSwitch(isOn: $settings.burnRateWarningEnabled)
-                }
-
-            }
-
-            SettingsCard {
-                SettingsRow(
-                    title: "claude-mem",
-                    subtitle: claudeMem.installed
-                        ? "Show claude-mem's worker health in the popover. Reads its local worker once a minute; off, it is not read at all."
-                        : "claude-mem was not found on this Mac, so nothing shows. The card appears when it is installed."
-                ) {
-                    SettingsSwitch(isOn: $settings.claudeMemEnabled)
-                }
+                SettingsToggle(.claudeMem,
+                               subtitle: claudeMem.installed
+                                   ? "Usage and health of its worker, read once a minute. Off, it is not read at all."
+                                   : "Not found on this Mac. Its section appears once it is installed.",
+                               isOn: $settings.claudeMemEnabled)
+                SettingsChoice(.allPageStyle, subtitle: "How a provider reads on the All page.",
+                               options: AllPageStyle.allCases, selection: $settings.allPageStyle) { $0.displayLabel }
             }
         }
         .onAppear { claudeMem.recheck() }
@@ -128,28 +52,35 @@ struct GeneralPane: View {
     }
 }
 
-/// A usage section's name and line in Settings — the App's words, never the
+extension RefreshInterval {
+    /// Shortest first, *Manual* last.
+    static var settingsOrder: [RefreshInterval] { allCases.filter(\.isEnabled) + allCases.filter { !$0.isEnabled } }
+
+    var settingsLabel: String { seconds.map { "\($0 / 60) min" } ?? "Manual" }
+}
+
+/// A usage section's name and line in Settings: the App's words, never the
 /// section's own.
 private extension UsageSection {
-    var title: String {
+    var item: SettingsItem {
         switch self {
-        case .today: "Today"
-        case .lastThirtyDays: "Last 30 days"
-        case .lastYear: "Last year"
-        case .modelMix: "Model mix"
-        case .projectMix: "Projects"
-        case .weeklyRecap: "Recap"
+        case .today: .today
+        case .lastThirtyDays: .lastThirtyDays
+        case .lastYear: .lastYear
+        case .modelMix: .modelMix
+        case .projectMix: .projectMix
+        case .weeklyRecap: .weeklyRecap
         }
     }
 
     var subtitle: String {
         switch self {
-        case .today: "Cost, tokens and working time"
-        case .lastThirtyDays: "The daily chart"
-        case .lastYear: "The year as a heatmap"
-        case .modelMix: "Which models you lean on"
-        case .projectMix: "Where your usage went, by folder"
-        case .weeklyRecap: "The week's and month's story, on the All page"
+        case .today: "Cost, tokens and working time against yesterday."
+        case .lastThirtyDays: "The daily chart."
+        case .lastYear: "The year as a heatmap."
+        case .modelMix: "Which models you use most."
+        case .projectMix: "Where your usage went, by folder."
+        case .weeklyRecap: "This week against last week, on the All page."
         }
     }
 }

@@ -2,47 +2,36 @@ import SwiftUI
 import Domain
 import Infrastructure
 
-/// Notify! pane: publishing quota state to a linked iPhone.
+/// iPhone: publishing quota state to a phone through the Notify! app.
 ///
-/// Two cards, in the order the feature has to be set up. The link comes first
-/// because nothing else in the pane means anything without it, and the second
-/// card is disabled until one is saved: every control in it either sends
-/// something to Notify! or decides what gets sent, and there is nowhere to send
-/// it yet.
+/// Two cards, in the order the feature has to be set up. The second is
+/// disabled until a link is saved: everything in it sends something to
+/// Notify! or decides what gets sent.
 ///
-/// A saved ID narrows the second card, one control at a time. Notify! hands out
-/// ids for groups, Macs and browsers as well as for phones, and the three
-/// surfaces answer to that separately: a Mac or a browser keeps a widget
-/// perfectly well and cannot show a Live Activity, while a group is a fan-out
-/// target with no screen of its own and gets none of them. So each switch is
-/// disabled by its own rule and carries its own sentence, and a Mac user reads
-/// that most of the feature works for them rather than none of it. Saving such
-/// an ID is still allowed. It is a real ID, the user may be about to replace it,
-/// and refusing a save the gateway itself would accept reads as a bug.
-/// Verify Device stays live for every kind, because it checks the credentials
-/// rather than the surfaces and is the one useful thing to press here.
-struct NotifyPane: View {
+/// A saved ID narrows the second card, one control at a time. Notify! hands
+/// out ids for groups, Macs and browsers as well as for phones, and the three
+/// surfaces answer to that separately, so each switch is disabled by its own
+/// rule and carries its own sentence. Saving such an ID is still allowed: it is
+/// a real ID, and *Check the device* stays live for every kind because it
+/// checks the credentials rather than the surfaces.
+struct PhoneCards: View {
     let monitor: QuotaMonitor
 
     /// The app's publisher. Every write to the linked device goes through it,
-    /// including this pane's own button: it serialises publishes, and two
-    /// publishers racing to start a tile is exactly how a phone ends up with
-    /// two of them.
+    /// the button here included: two publishers racing to start a tile is how
+    /// a phone ends up with two of them.
     let driver: NotifyPublishDriver
 
-    @Environment(\.appTheme) private var theme
     @State private var settings = AppSettings.shared
 
-    /// The two credentials, held only while the user is entering them. Once
-    /// saved the token lives in the Keychain and never comes back into the
-    /// field: the user already has it, so echoing a secret buys nothing.
+    /// The two credentials, held only while the person types them. Once saved
+    /// the token never comes back into the field.
     @State private var deviceIdField: String = ""
     @State private var tokenField: String = ""
-    @State private var showToken: Bool = false
 
     /// What is on file, read in `onAppear` and again after every change made
-    /// here. Asking the repository from `body` instead would reach into the
-    /// Keychain on every re-render.
+    /// here. Asking the repository from `body` would reach into the Keychain
+    /// on every re-render.
     @State private var linkedDeviceId: String = ""
     @State private var hasDeviceToken: Bool = false
     @State private var tokenIsInKeychain: Bool = false
@@ -54,157 +43,50 @@ struct NotifyPane: View {
     @State private var publishOutcome: NotifyActionOutcome?
 
     var body: some View {
-        SettingsPane(
-            title: "Notify!",
-            subtitle: "Push your quota to an iPhone as a Lock Screen Live Activity, a Lock Screen widget and a Home Screen widget, using the Notify! app."
-        ) {
-            linkCard
-            publishCard
-        }
-        .onAppear {
-            refreshLinkState()
-        }
+        linkCard
+            .onAppear { refreshLinkState() }
+        publishCard
     }
 
     // MARK: - The link
 
     private var linkCard: some View {
-        SettingsCard {
-            SettingsFieldLabel(text: "DEVICE ID")
-                .padding(.bottom, 6)
-
-            TextField("", text: $deviceIdField, prompt: prompt("ABC12345"))
-                .textFieldStyle(.plain)
-                .font(theme.font(size: 12, weight: .medium))
-                .foregroundStyle(theme.textPrimary)
-                .padding(.horizontal, 10)
-                .padding(.vertical, 8)
-                .background(fieldBackground)
-                .onChange(of: deviceIdField) { _, _ in
-                    absorbPastedPair()
-                }
-
-            HStack {
-                SettingsFieldLabel(text: "TOKEN")
-
-                Spacer()
-
-                if hasDeviceToken {
-                    HStack(spacing: 3) {
-                        Image(systemName: "checkmark.circle.fill")
-                            .font(.system(size: 9))
-                        Text("Configured")
-                            .font(theme.font(size: 9, weight: .semibold))
+        SettingsGroup("iPhone", subtitle: "Your quotas on the Lock Screen and the Home Screen, through the Notify! app.") {
+            VStack(alignment: .leading, spacing: 10) {
+                HStack(alignment: .top, spacing: 12) {
+                    VStack(alignment: .leading, spacing: 5) {
+                        SettingsFieldLabel(text: "Device ID")
+                        SettingsTextField(placeholder: "ABC12345", text: $deviceIdField, isMono: true, label: "Device ID")
+                            .onChange(of: deviceIdField) { _, _ in absorbPastedPair() }
                     }
-                    .foregroundStyle(theme.statusHealthy)
-                }
-            }
-            .padding(.top, 12)
-            .padding(.bottom, 6)
-
-            HStack(spacing: 6) {
-                // Masked by default, and only this field. The token is the
-                // secret half; the device id is the half that travels in every
-                // webhook URL the user has ever pasted anywhere, so hiding it
-                // would protect nothing and cost them the ability to check it.
-                Group {
-                    if showToken {
-                        TextField("", text: $tokenField, prompt: prompt("your device token"))
-                    } else {
-                        SecureField("", text: $tokenField, prompt: prompt("your device token"))
+                    VStack(alignment: .leading, spacing: 5) {
+                        SettingsFieldLabel(text: hasDeviceToken ? "Token, saved" : "Token")
+                        SettingsSecretField(placeholder: "Your device token", text: $tokenField, label: "token", onSubmit: saveLink)
                     }
                 }
-                .textFieldStyle(.plain)
-                .font(theme.font(size: 12, weight: .medium))
-                .foregroundStyle(theme.textPrimary)
-                .padding(.horizontal, 10)
-                .padding(.vertical, 8)
-                .background(fieldBackground)
-
-                Button {
-                    showToken.toggle()
-                } label: {
-                    Image(systemName: showToken ? "eye.slash.fill" : "eye.fill")
-                        .font(.system(size: 11))
-                        .foregroundStyle(theme.textSecondary)
-                        .frame(width: 28, height: 28)
-                        .background(
-                            Circle()
-                                .fill(theme.glassBackground)
-                        )
+                linkStatus
+                if hasDeviceToken, !tokenIsInKeychain {
+                    // "saved" would read as "in the Keychain", so where it went is said
+                    SettingsNote("Kept in ay-bar's own credentials file: the Keychain refuses builds that are not signed with a developer identity.")
                 }
-                .buttonStyle(.plain)
-            }
-
-            if hasDeviceToken, !tokenIsInKeychain {
-                // The badge above says the token is on file. It would be easy to
-                // read that as "in the Keychain", so where it actually went is
-                // said out loud rather than left to be assumed.
-                statusText(
-                    "Stored in ay-bar's app credentials rather than the Keychain, which refuses builds that are not signed with a developer identity.",
-                    tone: theme.textTertiary
-                )
-                .padding(.top, 6)
-            }
-
-            linkStatusLine
-                .padding(.top, 8)
-
-            HStack(spacing: 8) {
-                SettingsActionButton(
-                    title: "Save Link",
-                    iconName: "link"
-                ) {
-                    saveLink()
-                }
-                .disabled(pendingLink == nil)
-                .opacity(pendingLink == nil ? 0.6 : 1)
-
-                SettingsActionButton(
-                    title: isVerifying ? "Checking..." : "Verify Device",
-                    iconName: "checkmark.shield.fill",
-                    isProminent: false,
-                    isBusy: isVerifying
-                ) {
-                    Task {
-                        await verifyDevice()
+                HStack(spacing: 8) {
+                    AyButton("Save link", kind: .main, height: 24, action: saveLink)
+                        .disabled(pendingLink == nil)
+                    AyButton("Check the device", height: 24, isBusy: isVerifying, busyTitle: "Checking") {
+                        Task { await verifyDevice() }
+                    }
+                    .disabled(!isLinked)
+                    .help("Notify! allows only a few checks a minute, so it runs when you press it and never on its own.")
+                    Spacer(minLength: 0)
+                    if isLinked {
+                        AyButton("Remove link", kind: .destructive, height: 24, action: removeLink)
                     }
                 }
-                .disabled(!isLinked || isVerifying)
-                .opacity(isLinked ? 1 : 0.6)
-
-                Spacer()
-
-                if isLinked {
-                    removeLinkButton
-                }
+                if let verifyOutcome { verifyOutcome.note }
             }
-            .padding(.top, 12)
-
-            if let verifyOutcome {
-                NotifyOutcomeLine(outcome: verifyOutcome)
-                    .padding(.top, 8)
-            }
-
-            Text("The check asks Notify! about the device, and Notify! allows only a few of those a minute. So it runs when you press it, never on its own.")
-                .font(theme.font(size: 10, weight: .medium))
-                .foregroundStyle(theme.textTertiary)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, 12)
+            .settingsRowPadding()
+            .settingsItem(.phoneLink)
         }
-    }
-
-    private func prompt(_ text: String) -> Text {
-        Text(text).foregroundStyle(theme.textTertiary)
-    }
-
-    private var fieldBackground: some View {
-        RoundedRectangle(cornerRadius: 8)
-            .fill(theme.glassBackground)
-            .overlay(
-                RoundedRectangle(cornerRadius: 8)
-                    .stroke(theme.glassBorder, lineWidth: theme.cardBorderWidth)
-            )
     }
 
     /// Splits a whole notification URL across both fields when one is pasted
@@ -240,41 +122,25 @@ struct NotifyPane: View {
         }
     }
 
-    /// What the field currently amounts to. The parsed device id is shown back
-    /// before anything is saved, because a mistyped link and a working one look
-    /// identical in a masked field, and the namespace it belongs to is named
-    /// alongside it: a group link and an iPhone link are both perfectly valid
-    /// and do very different things, so the moment to say which one this is
-    /// comes before the save, not after a tile silently never appears.
+    /// What the fields amount to, shown before anything is saved: a mistyped
+    /// link and a working one look the same in a masked field, and a group link
+    /// is as valid as an iPhone's but does something else.
     @ViewBuilder
-    private var linkStatusLine: some View {
+    private var linkStatus: some View {
         if let pendingLink {
-            VStack(alignment: .leading, spacing: 6) {
-                if let reason = pendingLink.kind.liveActivityUnsupportedReason
-                    ?? pendingLink.kind.widgetUnsupportedReason {
-                    unsupportedReasonLine(reason, isProminent: true)
-                }
-
-                statusText(
-                    "Reads as \(pendingLink.deviceId) (\(pendingLink.kind.displayName)). Save it to store the pair.",
-                    tone: theme.textSecondary
-                )
+            if let reason = pendingLink.kind.liveActivityUnsupportedReason ?? pendingLink.kind.widgetUnsupportedReason {
+                SettingsNote(reason, tone: .warning)
             }
+            SettingsNote("Reads as \(pendingLink.deviceId) (\(pendingLink.kind.displayName)). Save it to store the pair.")
         } else if !deviceIdField.isEmpty || !tokenField.isEmpty {
-            statusText(incompleteEntryMessage, tone: theme.statusWarning)
+            SettingsNote(incompleteEntryMessage, tone: .warning)
         } else if isLinked {
-            VStack(alignment: .leading, spacing: 6) {
-                if let reason = savedLiveActivityReason ?? savedWidgetReason {
-                    unsupportedReasonLine(reason, isProminent: true)
-                }
-
-                statusText("Linked to \(linkedDeviceId) (\(linkedKind.displayName)).", tone: theme.textSecondary)
+            if let reason = savedLiveActivityReason ?? savedWidgetReason {
+                SettingsNote(reason, tone: .warning)
             }
+            SettingsNote("Linked to \(linkedDeviceId) (\(linkedKind.displayName)).", tone: .good)
         } else {
-            statusText(
-                "Both values are in the Notify! app on your phone.",
-                tone: theme.textSecondary
-            )
+            SettingsNote("Both values are in the Notify! app on your phone. You can paste its whole notification URL.")
         }
     }
 
@@ -294,277 +160,83 @@ struct NotifyPane: View {
         return "Add the token as well. It sits beside the device ID in the Notify! app."
     }
 
-    private func statusText(_ message: String, tone: Color) -> some View {
-        Text(message)
-            .font(theme.font(size: 11, weight: .medium))
-            .foregroundStyle(tone)
-            .fixedSize(horizontal: false, vertical: true)
-    }
-
-    /// The one sentence that says why a link cannot carry a Lock Screen
-    /// surface, and what to paste instead.
-    ///
-    /// Shown twice at most, and never the same words twice. The link card
-    /// carries the full sentence, including what to paste instead, because that
-    /// is where the problem is and where the user is looking while pasting. The
-    /// publish card carries only the short form, because a dimmed switch whose
-    /// explanation sits in another card reads as a bug in ay-bar, while four
-    /// copies of a long sentence reads as a wall of text.
-    private func unsupportedReasonLine(_ reason: String, isProminent: Bool = false) -> some View {
-        HStack(alignment: .top, spacing: 5) {
-            Image(systemName: "exclamationmark.triangle.fill")
-                .font(.system(size: isProminent ? 10 : 9))
-
-            Text(reason)
-                .font(theme.font(size: isProminent ? 11 : 10, weight: isProminent ? .semibold : .medium))
-                .fixedSize(horizontal: false, vertical: true)
-        }
-        .foregroundStyle(theme.statusWarning)
-    }
-
-    private var removeLinkButton: some View {
-        Button {
-            removeLink()
-        } label: {
-            HStack(spacing: 4) {
-                Image(systemName: "trash.fill")
-                    .font(.system(size: 9))
-                Text("Remove")
-                    .font(theme.font(size: 9, weight: .semibold))
-            }
-            .foregroundStyle(theme.statusCritical)
-        }
-        .buttonStyle(.plain)
-    }
-
     // MARK: - What gets published
 
     private var publishCard: some View {
-        SettingsCard {
-            // One banner for the whole card rather than a copy of the same
-            // sentence under every control it disables. The controls stay dimmed
-            // and unusable, which is what says WHICH things are unavailable; the
-            // banner says why, once, where the eye lands first.
-            SettingsRow(
-                title: "Publish to Notify!",
-                subtitle: "Sends your quota percentages to Notify!, a third-party service, which delivers them to your phone."
-            ) {
-                SettingsSwitch(isOn: $settings.notifyEnabled)
-            }
-
-            SettingsRowDivider()
-
-            VStack(alignment: .leading, spacing: 8) {
-                SettingsRow(
-                    title: "Live Activity",
-                    subtitle: "A tile on the Lock Screen. Needs the Notify! app to have been opened at least once on the phone, because until then Notify! holds nothing it can start a tile with."
-                ) {
-                    SettingsSwitch(isOn: $settings.notifyLiveActivityEnabled)
-                }
+        SettingsGroup {
+            SettingsToggle(.phonePublish,
+                           subtitle: isLinked
+                               ? "Sends your quota percentages to Notify!, a third-party service that delivers them to your phone."
+                               : "Link an iPhone first. It sends your quota percentages to Notify!, a third-party service.",
+                           isOn: $settings.notifyEnabled)
+            SettingsToggle(.phoneLiveActivity,
+                           subtitle: savedLiveActivityReason
+                               ?? "A tile on the Lock Screen. Open the Notify! app once on the phone first.",
+                           isOn: $settings.notifyLiveActivityEnabled)
                 .disabled(!linkSupportsLiveActivity)
-                .opacity(linkSupportsLiveActivity ? 1 : 0.6)
-
-                // Back beside the control now that the surfaces are gated
-                // separately. A Mac closes off this one switch and nothing else,
-                // so there is exactly one sentence on screen rather than four.
-                if let savedLiveActivityReason {
-                    unsupportedReasonLine(savedLiveActivityReason)
-                }
-
-            }
-
-            SettingsRowDivider()
-
-            VStack(alignment: .leading, spacing: 8) {
-                SettingsRow(
-                    title: "Lock Screen widget",
-                    subtitle: "A gauge showing one quota, small enough for the Lock Screen. iOS decides when a widget redraws, roughly every fifteen minutes."
-                ) {
-                    SettingsSwitch(isOn: $settings.notifyWidgetEnabled)
-                }
+            SettingsToggle(.phoneLockWidget,
+                           subtitle: savedWidgetReason ?? "A gauge for one quota. iOS redraws it about every fifteen minutes.",
+                           isOn: $settings.notifyWidgetEnabled)
                 .disabled(!linkSupportsWidget)
-                .opacity(linkSupportsWidget ? 1 : 0.6)
-
-                if let savedWidgetReason {
-                    unsupportedReasonLine(savedWidgetReason)
-                }
-
-            }
-
-            SettingsRowDivider()
-
-            VStack(alignment: .leading, spacing: 8) {
-                SettingsRow(
-                    title: "Home Screen widget",
-                    subtitle: "The same content as the Live Activity, except that it stays put instead of appearing when something happens and vanishing after. Needs a recent Notify! app: turn it on under Settings then Home Screen Widgets in Notify!, then place it with iOS's own widget picker."
-                ) {
-                    SettingsSwitch(isOn: $settings.notifyScreenWidgetEnabled)
-                }
+            SettingsToggle(.phoneHomeWidget,
+                           subtitle: savedScreenWidgetReason
+                               ?? "The tile, always there. Turn it on in Notify! under Home Screen Widgets, then place it on the phone.",
+                           isOn: $settings.notifyScreenWidgetEnabled)
                 .disabled(!linkSupportsScreenWidget)
-                .opacity(linkSupportsScreenWidget ? 1 : 0.6)
-
-                if let savedScreenWidgetReason {
-                    unsupportedReasonLine(savedScreenWidgetReason)
-                }
-
-            }
-
-            // The row's arrangement belongs to the tile, which the Live
-            // Activity and the Home Screen widget share, so it sits with them
-            // and not with the gauge below: the gauge shows one quota and has
-            // no row to arrange.
-            SettingsRowDivider()
-
-            VStack(alignment: .leading, spacing: 8) {
-                SettingsFieldLabel(text: "TILE ORDER")
-
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: 8) {
-                        MenuBarChoiceButton(
-                            iconName: "arrow.down.right.circle",
-                            label: "Lowest first",
-                            isSelected: settings.notifyTileOrder == .worstFirst
-                        ) {
-                            settings.notifyTileOrder = .worstFirst
-                        }
-
-                        MenuBarChoiceButton(
-                            iconName: "square.grid.2x2",
-                            label: "Fixed positions",
-                            isSelected: settings.notifyTileOrder == .fixed
-                        ) {
-                            settings.notifyTileOrder = .fixed
-                        }
+            // the Live Activity and the Home Screen widget share the tile; the gauge shows one quota
+            SettingsChoice(.phoneTileOrder, subtitle: tileOrderExplanation, options: [.worstFirst, .fixed],
+                           selection: $settings.notifyTileOrder) { $0 == .worstFirst ? "Lowest first" : "Fixed" }
+            gauge
+            VStack(alignment: .leading, spacing: 0) {
+                SettingsRow(.phoneSendNow, subtitle: "Publishes the current numbers without waiting for the next refresh.") {
+                    AyButton("Send now", height: 24, isBusy: isPublishing, busyTitle: "Sending") {
+                        Task { await publishNow() }
                     }
+                    .disabled(!settings.notifyEnabled || !linkSupportsAnySurface)
                 }
-
-                Text(tileOrderExplanation)
-                    .font(theme.font(size: 10, weight: .medium))
-                    .foregroundStyle(theme.textTertiary)
-            }
-
-            // The gauge shows one window at a time, so which one only matters
-            // while the widget is actually being published. It stays visible
-            // when the link cannot draw a gauge, because the switch above it
-            // may well have been turned on by an earlier iPhone link: hiding
-            // the picker would leave the setting in place with nothing on
-            // screen saying it is no longer reachable.
-            if settings.notifyWidgetEnabled {
-                SettingsRowDivider()
-
-                VStack(alignment: .leading, spacing: 8) {
-                    gaugeControls
-                        .disabled(!linkSupportsWidget)
-                        .opacity(linkSupportsWidget ? 1 : 0.6)
-
+                if let publishOutcome {
+                    publishOutcome.note
+                        .padding(.horizontal, AySize.rowPadding.width)
+                        .padding(.bottom, AySize.rowPadding.height)
                 }
             }
-
-            SettingsRowDivider()
-
-            publishNowRow
         }
         .disabled(!isLinked)
         .opacity(isLinked ? 1 : 0.6)
     }
 
-    private var gaugeControls: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            VStack(alignment: .leading, spacing: 6) {
-                SettingsFieldLabel(text: "GAUGE PROVIDER")
-
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: 8) {
-                        MenuBarChoiceButton(
-                            iconName: "wand.and.stars",
-                            label: "Automatic",
-                            isSelected: isGaugeAutomatic
-                        ) {
-                            settings.notifyGaugeProviderId = ""
-                            settings.notifyGaugeQuotaKey = ""
-                        }
-
-                        ForEach(gaugeProviders, id: \.id) { provider in
-                            MenuBarProviderChoiceButton(
-                                providerId: provider.id,
-                                providerName: monitor.lineupName(of: provider),
-                                isSelected: settings.notifyGaugeProviderId == provider.id
-                            ) {
-                                settings.notifyGaugeProviderId = provider.id
-                                selectFirstGaugeQuota()
-                            }
-                        }
-                    }
+    /// Which quota the Lock Screen widget shows. It stays on screen with the
+    /// widget off, so a choice made earlier is never hidden.
+    private var gauge: some View {
+        SettingsRow(.phoneGauge, subtitle: isGaugeAutomatic
+            ? "The Lock Screen widget shows the quota that needs attention most."
+            : "The Lock Screen widget shows this one.") {
+            HStack(spacing: 8) {
+                SettingsPicker(label: "Gauge account", selection: gaugeAccount, options: [""] + gaugeProviders.map(\.id)) { id in
+                    gaugeProviders.first { $0.id == id }.map { monitor.lineupName(of: $0) } ?? (id.isEmpty ? "Automatic" : id)
                 }
-                .disabled(gaugeProviders.isEmpty)
-            }
-
-            if isGaugeAutomatic {
-                Text("Automatic shows whichever quota needs attention most.")
-                    .font(theme.font(size: 10, weight: .medium))
-                    .foregroundStyle(theme.textTertiary)
-            } else {
-                VStack(alignment: .leading, spacing: 6) {
-                    SettingsFieldLabel(text: "GAUGE QUOTA")
-
+                if !isGaugeAutomatic {
                     if gaugeQuotaOptions.isEmpty {
-                        Text("No quota data")
-                            .font(theme.font(size: 11, weight: .medium))
-                            .foregroundStyle(theme.textTertiary)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .padding(.horizontal, 10)
-                            .padding(.vertical, 7)
-                            .background(
-                                RoundedRectangle(cornerRadius: theme.pillCornerRadius)
-                                    .fill(theme.glassBackground)
-                                    .overlay(
-                                        RoundedRectangle(cornerRadius: theme.pillCornerRadius)
-                                            .stroke(theme.glassBorder, lineWidth: theme.cardBorderWidth)
-                                    )
-                            )
+                        Text("No numbers yet").ayFont(12)
                     } else {
-                        ScrollView(.horizontal, showsIndicators: false) {
-                            HStack(spacing: 8) {
-                                ForEach(gaugeQuotaOptions, id: \.quotaType.quotaKey) { quota in
-                                    MenuBarQuotaChoiceButton(
-                                        title: QuotaLabel(quota).name,
-                                        isSelected: settings.notifyGaugeQuotaKey == quota.quotaType.quotaKey
-                                    ) {
-                                        settings.notifyGaugeQuotaKey = quota.quotaType.quotaKey
-                                    }
-                                }
-                            }
+                        SettingsPicker(label: "Gauge quota", selection: $settings.notifyGaugeQuotaKey,
+                                       options: gaugeQuotaOptions.map(\.quotaType.quotaKey)) { key in
+                            gaugeQuotaOptions.first { $0.quotaType.quotaKey == key }.map { QuotaLabel($0).name } ?? "Automatic"
                         }
                     }
                 }
             }
         }
+        .disabled(!linkSupportsWidget || !settings.notifyWidgetEnabled)
+        .opacity(settings.notifyWidgetEnabled ? 1 : 0.6)
     }
 
-    private var publishNowRow: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            SettingsRow(
-                title: "Send an Update Now",
-                subtitle: "Publishes the current quota straight away, so you can watch it land instead of waiting for the next refresh."
-            ) {
-                SettingsActionButton(
-                    title: isPublishing ? "Sending..." : "Send Now",
-                    iconName: "paperplane.fill",
-                    isBusy: isPublishing
-                ) {
-                    Task {
-                        await publishNow()
-                    }
-                }
-                .disabled(isPublishing || !settings.notifyEnabled || !linkSupportsAnySurface)
-                .opacity(settings.notifyEnabled && linkSupportsAnySurface ? 1 : 0.6)
-            }
-
-
-            if let publishOutcome {
-                NotifyOutcomeLine(outcome: publishOutcome)
-            }
-        }
+    private var gaugeAccount: Binding<String> {
+        Binding(get: { settings.notifyGaugeProviderId }, set: { id in
+            settings.notifyGaugeProviderId = id
+            settings.notifyGaugeQuotaKey = ""
+            if !id.isEmpty { selectFirstGaugeQuota() }
+        })
     }
 
     // MARK: - Reading the state
@@ -624,9 +296,6 @@ struct NotifyPane: View {
         linkedKind.supportsAnySurface
     }
 
-    /// The sentence to repeat beside anything the saved link cannot do, or nil
-    /// when it can do everything. Asked only once a link is on file, so an
-    /// empty pane stays quiet.
     /// The reason to show beside the Live Activity switch, and the one to show
     /// while the user is still typing, since for every kind that has a Live
     /// Activity problem that is the first thing they need to know.
@@ -643,10 +312,6 @@ struct NotifyPane: View {
     private var savedScreenWidgetReason: String? {
         isLinked ? linkedKind.screenWidgetUnsupportedReason : nil
     }
-
-    /// The publish card's own short form: what is closed off, not the full
-    /// remedy, which the link card above already spells out.
-
 
     private var gaugeProviders: [Account] {
         monitor.lineup
@@ -709,7 +374,6 @@ struct NotifyPane: View {
 
         deviceIdField = ""
         tokenField = ""
-        showToken = false
         verifyOutcome = nil
         publishOutcome = nil
 
@@ -737,7 +401,6 @@ struct NotifyPane: View {
 
         deviceIdField = ""
         tokenField = ""
-        showToken = false
         verifyOutcome = nil
         publishOutcome = nil
         refreshLinkState()
@@ -764,13 +427,6 @@ struct NotifyPane: View {
     }
 
     /// Publishes the current reading on the spot.
-    ///
-    /// Writes to the gateway directly rather than nudging the publish driver,
-    /// because the driver is deliberately governed by `NotifyPublishGate` and
-    /// this button exists precisely to skip the waiting. Each surface is sent
-    /// and reported separately: a device that cannot do Live Activities at all
-    /// still polls its widget happily, and one failure should not read as two.
-    /// Publishes right now through the app's driver, and reports what happened.
     ///
     /// The pane deliberately owns none of this. The driver holds the stored tile
     /// and widget handles, the single in-flight publish, and the recovery paths
@@ -800,27 +456,12 @@ struct NotifyPane: View {
     }
 }
 
-// MARK: - Pane pieces
-
-/// The outcome of one button press, shown until the next one.
-///
-/// The message and its tone are carried separately rather than sniffed out of
-/// the text: a gateway error message is written by the gateway, and reading a
-/// word out of it to decide the color would eventually paint a failure green.
+/// The outcome of one button press, shown until the next one. Its tone is
+/// carried apart from the text: the gateway writes that text, and a word read
+/// out of it would eventually paint a failure as a success.
 private struct NotifyActionOutcome {
     let message: String
     let isFailure: Bool
-}
 
-private struct NotifyOutcomeLine: View {
-    let outcome: NotifyActionOutcome
-
-    @Environment(\.appTheme) private var theme
-
-    var body: some View {
-        Text(outcome.message)
-            .font(theme.font(size: 11, weight: .medium))
-            .foregroundStyle(outcome.isFailure ? theme.statusCritical : theme.statusHealthy)
-            .fixedSize(horizontal: false, vertical: true)
-    }
+    @MainActor var note: some View { SettingsNote(message, tone: isFailure ? .error : .good) }
 }

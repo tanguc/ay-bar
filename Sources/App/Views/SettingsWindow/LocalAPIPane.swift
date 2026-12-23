@@ -1,107 +1,96 @@
-import SwiftUI
 import AppKit
+import SwiftUI
 import Domain
 import Infrastructure
 
-/// Local API pane: the one switch for the localhost-only read-only API and
-/// MCP server, and the lines to copy while it is on — the `claude mcp add`
-/// command and two curls. The toggle saves `api.enabled` and posts
-/// `.localAPISettingsChanged`, so the app starts/stops the server the same
-/// way it does the hook server's.
+/// Local API: the one switch for the read-only server on this Mac, what it
+/// answers, how to add it to Claude Code, and the status file. The switch
+/// saves `api.enabled` and posts `.localAPISettingsChanged`, so the app starts
+/// or stops the server the way it does the hook server.
 struct LocalAPIPane: View {
     @Environment(\.appTheme) private var theme
     @State private var settings = AppSettings.shared
 
-    @State private var apiEnabled: Bool = false
-    /// The port the server answers on — the port file's word (the server
-    /// wrote the real number there), or the default before it ever ran.
-    @State private var port: Int = Int(LocalAPIServer.defaultPort)
+    @State private var isOn = AppSettings.shared.localAPI.isLocalAPIEnabled()
+    /// The port the server answers on: the port file's word (the server wrote
+    /// the real number there), or the default before it ever ran.
+    @State private var port = PortFile.localAPI.read() ?? Int(LocalAPIServer.defaultPort)
+
+    private var baseURL: String { "http://127.0.0.1:\(port)" }
+    private var mcpCommand: String { "claude mcp add --transport http ay-bar \(baseURL)/mcp" }
 
     var body: some View {
-        SettingsPane(
-            title: "Local API",
-            subtitle: "Answer quota questions on this Mac, read-only, for agents and launchers."
-        ) {
-            SettingsCard {
-                SettingsRow(
-                    title: "Local API & MCP",
-                    subtitle: "Serves your quota status on 127.0.0.1 only — nothing leaves this Mac, and nothing can be changed through it."
-                ) {
-                    SettingsSwitch(isOn: $apiEnabled)
-                        .accessibilityLabel("Local API and MCP")
-                        .onChange(of: apiEnabled) { _, newValue in
-                            applyAPIEnabled(newValue)
-                        }
-                }
-
-                if apiEnabled {
-                    SettingsRowDivider()
-
-                    copyRow(
-                        title: "Add to Claude Code",
-                        line: "claude mcp add --transport http ay-bar \(baseURL)/mcp"
-                    )
-
-                    SettingsRowDivider()
-
-                    copyRow(
-                        title: "Ask from a terminal",
-                        line: "curl \(baseURL)/status"
-                    )
-
-                    SettingsRowDivider()
-
-                    HStack(spacing: 6) {
-                        Circle()
-                            .fill(theme.statusHealthy)
-                            .frame(width: 6, height: 6)
-
-                        Text("Listening on 127.0.0.1:\(port) — routes: /status · /providers · /forecast · /usage/days · /mcp")
-                            .font(theme.font(size: 11, weight: .medium))
-                            .foregroundStyle(theme.textSecondary)
-                            .textSelection(.enabled)
+        SettingsPane(title: "Local API", subtitle: "Read ay-bar from scripts, status lines and agents.") {
+            SettingsGroup("HTTP") {
+                SettingsToggle(.apiServer, subtitle: "Listens on this Mac only, and only answers questions: it can't change anything.",
+                               isOn: Binding(get: { isOn }, set: apply))
+                if isOn {
+                    SettingsRow(.apiAddress) {
+                        Text("127.0.0.1:\(String(port))").ayNumber(12).foregroundStyle(theme.textSecondary).textSelection(.enabled)
+                        SettingsCopyButton(label: "Copy the address") { baseURL }
                     }
                 }
             }
+
+            VStack(alignment: .leading, spacing: 8) {
+                SettingsGroupTitle(title: SettingsItem.apiEndpoints.title)
+                SettingsTable(columns: [.init(title: "Method", share: 0.16), .init(title: "Path", share: 0.36),
+                                        .init(title: "Returns", share: 0.48)],
+                              rows: Endpoint.all) { endpoint, column in
+                    switch column {
+                    case 0: Text("GET").ayNumber(11.5).foregroundStyle(theme.accentPrimary)
+                    case 1: Text(endpoint.path).ayNumber(11.5).textSelection(.enabled)
+                    default: Text(endpoint.returns)
+                    }
+                }
+            }
+            .settingsItem(.apiEndpoints)
+
+            SettingsGroup("MCP", subtitle: "The same server speaks MCP at /mcp.") {
+                SettingsRow(.mcp, subtitle: isOn ? "Lets Claude Code read your quotas before it picks a model."
+                                                 : "Turn on the server first. It lets Claude Code read your quotas.") {
+                    SettingsCopyButton(label: "Copy the command") { mcpCommand }
+                }
+                SettingsCode(text: mcpCommand)
+            }
+
+            SettingsGroup("File") {
+                SettingsRow(.statusFile, subtitle: settings.touchBarEnabled
+                    ? "Updated after each refresh, for scripts and status lines."
+                    : "Off with the Touch Bar, in General. Turn that on to have it updated.") {
+                    Text("~/.aybar/status.json").ayNumber(12).foregroundStyle(theme.textSecondary).textSelection(.enabled)
+                    AyButton("Reveal", height: 24) {
+                        NSWorkspace.shared.activateFileViewerSelecting([StatusExportDriver.defaultFileURL])
+                    }
+                    .accessibilityLabel("Reveal status.json in the Finder")
+                }
+            }
         }
-        .onAppear {
-            apiEnabled = settings.localAPI.isLocalAPIEnabled()
-            port = PortFile.localAPI.read() ?? Int(LocalAPIServer.defaultPort)
-        }
+        // the server says its socket is ready: the file now names the port
+        // that answers, default or moved
         .onReceive(NotificationCenter.default.publisher(for: .localAPIPortChanged).receive(on: DispatchQueue.main)) { _ in
-            // The server says its socket is ready — the file now names the
-            // port that actually answers, default or moved.
             port = PortFile.localAPI.read() ?? port
         }
     }
 
-    private var baseURL: String {
-        "http://127.0.0.1:\(port)"
+    private func apply(_ wanted: Bool) {
+        guard wanted != isOn else { return }
+        isOn = wanted
+        settings.localAPI.setLocalAPIEnabled(wanted)
+        NotificationCenter.default.post(name: .localAPISettingsChanged, object: nil, userInfo: ["enabled": wanted])
     }
 
-    /// One line to copy: the line itself in selectable text, a copy button
-    /// beside it.
-    private func copyRow(title: String, line: String) -> some View {
-        SettingsRow(
-            title: title,
-            subtitle: line
-        ) {
-            SettingsActionButton(title: "Copy", iconName: "doc.on.doc", style: .secondary) {
-                NSPasteboard.general.clearContents()
-                NSPasteboard.general.setString(line, forType: .string)
-            }
-            .accessibilityLabel("Copy \(title)")
-        }
-    }
+    /// The routes of `LocalAPIRouter`, in a person's words.
+    struct Endpoint: Identifiable {
+        let path: String
+        let returns: String
+        var id: String { path }
 
-    private func applyAPIEnabled(_ newValue: Bool) {
-        // Ignore the programmatic sync in onAppear.
-        guard newValue != settings.localAPI.isLocalAPIEnabled() else { return }
-        settings.localAPI.setLocalAPIEnabled(newValue)
-        NotificationCenter.default.post(
-            name: .localAPISettingsChanged,
-            object: nil,
-            userInfo: ["enabled": newValue]
-        )
+        static let all = [
+            Endpoint(path: "/status", returns: "Every provider's status and its tightest quota"),
+            Endpoint(path: "/providers", returns: "Every account and all of its quotas"),
+            Endpoint(path: "/forecast", returns: "When each quota runs out at its pace"),
+            Endpoint(path: "/usage/days?n=30", returns: "Tokens and cost, day by day"),
+        ]
     }
 }
