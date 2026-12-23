@@ -8,7 +8,7 @@ import Mockable
 /// names it, in the words the person has always read.
 @Suite
 struct NotificationsTests {
-    private final class Sent: @unchecked Sendable { var title = "", body = "", category = "" }
+    private final class Sent: @unchecked Sendable { var title = "", body = "", category = "", count = 0 }
 
     private func status(_ now: QuotaStatus, login: String = "Claude · work") -> Alert {
         .status(StatusAlert(login: login, providerId: "claude", was: .healthy, now: now))
@@ -17,7 +17,7 @@ struct NotificationsTests {
     private func sending(into sent: Sent) -> MockAlertSender {
         let sender = MockAlertSender()
         given(sender).send(title: .any, body: .any, categoryIdentifier: .any)
-            .willProduce { title, body, category in sent.title = title; sent.body = body; sent.category = category }
+            .willProduce { title, body, category in sent.title = title; sent.body = body; sent.category = category; sent.count += 1 }
         return sender
     }
 
@@ -122,5 +122,16 @@ struct NotificationsTests {
         #expect(QuotaStatus.warning > .healthy)
         #expect(QuotaStatus.critical > .warning)
         #expect(QuotaStatus.depleted > .critical)
+    }
+
+    @Test func `should not show an alert the person turned off`() async {
+        let sent = Sent()
+        let notifications = Notifications(alertSender: sending(into: sent)) { alert in
+            guard case .status(let alert) = alert else { return true }
+            return alert.now != .depleted
+        }
+        await notifications.announce(status(.depleted, login: "Claude"))
+        await notifications.announce(status(.critical, login: "Claude"))
+        #expect(sent.count == 1)
     }
 }

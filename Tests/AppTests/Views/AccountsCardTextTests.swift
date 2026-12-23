@@ -32,7 +32,7 @@ struct AccountsCardTextTests {
     func `should offer Codex's ways to add an account, easiest first`() throws {
         let text = AccountsCardText(provider: try codex())
 
-        #expect(text.ways.map(\.label) == ["Sign in with browser", "Choose Signed-in Folder"])
+        #expect(text.ways.map(\.label) == ["Sign in with browser", "Choose signed-in folder"])
     }
 
     @Test
