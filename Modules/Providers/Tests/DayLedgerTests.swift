@@ -187,6 +187,40 @@ struct DayLedgerTests {
         #expect(shelf.pages["acme"]?.countsRequests == true)
     }
 
+    @Test func `should lose no kept day when a year is read and the logs only reach back thirty days`() async throws {
+        let now = today(at: 12)
+        try log((1...60).map { (cost: $0, daysAgo: $0) }, now: now)
+        _ = await history(now: now).days(in: .last(61, endingOn: now, calendar: calendar))
+        let kept = try #require(shelf.pages["acme"]?.days)
+        #expect(kept.count == 60)
+
+        try log((1..<30).map { (cost: $0, daysAgo: $0) }, now: now)
+        let year = await history(now: now).days(in: .last(365, endingOn: now, calendar: calendar))
+
+        #expect(year.stats.suffix(61).map(\.totalCost) == (0...60).reversed().map { Decimal($0) })
+        let after = try #require(shelf.pages["acme"]?.days)
+        #expect(after.count == 364)
+        #expect(kept.allSatisfy { after[$0.key] == $0.value })
+    }
+
+    @Test func `should keep the larger of a kept day and a new read, by cost when the log has no tokens`() async throws {
+        let now = today(at: 12)
+        let dir = home.appendingPathComponent(".acme")
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        let day = calendar.date(byAdding: .day, value: -3, to: calendar.startOfDay(for: now))!
+        func write(cost: Int) throws {
+            try #"{"at":\#(day.addingTimeInterval(43_200).timeIntervalSince1970),"cost":\#(cost)}"#
+                .write(to: dir.appendingPathComponent("log.jsonl"), atomically: true, encoding: .utf8)
+        }
+        try write(cost: 40)
+        _ = await history(now: now).days(in: .last(4, endingOn: now, calendar: calendar))
+
+        try write(cost: 7)
+        #expect(await history(now: now).days(in: .last(10, endingOn: now, calendar: calendar)).stats.map(\.totalCost).max() == 40)
+        try write(cost: 50)
+        #expect(await history(now: now).days(in: .last(20, endingOn: now, calendar: calendar)).stats.map(\.totalCost).max() == 50)
+    }
+
     @Test func `should keep a closed day's per-model lines after the logs are gone`() async throws {
         let now = today(at: 12)
         try logTwoModels(now)

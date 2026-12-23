@@ -4,9 +4,10 @@ import Mockable
 import Quotas
 
 /// PAST DAYS, KEPT — a closed day is summed once and kept on this Mac, so a
-/// thirty-day range reads only its open days from the logs. A ledger is a
-/// cache, not a record: deleting it reads the logs again, and a change to how
-/// the logs read (the log's fingerprint) starts it over.
+/// thirty-day range reads only its open days from the logs. A tool
+/// deletes its old logs, so for those days the ledger is the only record: a
+/// smaller read never replaces a kept day. A change to how the logs read (the
+/// log's fingerprint) still starts it over.
 public struct DayLedger: Sendable {
     /// A day closes this long after its midnight: lines a tool writes late
     /// still land, and the day is final after that.

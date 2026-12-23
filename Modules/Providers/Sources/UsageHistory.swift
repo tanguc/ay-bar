@@ -85,9 +85,8 @@ public final class UsageHistory {
         }
 
         let read = await log.days(in: DateRange(first: firstMissing, last: range.last, calendar: calendar)).map { day in
-            // read again only for its calls: a tool may have deleted part of its logs since
-            guard recount, let old = kept[DayLedger.name(of: day.date, calendar: calendar)],
-                  old.totalTokens > day.totalTokens else { return day }
+            // read again for an older day or for its calls: a tool may have deleted these logs since
+            guard let old = kept[DayLedger.name(of: day.date, calendar: calendar)], old.holdsMore(than: day) else { return day }
             return old
         }
         var closed: [String: DailyUsageStat] = [:]
@@ -136,5 +135,13 @@ public final class UsageHistory {
     public func readYear() async {
         let year = await days(in: .last(365, endingOn: log.currentTime, calendar: log.calendar))
         lastYear = year.stats.allSatisfy(\.isEmpty) ? nil : year
+    }
+}
+
+private extension DailyUsageStat {
+    /// By its tokens, or by its cost for a log that keeps no tokens.
+    func holdsMore(than other: DailyUsageStat) -> Bool {
+        let mine = spend.tokensWithCache, theirs = other.spend.tokensWithCache
+        return mine == theirs ? totalCost > other.totalCost : mine > theirs
     }
 }
