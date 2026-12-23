@@ -54,9 +54,16 @@ public final class NewSessions {
     /// What went wrong last, in the person's words.
     public private(set) var problem: String?
 
+    /// What an account is called in a notification
+    private let name: @MainActor (Account) -> String
+    /// The logins read since the launch
+    @ObservationIgnored private var read: Set<String> = []
+
     public init(products: [Provider], shellLines: any ShellLines, announcer: (any InUseAnnouncer)? = nil,
-                shell: LoginShell = .login(), status: @escaping @MainActor (Account) -> QuotaStatus? = { $0.status }) {
+                shell: LoginShell = .login(), status: @escaping @MainActor (Account) -> QuotaStatus? = { $0.status },
+                name: @escaping @MainActor (Account) -> String = { $0.displayName }) {
         self.readStatus = status
+        self.name = name
         self.products = products.filter { $0.inUse != nil }
         self.shellLines = shellLines
         self.announcer = announcer
@@ -148,8 +155,15 @@ public final class NewSessions {
     /// login worth moving to is announced — once per low.
     public func review(_ refreshed: Account) async {
         guard let product = product(refreshed.providerId), let inUse = product.inUse,
-              let notice = try? inUse.review(reading: { self.readStatus($0) ?? .healthy }) else { return }
-        await announcer?.announce(InUseAlert(notice, of: product))
+              let notice = try? inUse.review(reading: { self.readStatus($0) ?? .healthy }) else {
+            read.insert(refreshed.id)
+            return
+        }
+        let isStart = read.insert(refreshed.id).inserted
+        // the first usage read after a launch is where changes start from;
+        // a login that was switched is told whenever it happens
+        if case .worthSwitching = notice, isStart { return }
+        await announcer?.announce(InUseAlert(notice, of: product, name: name))
     }
 
     /// *Add to ~/.zshrc* — writes the lines, then makes the waiting choice.

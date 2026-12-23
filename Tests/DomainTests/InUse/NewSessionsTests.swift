@@ -259,4 +259,34 @@ struct NewSessionsTests {
 
         #expect(sessions.state(of: codex) == .using(me))
     }
+
+    // MARK: - What it tells
+
+    private final class Announced: InUseAnnouncer, @unchecked Sendable {
+        var alerts: [InUseAlert] = []
+        func announce(_ alert: InUseAlert) async { alerts.append(alert) }
+    }
+
+    @Test
+    func `should tell a login worth moving to only once it became one since the launch, by the name the app uses`() async {
+        let codex = codex(), told = Announced()
+        let sessions = NewSessions(products: [codex], shellLines: lines, announcer: told, shell: .zsh,
+                                   name: { $0.isDefault ? "Client" : "Work" })
+        func read(_ account: Account, left: Double) async {
+            _ = account.succeed(UsageSnapshot(providerId: "codex", quotas: [
+                UsageQuota(percentRemaining: left, quotaType: .session, providerId: "codex"),
+            ], capturedAt: Date()), from: "rpc")
+            await sessions.review(account)
+        }
+
+        await read(codex.defaultAccount, left: 2)
+        await read(codex.accounts[1], left: 80)
+        await read(codex.defaultAccount, left: 2)
+        #expect(told.alerts.isEmpty)
+
+        await read(codex.defaultAccount, left: 60)
+        await read(codex.defaultAccount, left: 2)
+        #expect(told.alerts.map(\.from) == ["Client"])
+        #expect(told.alerts.map(\.to) == ["Work"])
+    }
 }

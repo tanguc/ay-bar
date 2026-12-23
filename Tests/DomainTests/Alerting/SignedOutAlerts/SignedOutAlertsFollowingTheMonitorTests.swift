@@ -59,8 +59,11 @@ struct SignedOutAlertsFollowingTheMonitorTests {
     }
 
     @Test func `should tell once when a login's refresh finds it signed out`() async throws {
-        let (monitor, _) = try monitor(Vendor(status: 401))
+        let vendor = Vendor(status: 200)
+        let (monitor, _) = try monitor(vendor)
 
+        await monitor.refresh(providerId: "claude")
+        vendor.status = 401
         await monitor.refresh(providerId: "claude")
         await monitor.refresh(providerId: "claude")
 
@@ -78,7 +81,8 @@ struct SignedOutAlertsFollowingTheMonitorTests {
         vendor.status = 401
         await monitor.refresh(providerId: "claude")
 
-        #expect(told.signedOutAlerts.count == 2)
+        // the first refresh found it signed out already, which is not news
+        #expect(told.signedOutAlerts.count == 1)
     }
 
     @Test func `should stay quiet while the login refreshes fine`() async throws {

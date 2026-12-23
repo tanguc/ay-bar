@@ -52,7 +52,7 @@ What leaves your Mac: the provider, the login's name as the menu shows it, the p
 
 - **Failed — 404 / 403**: the URL is wrong or was revoked. Slack revokes a webhook when its app is removed.
 - **One attempt, no retry.** A URL that is down misses that alert; the next alert is sent as usual.
-- **Told again after a restart**: a login still below your percent is told once more after a relaunch, as on the Mac.
+- **Quiet after a start**: the first read after ay-bar starts is where changes start from. What is already low then is on the popover and not told.
 - A **paused** login is never refreshed, so it is never sent.
 
 ## See also

@@ -13,7 +13,6 @@ struct MenuContentView: View {
     let monitor: QuotaMonitor
     let sessionMonitor: SessionMonitor
     let sessionFocus: SessionFocus
-    let notifications: Notifications
     /// The recap's two weeks, read with the All page.
     let recaps: Recaps
     /// Closes the popover (Escape). The presentation binding lives on the App.
@@ -43,7 +42,6 @@ struct MenuContentView: View {
     /// between opens, so folding this into the scroll view's identity starts
     /// every open at the top.
     @State private var openCount = 0
-    @State private var hasRequestedNotificationPermission = false
     @State var reach = GatewayReach()
 
     private var overview: Overview { Overview(monitor, name: monitor.label(of:)) }
@@ -107,13 +105,6 @@ struct MenuContentView: View {
         }
         .task {
             guard refreshesOnOpen else { return }
-            // Request alert permission once (after app run loop is active)
-            if !hasRequestedNotificationPermission {
-                hasRequestedNotificationPermission = true
-                let granted = await notifications.requestPermission()
-                AppLog.notifications.info("Alert permission request result: \(granted ? "granted" : "denied")")
-            }
-
             // Passive: opening the popover is not explicit intent, so Codex in
             // RPC mode must not spawn `codex app-server` here before the session
             // was explicitly verified (issue #216).

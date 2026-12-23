@@ -42,8 +42,8 @@ public final class QuotaAlerts {
     @ObservationIgnored private let destination: any AlertDestination
     @ObservationIgnored private let readPolicy: @MainActor () -> StatusPolicy
     /// Per login, the percentages it was told it fell below and hasn't
-    /// climbed back from. Kept in memory: after a relaunch a login still
-    /// below is told once more.
+    /// climbed back from. Kept in memory, so the first usage read after a
+    /// launch is where changes start from.
     @ObservationIgnored private var told: [String: Set<Int>] = [:]
 
     public init(settings: any QuotaAlertSettingsRepository, destination: any AlertDestination,
@@ -69,32 +69,43 @@ public final class QuotaAlerts {
         keep(percents.filter { $0 != percent })
     }
 
-    /// After a refresh: tells each percentage `login` just fell below.
-    /// `usage` is what the person sees — hidden quotas already left out.
-    public func review(_ login: String, named name: String, provider: String, usage: UsageSnapshot?) async {
+    /// After a refresh: tells the lowest percentage `login` just fell below,
+    /// one alert however many it passed at once. `usage` is what the person
+    /// sees — hidden quotas already left out.
+    /// - Parameters:
+    ///   - isStart: the first usage read since the launch, which is noted and
+    ///     not told
+    ///   - isBesideStatus: a status alert was told on the same refresh
+    public func review(_ login: String, named name: String, provider: String, usage: UsageSnapshot?,
+                       isStart: Bool = false, isBesideStatus: Bool = false) async {
         guard let left = usage.flatMap(Self.lowestShare) else { return }
         var below = told[login] ?? []
-        var alerts: [QuotaAlert] = []
+        var lowest: Int?
         for percent in percents where !alreadyAlerted.contains(percent) {
             if left < Double(percent) {
-                if below.insert(percent).inserted {
-                    alerts.append(QuotaAlert(login: name, providerId: provider, below: percent, left: Int(left.rounded(.down))))
-                }
+                if below.insert(percent).inserted { lowest = min(lowest ?? percent, percent) }
             } else if left >= Double(percent + 1) {
                 below.remove(percent)
             }
         }
         told[login] = below
-        for alert in alerts { await destination.announce(.quota(alert)) }
+        guard let lowest, !isStart else { return }
+        await destination.announce(.quota(QuotaAlert(login: name, providerId: provider, below: lowest,
+                                                     left: Int(left.rounded(.down)), isBesideStatus: isBesideStatus)))
     }
 
-    /// Follows every refresh of `monitor`: the login, as the lineup names it,
-    /// and its usage as the person sees it.
-    public func follow(_ monitor: QuotaMonitor) {
+    /// Follows every refresh of `monitor`: the login and its usage as the
+    /// person sees it.
+    /// - Parameters:
+    ///   - status: the status alerts, which must follow `monitor` already
+    ///   - name: what a login is called; as the lineup names it unless given
+    public func follow(_ monitor: QuotaMonitor, beside status: StatusAlerts? = nil, name: (@MainActor (Account) -> String)? = nil) {
+        var started: Set<String> = []
         monitor.onRefreshed { [weak monitor] login in
-            guard let monitor else { return }
-            await self.review(login.id, named: monitor.lineupName(of: login), provider: login.providerId,
-                              usage: monitor.usage(of: login))
+            guard let monitor, let usage = monitor.usage(of: login) else { return }
+            let isStart = started.insert(login.id).inserted
+            await self.review(login.id, named: name?(login) ?? monitor.lineupName(of: login), provider: login.providerId,
+                              usage: usage, isStart: isStart, isBesideStatus: status?.justTold.contains(login.id) == true)
         }
     }
 

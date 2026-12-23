@@ -79,7 +79,7 @@ The card adds nothing: it already shows *Session expired.* and the hint from
 | a refresh that succeeds with no error forgets the sign-out, so the next one is told again; any other failure in between keeps it | `SignedOutAlerts` |
 | per login, never per product, named by its `lineupName` | `SignedOutAlerts` (handed the name, never looking it up) |
 | each destination words the sign-out itself; Domain carries the hint, never a sentence | `Notifications` · `WebhookBody` |
-| the memory is in memory: after a relaunch a login still signed out is told once more | `SignedOutAlerts` |
+| the memory is in memory, and the first refresh after a launch only fills it: a login signed out already is not told | `SignedOutAlerts.follow` |
 | an old saved webhook sends none of this until the person ticks it | `Webhook.Sends` · `JSONSettingsRepository` |
 
 ## The pieces

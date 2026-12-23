@@ -10,7 +10,7 @@ ay-bar tells you, once, when a login's quota gets worse: *running low* (below 25
 
 - When a login's status **gets worse**: healthy → low, low → critical, critical → depleted. Not while it stays there, and not when it recovers.
 - **Once per window**: a login that eases and turns critical again before its quota resets is not told twice. After the reset it can be told again. A quota with no reset time can be told again once it reads healthy.
-- **Per login**, named as the menu names it: *Claude · work Quota Alert*.
+- **Per login**, named as the popover names it: *Work Quota Alert*.
 - Quotas you hid in the popover are left out.
 - A **paused** login is never refreshed, so it is never told.
 
@@ -21,7 +21,7 @@ A [webhook](../webhooks/README.md) with **Status alerts** ticked sends the same 
 ## Gotchas
 
 - **Nothing arrives**: allow ay-bar in **System Settings → Notifications**.
-- **Told again after a restart**: a login that is still critical is told once more after a relaunch.
+- **Quiet after a start**: the first read after ay-bar starts is where changes start from. What is already low then is on the popover and not told.
 
 ## See also
 

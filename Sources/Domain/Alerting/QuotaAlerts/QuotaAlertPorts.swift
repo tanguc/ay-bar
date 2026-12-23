@@ -20,11 +20,15 @@ public struct QuotaAlert: Sendable, Equatable {
     public let below: Int
     /// What it has left, in whole percent.
     public let left: Int
+    /// Whether a status alert was told about the login on the same refresh,
+    /// for a destination that shows a person one alert for one event.
+    public let isBesideStatus: Bool
 
-    public init(login: String, providerId: String, below: Int, left: Int) {
+    public init(login: String, providerId: String, below: Int, left: Int, isBesideStatus: Bool = false) {
         self.login = login
         self.providerId = providerId
         self.below = below
         self.left = left
+        self.isBesideStatus = isBesideStatus
     }
 }

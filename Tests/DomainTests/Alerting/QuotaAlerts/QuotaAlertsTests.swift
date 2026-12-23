@@ -68,12 +68,12 @@ struct QuotaAlertsTests {
         #expect(told.alerts.count == 1)
     }
 
-    @Test func `should tell each percentage a login falls below, highest first`() async {
+    @Test func `should tell one alert, the lowest percentage, when a login falls below several at once`() async {
         let alerts = alerts([35, 60])
 
         await alerts.review("claude", named: "Claude", provider: "claude", usage: left(30))
 
-        #expect(told.alerts.map(\.below) == [60, 35])
+        #expect(told.alerts.map(\.below) == [35])
     }
 
     @Test func `should keep each login's crossing its own`() async {

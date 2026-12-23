@@ -27,16 +27,10 @@ public final class Notifications: AlertDestination, @unchecked Sendable {
         self.wants = wants
     }
 
-    /// Asks macOS to let ay-bar show notifications.
-    public func requestPermission() async -> Bool {
-        AppLog.notifications.debug("Requesting alert permission...")
-        let granted = await alertSender.requestPermission()
-        AppLog.notifications.info("Alert permission: \(granted ? "granted" : "denied")")
-        return granted
-    }
-
     public func announce(_ alert: Alert) async {
         guard wants(alert) else { return }
+        // the status alert of the same refresh says it already
+        if case .quota(let alert) = alert, alert.isBesideStatus { return }
         let (title, body, category) = switch alert {
         case .quota(let alert):
             ("\(alert.login) is below \(alert.below)%", "\(alert.left)% left.", Self.quotaAlertCategory)

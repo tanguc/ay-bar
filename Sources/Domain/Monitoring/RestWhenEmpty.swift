@@ -27,6 +27,11 @@ public final class RestWhenEmpty {
     /// product missing here is read from the repository.
     private var states: [String: WhenEmpty] = [:]
 
+    /// The logins read since the launch
+    @ObservationIgnored private var read: Set<String> = []
+    /// Products found empty by a first read, which nobody was told
+    @ObservationIgnored private var quietlyResting: Set<String> = []
+
     public init(repository: any RestWhenEmptyRepository, announcer: any RestWhenEmptyAnnouncer,
                 now: @escaping @MainActor () -> Date = Date.init) {
         self.repository = repository
@@ -81,12 +86,15 @@ public final class RestWhenEmpty {
     func review(_ login: Account) async {
         guard let monitor, let product = monitor.product(of: login), let state = state(of: product) else { return }
         let next = state.after(monitor.status(of: product), now: now())
+        let isStart = read.insert(login.id).inserted
         guard next != state else { return }
         save(next, for: product)
+        // the first usage read after a launch is where changes start from
         if next.isResting {
-            await announce(.resting, product)
+            if isStart { quietlyResting.insert(product.id) } else { await announce(.resting, product) }
         } else if state.isResting {
-            await announce(.back, product)
+            let wasQuiet = quietlyResting.remove(product.id) != nil
+            if !(isStart && wasQuiet) { await announce(.back, product) }
         }
     }
 

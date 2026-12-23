@@ -100,8 +100,8 @@ struct AyBarApp: App {
     /// How often ay-bar checks that each session's Claude Code process still exists.
     private static let sessionSweepInterval: Duration = .seconds(30)
 
-    /// This Mac's notifications: a destination for every alert, and the
-    /// permission to show them.
+    /// This Mac's notifications: a destination for every alert. macOS asks the
+    /// person about them when the first one is sent.
     private let notifications = Notifications(wants: { alert in
         guard case .status(let alert) = alert, alert.now == .depleted else { return true }
         return NotificationChoices.isOn(.depleted)
@@ -176,7 +176,8 @@ struct AyBarApp: App {
         let newSessions = NewSessions(products: products,
                                       shellLines: ShellSetup(commands: products.compactMap { $0.inUse?.command }),
                                       announcer: InUseNotifications(),
-                                      status: { monitor.status(of: $0) })
+                                      status: { monitor.status(of: $0) },
+                                      name: { AppSettings.shared.label(of: $0, in: monitor.product(of: $0)) })
         self.newSessions = newSessions
         // *In use* follows every refresh: Switch when low, or a login worth moving to.
         monitor.onRefreshed { refreshed in await newSessions.review(refreshed) }
@@ -186,13 +187,18 @@ struct AyBarApp: App {
         self.webhooks = webhooks
         // Every alert goes to every destination; neither decider knows who hears it.
         let destinations = AlertDestinations([notifications, webhooks])
+        // *Status alerts* follow every refresh: a login's status got worse under the policy.
+        // They come before the quota alerts, which leave a refresh they told to them.
+        let statusAlerts = StatusAlerts(destination: destinations)
+        let accountName: @MainActor (Account) -> String = { [weak monitor] in
+            AppSettings.shared.lineupLabel(of: $0, in: monitor?.product(of: $0))
+        }
+        statusAlerts.follow(monitor, name: accountName)
         // *Quota alerts* follow every refresh too, on what the person sees.
         let quotaAlerts = QuotaAlerts(settings: settingsRepository, destination: destinations,
                                       policy: { AppSettings.shared.statusPolicy })
         self.quotaAlerts = quotaAlerts
-        quotaAlerts.follow(monitor)
-        // *Status alerts* follow every refresh too: a login's status got worse under the policy.
-        StatusAlerts(destination: destinations).follow(monitor)
+        quotaAlerts.follow(monitor, beside: statusAlerts, name: accountName)
         // The weekly recap reads the lineup's usage history when the All page
         // asks; it decides for itself when it is stale.
         recaps = Recaps(monitor: monitor, calendar: DataSources.calendar())
@@ -212,7 +218,7 @@ struct AyBarApp: App {
         self.restWhenEmpty = restWhenEmpty
         restWhenEmpty.follow(monitor)
         // *Signed out* follows every refresh, failed ones too: a sign-in that ended, told once.
-        SignedOutAlerts(destination: destinations).follow(monitor)
+        SignedOutAlerts(destination: destinations).follow(monitor, name: accountName)
         AppLog.monitor.info("QuotaMonitor initialized")
 
         let sessionMonitor = SessionMonitor()
@@ -305,9 +311,6 @@ struct AyBarApp: App {
         if settingsRepository.isLocalAPIEnabled() {
             startLocalAPI()
         }
-
-        // Note: Notification permission is requested in onAppear, not here
-        // Menu bar apps need the run loop to be active before requesting permissions
 
         AppLog.ui.info("ay-bar initialization complete")
     }
@@ -482,14 +485,14 @@ struct AyBarApp: App {
         MenuBarExtra {
             Group {
                 #if ENABLE_SPARKLE
-                MenuContentView(monitor: monitor, sessionMonitor: sessionMonitor, sessionFocus: sessionFocus, notifications: notifications, recaps: recaps, onClose: { isMenuPresented = false }) { enabled in
+                MenuContentView(monitor: monitor, sessionMonitor: sessionMonitor, sessionFocus: sessionFocus, recaps: recaps, onClose: { isMenuPresented = false }) { enabled in
                         if enabled { startHookServer() } else { stopHookServer() }
                     }
                     .appThemeProvider(themeModeId: settings.themeMode)
                     .environment(\.popoverTextSize, settings.popoverTextSize)
                     .environment(\.sparkleUpdater, sparkleUpdater)
                 #else
-                MenuContentView(monitor: monitor, sessionMonitor: sessionMonitor, sessionFocus: sessionFocus, notifications: notifications, recaps: recaps, onClose: { isMenuPresented = false }) { enabled in
+                MenuContentView(monitor: monitor, sessionMonitor: sessionMonitor, sessionFocus: sessionFocus, recaps: recaps, onClose: { isMenuPresented = false }) { enabled in
                         if enabled { startHookServer() } else { stopHookServer() }
                     }
                     .appThemeProvider(themeModeId: settings.themeMode)

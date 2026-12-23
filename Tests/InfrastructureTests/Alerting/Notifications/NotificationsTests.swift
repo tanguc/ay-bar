@@ -110,11 +110,15 @@ struct NotificationsTests {
     }
 
     @Test
-    func `should grant notification permission when macOS grants it`() async {
-        let sender = MockAlertSender()
-        given(sender).requestPermission().willReturn(true)
+    func `should leave a percentage to the status alert of the same refresh`() async {
+        let sent = Sent()
+        let notifications = Notifications(alertSender: sending(into: sent))
 
-        #expect(await Notifications(alertSender: sender).requestPermission() == true)
+        await notifications.announce(status(.critical))
+        await notifications.announce(.quota(QuotaAlert(login: "Claude · work", providerId: "claude", below: 35, left: 4, isBesideStatus: true)))
+
+        #expect(sent.count == 1)
+        #expect(sent.title == "Claude · work Quota Alert")
     }
 
     @Test

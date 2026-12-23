@@ -38,8 +38,11 @@ public final class StatusAlerts {
     }
 
     private let destination: any AlertDestination
+    /// The logins whose last review told an alert
+    private(set) var justTold: Set<String> = []
     /// Each login's last status, which the alert words as *was*. Kept in
-    /// memory: after a relaunch a login still critical is told once more.
+    /// memory, so the first status read after a launch is where changes start
+    /// from.
     private var last: [String: QuotaStatus] = [:]
     /// Each login's worst status told this window. Under pace-aware, critical
     /// follows time-to-run-out, so pausing and resuming flips warning ↔
@@ -58,8 +61,11 @@ public final class StatusAlerts {
     /// told is forgotten once a reset passes after it was told, or — with no
     /// reset time — once the login reads healthy. A reset that had already
     /// passed when the status was told says nothing about this window.
+    /// `isStart`: the first status read since the launch, which is noted and
+    /// not told.
     public func review(_ login: String, named name: String, provider: String, status: QuotaStatus?,
-                       resetsAt: Date? = nil, at now: Date = Date()) async {
+                       resetsAt: Date? = nil, at now: Date = Date(), isStart: Bool = false) async {
+        justTold.remove(login)
         guard let current = status else { return }
         let was = last[login] ?? .healthy
         last[login] = current
@@ -73,6 +79,8 @@ public final class StatusAlerts {
         }
         guard current > was, current > (told[login]?.status ?? .healthy) else { return }
         told[login] = Told(status: current, at: now, forgetsAt: resetsAt.flatMap { $0 > now ? $0 : nil })
+        guard !isStart else { return }
+        justTold.insert(login)
         await destination.announce(.status(StatusAlert(login: name, providerId: provider, was: was, now: current)))
     }
 
@@ -86,15 +94,17 @@ public final class StatusAlerts {
         return current == .healthy
     }
 
-    /// Follows every refresh of `monitor`: the login, as the lineup names it,
-    /// its status as the person sees it, and when the quota setting it resets.
-    public func follow(_ monitor: QuotaMonitor) {
+    /// Follows every refresh of `monitor`: the login, its status as the person
+    /// sees it, and when the quota setting it resets.
+    /// - Parameter name: what a login is called; as the lineup names it unless given
+    public func follow(_ monitor: QuotaMonitor, name: (@MainActor (Account) -> String)? = nil) {
+        var started: Set<String> = []
         monitor.onRefreshed { [weak monitor] login in
-            guard let monitor else { return }
-            let usage = monitor.usage(of: login)
-            await self.review(login.id, named: monitor.lineupName(of: login), provider: login.providerId,
+            guard let monitor, let usage = monitor.usage(of: login) else { return }
+            let isStart = started.insert(login.id).inserted
+            await self.review(login.id, named: name?(login) ?? monitor.lineupName(of: login), provider: login.providerId,
                               status: monitor.status(of: login),
-                              resetsAt: usage?.worstQuota(under: monitor.statusPolicy)?.resetsAt)
+                              resetsAt: usage.worstQuota(under: monitor.statusPolicy)?.resetsAt, isStart: isStart)
         }
     }
 }

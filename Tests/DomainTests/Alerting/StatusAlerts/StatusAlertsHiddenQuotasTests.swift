@@ -20,19 +20,26 @@ struct StatusAlertsHiddenQuotasTests {
         var alerts: [StatusAlert] { destination.statusAlerts }
     }
 
+    private final class Lefts: @unchecked Sendable {
+        private var isFirst = true
+        func next() -> Double { defer { isFirst = false }; return isFirst ? 100 : 5 }
+    }
+
     /// Gemini-style snapshot: session and weekly healthy, flash critical (10%).
+    /// On the first refresh, where changes start from, flash is full too.
     private func makeGeminiProbe() -> MockUsageProbe {
         let probe = MockUsageProbe()
+        let lefts = Lefts()
         given(probe).isAvailable().willReturn(true)
-        given(probe).probe().willReturn(UsageSnapshot(
+        given(probe).probe().willProduce { @Sendable in UsageSnapshot(
             providerId: "gemini",
             quotas: [
                 UsageQuota(percentRemaining: 80, quotaType: .session, providerId: "gemini"),
                 UsageQuota(percentRemaining: 70, quotaType: .weekly, providerId: "gemini"),
-                UsageQuota(percentRemaining: 5, quotaType: .modelSpecific("gemini-2.0-flash"), providerId: "gemini"),
+                UsageQuota(percentRemaining: lefts.next(), quotaType: .modelSpecific("gemini-2.0-flash"), providerId: "gemini"),
             ],
             capturedAt: Date()
-        ))
+        ) }
         return probe
     }
 
@@ -57,6 +64,7 @@ struct StatusAlertsHiddenQuotasTests {
         )
         StatusAlerts(destination: told.destination).follow(monitor)
         await monitor.refresh(providerId: "gemini")
+        await monitor.refresh(providerId: "gemini")
     }
 
     @Test
@@ -75,7 +83,7 @@ struct StatusAlertsHiddenQuotasTests {
         let told = Told()
         await makeRefreshedGeminiMonitor(hiddenKeys: [], told: told)
 
-        // Then — healthy → critical on first refresh
+        // Then — healthy → critical on the second refresh
         #expect(told.alerts == [StatusAlert(login: "Gemini", providerId: "gemini", was: .healthy, now: .critical)])
     }
 }

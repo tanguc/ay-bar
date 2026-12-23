@@ -76,6 +76,12 @@ struct RestWhenEmptyTests {
         await rig.monitor.refresh(providerId: rig.product.id)
     }
 
+    /// Asked to rest, and read once with room: where changes start from
+    private func start(_ rig: Rig) async {
+        rig.rest.turn(true, product: rig.product)
+        await refresh(rig, left: 80)
+    }
+
     private func usage(_ left: Double) -> UsageSnapshot {
         UsageSnapshot(providerId: "p", quotas: [UsageQuota(percentRemaining: left, quotaType: .session, providerId: "p")],
                       capturedAt: Date())
@@ -86,7 +92,7 @@ struct RestWhenEmptyTests {
     @Test
     func `should rest an empty product and say so when the person asked`() async throws {
         let rig = rig()
-        rig.rest.turn(true, product: rig.product)
+        await start(rig)
 
         await refresh(rig, left: 0)
 
@@ -99,7 +105,7 @@ struct RestWhenEmptyTests {
     @Test
     func `should leave the product's switch on while it rests`() async {
         let rig = rig()
-        rig.rest.turn(true, product: rig.product)
+        await start(rig)
 
         await refresh(rig, left: 0)
 
@@ -121,7 +127,7 @@ struct RestWhenEmptyTests {
     @Test
     func `should not rest a product whose refresh failed`() async {
         let rig = rig()
-        rig.rest.turn(true, product: rig.product)
+        await start(rig)
 
         await refresh(rig, left: nil)
 
@@ -132,7 +138,7 @@ struct RestWhenEmptyTests {
     @Test
     func `should say it rests once while the product stays empty`() async {
         let rig = rig()
-        rig.rest.turn(true, product: rig.product)
+        await start(rig)
         await refresh(rig, left: 0)
 
         await refresh(rig, left: 0)
@@ -141,12 +147,26 @@ struct RestWhenEmptyTests {
         #expect(rig.told.notices.count == 1)
     }
 
+    @Test
+    func `should rest quietly when the first refresh after a launch finds it empty`() async {
+        let rig = rig()
+        rig.rest.turn(true, product: rig.product)
+
+        await refresh(rig, left: 0)
+
+        #expect(rig.rest.isResting(rig.product))
+        #expect(rig.told.notices.isEmpty)
+
+        await refresh(rig, left: 50)
+        #expect(rig.told.notices.map(\.kind) == [.back])
+    }
+
     // MARK: - What counts
 
     @Test
     func `should rest a product only when its every unpaused login is out`() async {
         let rig = rig("codex", secondLogin: true)
-        rig.rest.turn(true, product: rig.product)
+        await start(rig)
         await rig.probe.answer(with: usage(80))
         await rig.monitor.refresh(providerIds: [rig.product.id, "codex.work"])
         // She pauses *work*, which still has room; the plain one empties.
@@ -162,7 +182,7 @@ struct RestWhenEmptyTests {
     @Test
     func `should stop resting and say so at the first refresh that shows room`() async {
         let rig = rig()
-        rig.rest.turn(true, product: rig.product)
+        await start(rig)
         await refresh(rig, left: 0)
 
         await refresh(rig, left: 72)
@@ -175,7 +195,7 @@ struct RestWhenEmptyTests {
     @Test
     func `should keep resting when a refresh fails`() async {
         let rig = rig()
-        rig.rest.turn(true, product: rig.product)
+        await start(rig)
         await refresh(rig, left: 0)
 
         await refresh(rig, left: nil)
@@ -191,7 +211,7 @@ struct RestWhenEmptyTests {
     @Test
     func `should draw a resting product as usual when the person shows it anyway`() async {
         let rig = rig()
-        rig.rest.turn(true, product: rig.product)
+        await start(rig)
         await refresh(rig, left: 0)
 
         rig.rest.showAnyway(rig.product)
@@ -203,7 +223,7 @@ struct RestWhenEmptyTests {
     @Test
     func `should not rest a product shown anyway again while it stays empty`() async {
         let rig = rig()
-        rig.rest.turn(true, product: rig.product)
+        await start(rig)
         await refresh(rig, left: 0)
         rig.rest.showAnyway(rig.product)
 
@@ -216,7 +236,7 @@ struct RestWhenEmptyTests {
     @Test
     func `should rest again after a product shown anyway had room and emptied`() async {
         let rig = rig()
-        rig.rest.turn(true, product: rig.product)
+        await start(rig)
         await refresh(rig, left: 0)
         rig.rest.showAnyway(rig.product)
 
@@ -233,7 +253,7 @@ struct RestWhenEmptyTests {
     @Test
     func `should forget the rest and draw the product as usual when the person turns the card off`() async {
         let rig = rig()
-        rig.rest.turn(true, product: rig.product)
+        await start(rig)
         await refresh(rig, left: 0)
 
         rig.rest.turn(false, product: rig.product)
@@ -247,7 +267,7 @@ struct RestWhenEmptyTests {
     @Test
     func `should keep resting when the person turns the product off and on again`() async {
         let rig = rig()
-        rig.rest.turn(true, product: rig.product)
+        await start(rig)
         await refresh(rig, left: 0)
         let tab = rig.monitor.productTabs.first { $0.id == "claude" }!
 

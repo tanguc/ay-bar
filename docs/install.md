@@ -130,7 +130,7 @@ ay-bar never asks for `sudo` or an administrator password to install or run, and
 
 | Prompt | When | Why |
 |---|---|---|
-| Notifications | First time the popover opens | Quota alerts and session notifications. Deny it and everything else still works |
+| Notifications | When ay-bar has its first notification to show | Quota alerts and session notifications. Deny it and everything else still works |
 | Keychain ("security wants to use ... in your keychain") | When a provider reads another tool's login | ay-bar runs `/usr/bin/security` to read items such as `Claude Code-credentials`, `gh:github.com` or Antigravity's, and writes a renewed token back to the item it read it from. Choose Always Allow to stop the repeats; Deny leaves that provider on its other data sources |
 | Keychain for a browser's "Safe Storage" | Only for providers set to read a browser cookie (Alibaba, Kimi API mode, Devin) | Decrypts the cookie of a Chromium browser. An API key avoids it |
 | Full Disk Access | Same providers, with Safari | Safari's cookie file is protected. Needed only for the browser-cookie sources |

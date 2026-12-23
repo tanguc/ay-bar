@@ -25,7 +25,7 @@ Your warning and critical levels (25% and 10% unless you changed them) and empty
 ## Gotchas
 
 - **Nothing arrives**: allow ay-bar in **System Settings → Notifications**. With **Refresh every** set to Manual, the check runs only when you refresh or open the menu.
-- **Told again after a restart**: ay-bar remembers what it told you only while it runs, so a login still below your percentage is told once more after a relaunch.
+- **Quiet after a start**: the first read after ay-bar starts is where changes start from. What is already low then is on the popover and not told.
 - Alerts are the same for every provider, and go to macOS notifications only, not to [Notify!](../notify/README.md).
 
 ## See also

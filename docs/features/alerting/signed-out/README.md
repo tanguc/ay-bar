@@ -32,8 +32,8 @@ nothing until you tick it.
 ## Gotchas
 
 - **Nothing arrives**: allow ay-bar in **System Settings → Notifications**.
-- **Told again after a restart**: a login still signed out is told once more
-  after a relaunch — what was told lives in memory.
+- **Quiet after a start**: a login the first read finds signed out already is
+  shown in the popover and not told.
 - **"Not signed in" never tells**: a login that was never signed in, or has no
   key, is setup, not a sign-out; the card says what to do.
 

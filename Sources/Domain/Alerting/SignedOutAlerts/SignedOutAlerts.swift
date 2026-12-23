@@ -26,8 +26,8 @@ public struct SignedOutAlert: Sendable, Equatable {
 @MainActor
 public final class SignedOutAlerts {
     private let destination: any AlertDestination
-    /// The logins told about their sign-out. Kept in memory: after a relaunch
-    /// a login still signed out is told once more.
+    /// The logins told about their sign-out. Kept in memory, so a login found
+    /// signed out by the first refresh after a launch is noted and not told.
     private var told: Set<String> = []
 
     public init(destination: any AlertDestination) {
@@ -36,23 +36,25 @@ public final class SignedOutAlerts {
 
     /// After a refresh: tells once when `login`'s last error says its sign-in
     /// ended. No error forgets it; any other error keeps what was told.
-    public func review(_ login: String, named name: String, provider: String, lastError: Error?) async {
+    public func review(_ login: String, named name: String, provider: String, lastError: Error?, isStart: Bool = false) async {
         guard let lastError else {
             told.remove(login)
             return
         }
         guard case .sessionExpired(let hint)? = lastError as? UsageError,
-              told.insert(login).inserted else { return }
+              told.insert(login).inserted, !isStart else { return }
         await destination.announce(.signedOut(SignedOutAlert(login: name, providerId: provider, hint: hint)))
     }
 
-    /// Follows every refresh of `monitor`, succeeded or failed: the login, as
-    /// the lineup names it, and the error it kept.
-    public func follow(_ monitor: QuotaMonitor) {
+    /// Follows every refresh of `monitor`, succeeded or failed: the login and
+    /// the error it kept.
+    /// - Parameter name: what a login is called; as the lineup names it unless given
+    public func follow(_ monitor: QuotaMonitor, name: (@MainActor (Account) -> String)? = nil) {
+        var started: Set<String> = []
         let review: @MainActor (Account) async -> Void = { [weak monitor] login in
             guard let monitor else { return }
-            await self.review(login.id, named: monitor.lineupName(of: login), provider: login.providerId,
-                              lastError: login.lastError)
+            await self.review(login.id, named: name?(login) ?? monitor.lineupName(of: login), provider: login.providerId,
+                              lastError: login.lastError, isStart: started.insert(login.id).inserted)
         }
         monitor.onRefreshed(review)
         monitor.onRefreshFailed(review)

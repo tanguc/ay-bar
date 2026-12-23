@@ -129,7 +129,7 @@ final class PopoverFixture {
                  theme: String = "ay", reach: GatewayReach = GatewayReach(address: { "http://127.0.0.1:8317" }, answers: { _ in true }),
                  textSize: PopoverTextSize = .default) -> some View {
         MenuContentView(monitor: monitor, sessionMonitor: sessions, sessionFocus: SessionFocus(terminals: NoTerminal()),
-                        notifications: Notifications(), recaps: Recaps(monitor: monitor, calendar: DataSources.calendar()),
+                        recaps: Recaps(monitor: monitor, calendar: DataSources.calendar()),
                         refreshesOnOpen: false, page: page, view: view, detail: detail, reach: reach)
             .appThemeProvider(themeModeId: theme)
             .environment(\.popoverTextSize, textSize)

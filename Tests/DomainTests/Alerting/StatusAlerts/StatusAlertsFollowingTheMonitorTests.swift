@@ -28,18 +28,20 @@ struct StatusAlertsFollowingTheMonitorTests {
         func next() -> Double { lefts.count > 1 ? lefts.removeFirst() : lefts[0] }
     }
 
+    /// Full on the first refresh, which is where changes start from, then `left`
     private func claude(left: Double, resetsIn: TimeInterval? = nil) -> Provider {
+        let lefts = Lefts([100, left])
         let probe = MockUsageProbe()
         given(probe).isAvailable().willReturn(true)
-        given(probe).probe().willReturn(UsageSnapshot(
+        given(probe).probe().willProduce { @Sendable in UsageSnapshot(
             providerId: "claude",
             quotas: [UsageQuota(
-                percentRemaining: left, quotaType: .session, providerId: "claude",
+                percentRemaining: lefts.next(), quotaType: .session, providerId: "claude",
                 resetsAt: resetsIn.map { Date().addingTimeInterval($0) },
                 windowDuration: resetsIn.map { _ in 5 * 3600 }
             )],
             capturedAt: Date()
-        ))
+        ) }
         return stubbedProduct("claude", probe: probe, settings: MockRepositoryFactory.makeSettingsRepository())
     }
 
@@ -52,6 +54,7 @@ struct StatusAlertsFollowingTheMonitorTests {
     @Test func `should tell when a login turns critical`() async {
         let monitor = monitor(claude(left: 5))
 
+        await monitor.refresh(providerId: "claude")
         await monitor.refresh(providerId: "claude")
 
         #expect(told.alerts == [StatusAlert(login: "Claude", providerId: "claude", was: .healthy, now: .critical)])
@@ -71,6 +74,7 @@ struct StatusAlertsFollowingTheMonitorTests {
         let monitor = monitor(claude(left: 40, resetsIn: 30 * 60), policy: .paceAware)
 
         await monitor.refresh(providerId: "claude")
+        await monitor.refresh(providerId: "claude")
 
         #expect(told.alerts.isEmpty)
         #expect(monitor.selectedProviderStatus == .healthy)
@@ -80,6 +84,7 @@ struct StatusAlertsFollowingTheMonitorTests {
         // 58% left with 41% of a 5-hour window gone: On track.
         let monitor = monitor(claude(left: 58, resetsIn: 0.59 * 5 * 3600), policy: .paceAware)
 
+        await monitor.refresh(providerId: "claude")
         await monitor.refresh(providerId: "claude")
 
         #expect(told.alerts.isEmpty)
@@ -91,6 +96,7 @@ struct StatusAlertsFollowingTheMonitorTests {
         let monitor = monitor(claude(left: 60, resetsIn: 0.85 * 5 * 3600), policy: .paceAware)
 
         await monitor.refresh(providerId: "claude")
+        await monitor.refresh(providerId: "claude")
 
         #expect(told.alerts.map(\.now) == [.warning])
     }
@@ -99,6 +105,7 @@ struct StatusAlertsFollowingTheMonitorTests {
         let monitor = monitor(claude(left: 20, resetsIn: 30 * 60), policy: .absolute)
 
         await monitor.refresh(providerId: "claude")
+        await monitor.refresh(providerId: "claude")
 
         #expect(told.alerts.map(\.now) == [.warning])
     }
@@ -106,7 +113,7 @@ struct StatusAlertsFollowingTheMonitorTests {
     @Test func `should tell once when a login leaves critical and returns before its window resets`() async {
         // critical, healthy, critical again — all in one 5-hour window.
         let resetsAt = Date().addingTimeInterval(2 * 3600)
-        let lefts = Lefts([5, 70, 5])
+        let lefts = Lefts([90, 5, 70, 5])
         let probe = MockUsageProbe()
         given(probe).isAvailable().willReturn(true)
         given(probe).probe().willProduce { @Sendable in
@@ -120,8 +127,28 @@ struct StatusAlertsFollowingTheMonitorTests {
         let monitor = monitor(stubbedProduct("claude", probe: probe,
                                              settings: MockRepositoryFactory.makeSettingsRepository()))
 
-        for _ in 0..<3 { await monitor.refresh(providerId: "claude") }
+        for _ in 0..<4 { await monitor.refresh(providerId: "claude") }
 
         #expect(told.alerts.map(\.now) == [.critical])
+    }
+
+    @Test func `should take the first refresh after a launch as the starting point`() async {
+        let probe = MockUsageProbe()
+        let lefts = Lefts([5, 5, 0])
+        given(probe).isAvailable().willReturn(true)
+        given(probe).probe().willProduce { @Sendable in
+            UsageSnapshot(providerId: "claude",
+                          quotas: [UsageQuota(percentRemaining: lefts.next(), quotaType: .session, providerId: "claude")],
+                          capturedAt: Date())
+        }
+        let monitor = monitor(stubbedProduct("claude", probe: probe, settings: MockRepositoryFactory.makeSettingsRepository()))
+
+        await monitor.refresh(providerId: "claude")
+        await monitor.refresh(providerId: "claude")
+        #expect(told.alerts.isEmpty)
+
+        await monitor.refresh(providerId: "claude")
+        #expect(told.alerts.map(\.now) == [.depleted])
+        #expect(told.alerts.first?.was == .critical)
     }
 }

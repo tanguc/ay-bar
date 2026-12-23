@@ -41,7 +41,7 @@ public struct InUseAlert: Sendable, Equatable {
 
     /// The alert for `notice` about `provider`'s logins.
     @MainActor
-    public init(_ notice: InUseNotice, of provider: Provider) {
+    public init(_ notice: InUseNotice, of provider: Provider, name: (Account) -> String = { $0.displayName }) {
         let (kind, from, to, target): (Kind, Account, Account, Account) = switch notice {
         case let .switched(from, to): (.switched, from, to, from)
         case let .worthSwitching(from, to): (.worthSwitching, from, to, to)
@@ -50,7 +50,7 @@ public struct InUseAlert: Sendable, Equatable {
         link.scheme = "aybar"
         link.host = "use"
         link.queryItems = [URLQueryItem(name: "provider", value: provider.id), URLQueryItem(name: "account", value: target.accountId)]
-        self.init(kind: kind, providerName: provider.name, from: from.displayName, to: to.displayName,
+        self.init(kind: kind, providerName: provider.name, from: name(from), to: name(to),
                   fromLeft: from.snapshot?.lowestQuota.map { Int($0.percentRemaining) },
                   toLeft: to.snapshot?.lowestQuota.map { Int($0.percentRemaining) },
                   link: link.url!)

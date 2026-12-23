@@ -39,7 +39,9 @@ out, so `QuotaAlerts` never sees a quota nobody watches.
 | the lowest share left among the login's quotas; a money quota with a ceiling is a share (`$10 of $50` = 20%), a balance without one is skipped | `Quota.left`: a balance has no percentage to fall below |
 | per login, by the name the lineup prints | two Claude logins are two things Mia watches (F11) |
 | whole percents, 1–99, at most five; 20 and 0 are refused with *Already alerted* | 20% and 0% are the status alerts; a second notification for the same moment is noise |
-| the state lives in memory | after a relaunch a login still below a percentage is told once more, which is the honest answer to *am I below?* |
+| the state lives in memory, and the first refresh after a launch only fills it | every login that was low already would otherwise be told at each start |
+| one alert a refresh, the lowest percentage passed | falling from 70% to 20% is one event, however many percentages lie between |
+| on this Mac, a status alert of the same refresh stands for it (`QuotaAlert.isBesideStatus`) | one event, one notification; a webhook that wants only quota alerts still gets it |
 
 ## Not in it
 

@@ -50,7 +50,7 @@ comes named as the lineup names it.
 | the first status seen for a login is compared with *healthy*, so a login that starts critical is told once | `StatusAlerts` |
 | per login, never per product: two Claude logins are two things, each named by its `lineupName` | `StatusAlerts` (handed the name, never looking it up) |
 | a paused login is never refreshed, so it is never told | `Account.isPaused` (unchanged) |
-| the memory is in memory: after a relaunch a login still critical is told once more | `StatusAlerts` |
+| the memory is in memory, and the first refresh after a launch only fills it: a login critical already is not told | `StatusAlerts.follow` |
 
 ## The pieces
 

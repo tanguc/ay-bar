@@ -29,7 +29,7 @@ Paused logins don't count: if you paused a login yourself, it stays out of the j
 ## Gotchas
 
 - **The reset is observed, not predicted.** ay-bar doesn't guess from a reset time; it waits for a refresh that shows room. A failing API delays the return.
-- **A relaunch doesn't forget.** Resting, and *Show anyway*, are saved.
+- **A relaunch doesn't forget.** Resting, and *Show anyway*, are saved. A provider the first read finds empty rests without a notification.
 - **Alerts still fire.** Resting changes the look, not the numbers: the status alert for the product running out still arrives, and the menu-bar icon's colour still counts it.
 - Rest news is a notification on this Mac. Webhooks hear quota and status alerts, not this.
 
