@@ -25,6 +25,9 @@ struct SettingsWindowView: View {
     @State private var provider: String?
     @State private var marked: SettingsSearchResult?
     @FocusState private var isSearching: Bool
+    #if ENABLE_SPARKLE
+    @Environment(\.sparkleUpdater) private var sparkleUpdater
+    #endif
 
     init(monitor: QuotaMonitor, notifyDriver: NotifyPublishDriver, section: SettingsSection = .general, search: String = "",
          provider: String? = nil, onHookSettingsChanged: ((Bool) -> Void)? = nil, onLocalAPISettingsChanged: ((Bool) -> Void)? = nil) {
@@ -41,13 +44,12 @@ struct SettingsWindowView: View {
         let tabs = monitor.productTabs
         return SettingsSearchResult.matching(searchText, providers: tabs.map { ($0.id, $0.name) }, isShown: { item in
             if item.section == .providers { return tabs.contains { ProviderOffers.has(item, $0) } }
-            return SettingsWindowView.isShown(item, theme: ThemeRegistry.shared.theme(for: AppSettings.shared.themeMode))
+            return SettingsWindowView.isShown(item)
         })
     }
 
-    /// Whether a setting has a row right now. The theme decides about its text
-    /// and its runner, and a build without an updater has nothing to set there.
-    static func isShown(_ item: SettingsItem, theme: (any AppThemeProvider)?) -> Bool {
+    /// Whether this Mac and this build have the setting at all.
+    static func isShown(_ item: SettingsItem) -> Bool {
         switch item {
         case .updateChannel, .checkAutomatically, .installAutomatically:
             #if ENABLE_SPARKLE
@@ -55,6 +57,8 @@ struct SettingsWindowView: View {
             #else
             return false
             #endif
+        case .notch, .notchWhenIdle: return MacHardware.offersNotch(.shared)
+        case .touchBar: return MacHardware.hasTouchBar
         default: return true
         }
     }
@@ -94,7 +98,7 @@ struct SettingsWindowView: View {
         .onChange(of: searchText) { marked = nil }
         .onAppear { followRoute() }
         .onChange(of: SettingsRoute.shared.requested) { followRoute() }
-        .frame(minWidth: 800, minHeight: 480)
+        .frame(minWidth: 800, minHeight: AySize.settingsMinHeight)
         .background {
             // ⌘F goes to the search, as in any window with one
             Button("Search settings") { isSearching = true }
@@ -143,11 +147,24 @@ struct SettingsWindowView: View {
         searchText = ""
         selection = result.section
         switch result {
-        case .setting(let item): target = item
+        case .setting(let item): target = item.hiddenBy(.shared, isPhoneLinked: isPhoneLinked, checksForUpdates: checksForUpdates) ?? item
         case .provider(let id, _):
             target = nil
             provider = id
         }
+    }
+
+    private var isPhoneLinked: Bool {
+        let link = AppSettings.shared.notify
+        return !link.notifyDeviceId().isEmpty && link.hasNotifyDeviceToken()
+    }
+
+    private var checksForUpdates: Bool {
+        #if ENABLE_SPARKLE
+        sparkleUpdater?.automaticallyChecksForUpdates ?? true
+        #else
+        true
+        #endif
     }
 
     /// Opens on the pane asked for from outside, when there is one.

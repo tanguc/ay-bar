@@ -24,7 +24,7 @@ private let settingsRenderFolder: URL? = {
 struct SettingsRenderTests {
     private static let heights: [SettingsSection: CGFloat] = [
         .general: 860, .appearance: 1300, .menuBar: 1150, .providers: 620, .notify: 760, .syncAlerts: 1050,
-        .hooks: 560, .localAPI: 800, .gateway: 620, .logs: 660, .updates: 640, .about: 540,
+        .hooks: 560, .localAPI: 800, .gateway: 620, .logs: 660, .updates: 640, .about: 560,
     ]
 
     private func draw(_ view: some View, _ name: String, width: CGFloat = 900, height: CGFloat, dark: Bool = true) throws {

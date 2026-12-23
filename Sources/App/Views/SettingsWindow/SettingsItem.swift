@@ -20,7 +20,7 @@ enum SettingsItem: String, CaseIterable, Identifiable {
     // Notify
     case warningLevel, criticalLevel, depletedAlert, ownPercentages
     case paceAlert, brokenLoginAlert, loginWorksAlert, sessionWaitsAlert
-    // Sync and alerts
+    // Webhooks and iPhone
     case webhooks
     case phoneLink, phonePublish, phoneLiveActivity, phoneLockWidget, phoneHomeWidget, phoneTileOrder, phoneGauge, phoneSendNow
     // Hooks
@@ -157,7 +157,7 @@ enum SettingsItem: String, CaseIterable, Identifiable {
         case .updateChannel: "Channel"
         case .checkAutomatically: "Check automatically"
         case .installAutomatically: "Install automatically"
-        case .whatChanged: "What changed"
+        case .whatChanged: "What's new"
         case .version: "Version"
         case .suite: "ay suite"
         case .diagnostics: "Copy diagnostics"
@@ -228,7 +228,7 @@ enum SettingsItem: String, CaseIterable, Identifiable {
         case .brokenLoginAlert: ["notification", "sign in"]
         case .loginWorksAlert: ["notification", "recovered"]
         case .sessionWaitsAlert: ["notification", "needs you"]
-        case .webhooks: ["slack", "json", "url", "send test", "status alert", "format", "payload"]
+        case .webhooks: ["sync", "alerts", "slack", "json", "url", "send test", "status alert", "format", "payload"]
         case .phoneLink: ["notify!", "device id", "token", "push", "phone"]
         case .phonePublish: ["iphone", "phone", "push"]
         case .phoneLiveActivity: ["iphone", "lock screen"]
@@ -253,7 +253,7 @@ enum SettingsItem: String, CaseIterable, Identifiable {
         case .updateChannel: ["beta", "stable"]
         case .checkAutomatically: ["update"]
         case .installAutomatically: ["update"]
-        case .whatChanged: ["changelog", "release notes"]
+        case .whatChanged: ["changelog", "release notes", "what changed"]
         case .version: ["build"]
         case .suite: ["ay-gateway", "ay-logbook", "ay-bulkhead"]
         case .diagnostics: ["report", "support", "bug"]
@@ -278,5 +278,25 @@ enum SettingsItem: String, CaseIterable, Identifiable {
         }
         let byTitle = found.filter { $0.title.lowercased().contains(query) }
         return byTitle + found.filter { !byTitle.contains($0) }
+    }
+}
+
+extension SettingsItem {
+    /// The option that keeps this one out of sight right now. A search for the
+    /// hidden one opens there.
+    @MainActor
+    func hiddenBy(_ settings: AppSettings, isPhoneLinked: Bool, checksForUpdates: Bool = true) -> SettingsItem? {
+        switch self {
+        case .refreshFaster: settings.refreshInterval.isEnabled ? nil : .refreshEvery
+        case .notchWhenIdle: settings.notchEnabled ? nil : .notch
+        case .menuBarAccounts: settings.menuBarShows == .chosen ? nil : .menuBarShows
+        case .accountNames: settings.menuBarShows != .chosen ? .menuBarShows : settings.menuBarStyle == .icon ? .menuBarStyle : nil
+        case .percentage, .resetTime, .providerLogo, .nativeIcons: settings.menuBarStyle == .numbers ? nil : .menuBarStyle
+        case .phonePublish, .phoneLiveActivity, .phoneLockWidget, .phoneHomeWidget, .phoneTileOrder: isPhoneLinked ? nil : .phoneLink
+        case .phoneGauge: !isPhoneLinked ? .phoneLink : settings.notifyWidgetEnabled ? nil : .phoneLockWidget
+        case .phoneSendNow: !isPhoneLinked ? .phoneLink : settings.notifyEnabled ? nil : .phonePublish
+        case .installAutomatically: checksForUpdates ? nil : .checkAutomatically
+        default: nil
+        }
     }
 }

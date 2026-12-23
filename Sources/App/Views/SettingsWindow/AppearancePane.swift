@@ -13,11 +13,11 @@ struct AppearancePane: View {
     }
 
     var body: some View {
-        SettingsPane(title: "Appearance", subtitle: "Theme presets, text and status colors.") {
+        SettingsPane(title: "Appearance", subtitle: "Theme, text and status colors.") {
             VStack(alignment: .leading, spacing: 8) {
                 SettingsGroupTitle(title: SettingsItem.theme.title,
                                    subtitle: "It changes the popover, the menu bar and this window.")
-                LazyVGrid(columns: [GridItem(.adaptive(minimum: 132), spacing: 10, alignment: .top)], spacing: 10) {
+                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10, alignment: .top), count: 4), spacing: 10) {
                     ForEach(ThemeRegistry.shared.allThemes, id: \.id) { choice in
                         ThemeCard(choice: choice, isSelected: settings.themeMode == choice.id) {
                             settings.themeMode = choice.id
@@ -57,7 +57,7 @@ struct AppearancePane: View {
             SettingsGroup("Your own theme") {
                 ThemeImportRow()
                 if imported.isEmpty {
-                    SettingsRow(.importedThemes, subtitle: "None yet. An imported theme shows up next to the presets.") {}
+                    SettingsRow(.importedThemes, subtitle: "None yet. An imported theme shows up next to the others.") {}
                 } else {
                     ForEach(imported, id: \.id) { choice in
                         SettingsRow(title: choice.displayName, subtitle: "Imported") {
@@ -85,12 +85,12 @@ private struct ThemeCard: View {
 
     private var isDefault: Bool { choice.id == ThemeRegistry.defaultThemeId }
 
-    private var note: String {
+    private var note: String? {
         switch (isDefault, isSelected) {
         case (true, true): "Default, in use"
         case (true, false): "Default"
         case (false, true): "In use"
-        case (false, false): ThemeRegistry.shared.isImported(id: choice.id) ? "Imported" : "Preset"
+        case (false, false): ThemeRegistry.shared.isImported(id: choice.id) ? "Imported" : nil
         }
     }
 
@@ -111,9 +111,11 @@ private struct ThemeCard: View {
                             .lineLimit(2)
                             .multilineTextAlignment(.leading)
                     }
-                    Text(note)
-                        .ayFont(10.5, isSelected ? .semibold : .regular)
-                        .foregroundStyle(isSelected ? theme.accentPrimary : theme.textTertiary)
+                    if let note {
+                        Text(note)
+                            .ayFont(10.5, isSelected ? .semibold : .regular)
+                            .foregroundStyle(isSelected ? theme.accentPrimary : theme.textTertiary)
+                    }
                 }
                 .padding(.horizontal, 2)
                 Spacer(minLength: 0)
@@ -128,7 +130,7 @@ private struct ThemeCard: View {
         .ayButtonStyle(radius: AySize.settingsCardRadius)
         .onHover { isHovering = $0 }
         .help(choice.displayName)
-        .accessibilityLabel("\(choice.displayName) theme, \(note)")
+        .accessibilityLabel(["\(choice.displayName) theme", note].compactMap { $0 }.joined(separator: ", "))
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 }

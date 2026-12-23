@@ -6,30 +6,28 @@ import Infrastructure
 struct GeneralPane: View {
     @Environment(ClaudeMemWatch.self) private var claudeMem
     @State private var settings = AppSettings.shared
+    /// Kept while the pane is open: a drawn notch switched off here can be
+    /// switched on again
+    @State private var showsNotch = MacHardware.offersNotch(AppSettings.shared)
 
     var body: some View {
         SettingsPane(title: "General", subtitle: "Startup, refresh and what the popover shows.") {
-            SettingsGroup {
+            SettingsGroup("Startup") {
                 SettingsToggle(.launchAtLogin, subtitle: "Start ay-bar when you sign in to your Mac.", isOn: $settings.launchAtLogin)
                 SettingsChoice(.opensOn, subtitle: "Where the popover lands each time it opens.",
                                options: PopoverOpensOn.allCases, selection: $settings.popoverOpensOn) {
                     $0 == .all ? "All providers" : "Where I left it"
                 }
+            }
+
+            SettingsGroup("Refresh") {
                 SettingsChoice(.refreshEvery, subtitle: "How often ay-bar asks for new numbers.",
                                options: RefreshInterval.settingsOrder, selection: $settings.refreshInterval) { $0.settingsLabel }
-                SettingsToggle(.refreshFaster,
-                               subtitle: "Waits half as long while a quota is being used, down to a minute.",
-                               isOn: $settings.adaptiveRefreshEnabled)
-                    .disabled(!settings.refreshInterval.isEnabled)
-                    .opacity(settings.refreshInterval.isEnabled ? 1 : 0.5)
-                SettingsToggle(.notch, subtitle: "Show Claude Code sessions and low quotas in the notch.", isOn: $settings.notchEnabled)
-                SettingsChoice(.notchWhenIdle, subtitle: "Keep the quota in the notch, or hide it until something happens.",
-                               options: NotchWhenIdle.allCases, selection: $settings.notchWhenIdle) {
-                    $0 == .hide ? "Hide" : "Show the quota"
+                if settings.refreshInterval.isEnabled {
+                    SettingsToggle(.refreshFaster,
+                                   subtitle: "Waits half as long while a quota is being used, down to a minute.",
+                                   isOn: $settings.adaptiveRefreshEnabled)
                 }
-                .disabled(!settings.notchEnabled)
-                .opacity(settings.notchEnabled ? 1 : 0.5)
-                SettingsToggle(.touchBar, subtitle: "Show the tightest quota on the Touch Bar.", isOn: $settings.touchBarEnabled)
             }
 
             SettingsGroup("In the popover", subtitle: "What the popover and its Models tab show.") {
@@ -49,6 +47,24 @@ struct GeneralPane: View {
                 SettingsToggle(.hideEmails,
                                subtitle: "Also in lists and the menu bar: an account without a name becomes Claude 1, Claude 2.",
                                isOn: $settings.hideAccountEmail)
+            }
+
+            if showsNotch {
+                SettingsGroup("Notch") {
+                    SettingsToggle(.notch, subtitle: "Show Claude Code sessions and low quotas in the notch.", isOn: $settings.notchEnabled)
+                    if settings.notchEnabled {
+                        SettingsChoice(.notchWhenIdle, subtitle: "Keep the quota in the notch, or hide it until something happens.",
+                                       options: NotchWhenIdle.allCases, selection: $settings.notchWhenIdle) {
+                            $0 == .hide ? "Hide" : "Show the quota"
+                        }
+                    }
+                }
+            }
+
+            if MacHardware.hasTouchBar {
+                SettingsGroup("Touch Bar") {
+                    SettingsToggle(.touchBar, subtitle: "Show the tightest quota on the Touch Bar.", isOn: $settings.touchBarEnabled)
+                }
             }
         }
         .onAppear { claudeMem.recheck() }

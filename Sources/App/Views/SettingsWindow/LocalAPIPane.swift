@@ -53,14 +53,15 @@ struct LocalAPIPane: View {
             }
 
             SettingsGroup("File") {
-                SettingsRow(.statusFile, subtitle: settings.touchBarEnabled
-                    ? "Updated after each refresh, for scripts and status lines."
-                    : "Off with the Touch Bar, in General. Turn that on to have it updated.") {
+                SettingsRow(.statusFile, subtitle: MacHardware.hasTouchBar
+                    ? "Updated after each refresh, for scripts and status lines. The same switch as the Touch Bar's, in General."
+                    : "Updated after each refresh, for scripts and status lines.") {
                     Text("~/.aybar/status.json").ayNumber(12).foregroundStyle(theme.textSecondary).textSelection(.enabled)
                     AyButton("Reveal", height: 24) {
                         NSWorkspace.shared.activateFileViewerSelecting([StatusExportDriver.defaultFileURL])
                     }
                     .accessibilityLabel("Reveal status.json in the Finder")
+                    AySwitch(SettingsItem.statusFile.title, isOn: $settings.touchBarEnabled)
                 }
             }
         }

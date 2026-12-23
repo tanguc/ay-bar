@@ -37,9 +37,21 @@ struct MenuBarPane: View {
                                options: MenuBarShows.allCases, selection: $settings.menuBarShows) {
                     $0 == .tightest ? "Tightest quota" : "My choice"
                 }
-                accounts
-                SettingsToggle(.accountNames, subtitle: "Beside the numbers, when a provider has more than one account.",
-                               isOn: $settings.menuBarAccountLabelsEnabled)
+                if settings.menuBarShows == .chosen {
+                    accounts
+                    if settings.menuBarStyle != .icon {
+                        SettingsToggle(.accountNames, subtitle: "When a provider has more than one account.",
+                                       isOn: $settings.menuBarAccountLabelsEnabled)
+                    }
+                }
+                SettingsChoice(.usageDisplay, subtitle: "What a percentage means, here and in the popover.",
+                               options: UsageDisplayMode.allCases, selection: $settings.usageDisplayMode) { mode in
+                    switch mode {
+                    case .remaining: "What is left"
+                    case .used: "What is used"
+                    case .pace: "Pace"
+                    }
+                }
             }
 
             if settings.menuBarShows == .chosen {
@@ -48,23 +60,14 @@ struct MenuBarPane: View {
                 }
             }
 
-            SettingsGroup("Numbers", subtitle: isNumbers ? nil : "For the Numbers style.") {
-                SettingsToggle(.percentage, subtitle: "5% for each quota it shows.", isOn: $settings.menuBarPercentageEnabled)
-                SettingsToggle(.resetTime, subtitle: "5% · 16h instead of 5%.", isOn: $settings.menuBarDurationEnabled)
-                SettingsToggle(.providerLogo, subtitle: "In front of its numbers, even when it is the only one.",
-                               isOn: $settings.menuBarProviderLogoEnabled)
-                SettingsToggle(.nativeIcons, subtitle: "Provider logos in the menu bar's own black or white.",
-                               isOn: $settings.nativeMenuBarIconsEnabled)
-            }
-
-            SettingsGroup {
-                SettingsChoice(.usageDisplay, subtitle: "What a percentage means, here and in the popover.",
-                               options: UsageDisplayMode.allCases, selection: $settings.usageDisplayMode) { mode in
-                    switch mode {
-                    case .remaining: "What is left"
-                    case .used: "What is used"
-                    case .pace: "Pace"
-                    }
+            if isNumbers {
+                SettingsGroup("Numbers", subtitle: "One of the first two stays on.") {
+                    SettingsToggle(.percentage, subtitle: "5% for each quota it shows.", isOn: $settings.numbersShowPercentage)
+                    SettingsToggle(.resetTime, subtitle: "5% · 16h instead of 5%.", isOn: $settings.numbersShowResetTime)
+                    SettingsToggle(.providerLogo, subtitle: "In front of its numbers, even when it is the only one.",
+                                   isOn: $settings.menuBarProviderLogoEnabled)
+                    SettingsToggle(.nativeIcons, subtitle: "Provider logos in the menu bar's own black or white.",
+                                   isOn: $settings.nativeMenuBarIconsEnabled)
                 }
             }
 
@@ -120,8 +123,6 @@ struct MenuBarPane: View {
         }
         .settingsRowPadding()
         .settingsItem(.menuBarAccounts)
-        .disabled(settings.menuBarShows == .tightest)
-        .opacity(settings.menuBarShows == .tightest ? 0.5 : 1)
     }
 }
 
@@ -201,6 +202,11 @@ private struct MenuBarAccountCard: View {
         !quotas.isEmpty && !config.primaryQuotaKey.isEmpty && !quotas.contains { $0.quotaType.quotaKey == config.primaryQuotaKey }
     }
 
+    /// Blocks always draw two bars; the Touch Bar has the second quota too
+    private var showsSecond: Bool {
+        settings.menuBarStyle == .numbers || MacHardware.hasTouchBar && settings.touchBarEnabled
+    }
+
     private func binding<Value>(_ keyPath: WritableKeyPath<MenuBarProviderSettings, Value>) -> Binding<Value> {
         Binding(get: { config[keyPath: keyPath] }, set: { value in
             var updated = config
@@ -228,14 +234,14 @@ private struct MenuBarAccountCard: View {
                                    selection: Binding(get: { primaryKey }, set: { binding(\.primaryQuotaKey).wrappedValue = $0 }),
                                    options: quotas.map(\.quotaType.quotaKey), name: label)
                 }
-                if quotas.count > 1 || !config.secondaryQuotaKey.isEmpty {
+                if showsSecond, quotas.count > 1 || !config.secondaryQuotaKey.isEmpty {
                     SettingsRow(title: "Second quota", subtitle: "Next to the first, in the Numbers style.") {
                         SettingsPicker(label: "Second quota of \(name)", selection: binding(\.secondaryQuotaKey),
                                        options: [""] + quotas.map(\.quotaType.quotaKey).filter { $0 != primaryKey }, name: label)
                     }
                 }
             }
-            if !config.secondaryQuotaKey.isEmpty {
+            if showsSecond, !config.secondaryQuotaKey.isEmpty {
                 SettingsRow(title: "Stack the two", subtitle: "Two smaller lines, half as wide.") {
                     AySwitch("Stack the two quotas of \(name)", isOn: binding(\.stacked))
                 }

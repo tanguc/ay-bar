@@ -105,16 +105,19 @@ struct AySuite: Identifiable, Equatable {
         case .failed(.unreachable): "Not answering"
         case .failed: "Refused"
         }
-        let detail: String? = phase == .failed(.noKey) ? "Add its key in Gateway" : address
+        let hasKey = phase != .failed(.noKey)
+        let detail: String? = !hasKey ? "Add its key in Gateway" : address
         return [
             AySuite(name: "ay-gateway", about: gateway, state: state, isRunning: answered, detail: detail),
-            plugin("ay-logbook", id: "archive", about: "An archive of every request.", in: answered ? list : nil),
-            plugin("ay-bulkhead", id: "account-scope", about: "Keeps sets of accounts apart.", in: answered ? list : nil),
+            plugin("ay-logbook", id: "archive", about: "An archive of every request.", in: answered ? list : nil, hasKey: hasKey),
+            plugin("ay-bulkhead", id: "account-scope", about: "Keeps sets of accounts apart.", in: answered ? list : nil, hasKey: hasKey),
         ]
     }
 
-    private static func plugin(_ name: String, id: String, about: String, in list: GatewayPluginList?) -> AySuite {
-        guard let list else { return AySuite(name: name, about: about, state: "Unknown", isRunning: false, detail: nil) }
+    private static func plugin(_ name: String, id: String, about: String, in list: GatewayPluginList?, hasKey: Bool) -> AySuite {
+        guard let list else {
+            return AySuite(name: name, about: about, state: hasKey ? "Unknown" : "Add the gateway key to see this", isRunning: false, detail: nil)
+        }
         guard let plugin = list.plugins.first(where: { $0.id == id }) else {
             return AySuite(name: name, about: about, state: "Not installed", isRunning: false, detail: nil)
         }

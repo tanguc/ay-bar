@@ -9,7 +9,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 ### Changed
 - Settings has a sidebar with one page per subject and a search that finds every setting. Everything you set before is kept. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/settings.md)
 - Providers has the list on the left and the accounts on the right. A new account is added in place. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/features/providers/multi-account/README.md)
-- Moved in Settings: your own alert percentages and the pace warning to Notify, refresh to General, Notify! for iPhone to Sync and alerts, native icons to Menu bar. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/settings.md)
+- Moved in Settings: your own alert percentages and the pace warning to Notify, refresh to General, Notify! for iPhone to Webhooks and iPhone, native icons to Menu bar. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/settings.md)
 - AyBar is now ay-bar everywhere you see it: the app is `ay-bar.app`. Settings, accounts and hooks stay, Launch at Login moves to the new app at its first launch, and a running AyBar is quit so only one copy runs. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/install.md#update-from-aybar)
 - The local API's MCP server now says its name is `ay-bar`. A client you added as `aybar` keeps working. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/features/alerting/local-api/README.md)
 - TosunBar is now AyBar: the app, its bundle id (`com.tanguc.aybar`), its URL scheme (`aybar://`), its folders (`~/.aybar`, `~/.config/aybar`, `~/Library/Logs/AyBar`) and the `AYBAR_*` variables. The app icon and logo are still the bull. → [docs](https://github.com/tanguc/ay-bar/blob/main/README.md#configuration)
@@ -20,6 +20,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 - A quota is low under 25% left and almost empty under 10%, no longer 50% and 20%. Change both in Settings, Notify. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/features/quota/status-colors/README.md)
 - The popover has Quotas and Models. All lists every account under its provider; rings and bars stay as choices. Click an account for its detail. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/features/monitoring/all-providers/README.md)
 - Account emails are masked unless you turned that off. Accounts without a name show the part before the @. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/settings.md)
+- ay-bar refreshes every 5 minutes unless you chose something else in Settings, General. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/features/app/menu-bar/README.md)
+- Settings shows only the options that apply right now. The others keep their value, and the search still leads to them. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/settings.md)
 - *Pause* is now *Pause updates*, in the right-click menu and the account's detail. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/features/providers/multi-account/README.md)
 - The 30-day chart and the year's cards moved from under the quotas to Models, Stats. Their switches in Settings stay. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/features/usage-history/models/README.md)
 - claude-mem is one line in Quotas now, and grows into a card when something is wrong. Click it for its page. It turns amber above 10% errors. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/features/alerting/claude-mem/README.md)
@@ -27,6 +29,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 - A read that times out or loses its connection is asked once more before the provider shows *Couldn't connect*. A write is never sent twice.
 
 ### Fixed
+- While ay-gateway doesn't answer, accounts keep their last color, dimmed, and only the banner is red. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/troubleshooting.md)
+- Account names in a light menu bar are dark while the app is in dark mode. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/features/app/menu-bar/README.md)
 - Turning on *Last year* or *Model mix* no longer empties the days whose logs a tool has deleted since. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/features/usage-history/daily-usage/README.md)
 
 ### Added

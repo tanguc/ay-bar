@@ -334,7 +334,7 @@ public final class AppSettings {
         }
     }
 
-    /// Background sync interval in seconds (default: 60)
+    /// Background sync interval in seconds (default: 300)
     public var backgroundSyncInterval: TimeInterval {
         didSet {
             repository.setBackgroundSyncInterval(backgroundSyncInterval)
@@ -610,4 +610,26 @@ public final class AppSettings {
 
 extension Notification.Name {
     static let betaUpdatesSettingChanged = Notification.Name("betaUpdatesSettingChanged")
+}
+
+// MARK: - The Numbers style
+
+extension AppSettings {
+    /// The Numbers style always shows one of its two parts: switching the last
+    /// one off switches the other on.
+    var numbersShowPercentage: Bool {
+        get { menuBarPercentageEnabled || !menuBarDurationEnabled }
+        set {
+            menuBarPercentageEnabled = newValue
+            if !newValue { menuBarDurationEnabled = true }
+        }
+    }
+
+    var numbersShowResetTime: Bool {
+        get { menuBarDurationEnabled }
+        set {
+            menuBarDurationEnabled = newValue
+            if !newValue { menuBarPercentageEnabled = true }
+        }
+    }
 }

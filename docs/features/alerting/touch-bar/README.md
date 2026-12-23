@@ -10,7 +10,7 @@ Works on MacBook Pro models with a Touch Bar (13-inch M1/M2 and the Intel models
 
 ## Quick start
 
-1. **Settings → General → Touch Bar**. It's on by default.
+1. **Settings → General → Touch Bar**, on Macs that have one. It's on by default.
 2. Pick what it shows in **Settings → Menu Bar**. The Touch Bar uses the same providers (up to three) and, for each one, the same primary and secondary quota.
 3. On the Mac: **System Settings → Keyboard → Touch Bar Settings…** → set **Touch Bar shows** to **App Controls** or **Expanded Control Strip**.
 
@@ -103,7 +103,7 @@ The widgets' tap actions use ay-bar's URL schemes (`aybar://open`, `aybar://refr
 
 ## Gotchas
 
-- **Turning the Touch Bar off also stops `status.json`.** BetterTouchTool, MTMR and scripts then read `"enabled": false`, and the helper script's BTT widget hides itself. Keep the switch on even on a Mac without a Touch Bar if something reads the file.
+- **Turning the Touch Bar off also stops `status.json`.** The same switch is in Settings → Local API, **Write status.json**, for a Mac without a Touch Bar. BetterTouchTool, MTMR and scripts then read `"enabled": false`, and the helper script's BTT widget hides itself. Keep the switch on even on a Mac without a Touch Bar if something reads the file.
 - **Nothing on the bar.** The gauges hide when no Menu Bar provider is available. Check **Settings → Menu Bar** and the macOS **Touch Bar shows** setting. If another app has taken over the Touch Bar, quit and reopen ay-bar.
 - **Private API.** The always-on bar uses undocumented macOS calls, so a macOS update could break it. The popover's buttons and `status.json` don't depend on those calls.
 - **"ay-bar: Offline" in a helper widget** means `~/.aybar/status.json` is missing or unreadable. Make sure ay-bar is running, then run `python3 scripts/touchbar_status.py --text` in a terminal to see what it reads.

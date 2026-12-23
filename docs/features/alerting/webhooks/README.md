@@ -10,7 +10,7 @@ A webhook has no percent of its own. It sends the percents you already chose und
 
 ## Set up
 
-**Settings → Sync and alerts → Webhooks → Add webhook**:
+**Settings → Webhooks and iPhone → Webhooks → Add webhook**:
 
 1. Paste the **URL**. It must be `https://`, except for a host on this Mac or your network (`localhost`, `192.168.…`, `*.local`).
 2. Pick the **channel**: **Slack** for a Slack incoming webhook, **JSON** for anything else.

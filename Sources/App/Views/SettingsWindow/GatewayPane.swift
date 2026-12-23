@@ -82,6 +82,7 @@ struct GatewayPane: View {
             AyButton("Refresh", height: 24, isBusy: model.phase == .loading, busyTitle: "Loading") {
                 Task { await model.refresh() }
             }
+            .disabled(!model.hasKey)
             .accessibilityLabel("Refresh the gateway's plugins")
         } content: {
             if case let .failed(error) = model.phase {

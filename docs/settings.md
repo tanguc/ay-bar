@@ -4,7 +4,7 @@ description: What's in ~/.aybar/settings.json, one example per namespace, and wh
 
 # Settings File
 
-Everything you set in the Settings window is saved to one JSON file:
+The Settings window lists the options that apply right now. A hidden one keeps its value, and a search for it opens the option that brings it back. Everything you set is saved to one JSON file:
 
 ```
 ~/.aybar/settings.json
@@ -51,6 +51,7 @@ A few `app.*` keys worth knowing:
 
 | Key | Values |
 |---|---|
+| `app.backgroundSyncEnabled`, `app.backgroundSyncInterval` | *Refresh every*: on or off, and the seconds between two refreshes. With neither stored, ay-bar refreshes every 300 seconds. `false` is Manual |
 | `app.themeMode` | `ay` (default), `ink`, `graphite`, `mono`, `system`, `light`, `dark`, `cli`, or `imported-<name>` |
 | `app.usageDisplayMode` | `remaining` (default), `used`, `pace` |
 | `app.menuBarProviderLogoEnabled` | `false` (default) shows a single readout without a logo; `true` starts it with the provider's logo. Several providers or accounts always show logos |

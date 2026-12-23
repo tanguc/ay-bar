@@ -6,11 +6,11 @@ enum SettingsSection: String, CaseIterable, Identifiable {
     case appearance
     case menuBar
     case providers
+    case gateway
     case notify
     case syncAlerts
     case hooks
     case localAPI
-    case gateway
     case logs
     case updates
     case about
@@ -24,7 +24,7 @@ enum SettingsSection: String, CaseIterable, Identifiable {
         case .menuBar: "Menu bar"
         case .providers: "Providers"
         case .notify: "Notify"
-        case .syncAlerts: "Sync and alerts"
+        case .syncAlerts: "Webhooks and iPhone"
         case .hooks: "Hooks"
         case .localAPI: "Local API"
         case .gateway: "Gateway"
@@ -79,7 +79,7 @@ enum SettingsSectionGroup: String, CaseIterable, Identifiable {
     var sections: [SettingsSection] {
         switch self {
         case .app: [.general, .appearance, .menuBar]
-        case .monitoring: [.providers, .notify, .syncAlerts, .hooks, .localAPI, .gateway]
+        case .monitoring: [.providers, .gateway, .notify, .syncAlerts, .hooks, .localAPI]
         case .system: [.logs, .updates, .about]
         }
     }

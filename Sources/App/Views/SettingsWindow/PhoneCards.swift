@@ -4,14 +4,14 @@ import Infrastructure
 
 /// iPhone: publishing quota state to a phone through the Notify! app.
 ///
-/// Two cards, in the order the feature has to be set up. The second is
-/// disabled until a link is saved: everything in it sends something to
-/// Notify! or decides what gets sent.
+/// Two cards, in the order the feature has to be set up. The second shows
+/// once a link is saved: everything in it sends something to Notify! or
+/// decides what gets sent.
 ///
-/// A saved ID narrows the second card, one control at a time. Notify! hands
-/// out ids for groups, Macs and browsers as well as for phones, and the three
-/// surfaces answer to that separately, so each switch is disabled by its own
-/// rule and carries its own sentence. Saving such an ID is still allowed: it is
+/// A saved ID narrows the second card, one row at a time. Notify! hands out
+/// ids for groups, Macs and browsers as well as for phones, and the three
+/// surfaces answer to that separately, so each row shows by its own rule and
+/// the first card says why one is missing. Saving such an ID is still allowed: it is
 /// a real ID, and *Check the device* stays live for every kind because it
 /// checks the credentials rather than the surfaces.
 struct PhoneCards: View {
@@ -45,7 +45,7 @@ struct PhoneCards: View {
     var body: some View {
         linkCard
             .onAppear { refreshLinkState() }
-        publishCard
+        if isLinked { publishCard }
     }
 
     // MARK: - The link
@@ -165,48 +165,48 @@ struct PhoneCards: View {
     private var publishCard: some View {
         SettingsGroup {
             SettingsToggle(.phonePublish,
-                           subtitle: isLinked
-                               ? "Sends your quota percentages to Notify!, a third-party service that delivers them to your phone."
-                               : "Link an iPhone first. It sends your quota percentages to Notify!, a third-party service.",
+                           subtitle: "Sends your quota percentages to Notify!, a third-party service that delivers them to your phone.",
                            isOn: $settings.notifyEnabled)
-            SettingsToggle(.phoneLiveActivity,
-                           subtitle: savedLiveActivityReason
-                               ?? "A tile on the Lock Screen. Open the Notify! app once on the phone first.",
-                           isOn: $settings.notifyLiveActivityEnabled)
-                .disabled(!linkSupportsLiveActivity)
-            SettingsToggle(.phoneLockWidget,
-                           subtitle: savedWidgetReason ?? "A gauge for one quota. iOS redraws it about every fifteen minutes.",
-                           isOn: $settings.notifyWidgetEnabled)
-                .disabled(!linkSupportsWidget)
-            SettingsToggle(.phoneHomeWidget,
-                           subtitle: savedScreenWidgetReason
-                               ?? "The tile, always there. Turn it on in Notify! under Home Screen Widgets, then place it on the phone.",
-                           isOn: $settings.notifyScreenWidgetEnabled)
-                .disabled(!linkSupportsScreenWidget)
-            // the Live Activity and the Home Screen widget share the tile; the gauge shows one quota
-            SettingsChoice(.phoneTileOrder, subtitle: tileOrderExplanation, options: [.worstFirst, .fixed],
-                           selection: $settings.notifyTileOrder) { $0 == .worstFirst ? "Lowest first" : "Fixed" }
-            gauge
-            VStack(alignment: .leading, spacing: 0) {
-                SettingsRow(.phoneSendNow, subtitle: "Publishes the current numbers without waiting for the next refresh.") {
-                    AyButton("Send now", height: 24, isBusy: isPublishing, busyTitle: "Sending") {
-                        Task { await publishNow() }
-                    }
-                    .disabled(!settings.notifyEnabled || !linkSupportsAnySurface)
-                }
-                if let publishOutcome {
-                    publishOutcome.note
-                        .padding(.horizontal, AySize.rowPadding.width)
-                        .padding(.bottom, AySize.rowPadding.height)
-                }
+            if linkedKind.supportsLiveActivity {
+                SettingsToggle(.phoneLiveActivity, subtitle: "A tile on the Lock Screen. Open the Notify! app once on the phone first.",
+                               isOn: $settings.notifyLiveActivityEnabled)
             }
+            if linkedKind.supportsWidget {
+                SettingsToggle(.phoneLockWidget, subtitle: "A gauge for one quota. iOS redraws it about every fifteen minutes.",
+                               isOn: $settings.notifyWidgetEnabled)
+            }
+            if linkedKind.supportsScreenWidget {
+                SettingsToggle(.phoneHomeWidget,
+                               subtitle: "The tile, always there. Turn it on in Notify! under Home Screen Widgets, then place it on the phone.",
+                               isOn: $settings.notifyScreenWidgetEnabled)
+            }
+            // the Live Activity and the Home Screen widget share the tile; the gauge shows one quota
+            if linkedKind.supportsLiveActivity || linkedKind.supportsScreenWidget {
+                SettingsChoice(.phoneTileOrder, subtitle: tileOrderExplanation, options: [.worstFirst, .fixed],
+                               selection: $settings.notifyTileOrder) { $0 == .worstFirst ? "Lowest first" : "Fixed" }
+            }
+            if linkedKind.supportsWidget, settings.notifyWidgetEnabled { gauge }
+            if settings.notifyEnabled, linkedKind.supportsAnySurface { sendNow }
         }
-        .disabled(!isLinked)
-        .opacity(isLinked ? 1 : 0.6)
     }
 
-    /// Which quota the Lock Screen widget shows. It stays on screen with the
-    /// widget off, so a choice made earlier is never hidden.
+    private var sendNow: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            SettingsRow(.phoneSendNow, subtitle: "Publishes the current numbers without waiting for the next refresh.") {
+                AyButton("Send now", height: 24, isBusy: isPublishing, busyTitle: "Sending") {
+                    Task { await publishNow() }
+                }
+            }
+            if let publishOutcome {
+                publishOutcome.note
+                    .padding(.horizontal, AySize.rowPadding.width)
+                    .padding(.bottom, AySize.rowPadding.height)
+            }
+        }
+    }
+
+    /// Which quota the Lock Screen widget shows. A choice made earlier is kept
+    /// while the widget is off.
     private var gauge: some View {
         SettingsRow(.phoneGauge, subtitle: isGaugeAutomatic
             ? "The Lock Screen widget shows the quota that needs attention most."
@@ -227,8 +227,6 @@ struct PhoneCards: View {
                 }
             }
         }
-        .disabled(!linkSupportsWidget || !settings.notifyWidgetEnabled)
-        .opacity(settings.notifyWidgetEnabled ? 1 : 0.6)
     }
 
     private var gaugeAccount: Binding<String> {
@@ -256,49 +254,11 @@ struct PhoneCards: View {
     /// can carry. Read from the id alone, which is the half of the link kept on
     /// hand here: the token stays in the Keychain, and it is the namespace that
     /// decides the surfaces anyway.
-    ///
-    /// With nothing saved the empty id lands on `.unrecognized`, which claims
-    /// every surface. That is the right answer for this pane rather than a
-    /// quirk to guard against: the publish card is already disabled wholesale
-    /// on `isLinked`, and dimming its rows a second time would blame the user's
-    /// phone for a link they have not pasted yet.
     private var linkedKind: NotifyDeviceKind {
         NotifyDeviceKind.kind(ofDeviceId: linkedDeviceId)
     }
 
-    /// Whether the saved link can hold a tile.
-    ///
-    /// The surfaces are asked about separately even though the same three
-    /// prefixes fail all of them today, because they fail for different reasons:
-    /// the gateway refuses a Live Activity outright, while a widget is accepted
-    /// and then drawn by nothing. Those are separate rules, and they could stop
-    /// agreeing.
-    private var linkSupportsLiveActivity: Bool {
-        linkedKind.supportsLiveActivity
-    }
-
-    /// Whether a gauge written to the saved link would ever be drawn.
-    private var linkSupportsWidget: Bool {
-        linkedKind.supportsWidget
-    }
-
-    /// Whether a Home Screen tile written to the saved link would ever be drawn.
-    /// The same answer as the Lock Screen widget today, asked separately because
-    /// it is a separate route with its own rules.
-    private var linkSupportsScreenWidget: Bool {
-        linkedKind.supportsScreenWidget
-    }
-
-    /// Whether a publish has anywhere to land. It writes a tile, a gauge and a
-    /// Home Screen tile and nothing else, so a link that can hold none of them
-    /// leaves the button nothing to send.
-    private var linkSupportsAnySurface: Bool {
-        linkedKind.supportsAnySurface
-    }
-
-    /// The reason to show beside the Live Activity switch, and the one to show
-    /// while the user is still typing, since for every kind that has a Live
-    /// Activity problem that is the first thing they need to know.
+    /// Why the saved link has no Live Activity row.
     private var savedLiveActivityReason: String? {
         isLinked ? linkedKind.liveActivityUnsupportedReason : nil
     }
@@ -306,11 +266,6 @@ struct PhoneCards: View {
     /// Only a group has one of these. Every real device can keep a widget.
     private var savedWidgetReason: String? {
         isLinked ? linkedKind.widgetUnsupportedReason : nil
-    }
-
-    /// The same, for the Home Screen widget, which a group cannot keep either.
-    private var savedScreenWidgetReason: String? {
-        isLinked ? linkedKind.screenWidgetUnsupportedReason : nil
     }
 
     private var gaugeProviders: [Account] {

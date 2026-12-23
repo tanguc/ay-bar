@@ -21,11 +21,11 @@ struct ReleaseNotes: Equatable {
         let sections = sections(changelog)
         if let released = sections.first(where: { $0.name == version }), !released.lines.isEmpty,
            sections.first(where: { $0.name == "Unreleased" })?.lines.isEmpty != false {
-            return ReleaseNotes(title: "What changed in \(version)", lines: released.lines)
+            return ReleaseNotes(title: "What's new in \(version)", lines: released.lines)
         }
         if let next = sections.first(where: { $0.name == "Unreleased" }), !next.lines.isEmpty {
-            let last = sections.first { $0.name != "Unreleased" }?.name
-            return ReleaseNotes(title: last.map { "What changed since \($0)" } ?? "What changed", lines: next.lines)
+            let isReleased = sections.contains { $0.name == version }
+            return ReleaseNotes(title: "What's new \(isReleased ? "since" : "in") \(version)", lines: next.lines)
         }
         return nil
     }

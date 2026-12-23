@@ -46,7 +46,8 @@ struct SettingsTable<Row: Identifiable, Cell: View>: View {
     }
 }
 
-/// Views side by side, each with its share of the width and 14 around its text.
+/// Views side by side, each with its share of the width: 14 before a cell and
+/// at the end of a row, 7 between two.
 private struct SettingsColumns: Layout {
     let shares: [CGFloat]
     private let inset: CGFloat = 14
@@ -60,16 +61,19 @@ private struct SettingsColumns: Layout {
         var x = bounds.minX
         let heights = heights(subviews, in: bounds.width)
         for (index, view) in subviews.enumerated() {
-            let width = bounds.width * shares[index]
             view.place(at: CGPoint(x: x + inset, y: bounds.midY - heights[index] / 2),
-                       proposal: ProposedViewSize(width: max(0, width - inset * 1.5), height: heights[index]))
-            x += width
+                       proposal: ProposedViewSize(width: room(index, in: bounds.width), height: heights[index]))
+            x += bounds.width * shares[index]
         }
+    }
+
+    private func room(_ index: Int, in width: CGFloat) -> CGFloat {
+        max(0, width * shares[index] - inset * (index == shares.count - 1 ? 2 : 1.5))
     }
 
     private func heights(_ subviews: Subviews, in width: CGFloat) -> [CGFloat] {
         subviews.enumerated().map { index, view in
-            view.sizeThatFits(ProposedViewSize(width: max(0, width * shares[index] - inset * 1.5), height: nil)).height
+            view.sizeThatFits(ProposedViewSize(width: room(index, in: width), height: nil)).height
         }
     }
 }

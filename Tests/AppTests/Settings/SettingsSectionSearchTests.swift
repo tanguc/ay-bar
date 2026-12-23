@@ -21,7 +21,7 @@ struct SettingsSectionSearchTests {
 
 extension SettingsSectionSearchTests {
     @Test(arguments: ["webhook", "slack", "json"])
-    func `should find Sync and alerts when the person searches for webhooks`(query: String) {
+    func `should find Webhooks and iPhone when the person searches for webhooks`(query: String) {
         #expect(SettingsSection.matching(filter: query).contains(.syncAlerts))
     }
 }

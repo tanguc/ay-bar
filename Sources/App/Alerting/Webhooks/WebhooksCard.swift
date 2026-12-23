@@ -1,7 +1,7 @@
 import SwiftUI
 import Domain
 
-/// *Webhooks* in Sync and alerts (design-concept/webhooks): the person's
+/// *Webhooks* in Webhooks and iPhone (design-concept/webhooks): the person's
 /// URLs, each with what it sends, its last delivery and its switch, and the
 /// form that adds or edits one. It renders `Webhooks` and tells it; the domain
 /// refuses, sends and remembers.

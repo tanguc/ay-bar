@@ -8,6 +8,7 @@ struct GatewayAccountsCard: View {
     @Environment(\.appTheme) private var theme
 
     private let model = GatewayAccountsModel.shared
+    private var hasKey: Bool { GatewayPluginsModel.shared.hasKey }
 
     var body: some View {
         SettingsGroup(SettingsItem.gatewayAccounts.title, subtitle: "The logins the gateway holds. It runs the sign-in itself, no terminal needed.") {
@@ -15,11 +16,12 @@ struct GatewayAccountsCard: View {
                 AyButton("Refresh", height: 24, isBusy: model.listPhase == .loading, busyTitle: "Loading") {
                     Task { await model.refreshAccounts() }
                 }
+                .disabled(!hasKey)
                 .accessibilityLabel("Refresh the gateway's accounts")
                 AyButton("Add account", kind: .main, height: 24, isBusy: model.login == .loadingProviders) {
                     Task { await model.showProviders() }
                 }
-                .disabled(model.login.isRunning)
+                .disabled(!hasKey || model.login.isRunning)
                 .accessibilityLabel("Add an account to the gateway")
             }
         } content: {

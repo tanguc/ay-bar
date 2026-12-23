@@ -22,12 +22,16 @@ struct ReleaseNotesTests {
 
     @Test func `should list what changed in the version, without the link to the docs`() {
         let notes = ReleaseNotes.of("0.2.0", in: changelog(unreleased: ""))
-        #expect(notes == ReleaseNotes(title: "What changed in 0.2.0", lines: ["**Search**: finds a setting.", "A second change"]))
+        #expect(notes == ReleaseNotes(title: "What's new in 0.2.0", lines: ["**Search**: finds a setting.", "A second change"]))
     }
 
     @Test func `should list what came since the last release in a build made between two`() {
         let notes = ReleaseNotes.of("0.2.0", in: changelog(unreleased: "- New here\n"))
-        #expect(notes == ReleaseNotes(title: "What changed since 0.2.0", lines: ["New here"]))
+        #expect(notes == ReleaseNotes(title: "What's new since 0.2.0", lines: ["New here"]))
+    }
+
+    @Test func `should name the version of a build the changelog has no section for yet`() {
+        #expect(ReleaseNotes.of("0.3.0", in: changelog(unreleased: "- New here\n"))?.title == "What's new in 0.3.0")
     }
 
     @Test func `should show only the first sentence of a few changes, and none about files`() {

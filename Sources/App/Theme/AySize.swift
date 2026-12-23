@@ -16,6 +16,8 @@ public enum AySize {
     public static let blockGap: CGFloat = 1
 
     public static let settingsWidth: CGFloat = 900
+    /// Room for the whole sidebar
+    public static let settingsMinHeight: CGFloat = 560
     public static let sidebarWidth: CGFloat = 220
     public static let settingsCardRadius: CGFloat = 10
     public static let rowPadding = CGSize(width: 14, height: 11)

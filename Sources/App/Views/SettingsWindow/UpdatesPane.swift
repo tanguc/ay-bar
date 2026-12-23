@@ -21,7 +21,7 @@ struct UpdatesPane: View {
     }
 
     var body: some View {
-        SettingsPane(title: "Updates", subtitle: "Version, channel and release notes.") {
+        SettingsPane(title: "Updates", subtitle: "Version and release notes") {
             #if ENABLE_SPARKLE
             if let sparkleUpdater, sparkleUpdater.isAvailable {
                 updates(sparkleUpdater)
@@ -77,9 +77,10 @@ struct UpdatesPane: View {
                            selection: $settings.receiveBetaUpdates) { $0 ? "Beta" : "Stable" }
             SettingsToggle(.checkAutomatically, subtitle: "Looks for new versions in the background.",
                            isOn: Binding(get: { updater.automaticallyChecksForUpdates }, set: { updater.automaticallyChecksForUpdates = $0 }))
-            SettingsToggle(.installAutomatically, subtitle: "Downloads a new version and installs it when ay-bar quits.",
-                           isOn: Binding(get: { updater.automaticallyInstallsUpdates }, set: { updater.automaticallyInstallsUpdates = $0 }))
-                .disabled(!updater.automaticallyChecksForUpdates)
+            if updater.automaticallyChecksForUpdates {
+                SettingsToggle(.installAutomatically, subtitle: "Downloads a new version and installs it when ay-bar quits.",
+                               isOn: Binding(get: { updater.automaticallyInstallsUpdates }, set: { updater.automaticallyInstallsUpdates = $0 }))
+            }
         }
     }
 

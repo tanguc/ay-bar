@@ -94,7 +94,9 @@ struct SettingsSidebarView: View {
 
     private var footer: some View {
         HStack(spacing: 6) {
-            AyDot(color: updateStatus.availableVersion == nil ? theme.dotHealthy : theme.accentPrimary, size: 6)
+            if updateStatus.canCheck {
+                AyDot(color: updateStatus.availableVersion == nil ? theme.dotHealthy : theme.accentPrimary, size: 6)
+            }
             (Text(updateStatus.currentVersion).monospaced() + Text(updateStatus.footerNote))
                 .ayFont(11)
                 .foregroundStyle(theme.textTertiary)

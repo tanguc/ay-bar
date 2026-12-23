@@ -13,7 +13,7 @@ Apple calls an app's item on the right of the menu bar a **menu bar extra** (in 
 1. Settings → **Menu bar**, and pick a **Style**: Blocks, Numbers or Icon only. The preview above it is the real item.
 2. **Show**: *Tightest quota* follows the account closest to its limit. *My choice* lets you pick up to three accounts.
 3. With *My choice*, pick each account's quota and, if you like, a second one.
-4. For the Numbers style, turn on **Show the percentage**, **Add the reset time**, or both.
+4. For the Numbers style, turn on **Show the percentage**, **Add the reset time**, or both. One of them always stays on. Settings lists them only while Numbers is the style.
 
 Only accounts of providers that are on in Settings → Providers are offered.
 
@@ -21,7 +21,6 @@ Only accounts of providers that are on in Settings → Providers are offered.
 
 | Setting | Label |
 |---|---|
-| Both off | Status icon only (bar chart, triangle when critical), no numbers |
 | Percentage | `62%` |
 | Duration | `4:40` |
 | Both | `62% · 4:40` |
@@ -100,7 +99,7 @@ While a duration is shown the countdown refreshes itself, and in the `H:MM` rang
 
 ## Gotchas
 
-- **Background refresh is off by default.** With Settings → **General** → **Refresh every** set to Manual, the numbers update only when you open the popover. Choose 1, 5, 10 or 15 minutes to keep the menu bar current. Background refresh covers only the menu bar providers and the selected one. To wait less only while a quota is being used, turn on [Refresh faster while a quota moves](../../monitoring/adaptive-refresh/README.md).
+- **Background refresh runs every 5 minutes by default.** Settings → **General** → **Refresh every** offers 1, 5, 10 or 15 minutes. With Manual, the numbers update only when you open the popover. Background refresh covers only the menu bar providers and the selected one. To wait less only while a quota is being used, turn on [Refresh faster while a quota moves](../../monitoring/adaptive-refresh/README.md).
 - The countdown ticks between refreshes, but the percentage only changes when a refresh arrives.
 - With **Warn when a quota will run out before it resets** on (Settings → General), a quota turns warning when, at its pace, it runs out before it refills, not at the fixed 50%. See [Status colors](../../quota/status-colors/README.md).
 - While a Claude Code session is working, a terminal glyph appears in front of the readout. It needs [session hooks](../../activity/session-hooks/README.md).
