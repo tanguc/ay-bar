@@ -85,17 +85,17 @@ struct MenuBarDurationDisplayTests {
 
     @Test
     func `should take the quota's own status under absolute thresholds`() {
-        let q = quota(percentRemaining: 15, resetsAt: Date().addingTimeInterval(3600))
+        let q = quota(percentRemaining: 5, resetsAt: Date().addingTimeInterval(3600))
         let display = MenuBarDurationDisplay(quota: q, policy: .absolute)
         #expect(display.status == .critical)
     }
 
     @Test
     func `should show a quota that lasts until its reset as healthy when the warning follows the forecast`() {
-        // 40% left would be .warning under absolute thresholds, but 4.5h of a
-        // 5h session have gone: 60% used at 90% of the window lasts until the
+        // 20% left would be .warning under absolute thresholds, but 4.5h of a
+        // 5h session have gone: 80% used at 90% of the window lasts until the
         // reset, so the pace-aware status is .healthy.
-        let q = quota(percentRemaining: 40, resetsAt: Date().addingTimeInterval(1800))
+        let q = quota(percentRemaining: 20, resetsAt: Date().addingTimeInterval(1800))
         let display = MenuBarDurationDisplay(quota: q, policy: .paceAware)
         #expect(display.status == .healthy)
         // The absolute reading of the same quota is .warning, so this

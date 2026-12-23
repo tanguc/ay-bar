@@ -29,7 +29,7 @@ struct StatusAlertsHiddenQuotasTests {
             quotas: [
                 UsageQuota(percentRemaining: 80, quotaType: .session, providerId: "gemini"),
                 UsageQuota(percentRemaining: 70, quotaType: .weekly, providerId: "gemini"),
-                UsageQuota(percentRemaining: 10, quotaType: .modelSpecific("gemini-2.0-flash"), providerId: "gemini"),
+                UsageQuota(percentRemaining: 5, quotaType: .modelSpecific("gemini-2.0-flash"), providerId: "gemini"),
             ],
             capturedAt: Date()
         ))

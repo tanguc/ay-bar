@@ -248,18 +248,18 @@ struct UsageQuotaTests {
     }
 
     @Test
-    func `should warn when between 20 and 50 percent is left`() {
+    func `should warn when between 10 and 25 percent is left`() {
         // Given
-        let quota = UsageQuota(percentRemaining: 35, quotaType: .session, providerId: "claude")
+        let quota = UsageQuota(percentRemaining: 15, quotaType: .session, providerId: "claude")
 
         // When & Then
         #expect(quota.status == .warning)
     }
 
     @Test
-    func `should be critical when under 20 percent is left`() {
+    func `should be critical when under 10 percent is left`() {
         // Given
-        let quota = UsageQuota(percentRemaining: 15, quotaType: .session, providerId: "claude")
+        let quota = UsageQuota(percentRemaining: 5, quotaType: .session, providerId: "claude")
 
         // When & Then
         #expect(quota.status == .critical)
@@ -583,8 +583,8 @@ struct UsageQuotaTests {
 
     @Test
     func `should fall back to absolute thresholds under pace-aware when the quota has no reset time`() {
-        let quota = UsageQuota(percentRemaining: 35, quotaType: .session, providerId: "claude")
-        // No reset time → falls back to absolute: 35% remaining → warning
+        let quota = UsageQuota(percentRemaining: 20, quotaType: .session, providerId: "claude")
+        // No reset time → falls back to absolute: 20% remaining → warning
         #expect(quota.status(under: .paceAware) == .warning)
     }
 

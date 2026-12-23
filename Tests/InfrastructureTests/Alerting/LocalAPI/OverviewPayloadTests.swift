@@ -29,7 +29,7 @@ struct OverviewPayloadTests {
         // `work` at 0% — and an agent stopped when it could have switched.
         let overview = Overview(cards: [
             OverviewCard(id: "acme", name: "Acme", logins: [login("work", quota(0)), login("home", quota(80))]),
-            OverviewCard(id: "zeta", name: "Zeta", logins: [login("zeta", quota(40))]),
+            OverviewCard(id: "zeta", name: "Zeta", logins: [login("zeta", quota(20))]),
         ])
 
         let summary = StatusSummary(overview, at: now)
@@ -37,9 +37,9 @@ struct OverviewPayloadTests {
         let lowest = try #require(summary.lowest)
         #expect(lowest.provider == "zeta")
         #expect(lowest.login == "zeta")
-        #expect(lowest.percentLeft == 40)
+        #expect(lowest.percentLeft == 20)
         #expect(summary.status == "warning")
-        #expect(summary.summary == "40% left · warning")
+        #expect(summary.summary == "20% left · warning")
     }
 
     @Test func `should count products, not logins`() {

@@ -48,7 +48,7 @@ struct NotificationsSpec {
         }
 
         @Test
-        func `should alert the person that Claude went from healthy to critical when its quota drops to 15%`() async {
+        func `should alert the person that Claude went from healthy to critical when its quota drops to 5%`() async {
             // Given — Claude was previously healthy (no snapshot = healthy default)
             let settings = MockProviderSettingsRepository()
             given(settings).isEnabled(forProvider: .any, defaultValue: .any).willReturn(true)
@@ -61,7 +61,7 @@ struct NotificationsSpec {
             given(probe).isAvailable().willReturn(true)
             given(probe).probe().willReturn(UsageSnapshot(
                 providerId: "claude",
-                quotas: [UsageQuota(percentRemaining: 15, quotaType: .session, providerId: "claude")],
+                quotas: [UsageQuota(percentRemaining: 5, quotaType: .session, providerId: "claude")],
                 capturedAt: Date()
             ))
 
@@ -72,7 +72,7 @@ struct NotificationsSpec {
             )
             StatusAlerts(destination: told).follow(monitor)
 
-            // When — refresh returns 15% (critical)
+            // When — refresh returns 5% (critical)
             await monitor.refresh(providerId: "claude")
 
             // Then — told once: healthy → critical

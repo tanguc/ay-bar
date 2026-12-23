@@ -81,11 +81,11 @@ struct NotifyPayloadBuilderTests {
     @Test
     func `should order windows of the same status by how little is left`() {
         let payload = builder.payload(readings: [
-            reading(40, quotaType: .session),
-            reading(30, quotaType: .weekly),
+            reading(24, quotaType: .session),
+            reading(15, quotaType: .weekly),
         ])
 
-        #expect(payload.tile?.metrics.map(\.value) == ["30", "40"])
+        #expect(payload.tile?.metrics.map(\.value) == ["15", "24"])
         #expect(payload.tile?.tintHex == warningTint)
     }
 

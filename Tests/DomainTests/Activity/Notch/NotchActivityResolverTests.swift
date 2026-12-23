@@ -29,8 +29,8 @@ struct NotchActivityResolverTests {
 
     @Test
     func `should leave the notch to the glance when a low quota lasts until the reset under pace-aware`() {
-        // 19% left, 8 minutes of 5 hours to go: Room to spare, so healthy.
-        let lasting = session(left: 19, elapsed: 97.3)
+        // 9% left, 8 minutes of 5 hours to go: Room to spare, so healthy.
+        let lasting = session(left: 9, elapsed: 97.3)
 
         #expect(resolver.resolve(sessions: [], quotas: [lasting], headlineQuota: nil, policy: .paceAware, now: now) == nil)
         #expect(resolver.resolve(sessions: [], quotas: [lasting], headlineQuota: nil, now: now) == .quotaThreshold(lasting))

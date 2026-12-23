@@ -51,7 +51,7 @@ struct InterchangeableLoginsTests {
         let (monitor, codex, claude) = try twoLogins()
         codex.accounts[0].snapshot = usage(0)
         codex.accounts[1].snapshot = usage(62)
-        claude.defaultAccount.snapshot = usage(15)
+        claude.defaultAccount.snapshot = usage(5)
 
         #expect(monitor.overallStatus == .critical)
 

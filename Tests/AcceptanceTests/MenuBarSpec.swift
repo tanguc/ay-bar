@@ -41,7 +41,7 @@ struct MenuBarSpec {
 
         @Test
         func `should show critical in the menu bar when one provider is critical and another healthy`() async {
-            // Given — Claude healthy (70%), Codex critical (15%)
+            // Given — Claude healthy (70%), Codex critical (5%)
             let settings = MenuBarSpec.makeSettings()
 
             let claudeProbe = MockUsageProbe()
@@ -56,7 +56,7 @@ struct MenuBarSpec {
             given(codexProbe).isAvailable().willReturn(true)
             given(codexProbe).probe().willReturn(UsageSnapshot(
                 providerId: "codex",
-                quotas: [UsageQuota(percentRemaining: 15, quotaType: .session, providerId: "codex")],
+                quotas: [UsageQuota(percentRemaining: 5, quotaType: .session, providerId: "codex")],
                 capturedAt: Date()
             ))
 
@@ -115,7 +115,7 @@ struct MenuBarSpec {
         }
 
         @Test
-        func `should show a warning for the selected provider when it has 30% left`() async {
+        func `should show a warning for the selected provider when it has 20% left`() async {
             // Given
             let settings = MenuBarSpec.makeSettings()
 
@@ -123,7 +123,7 @@ struct MenuBarSpec {
             given(probe).isAvailable().willReturn(true)
             given(probe).probe().willReturn(UsageSnapshot(
                 providerId: "claude",
-                quotas: [UsageQuota(percentRemaining: 30, quotaType: .session, providerId: "claude")],
+                quotas: [UsageQuota(percentRemaining: 20, quotaType: .session, providerId: "claude")],
                 capturedAt: Date()
             ))
 

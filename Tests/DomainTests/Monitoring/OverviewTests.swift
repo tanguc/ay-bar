@@ -122,7 +122,7 @@ struct OverviewTests {
     func `should count the providers that need a look and the healthy ones`() {
         let overview = Overview(cards: [
             card("claude", login("claude", snapshot(quota(9)))),
-            card("codex", login("codex", snapshot(quota(30)))),
+            card("codex", login("codex", snapshot(quota(20)))),
             card("gemini", login("gemini", snapshot(quota(80)))),
             card("copilot", login("copilot", snapshot(quota(0)))),
             card("kimi", login("kimi", nil, failed: true)),
@@ -137,7 +137,7 @@ struct OverviewTests {
     func `should show the worst provider's status in the header`() {
         let overview = Overview(cards: [
             card("claude", login("claude", snapshot(quota(80)))),
-            card("codex", login("codex", snapshot(quota(30)))),
+            card("codex", login("codex", snapshot(quota(20)))),
         ])
 
         #expect(overview.badge == .quota(.warning))
@@ -181,7 +181,7 @@ struct OverviewTests {
     @Test
     func `should have no status until a card has numbers`() {
         let waiting = Overview(cards: [card("kimi", login("kimi", nil))])
-        let read = Overview(cards: [card("kimi", login("kimi", nil)), card("codex", login("codex", snapshot(quota(30))))])
+        let read = Overview(cards: [card("kimi", login("kimi", nil)), card("codex", login("codex", snapshot(quota(20))))])
 
         #expect(waiting.status == nil)
         #expect(read.status == .warning)

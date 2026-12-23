@@ -67,7 +67,7 @@ struct PauseFromTheDashboardSpec {
             let settings = PauseFromTheDashboardSpec.makeSettings()
             let probe = MockUsageProbe()
             given(probe).isAvailable().willReturn(true)
-            given(probe).probe().willReturn(PauseFromTheDashboardSpec.usage(18, "codex"))
+            given(probe).probe().willReturn(PauseFromTheDashboardSpec.usage(8, "codex"))
             let codexProduct = stubbedProduct("codex", probe: probe, settings: settings)
             let codex = codexProduct.defaultAccount
             let monitor = QuotaMonitor(providers: kept([codexProduct]), clock: TestClock())

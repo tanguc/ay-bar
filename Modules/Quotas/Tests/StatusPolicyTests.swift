@@ -22,9 +22,9 @@ struct StatusPolicyTests {
     // MARK: - Absolute
 
     @Test
-    func `should warn between 20 and 50 percent left under absolute thresholds, however fast the quota burns`() {
-        #expect(quota(left: 40, elapsed: 90).status(under: .absolute, at: now) == .warning)
-        #expect(quota(left: 40, elapsed: 20).status(under: .absolute, at: now) == .warning)
+    func `should warn between 10 and 25 percent left under absolute thresholds, however fast the quota burns`() {
+        #expect(quota(left: 20, elapsed: 90).status(under: .absolute, at: now) == .warning)
+        #expect(quota(left: 20, elapsed: 20).status(under: .absolute, at: now) == .warning)
     }
 
     // MARK: - Pace-aware
@@ -90,10 +90,10 @@ struct StatusPolicyTests {
     @Test
     func `should fall back to the absolute bands before there is a rate`() {
         // Under the noise floor: 2% of the window gone.
-        #expect(quota(left: 40, elapsed: 2).status(under: .paceAware, at: now) == .warning)
+        #expect(quota(left: 20, elapsed: 2).status(under: .paceAware, at: now) == .warning)
         #expect(quota(left: 70, elapsed: 2).status(under: .paceAware, at: now) == .healthy)
         // No window at all.
-        #expect(quota(left: 35, elapsed: nil).status(under: .paceAware, at: now) == .warning)
+        #expect(quota(left: 20, elapsed: nil).status(under: .paceAware, at: now) == .warning)
         #expect(quota(left: 80, elapsed: nil).status(under: .paceAware, at: now) == .healthy)
     }
 
@@ -134,7 +134,7 @@ struct StatusPolicyTests {
 
     @Test
     func `should show the provider's status as its worst quota under the person's policy`() {
-        let lasting = quota(left: 40, elapsed: 90)
+        let lasting = quota(left: 20, elapsed: 90)
         let runningOut = quota(left: 60, elapsed: 15)
         let usage = UsageSnapshot(providerId: "claude", quotas: [lasting, runningOut], capturedAt: now)
         let calm = UsageSnapshot(providerId: "claude", quotas: [lasting], capturedAt: now)
@@ -148,7 +148,7 @@ struct StatusPolicyTests {
 
     @Test
     func `should read a collapsed group by its worst quota under the person's policy`() {
-        let group = QuotaGroup(title: "Claude", quotas: [quota(left: 19, elapsed: 97.3), quota(left: 90, elapsed: 10)])
+        let group = QuotaGroup(title: "Claude", quotas: [quota(left: 9, elapsed: 97.3), quota(left: 90, elapsed: 10)])
 
         #expect(group.worstStatus(under: .paceAware, at: now) == .healthy)
         #expect(group.worstStatus(under: .absolute, at: now) == .critical)

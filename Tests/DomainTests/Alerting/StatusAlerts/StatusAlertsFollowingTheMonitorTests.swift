@@ -50,7 +50,7 @@ struct StatusAlertsFollowingTheMonitorTests {
     }
 
     @Test func `should tell when a login turns critical`() async {
-        let monitor = monitor(claude(left: 15))
+        let monitor = monitor(claude(left: 5))
 
         await monitor.refresh(providerId: "claude")
 
@@ -96,7 +96,7 @@ struct StatusAlertsFollowingTheMonitorTests {
     }
 
     @Test func `should warn about the same quota when status is absolute`() async {
-        let monitor = monitor(claude(left: 40, resetsIn: 30 * 60), policy: .absolute)
+        let monitor = monitor(claude(left: 20, resetsIn: 30 * 60), policy: .absolute)
 
         await monitor.refresh(providerId: "claude")
 
@@ -106,7 +106,7 @@ struct StatusAlertsFollowingTheMonitorTests {
     @Test func `should tell once when a login leaves critical and returns before its window resets`() async {
         // critical, healthy, critical again — all in one 5-hour window.
         let resetsAt = Date().addingTimeInterval(2 * 3600)
-        let lefts = Lefts([15, 70, 15])
+        let lefts = Lefts([5, 70, 5])
         let probe = MockUsageProbe()
         given(probe).isAvailable().willReturn(true)
         given(probe).probe().willProduce { @Sendable in

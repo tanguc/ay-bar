@@ -32,9 +32,9 @@ struct TouchBarProviderGaugeToneTests {
     }
 
     @Test
-    func `should colour the Touch Bar gauge as an alarm at 18% left in every display mode`() {
+    func `should colour the Touch Bar gauge as an alarm at 8% left in every display mode`() {
         for mode in [UsageDisplayMode.remaining, .used, .pace] {
-            let g = gauge(percentRemaining: 18, mode: mode)
+            let g = gauge(percentRemaining: 8, mode: mode)
             #expect(g.tone == .alarm, "mode \(mode)")
             #expect(g.isAlarm == true, "mode \(mode)")
         }
@@ -42,7 +42,7 @@ struct TouchBarProviderGaugeToneTests {
 
     @Test
     func `should colour the Touch Bar gauge by the quota's status, not the number it shows`() {
-        #expect(gauge(percentRemaining: 35, mode: .remaining).tone == .warning)
+        #expect(gauge(percentRemaining: 20, mode: .remaining).tone == .warning)
         #expect(gauge(percentRemaining: 0, mode: .remaining).tone == .alarm)
         #expect(gauge(percentRemaining: 0, mode: .used).tone == .alarm)
     }

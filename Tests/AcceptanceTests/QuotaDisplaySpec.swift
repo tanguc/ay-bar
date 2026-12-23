@@ -95,8 +95,8 @@ struct QuotaDisplaySpec {
         }
 
         @Test
-        func `should show a healthy session at 65% and a warning weekly at 35%`() async throws {
-            // Given — CLI returns 65% session (healthy) and 35% weekly (warning)
+        func `should show a healthy session at 65% and a warning weekly at 20%`() async throws {
+            // Given — CLI returns 65% session (healthy) and 20% weekly (warning)
             let world = try ClaudeConfigSpec.World()
             world.cliAnswers("""
                 Current session
@@ -104,7 +104,7 @@ struct QuotaDisplaySpec {
                 Resets in 2h 15m
 
                 Current week (all models)
-                ██████████░░░░░░░░░░ 35% left
+                ██████████░░░░░░░░░░ 20% left
                 Resets Jan 15, 3:30pm
 
                 Account: user@example.com
@@ -131,7 +131,7 @@ struct QuotaDisplaySpec {
             #expect(session?.status == .healthy)
 
             let weekly = snapshot?.quota(for: .weekly)
-            #expect(weekly?.percentRemaining == 35)
+            #expect(weekly?.percentRemaining == 20)
             #expect(weekly?.status == .warning)
         }
 

@@ -39,7 +39,7 @@ struct NotchContentStatusTests {
     func `should paint by the absolute bands under absolute`() {
         let content = NotchContent(policy: .absolute)
 
-        #expect(content.status(of: session(left: 19, elapsed: 97.3), at: now) == .critical)
+        #expect(content.status(of: session(left: 9, elapsed: 97.3), at: now) == .critical)
         #expect(content.status(of: session(left: 60, elapsed: 3.5), at: now) == .healthy)
     }
 }

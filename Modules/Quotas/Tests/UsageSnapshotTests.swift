@@ -132,7 +132,7 @@ struct UsageSnapshotTests {
         // Given
         let quotas = [
             UsageQuota(percentRemaining: 80, quotaType: .session, providerId: "claude"),
-            UsageQuota(percentRemaining: 35, quotaType: .weekly, providerId: "claude"),
+            UsageQuota(percentRemaining: 20, quotaType: .weekly, providerId: "claude"),
         ]
         let snapshot = UsageSnapshot(providerId: "claude", quotas: quotas, capturedAt: Date())
 
@@ -145,7 +145,7 @@ struct UsageSnapshotTests {
         // Given
         let quotas = [
             UsageQuota(percentRemaining: 80, quotaType: .session, providerId: "claude"),
-            UsageQuota(percentRemaining: 15, quotaType: .weekly, providerId: "claude"),
+            UsageQuota(percentRemaining: 5, quotaType: .weekly, providerId: "claude"),
         ]
         let snapshot = UsageSnapshot(providerId: "claude", quotas: quotas, capturedAt: Date())
 
@@ -397,7 +397,7 @@ struct UsageSnapshotTests {
     func `should show one section per group in the order the provider reports them, each with its worst status and lowest quota`() {
         let quotas = [
             UsageQuota(percentRemaining: 90, quotaType: .timeLimit("Codex 5h"), providerId: "omp", group: "Codex"),
-            UsageQuota(percentRemaining: 40, quotaType: .timeLimit("Codex 7d"), providerId: "omp", group: "Codex"),
+            UsageQuota(percentRemaining: 20, quotaType: .timeLimit("Codex 7d"), providerId: "omp", group: "Codex"),
             UsageQuota(percentRemaining: 95, quotaType: .timeLimit("Claude 5h"), providerId: "omp", group: "Claude"),
         ]
         let snapshot = UsageSnapshot(providerId: "omp", quotas: quotas, capturedAt: Date())
@@ -406,8 +406,8 @@ struct UsageSnapshotTests {
         let groups = snapshot.quotaGroups
         #expect(groups.map(\.title) == ["Codex", "Claude"])
         #expect(groups[0].quotas.count == 2)
-        #expect(groups[0].worstStatus(under: .absolute) == .warning) // 40% remaining
-        #expect(groups[0].lowestQuota?.percentRemaining == 40)
+        #expect(groups[0].worstStatus(under: .absolute) == .warning) // 20% remaining
+        #expect(groups[0].lowestQuota?.percentRemaining == 20)
         #expect(groups[1].quotas.count == 1)
     }
 
@@ -517,7 +517,7 @@ struct UsageSnapshotTests {
     private func gemini(flashLeft: Double = 60) -> UsageSnapshot {
         UsageSnapshot(providerId: "gemini", quotas: [
             UsageQuota(percentRemaining: 80, quotaType: .session, providerId: "gemini"),
-            UsageQuota(percentRemaining: 25, quotaType: .weekly, providerId: "gemini"),
+            UsageQuota(percentRemaining: 20, quotaType: .weekly, providerId: "gemini"),
             UsageQuota(percentRemaining: flashLeft, quotaType: .modelSpecific("gemini-2.0-flash"), providerId: "gemini"),
         ], capturedAt: Date(), accountEmail: "me@example.com")
     }
@@ -548,7 +548,7 @@ struct UsageSnapshotTests {
 
     @Test
     func `should leave a hidden quota out of the provider's status and lowest quota (#140)`() {
-        let usage = gemini(flashLeft: 10)
+        let usage = gemini(flashLeft: 5)
 
         #expect(usage.overallStatus == .critical)
         #expect(usage.hiding(["model:gemini-2.0-flash"]).overallStatus == .warning)

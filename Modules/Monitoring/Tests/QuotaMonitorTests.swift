@@ -358,7 +358,7 @@ struct QuotaMonitorTests {
         given(codexProbe).isAvailable().willReturn(true)
         given(codexProbe).probe().willReturn(UsageSnapshot(
             providerId: "codex",
-            quotas: [UsageQuota(percentRemaining: 15, quotaType: .session, providerId: "codex")], // critical
+            quotas: [UsageQuota(percentRemaining: 5, quotaType: .session, providerId: "codex")], // critical
             capturedAt: Date()
         ))
 
@@ -1075,7 +1075,7 @@ struct QuotaMonitorTests {
         given(probe).isAvailable().willReturn(true)
         given(probe).probe().willReturn(UsageSnapshot(
             providerId: "claude",
-            quotas: [UsageQuota(percentRemaining: 15, quotaType: .session, providerId: "claude")],
+            quotas: [UsageQuota(percentRemaining: 5, quotaType: .session, providerId: "claude")],
             capturedAt: Date()
         ))
         let claudeProduct = stubbedProduct("claude", probe: probe, settings: settings)
@@ -1095,7 +1095,7 @@ struct QuotaMonitorTests {
         given(probe).isAvailable().willReturn(true)
         given(probe).probe().willReturn(UsageSnapshot(
             providerId: "claude",
-            quotas: [UsageQuota(percentRemaining: 15, quotaType: .session, providerId: "claude")],
+            quotas: [UsageQuota(percentRemaining: 5, quotaType: .session, providerId: "claude")],
             capturedAt: Date()
         ))
         let claudeProduct = stubbedProduct("claude", probe: probe, settings: settings)
