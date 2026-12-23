@@ -47,12 +47,6 @@ enum QuotaCardText {
         }
     }
 
-    /// fork: a countdown without seconds, for the reset line and the accounts
-    /// table: "2d 9h", "5h 10m", "45m", "<1m".
-    static func countdown(_ seconds: TimeInterval) -> String {
-        seconds < 60 ? "<1m" : duration(.seconds(seconds))
-    }
-
     /// fork: when a reset lands, on the clock: "18:00" today, "tomorrow 09:00",
     /// "Thu 18:00" within the week, "3 Jan 18:00" further out.
     static func resetDay(_ date: Date, now: Date = Date(), calendar: Calendar = .current,

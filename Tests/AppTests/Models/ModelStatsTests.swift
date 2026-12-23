@@ -131,14 +131,14 @@ struct ModelWordsTests {
         let out = AccountLimits(name: "Lab", quotas: [quota(.weekly, 60, hours: 60), quota(.modelSpecific("fable"), 0, hours: 16)], models: [])
         let avoid = ModelAdvice([client, out], at: now).avoid
         #expect(avoid.map { ModelWords.avoided($0) { $0 } } == ["Fable on Lab", "Anything on Client"])
-        #expect(ModelWords.reason(avoid[0], at: now) == "Fable week used up, back in 16h")
-        #expect(ModelWords.reason(avoid[1], at: now) == "Week out in 7h 15m, 22h 44m early")
+        #expect(ModelWords.reason(avoid[0], at: now) == "Fable week used up, back in 16h00")
+        #expect(ModelWords.reason(avoid[1], at: now) == "Week out in 7h15, 22h44 early")
     }
 
     @Test func `should hide an account's name where the person hides them`() {
         let live = LiveModels([], usedToday: ["Fable 5.2"],
                               limits: [AccountLimits(name: "me@example.com", quotas: [quota(.modelSpecific("fable"), 0, hours: 16)], models: [])], at: now)
-        #expect(ModelWords.idle(live.rows[0], shown: { _ in "Account" }, at: now) == "Idle. Empty on Account, back in 16h")
+        #expect(ModelWords.idle(live.rows[0], shown: { _ in "Account" }, at: now) == "Idle. Empty on Account, back in 16h00")
         #expect(ModelWords.fact(.weighsOn(account: "me@example.com", model: "Opus 5.5", share: 0.61), range: "in the last 7 days", shown: { _ in "Account" }).text
             == "Opus used 61% of Account's tokens in the last 7 days, and its week is low.")
     }

@@ -427,5 +427,6 @@ struct ClaudeMemTests {
         #expect(try health(Self.usage1h(requests: 100, errors: 19)).level == .warning)
         #expect(try health(Self.usage1h(requests: 100, errors: 21)).level == .critical)
         #expect(ClaudeMemWords.level(.unreachable) == "Not answering")
+        #expect(ClaudeMemWords.unreachable(since: .now).hasPrefix("Since "))
     }
 }

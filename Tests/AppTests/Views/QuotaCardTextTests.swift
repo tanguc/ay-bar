@@ -44,7 +44,7 @@ struct QuotaCardTextTests {
         #expect(QuotaCardText.forecastLine(for: balance, at: Self.now) == nil)
     }
 
-    // MARK: - fork: verdict, countdown and reset day
+    // MARK: - fork: verdict and reset day
 
     private static let utc: Calendar = {
         var calendar = Calendar(identifier: .gregorian)
@@ -62,13 +62,6 @@ struct QuotaCardTextTests {
         let calm = session(left: 90, length: 5 * 3600, resetsIn: 72 * 60)
         #expect(QuotaCardText.verdict(for: calm, at: Self.now) == .init(text: "Lasts until reset", runsOut: false))
         #expect(QuotaCardText.verdict(for: session(left: 40, length: nil, resetsIn: 3_600), at: Self.now) == nil)
-    }
-
-    @Test func `should count down without seconds`() {
-        #expect(QuotaCardText.countdown(20) == "<1m")
-        #expect(QuotaCardText.countdown(45 * 60) == "45m")
-        #expect(QuotaCardText.countdown(5 * 3600 + 10 * 60) == "5h 10m")
-        #expect(QuotaCardText.countdown(2 * 86400 + 9 * 3600 + 59) == "2d 9h")
     }
 
     @Test func `should name the reset day by distance: today, tomorrow, weekday, date`() {

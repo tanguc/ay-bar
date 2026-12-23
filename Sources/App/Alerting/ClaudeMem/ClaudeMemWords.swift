@@ -130,8 +130,8 @@ enum ClaudeMemWords {
         }
     }
 
-    /// "not answering since 14:05"
+    /// "Since 14:05", under *Not answering*
     static func unreachable(since date: Date, now: Date = .now, calendar: Calendar = .current) -> String {
-        "Worker not answering since \(GatewayLoginWords.since(date, now: now, calendar: calendar).dropFirst("since ".count))"
+        sentence([GatewayLoginWords.since(date, now: now, calendar: calendar)])
     }
 }

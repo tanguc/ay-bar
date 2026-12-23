@@ -218,7 +218,7 @@ struct LiveSessionsSection: View {
     @Environment(\.appTheme) private var theme
 
     var body: some View {
-        AySection(title: "Live sessions by model", note: "\(sessions.count) live") {
+        AySection(title: sessions.contains { $0.model != nil } ? "Live sessions by model" : "Live sessions", note: "\(sessions.count) live") {
             VStack(spacing: 6) {
                 ForEach(sessions) { session in
                     HStack(spacing: 8) {

@@ -48,7 +48,7 @@ enum ModelWords {
         var text = "\(percent(pick.quota)) of \(window(pick.quota)) left"
         switch pick.forecast {
         case .lastsUntilReset: text += ", lasts"
-        case .runsOut(let runsOutIn, _): text += ", out in \(QuotaCardText.duration(runsOutIn))"
+        case .runsOut(let runsOutIn, _): text += ", out in \(duration(runsOutIn))"
         case nil: break
         }
         if pick.work == .quick, let part = priceAgainstOpus(pick.model, costs: costs) { text += ", \(part)" }
@@ -74,7 +74,7 @@ enum ModelWords {
             return "\(name) used up, back in \(countdown(to: reset, from: now))"
         }
         if case .runsOut(let runsOutIn, let early) = avoid.forecast {
-            return "\(name) out in \(QuotaCardText.duration(runsOutIn)), \(QuotaCardText.duration(early)) early"
+            return "\(name) out in \(duration(runsOutIn)), \(duration(early)) early"
         }
         return "\(percent(avoid.quota)) of \(window(avoid.quota)) left"
     }
@@ -94,8 +94,10 @@ enum ModelWords {
     }
 
     private static func countdown(to date: Date, from now: Date) -> String {
-        QuotaCardText.countdown(date.timeIntervalSince(now))
+        QuotaTime.duration(date.timeIntervalSince(now))
     }
+
+    private static func duration(_ duration: Duration) -> String { QuotaTime.duration(duration / .seconds(1)) }
 
     // MARK: - What this tells you
 

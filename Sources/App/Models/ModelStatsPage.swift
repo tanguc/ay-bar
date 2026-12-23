@@ -285,7 +285,7 @@ struct ModelStatsView: View {
                             RoundedRectangle(cornerRadius: 2).fill(colors.color(of: line.model, in: theme)).frame(width: 9, height: 9)
                                 .accessibilityHidden(true)
                             Text(line.model == ModelTop.other ? "Other, \(rest.count) \(rest.count == 1 ? "model" : "models")" : ModelWords.name(line.model))
-                                .ayFont(11.5, .medium).lineLimit(3).fixedSize(horizontal: false, vertical: true)
+                                .ayFont(11.5, .medium).lineLimit(1).truncationMode(.middle)
                                 .help(line.model == ModelTop.other ? rest.sorted().map(ModelWords.name).joined(separator: "\n") : line.model)
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)

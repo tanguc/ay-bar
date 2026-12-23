@@ -75,7 +75,7 @@ struct ClaudeMemRow: View {
         switch state {
         case .absent: EmptyView()
         case .unreachable(let since):
-            ClaudeMemReason(text: ClaudeMemWords.unreachable(since: since), level: .critical)
+            ClaudeMemSilence(since: since)
         case .answering(let reading):
             // the columns already say these two
             ForEach(Array(health.reasons.filter { !$0.hasColumn }.enumerated()), id: \.offset) { _, reason in
@@ -124,6 +124,16 @@ struct ClaudeMemRow: View {
     }
 }
 
+/// Since when it hasn't answered, under a title that says so
+struct ClaudeMemSilence: View {
+    let since: Date
+    @Environment(\.appTheme) private var theme
+
+    var body: some View {
+        Text(ClaudeMemWords.unreachable(since: since)).ayFont(11).foregroundStyle(theme.words(.critical))
+    }
+}
+
 /// One reason claude-mem is not fine, with a sign beside its colour
 struct ClaudeMemReason: View {
     let text: String
@@ -146,7 +156,7 @@ extension AppThemeProvider {
         switch level {
         case .ok: statusHealthy
         case .warning: statusWarning
-        case .critical: statusCritical
+        case .critical: errorColor
         }
     }
 
@@ -154,7 +164,8 @@ extension AppThemeProvider {
         switch level {
         case .ok: statusWords(for: .healthy)
         case .warning: statusWords(for: .warning)
-        case .critical: statusWords(for: .critical)
+        // the light themes write in a darker red than their dots
+        case .critical: errorColor == statusCritical ? statusWords(for: .critical) : errorColor
         }
     }
 }

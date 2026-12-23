@@ -133,7 +133,7 @@ struct ShowMoreButton: View {
 
     var body: some View {
         if models > ModelTop.shown(of: models) {
-            AyButton(showsAll ? "Show fewer" : "Show all \(models) models", kind: .plain, height: 22) { showsAll.toggle() }
+            AyButton(showsAll ? "Show fewer" : "Show all \(models) models", kind: .action, height: 28) { showsAll.toggle() }
         }
     }
 }

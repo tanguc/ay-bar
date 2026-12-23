@@ -12,7 +12,7 @@ The popover's **Models** tab answers two questions: what is running now, and whe
 |---|---|---|
 | **Right now** | Requests and tokens a minute for each model over the last 5 minutes, its share of the tokens, and the accounts it ran on. A model you used today stays listed as *Idle*, and says when its own limit is empty | the end of each account's usage log |
 | **Which model to use now** | One account and model for a hard problem, everyday coding and quick edits, and what to avoid | the limits already on the Quotas tab |
-| **Live sessions by model** | Each Claude Code session, its folder and the model that answered last | the [session hooks](../../activity/session-hooks/README.md) and the session's transcript |
+| **Live sessions by model** | Each Claude Code session, its folder and the model that answered last. *Live sessions* while no model is known | the [session hooks](../../activity/session-hooks/README.md) and the session's transcript |
 
 *Right now* reads every 5 seconds, and only while the popover is open. A round reads the lines added since the last one.
 
@@ -29,7 +29,7 @@ The table has each model's share, tokens, cost and cost per request for what the
 
 The **Last year**, **Model mix** and **Projects** cards sit at the bottom once you turn them on ([insights](../insights/README.md)).
 
-With more than five models, lists show the four largest and add up the rest as **Other**. **Show all models** lists every one.
+With more than five models, lists show the four largest and add up the rest as **Other**. **Show all models** lists every one, **Show fewer** goes back.
 
 ## Which model to use now
 

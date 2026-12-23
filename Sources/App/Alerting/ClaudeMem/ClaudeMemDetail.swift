@@ -31,7 +31,7 @@ struct ClaudeMemPage: View {
             case .unreachable(let since):
                 section {
                     title(.unreachable, uptime: nil)
-                    ClaudeMemReason(text: ClaudeMemWords.unreachable(since: since), level: .critical)
+                    ClaudeMemSilence(since: since)
                 }
             case .answering(let reading):
                 section {
