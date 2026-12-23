@@ -4,6 +4,8 @@ ay-bar is a macOS menu bar app that shows how much of your AI subscriptions you 
 
 It is for people who run into session or weekly limits, or pay for more than one AI tool. It reads 34 providers, including Claude, Codex, Copilot, Cursor and Gemini, with several accounts side by side for Claude and Codex. It works alone; with [ay-gateway](https://github.com/tanguc/ay-gateway) it can also manage the gateway's accounts and plugins.
 
+<img src="docs/screenshots/popover.png" width="820" alt="The ay-bar popover with three made-up Claude accounts. Quotas lists what is left of each limit and when it resets; Models shows requests and tokens a minute for each model.">
+
 ## Quick start
 
 On macOS 15 or later:

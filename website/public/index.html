@@ -953,8 +953,8 @@
 
                 <div class="shot rise" style="--d:0.36s">
                     <img class="on-light" src="screenshots/screenshot-latest.png" width="400" height="844"
-                         alt="The ay-bar popover showing Claude session and weekly quotas at 85% and 62% remaining, plus cost, token and working-time cards.">
-                    <img class="on-dark" src="screenshots/Screenshot-dark.png" width="400" height="844"
+                         alt="The ay-bar popover with three Claude accounts: what is left of each 5-hour and weekly limit, when it resets, and today's cost and tokens against yesterday.">
+                    <img class="on-dark" src="screenshots/Screenshot-ay.png" width="400" height="844"
                          aria-hidden="true" alt="">
                 </div>
             </div>
@@ -1074,6 +1074,7 @@
 
             <div style="text-align:center" class="rise">
                 <div class="seg" role="group" aria-label="Preview a theme">
+                    <button type="button" aria-pressed="false" data-shot="ay">Ay</button>
                     <button type="button" aria-pressed="true" data-shot="light">Light</button>
                     <button type="button" aria-pressed="false" data-shot="dark">Dark</button>
                     <button type="button" aria-pressed="false" data-shot="cli">CLI</button>
@@ -1083,6 +1084,7 @@
             </div>
 
             <div class="theme-stage rise">
+                <img data-shot="ay" src="screenshots/Screenshot-ay.png" width="400" height="844" loading="lazy" alt="ay-bar in the Ay theme.">
                 <img data-shot="light" data-active="1" src="screenshots/Screenshot-light.png" width="400" height="844" alt="ay-bar in the Light theme.">
                 <img data-shot="dark" src="screenshots/Screenshot-dark.png" width="400" height="844" loading="lazy" alt="ay-bar in the Dark theme.">
                 <img data-shot="cli" src="screenshots/Screenshot-cli-dark.png" width="400" height="844" loading="lazy" alt="ay-bar in the CLI theme.">
