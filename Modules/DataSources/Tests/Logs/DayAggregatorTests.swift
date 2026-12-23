@@ -21,8 +21,8 @@ struct DayAggregatorTests {
         ], on: day, sessionGap: nil, prices: nil, servedLocally: false)
 
         #expect(stat.lines == [
-            ModelUsageLine(model: "m-large", inputTokens: 1_000, outputTokens: 200, totalTokens: 1_200, cost: 1.5),
-            ModelUsageLine(model: "m-small", inputTokens: 300, outputTokens: 100, totalTokens: 400, cost: 0.25),
+            ModelUsageLine(model: "m-large", inputTokens: 1_000, outputTokens: 200, totalTokens: 1_200, cost: 1.5, requests: 1),
+            ModelUsageLine(model: "m-small", inputTokens: 300, outputTokens: 100, totalTokens: 400, cost: 0.25, requests: 1),
         ])
         #expect(stat.totalCost == 1.75)
     }
@@ -44,7 +44,7 @@ struct DayAggregatorTests {
         ], on: day, sessionGap: nil, prices: nil, servedLocally: false)
 
         #expect(stat.lines == [
-            ModelUsageLine(model: "m-large", inputTokens: 1_000, outputTokens: 500, totalTokens: 1_500, cost: 2),
+            ModelUsageLine(model: "m-large", inputTokens: 1_000, outputTokens: 500, totalTokens: 1_500, cost: 2, requests: 2),
         ])
     }
 
@@ -64,8 +64,8 @@ struct DayAggregatorTests {
         ], on: day, sessionGap: nil, prices: nil, servedLocally: false)
 
         #expect(stat.lines == [
-            ModelUsageLine(model: "m", inputTokens: 10, totalTokens: 10, cost: 0.25),
-            ModelUsageLine(model: "", inputTokens: 100, totalTokens: 100, cost: 0.5),
+            ModelUsageLine(model: "m", inputTokens: 10, totalTokens: 10, cost: 0.25, requests: 1),
+            ModelUsageLine(model: "", inputTokens: 100, totalTokens: 100, cost: 0.5, requests: 1),
         ])
         #expect(stat.totalCost == 0.75)
         #expect(stat.lines.reduce(0) { $0 + $1.spend.cost } == stat.totalCost)
@@ -96,7 +96,7 @@ struct DayAggregatorTests {
         #expect(stat.totalCost == 4.5)
         #expect(stat.lines == [
             ModelUsageLine(model: "m-large", inputTokens: 1_000_000, outputTokens: 100_000,
-                           totalTokens: 1_100_000, cost: 4.5),
+                           totalTokens: 1_100_000, cost: 4.5, requests: 1),
         ])
     }
 
@@ -107,7 +107,7 @@ struct DayAggregatorTests {
 
         #expect(stat.lines == [
             ModelUsageLine(model: "m", inputTokens: 100, outputTokens: 20,
-                           cacheCreationTokens: 30, cacheReadTokens: 400, totalTokens: 120),
+                           cacheCreationTokens: 30, cacheReadTokens: 400, totalTokens: 120, requests: 1),
         ])
     }
 

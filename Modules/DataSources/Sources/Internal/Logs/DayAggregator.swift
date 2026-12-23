@@ -15,17 +15,18 @@ enum DayAggregator {
     /// - Parameter freeOn: the day an unpriced model costs nothing — the day
     ///   that holds now, when the route is local.
     static func days(_ records: [LogRecord], in range: DateRange, calendar: Calendar, sessionGap: Double?,
-                     prices: PriceList?, freeOn: Date?) -> [DailyUsageStat] {
+                     prices: PriceList?, freeOn: Date?, countsRequests: Bool = true) -> [DailyUsageStat] {
         let byDay = Dictionary(grouping: records.filter { range.contains($0.at, calendar: calendar) }) {
             calendar.startOfDay(for: $0.at)
         }
         return range.days(in: calendar).map { day in
-            stat(byDay[day] ?? [], on: day, sessionGap: sessionGap, prices: prices, servedLocally: day == freeOn)
+            stat(byDay[day] ?? [], on: day, sessionGap: sessionGap, prices: prices, servedLocally: day == freeOn,
+                 countsRequests: countsRequests)
         }
     }
 
     static func stat(_ records: [LogRecord], on day: Date, sessionGap: Double?, prices: PriceList?,
-                     servedLocally: Bool) -> DailyUsageStat {
+                     servedLocally: Bool, countsRequests: Bool = true) -> DailyUsageStat {
         guard !records.isEmpty else { return .empty(for: day) }
         var cost: Decimal = 0
         var savings: Decimal = 0
@@ -46,7 +47,7 @@ enum DayAggregator {
             }
             let spend = Spend(inputTokens: record.input, outputTokens: record.output,
                               cacheCreationTokens: record.cacheWrite, cacheReadTokens: record.cacheRead,
-                              totalTokens: record.tokens, cost: spent ?? 0)
+                              totalTokens: record.tokens, cost: spent ?? 0, requests: countsRequests ? 1 : nil)
             // A record without a declared model is one unnamed line; the
             // day's totals still hold it.
             models[record.model ?? "", default: .none] = models[record.model ?? "", default: .none] + spend
@@ -84,6 +85,19 @@ enum DayAggregator {
             // The named projects, in name order; the remainder is the day's.
             projects: projects.sorted { $0.key < $1.key }.map { ProjectUsageLine(project: $0.key, spend: $0.value) }
         )
+    }
+
+    /// `records` cut into `intervals`, each split by model and priced as a day is.
+    static func spans(_ records: [LogRecord], in intervals: [DateInterval], prices: PriceList?,
+                      servedLocally: (Date) -> Bool, countsRequests: Bool) -> [UsageSpan] {
+        let sorted = records.sorted { $0.at < $1.at }
+        return intervals.map { interval in
+            // DateInterval holds its end, which belongs to the next one
+            let own = sorted.filter { $0.at >= interval.start && $0.at < interval.end }
+            let lines = stat(own, on: interval.start, sessionGap: nil, prices: prices,
+                             servedLocally: servedLocally(interval.start), countsRequests: countsRequests).lines
+            return UsageSpan(interval: interval, lines: lines)
+        }
     }
 
     /// Working time from first to last record of each session, a pause longer

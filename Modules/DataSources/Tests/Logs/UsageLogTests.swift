@@ -52,6 +52,65 @@ struct UsageLogTests {
 
     private func today() async -> DailyUsageStat { await log().days(last: 1)[0] }
 
+    // MARK: - Calls, hours and minutes
+
+    @Test func `should count each model's calls, a call written twice once`() async throws {
+        try write([line(id: "1", at: stamp()), line(id: "1", at: stamp()), line(id: "2", at: stamp()),
+                   line(model: "m-large-1", id: "3", at: stamp())])
+
+        let day = await today()
+
+        #expect(day.lines.map(\.model) == ["m-large-1", "m-medium-2"])
+        #expect(day.lines.map(\.spend.requests) == [1, 2])
+        #expect(day.requests == 3)
+    }
+
+    @Test func `should not count calls in a log that keeps one document a session`() async throws {
+        let definition = UsageLog.Definition(records: UsageLog.Records(
+            files: "~/.acme/sessions/**/*.json", format: .json, at: "$.at", tokens: UsageLog.Tokens(total: "$.tokens")))
+        let url = home.appendingPathComponent(".acme/sessions/one.json")
+        try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try #"{"at":"\#(stamp())","tokens":500}"#.write(to: url, atomically: true, encoding: .utf8)
+
+        let day = await log(definition).days(last: 1)[0]
+
+        #expect(day.totalTokens == 500)
+        #expect(day.requests == nil)
+        #expect(log(definition).follower() == nil)
+    }
+
+    @Test func `should cut a day into its hours and an hour into its minutes, priced as the day is`() async throws {
+        try write([line(id: "1", at: stamp(daysAgo: 1)), line(id: "2", at: stamp(90, daysAgo: 1)),
+                   line(id: "3", at: stamp(3600, daysAgo: 1)), line(id: "4", at: stamp())])
+        let log = log()
+        let yesterday = calendar.date(byAdding: .day, value: -1, to: calendar.startOfDay(for: now))!
+        let day = await log.days(last: 2)[0]
+
+        let hours = await log.spans(in: UsageSpan.hours(of: yesterday, calendar: calendar))
+        let busy = hours.filter { !$0.isEmpty }
+        let minutes = await log.spans(in: UsageSpan.minutes(of: busy[0].interval.start))
+
+        #expect(busy.map(\.spend.requests) == [2, 1])
+        #expect(hours.reduce(Spend.none) { $0 + $1.spend } == day.spend)
+        #expect(minutes.count == 60)
+        #expect(minutes.filter { !$0.isEmpty }.map(\.interval.start) == [yesterday.addingTimeInterval(43_200),
+                                                                          yesterday.addingTimeInterval(43_260)])
+    }
+
+    @Test func `should follow what the last five minutes used as the log grows`() async throws {
+        try write([line(id: "old", at: stamp(-900)), line(id: "1", at: stamp(-60))])
+        let follower = try #require(log().follower())
+        #expect(await follower.last(300).spend.requests == 1)
+
+        try write([line(id: "old", at: stamp(-900)), line(id: "1", at: stamp(-60)), line(id: "2", at: stamp(-5)), ""])
+
+        let span = await follower.last(300)
+        #expect(span.spend.requests == 2)
+        #expect(span.lines.map(\.model) == ["m-medium-2"])
+        await follower.forget()
+        #expect(await follower.last(300) == span)
+    }
+
     @Test func `should show every day of the range, a day with no usage as empty`() async throws {
         try write([line(at: stamp())])
         let days = await log().days(last: 3)
