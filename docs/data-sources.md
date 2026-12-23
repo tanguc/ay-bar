@@ -8,7 +8,7 @@ ay-bar has three kinds of source:
 
 A provider can have several sources. You pick one in Settings, and some fall back to the next when it fails.
 
-Claude can also read its limits through the gateway, so ay-bar needs no login of its own. Put the gateway's client key in `~/.config/aybar/gateway.json`, a JSON file such as `{"api_key": "..."}`, and pick Gateway as the data source ([details](providers/claude/README.md#through-the-gateway)). If the gateway is down, the Claude card falls back to ay-bar's own login. The installer does not write this file.
+Claude can also read its limits through the gateway, so ay-bar needs no login of its own. The AyStack installer writes the gateway's client key when it installs both. Otherwise put it in `~/.config/aybar/gateway.json`, a JSON file such as `{"api_key": "..."}`, and pick Gateway as the data source ([details](providers/claude/README.md#through-the-gateway)). If the gateway is down, the Claude card falls back to ay-bar's own login. The installer does not write this file.
 
 ## Optional servers and hooks
 

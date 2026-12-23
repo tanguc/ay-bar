@@ -43,7 +43,7 @@ enum GatewayAddAccountWords {
     static func afterSignIn(_ provider: GatewayLoginProvider) -> String {
         let serves = "The gateway serves this account now."
         guard provider.id == "claude" else { return serves }
-        return serves + " If you use the ay CLI, `ay login` sets up its pin key, then `ay-<name>` starts Claude Code on it; ay-bar does not."
+        return serves + " If you use the ay CLI, `ay login` sets up its pin key, then `ay-claude-<name>` starts Claude Code on it; ay-bar does not."
     }
 
     static func timedOut(_ provider: GatewayLoginProvider, minutes: Int) -> String {

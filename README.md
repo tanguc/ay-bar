@@ -13,7 +13,7 @@ curl -fsSL https://ay.sergentanguc.com/download | bash -s -- --components ay-bar
 open -a ay-bar
 ```
 
-Leave out `-s -- --components ay-bar` to install all of [AyStack](#aystack). ay-bar has no Dock icon: click it in the menu bar, pick a provider and follow its card. If you already use `claude` or `codex` in a terminal, those accounts show up by themselves.
+Leave out `-s -- --components ay-bar` to install [AyStack](#aystack), without the optional logbook. ay-bar has no Dock icon: click it in the menu bar, pick a provider and follow its card. If you already use `claude` or `codex` in a terminal, those accounts show up by themselves.
 
 macOS may ask to use a key in your keychain, because ay-bar reads the login another tool stored. Choose Always Allow. The app is not notarized; if macOS refuses to open it, see [Troubleshooting](#troubleshooting).
 
@@ -79,7 +79,7 @@ There is no setup file to write. These are the settings people change first:
 
 - **Settings → Providers**: turn providers on or off, choose where each one reads from, save API keys, add accounts.
 - **Settings → General → Launch at Login**: off until you turn it on.
-- **Claude through ay-gateway**: put your gateway's client key in `~/.config/aybar/gateway.json` as `{"api_key": "..."}` and choose Gateway as Claude's [data source](docs/providers/claude/README.md#data-sources).
+- **Claude through ay-gateway**: the installer sets this key up when it installs both. Otherwise put your gateway's client key in `~/.config/aybar/gateway.json` as `{"api_key": "..."}` and choose Gateway as Claude's [data source](docs/providers/claude/README.md#data-sources).
 
 ay-bar keeps its settings in `~/.aybar/settings.json` and the keys you type in `~/.aybar/credentials.json`, a plain file only your user can read. It calls the providers you turn on and your gateway. It sends no analytics and does not check for updates.
 
