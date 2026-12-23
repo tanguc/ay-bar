@@ -137,14 +137,17 @@ struct ClaudeMemPage: View {
     private func models(_ day: ClaudeMemUsage?) -> some View {
         let used = (day?.byModel ?? []).filter { $0.requests > 0 }.sorted { $0.requests > $1.requests }
         let all = used.reduce(0) { $0 + $1.requests }
+        let rest = used.dropFirst(ModelTop.count)
+        let rows = used.prefix(ModelTop.count).map { (name: ModelName.short(ClaudeMemWords.name($0)), requests: $0.requests) }
+            + (rest.isEmpty ? [] : [(name: "Other, \(rest.count) \(rest.count == 1 ? "model" : "models")", requests: rest.reduce(0) { $0 + $1.requests })])
         if !used.isEmpty {
             AySection(title: "Models it uses", note: "Requests, 24h") {
                 VStack(spacing: 10) {
-                    ForEach(used, id: \.key) { model in
+                    ForEach(rows, id: \.name) { model in
                         let share = Double(model.requests) / Double(all)
                         VStack(spacing: 5) {
                             HStack(alignment: .firstTextBaseline, spacing: 8) {
-                                Text(ModelName.short(ClaudeMemWords.name(model))).ayFont(12).lineLimit(1).truncationMode(.middle)
+                                Text(model.name).ayFont(12).lineLimit(1).truncationMode(.middle)
                                 Spacer(minLength: 0)
                                 Text(UsageFormat.whole(model.requests)).ayNumber(12, .semibold)
                                 Text(ClaudeMemWords.percent(share)).ayNumber(11).foregroundStyle(theme.textTertiary)

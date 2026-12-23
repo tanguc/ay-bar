@@ -4,7 +4,7 @@ description: The notification ay-bar sends when a login's quota gets worse — r
 
 # Status alerts
 
-ay-bar tells you, once, when a login's quota gets worse: *running low* (below 50%), *critically low* (below 20%), *depleted* (empty). With *Warn when a quota will run out before it resets* on, *running low* means it runs out before it refills, at any level from 20% up ([status colors](../../quota/status-colors/README.md)). These are the alerts the menu bar's colours come from; your own percentages are [quota alerts](../quota-alerts/README.md).
+ay-bar tells you, once, when a login's quota gets worse: *running low* (below 25%), *critically low* (below 10%, both yours to change), *depleted* (empty). With *Warn when a quota will run out before it resets* on, *running low* means it runs out before it refills, whatever is left ([status colors](../../quota/status-colors/README.md)). These are the alerts the menu bar's colours come from; your own percentages are [quota alerts](../quota-alerts/README.md).
 
 ## When it tells you
 

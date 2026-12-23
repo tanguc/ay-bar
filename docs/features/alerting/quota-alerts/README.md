@@ -1,10 +1,10 @@
 ---
-description: Get a notification when a login's quota falls below a percentage you pick, sooner than the built-in 20%. Use when setting up quota alerts or when one doesn't arrive.
+description: Get a notification when a login's quota falls below a percentage you pick, beside the built-in ones. Use when setting up quota alerts or when one doesn't arrive.
 ---
 
 # Quota alerts
 
-ay-bar already alerts you when a quota drops below 20% and when it's empty, and colours the menu bar. Quota alerts add your own percentages, so you hear at the point you care about: 35% before a long run, 60% when a job mustn't stop.
+ay-bar already alerts you when a quota drops below 25% and below 10% (both yours to change) and when it's empty, and colours the menu bar. Quota alerts add your own percentages, so you hear at the point you care about: 35% before a long run, 60% when a job mustn't stop.
 
 ## Set up
 
@@ -13,7 +13,7 @@ ay-bar already alerts you when a quota drops below 20% and when it's empty, and 
 1. Type a whole percent from 1 to 99 (`35`, or `35%`) and press **Add** or Return.
 2. Keep up to five. Remove one with the **×** on its chip.
 
-20% and empty can't be added: ay-bar already alerts there, and you'd get two notifications for the same moment.
+Those levels and empty can't be added: ay-bar already alerts there, and you'd get two notifications for the same moment.
 
 ## When it tells you
 

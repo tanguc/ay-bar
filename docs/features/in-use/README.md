@@ -29,7 +29,7 @@ The lines wrap `claude` and `codex` in small functions that read `~/.aybar/in-us
 
 ## When the login in use runs low
 
-When it drops below 20%, and another login has more left:
+When it drops under your critical level (10%), and another login has more left:
 
 - the popover says so, with **Use for New Sessions**;
 - a notification says so once, with the same button.

@@ -1,5 +1,5 @@
 ---
-description: Pick a built-in theme (System, Light, Dark, CLI, Christmas, Pop, Platformer) or import an iTerm2 .itermcolors scheme to match your terminal. Use when changing how the popover, menu bar and Settings look.
+description: Pick a built-in theme (Ay, Ink, Graphite, Mono, System, Light, Dark, CLI, Christmas, Pop, Platformer) or import an iTerm2 .itermcolors scheme to match your terminal. Use when changing how the popover, menu bar and Settings look.
 ---
 
 # Themes
@@ -14,7 +14,11 @@ Settings → **Appearance** → **Theme**, then click one. The change applies st
 
 | Theme | Look |
 |---|---|
-| **System** (default) | Follows macOS appearance: Light in light mode, Dark in dark mode |
+| **Ay** (default) | Warm near-black, white bars, orange when nearly gone |
+| **Ink** | Blue-black with periwinkle bars |
+| **Graphite** | Neutral greys with blue bars |
+| **Mono** | Black and white, amber only when low |
+| **System** | Follows macOS appearance: Light in light mode, Dark in dark mode |
 | **Light** | Light variant of the glass look |
 | **Dark** | Purple-pink glassmorphism |
 | **CLI** | Monochrome terminal look with a monospaced font and green accents |
@@ -24,7 +28,7 @@ Settings → **Appearance** → **Theme**, then click one. The change applies st
 
 **Platformer's text**: with Platformer chosen, Settings → **Appearance** → **Text** picks **Pixel** (every word and number in pixel fonts) or **Classic** (the same level in normal fonts, easier to read). Platformer also swaps the status pill for a score line (provider and status, coins left, the tab as WORLD, minutes to the reset as TIME) and a **?** block you can click to refresh, beside the usual Refresh button. A small runner walks the brick floor while the popover is open: it strolls when your quota is healthy, runs when it's low, falls into a pit (**GAME OVER**) when it's empty, and jumps for a coin each time a refresh finishes. With Reduce motion on, it stands still. To hide it, turn off Settings → **Appearance** → **Runner**.
 
-**Christmas turns itself on** from December 24 to 26, but only if you've never picked a theme yourself. After the 26th it switches back to System. Once you've chosen any theme, ay-bar leaves your choice alone.
+**Ay is the theme for everyone who never picked one.** A theme you chose stays. Christmas no longer turns itself on in December; pick it like any other.
 
 ## Import a terminal theme
 

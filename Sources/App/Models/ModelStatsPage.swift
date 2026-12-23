@@ -5,6 +5,8 @@ import Domain
 struct ModelStatsPage: View {
     let accounts: [ModelsAccount]
     let settings: AppSettings
+    /// "all Claude accounts" when the numbers add up several
+    let everyone: String?
 
     @State private var stats = ModelStats()
 
@@ -19,7 +21,7 @@ struct ModelStatsPage: View {
                 }
             } else {
                 ModelStatsView(stats: stats, month: month, source: source(histories), calendar: calendar(histories),
-                               showsChart: settings.isShown(.lastThirtyDays), low: low, shown: settings.shown)
+                               showsChart: settings.isShown(.lastThirtyDays), low: low, everyone: everyone, shown: settings.shown)
                     .task(id: DetailKey(accounts: accounts.map(\.id), level: stats.level, used: month.stats.last?.spend)) {
                         await stats.read(histories.map { history in { await history.spans(in: $0) } },
                                          calendar: calendar(histories))
@@ -97,17 +99,18 @@ struct ModelStatsView: View {
     var calendar: Calendar = .current
     var showsChart = true
     var low: LowAccount?
+    var everyone: String?
     var shown: (String) -> String = { $0 }
 
     @State private var hovered: Date?
     @State private var showsAll = false
     @Environment(\.appTheme) private var theme
 
-    private static let firstRows = 8
-
     var body: some View {
-        let bars = bars
-        let lines = ModelUsageLine.summed(bars.flatMap(\.lines))
+        let every = ModelUsageLine.summed(self.bars.flatMap(\.lines))
+        let rest = showsAll ? [] : ModelTop.rest(of: every) { $0.amount(in: stats.unit) }
+        let bars = self.bars.map { UsageSpan(interval: $0.interval, lines: ModelTop.folded($0.lines, rest: rest)) }
+        let lines = ModelTop.folded(every, rest: rest)
         let total = lines.reduce(Spend.none) { $0 + $1.spend }
         let colors = ModelColorKey(ModelName.named(month.stats.flatMap(\.lines)).map(\.model))
         VStack(spacing: 0) {
@@ -127,9 +130,11 @@ struct ModelStatsView: View {
             .padding(.horizontal, AySize.sectionPadding.width)
             .padding(.vertical, AySize.sectionPadding.height)
             if !lines.isEmpty {
-                table(lines.sorted { $0.spend.amount(in: stats.unit) > $1.spend.amount(in: stats.unit) },
-                      total: total, colors: colors)
-                facts(lines)
+                table(lines.sorted {
+                    ($0.model != ModelTop.other ? 1 : 0, $0.spend.amount(in: stats.unit))
+                        > ($1.model != ModelTop.other ? 1 : 0, $1.spend.amount(in: stats.unit))
+                }, rest: rest, models: every.count, total: total, colors: colors)
+                facts(every)
             }
         }
     }
@@ -150,11 +155,12 @@ struct ModelStatsView: View {
     }
 
     private var title: String {
-        switch stats.level {
+        let what = switch stats.level {
         case .days: "Daily usage"
         case .day: "Hourly usage"
         case .hour: "Usage by minute"
         }
+        return everyone.map { "\(what), \($0)" } ?? what
     }
 
     private var span: String {
@@ -175,7 +181,7 @@ struct ModelStatsView: View {
             if stats.canGoBack {
                 AyIconButton(icon: "chevron.left", label: "Back", size: 24) { hovered = nil; stats.back() }
             }
-            Text(title).ayFont(12, .semibold).foregroundStyle(theme.textPrimary).accessibilityAddTraits(.isHeader)
+            Text(title).ayFont(12, .semibold).foregroundStyle(theme.textPrimary).lineLimit(2).fixedSize(horizontal: false, vertical: true).accessibilityAddTraits(.isHeader)
             Spacer(minLength: 0)
             if units.count > 1 {
                 AySegmentedControl(options: units, label: \.label, selection: unit, height: 18, fontSize: 10.5).fixedSize()
@@ -242,7 +248,7 @@ struct ModelStatsView: View {
 
     // MARK: - Table
 
-    private func table(_ lines: [ModelUsageLine], total: Spend, colors: ModelColorKey) -> some View {
+    private func table(_ lines: [ModelUsageLine], rest: Set<String>, models: Int, total: Spend, colors: ModelColorKey) -> some View {
         let whole = total.amount(in: stats.unit)
         let knowsRequests = lines.contains { $0.spend.costPerRequest != nil } && month.hasCost
         let part = { (line: ModelUsageLine) in whole > 0 ? line.spend.amount(in: stats.unit) / whole : 0 }
@@ -272,14 +278,15 @@ struct ModelStatsView: View {
                 .foregroundStyle(theme.textTertiary)
                 .padding(.bottom, 6)
                 .accessibilityHidden(true)
-                ForEach(showsAll ? lines : Array(lines.prefix(Self.firstRows)), id: \.model) { line in
+                ForEach(lines, id: \.model) { line in
                     AyDivider()
                     GridRow {
                         HStack(spacing: 7) {
                             RoundedRectangle(cornerRadius: 2).fill(colors.color(of: line.model, in: theme)).frame(width: 9, height: 9)
                                 .accessibilityHidden(true)
-                            Text(ModelWords.name(line.model)).ayFont(11.5, .medium).lineLimit(3).fixedSize(horizontal: false, vertical: true)
-                                .help(line.model)
+                            Text(line.model == ModelTop.other ? "Other, \(rest.count) \(rest.count == 1 ? "model" : "models")" : ModelWords.name(line.model))
+                                .ayFont(11.5, .medium).lineLimit(3).fixedSize(horizontal: false, vertical: true)
+                                .help(line.model == ModelTop.other ? rest.sorted().map(ModelWords.name).joined(separator: "\n") : line.model)
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
                         number(ModelWords.share(part(line)), spoken: "share")
@@ -303,7 +310,7 @@ struct ModelStatsView: View {
                     .padding(.top, 8)
                 }
             }
-            ShowMoreButton(hidden: lines.count - Self.firstRows, showsAll: $showsAll)
+            ShowMoreButton(models: models, showsAll: $showsAll)
             if let kinds = ModelStatsWords.kinds(total) { ModelsNote(kinds) }
         }
         .padding(.horizontal, AySize.sectionPadding.width)
@@ -332,7 +339,7 @@ struct ModelStatsView: View {
                         let words = ModelWords.fact(fact, range: "in the \(span.lowercased())", shown: shown)
                         HStack(alignment: .firstTextBaseline, spacing: 10) {
                             Text(words.number).ayNumber(12, .semibold)
-                                .foregroundStyle(words.isWarning ? theme.statusWords(for: .critical) : theme.textPrimary)
+                                .foregroundStyle(theme.textPrimary)
                                 .lineLimit(1).fixedSize()
                                 .frame(minWidth: 46, alignment: .leading)
                                 .accessibilityHidden(true)

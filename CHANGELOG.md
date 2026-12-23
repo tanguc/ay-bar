@@ -13,9 +13,20 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 - At its first launch AyBar moves `~/.tosun-bar` and `~/.config/tosun-bar` to the new folders and leaves a link at each old path. It never writes over a folder that's already there.
 - For this release only, AyBar still opens `tosun-bar://` links, hands extensions their settings under the `TOSUN_BAR_*` names as well, replaces a Claude Code hook or shell block installed under the old name, and reads the gateway logins from `tosun-auth-watch` while `ay-watch` hasn't written its file yet.
 - macOS sees a new app: allow its notifications and terminal automation again, and turn on launch at login again.
+- Ay is the default theme for everyone who never picked one. A theme you chose stays, and Christmas no longer turns itself on. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/features/app/themes/README.md)
+- A quota is low under 25% left and almost empty under 10%, no longer 50% and 20%. Change both in Settings, Notify. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/features/quota/status-colors/README.md)
+- The popover has Quotas and Models. All lists every account under its provider; rings and bars stay as choices. Click an account for its detail. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/features/monitoring/all-providers/README.md)
+- Account emails are masked unless you turned that off. Accounts without a name show the part before the @. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/settings.md)
+- *Pause* is now *Pause updates*, in the right-click menu and the account's detail. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/features/providers/multi-account/README.md)
+- The 30-day chart and the year's cards moved from under the quotas to Models, Stats. Their switches in Settings stay. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/features/usage-history/models/README.md)
+- claude-mem is one line in Quotas now, and grows into a card when something is wrong. Click it for its page. It turns amber above 10% errors. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/features/alerting/claude-mem/README.md)
+- Low and critical text is readable in the Light, Pop, Platformer and Christmas themes. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/features/app/themes/README.md)
 - A read that times out or loses its connection is asked once more before the provider shows *Couldn't connect*. A write is never sent twice.
 
 ### Added
+- **Models tab, Live**: each model's requests and tokens a minute with its accounts, which model has room now, and the model of each Claude Code session. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/features/usage-history/models/README.md)
+- **Models tab, Stats**: today, 7 or 30 days by model with cost and cost per request. Click a day for its hours and an hour for its minutes. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/features/usage-history/models/README.md)
+- **Ink, Graphite and Mono themes**, beside Ay. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/features/app/themes/README.md)
 - **Claude through the gateway**: a Gateway mode reads each login's 5-hour and weekly limits from ay-gateway's `/v1/claude/usage` with the gateway's own login, so AyBar has no Claude token to renew. AyBar's own login is the fallback when the gateway can't answer. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/providers/claude/README.md#through-the-gateway)
 - **OpenUncensored**: the prepaid credit left in dollars, with the balance and the usage not yet charged, read from its credits API with a key from an environment variable, a key file or the Keychain. Off until turned on. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/providers/openuncensored/README.md)
 - **Gateway accounts**: Add Account, in Settings, Gateway and the dropdown, signs an account in to ay-gateway through the gateway's own OAuth login, no terminal, then shows *Signed in as <email>*. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/features/settings/gateway-accounts/README.md)
