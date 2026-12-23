@@ -86,6 +86,7 @@ struct AddProviderSheet: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
+            .focusSection()
             Divider()
             footer
         }

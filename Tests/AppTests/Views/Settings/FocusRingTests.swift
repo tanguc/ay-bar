@@ -25,12 +25,73 @@ struct FocusRingTests {
         #expect((30...44).contains(ring.count), "the ring is \(ring.count) points high, a pane's row 28")
     }
 
-    @Test func `should ring only the selected provider when the list has the focus`() throws {
+    /// With keyboard navigation on, the page's buttons come before the list
+    @Test(.enabled(if: !NSApplication.shared.isFullKeyboardAccessEnabled))
+    func `should ring only the selected provider when the list has the focus`() throws {
         let fixture = SettingsFixture()
         let pane = ProvidersPane(monitor: fixture.monitor, selection: .constant("claude"), addingAccount: false)
             .modifier(SettingsFixture.Surroundings(fixture: fixture, theme: "ay"))
         let ring = try #require(try ringed(pane))
         #expect((36...50).contains(ring.count), "the ring is \(ring.count) points high, a provider's row 34")
+    }
+
+    @Observable
+    final class Keyboard { var isHere = false }
+
+    private struct LongPage: View {
+        let keyboard: Keyboard
+
+        var body: some View {
+            ScrollView(.vertical) {
+                VStack(spacing: 0) {
+                    Color.clear.frame(height: 2000)
+                    Color.clear.frame(width: 40, height: 20).ayFocusRing(isFocused: keyboard.isHere)
+                    Color.clear.frame(height: 500)
+                }
+            }
+        }
+    }
+
+    @Test func `should scroll to what the keyboard moves to and stay put for the mouse`() throws {
+        let keyboard = Keyboard()
+        let window = KeyWindow(contentRect: NSRect(x: 0, y: 0, width: 300, height: 400), styleMask: [.borderless], backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+        let host = NSHostingView(rootView: LongPage(keyboard: keyboard).frame(width: 300, height: 400))
+        window.contentView = host
+        defer { window.close() }
+        settle(host)
+        let page = try #require(scrollView(in: host))
+        #expect(page.documentVisibleRect.minY == 0)
+
+        try press(.leftMouseDown)
+        keyboard.isHere = true
+        settle(host)
+        #expect(page.documentVisibleRect.minY == 0)
+
+        keyboard.isHere = false
+        settle(host)
+        try pressAKey()
+        keyboard.isHere = true
+        settle(host)
+        #expect(page.documentVisibleRect.contains(NSRect(x: 130, y: 2000 - 24, width: 40, height: 20 + 48)))
+    }
+
+    private func settle(_ host: NSView) {
+        for _ in 0..<5 {
+            host.layoutSubtreeIfNeeded()
+            RunLoop.main.run(until: Date().addingTimeInterval(0.05))
+        }
+    }
+
+    private func scrollView(in view: NSView) -> NSScrollView? {
+        view.subviews.lazy.compactMap { $0 as? NSScrollView ?? self.scrollView(in: $0) }.first
+    }
+
+    private func press(_ type: NSEvent.EventType) throws {
+        let event = try #require(NSEvent.mouseEvent(with: type, location: .zero, modifierFlags: [], timestamp: 0, windowNumber: 0,
+                                                    context: nil, eventNumber: 0, clickCount: 1, pressure: 1))
+        NSApplication.shared.postEvent(event, atStart: true)
+        _ = NSApplication.shared.nextEvent(matching: .init(type: type), until: .distantPast, inMode: .default, dequeue: true)
     }
 
     /// The lines, in points, that change when the keyboard gives the list the

@@ -17,10 +17,16 @@ struct AppearancePane: View {
             VStack(alignment: .leading, spacing: 8) {
                 SettingsGroupTitle(title: SettingsItem.theme.title,
                                    subtitle: "It changes the popover, the menu bar and this window.")
-                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10, alignment: .top), count: 4), spacing: 10) {
-                    ForEach(ThemeRegistry.shared.allThemes, id: \.id) { choice in
-                        ThemeCard(choice: choice, isSelected: settings.themeMode == choice.id) {
-                            settings.themeMode = choice.id
+                // not a lazy grid: Tab can't go back to cards that aren't there
+                Grid(alignment: .top, horizontalSpacing: 10, verticalSpacing: 10) {
+                    let themes = ThemeRegistry.shared.allThemes
+                    ForEach(Array(stride(from: 0, to: themes.count, by: 4)), id: \.self) { start in
+                        GridRow {
+                            ForEach(themes[start..<min(start + 4, themes.count)], id: \.id) { choice in
+                                ThemeCard(choice: choice, isSelected: settings.themeMode == choice.id) {
+                                    settings.themeMode = choice.id
+                                }
+                            }
                         }
                     }
                 }
@@ -189,6 +195,7 @@ private struct StatusColorRow: View {
                 }
                 ColorPicker("", selection: picked, supportsOpacity: false)
                     .labelsHidden()
+                    .ayKeepsInView()
                     .accessibilityLabel("\(name) color")
             }
         }

@@ -45,15 +45,54 @@ private struct AyFocusRing: ViewModifier {
                         .allowsHitTesting(false)
                 }
             }
+            .background { if isFocused, cameByKeyboard { AyScrollsHere() } }
             .onChange(of: isFocused, initial: true) {
                 cameByKeyboard = isFocused && NSApp.currentEvent?.type == .keyDown
             }
     }
 }
 
+/// Behind the control the keyboard moved to: SwiftUI gives it the focus
+/// wherever it is, so this scrolls it into view, at once and clear of the
+/// faded edge.
+private struct AyScrollsHere: NSViewRepresentable {
+    func makeNSView(context: Context) -> NSView {
+        let view = NSView()
+        // it has its place only after the layout that adds it
+        onNextPass {
+            view.scrollToVisible(view.bounds.insetBy(dx: -12, dy: -32))
+            // on a page that scrolled, Tab goes back or skips controls until
+            // the window reads their order again
+            onNextPass {
+                view.window?.layoutIfNeeded()
+                view.window?.recalculateKeyViewLoop()
+            }
+        }
+        return view
+    }
+
+    private func onNextPass(_ action: @escaping @MainActor () -> Void) {
+        RunLoop.main.perform { MainActor.assumeIsolated(action) }
+    }
+
+    func updateNSView(_ view: NSView, context: Context) {}
+}
+
+/// For a control that keeps the system's focus ring
+private struct AyKeepsInView: ViewModifier {
+    @FocusState private var isFocused: Bool
+
+    func body(content: Content) -> some View {
+        content
+            .focused($isFocused)
+            .background { if isFocused, NSApp.currentEvent?.type == .keyDown { AyScrollsHere() } }
+    }
+}
+
 /// Content that goes on past the edge of its scroll view fades out over the
 /// last 24 points. It fades itself rather than under a coloured strip, so it
-/// is right on every theme's background.
+/// is right on every theme's background. It is also one part of the window for
+/// Tab: without that, Tab stays on the last control of a page that scrolled.
 private struct AyEdgeFade: ViewModifier {
     let axis: Axis
     @State private var cut = Cut()
@@ -65,6 +104,7 @@ private struct AyEdgeFade: ViewModifier {
 
     func body(content: Content) -> some View {
         content
+            .focusSection()
             .onScrollGeometryChange(for: Cut.self) { space in
                 let (offset, length, total) = axis == .vertical
                     ? (space.contentOffset.y, space.containerSize.height, space.contentSize.height)
@@ -106,6 +146,10 @@ extension View {
     func ayFocusRing(radius: CGFloat = 6, isFocused: Bool) -> some View {
         modifier(AyFocusRing(radius: radius, isFocused: isFocused))
     }
+
+    /// Scrolls to a system control, such as a color well, that the keyboard
+    /// moved to. The app's own buttons and fields do it with their ring.
+    func ayKeepsInView() -> some View { modifier(AyKeepsInView()) }
 
     /// On a scroll view: the end that has more fades out, both ends when it
     /// scrolls sideways
