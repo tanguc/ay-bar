@@ -49,6 +49,19 @@ enum AccountState: Equatable {
         }
     }
 
+    /// Why there are no numbers, in the same words on every page; `nil`
+    /// while there are some or the person paused it
+    var words: String? {
+        switch self {
+        case .numbers, .old, .paused: nil
+        case .signedOut: "Signed out"
+        case .notSetUp: "Not set up"
+        case .notSignedIn: "Not signed in"
+        case .loading: "Getting the numbers"
+        case .failed(let reason, _): reason
+        }
+    }
+
     var isPaused: Bool {
         if case .paused = self { true } else { false }
     }

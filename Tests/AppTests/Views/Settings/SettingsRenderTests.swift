@@ -79,6 +79,15 @@ struct SettingsRenderTests {
             .modifier(SettingsFixture.Surroundings(fixture: fixture, theme: "ay")), "ay-providers-adding", width: 680, height: 660)
     }
 
+    @Test func `should draw a provider nobody set up`() async throws {
+        let nobody = PopoverFixture.Person(name: "", quotas: [], hasNumbers: false)
+        let popover = PopoverFixture([("claude", [PopoverFixture.work]), ("zai", [nobody]), ("ampcode", [nobody])], history: false)
+        for product in popover.products.dropFirst() { _ = try? await product.refresh(product.defaultAccount) }
+        try draw(ProvidersPane(monitor: popover.monitor, selection: .constant("zai"), addingAccount: false)
+            .background(Color(hex: 0x0D0807))
+            .modifier(SettingsFixture.Surroundings(fixture: SettingsFixture(), theme: "ay")), "ay-providers-not-set-up", width: 680, height: 560)
+    }
+
     @Test func `should draw every theme`() throws {
         let fixture = SettingsFixture()
         for theme in ThemeRegistry.shared.allThemes {

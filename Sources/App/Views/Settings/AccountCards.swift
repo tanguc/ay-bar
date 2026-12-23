@@ -75,6 +75,7 @@ private struct AccountSettingsCard: View {
 
     private var state: (text: String, isProblem: Bool)? {
         if account.isPaused { return ("Paused", false) }
+        if let words = text.neverSignedIn(account) { return (words, false) }
         if text.needsReauth(account) { return ("Login broken", true) }
         if provider.inUse?.isInUse(account) == true { return ("In use", false) }
         return account.percentLeft.map { ("\(Int($0))% left", false) }
@@ -111,6 +112,9 @@ private struct AccountSettingsCard: View {
                 if text.needsReauth(account) {
                     AyButton("Sign in again", height: 24, isBusy: isSigningIn, action: signInAgain)
                         .accessibilityLabel("Sign in to \(shownName) again")
+                } else if AccountState.of(account) == .notSignedIn {
+                    AyButton("Sign in", height: 24, isBusy: isSigningIn, action: signInAgain)
+                        .accessibilityLabel("Sign in to \(shownName)")
                 }
                 if let edit {
                     AyButton(isEditing ? "Done" : "Edit", height: 24) {

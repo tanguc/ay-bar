@@ -207,7 +207,8 @@ enum ProviderOffers {
     }
 }
 
-/// A provider in the list: its name, and its accounts, *Login broken* or *Off*.
+/// A provider in the list: its name, and its accounts, *Login broken*, *Not
+/// set up* or *Off*.
 private struct ProviderRow: View {
     let tab: ProductTab
     let isSelected: Bool
@@ -219,14 +220,13 @@ private struct ProviderRow: View {
     @Environment(RestWhenEmpty.self) private var restWhenEmpty
     @State private var isHovering = false
 
-    private var isBroken: Bool {
-        let text = AccountsCardText(provider: tab.provider)
-        return tab.unpaused.contains(where: text.needsReauth)
-    }
+    private var text: AccountsCardText { AccountsCardText(provider: tab.provider) }
+    private var isBroken: Bool { tab.unpaused.contains(where: text.needsReauth) }
 
     private var note: String {
         if !tab.isEnabled { return "Off" }
         if isBroken { return "Login broken" }
+        if let words = text.neverSignedIn(tab.unpaused) { return words }
         if restWhenEmpty.isResting(tab.provider) { return "Resting" }
         return "\(tab.logins.count)"
     }

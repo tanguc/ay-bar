@@ -55,9 +55,23 @@ struct AccountsCardText {
         return "Removes \(account.displayName) from ay-bar. Its login and folder stay where they are."
     }
 
+    /// *Not set up* or *Not signed in* for a login that never worked here:
+    /// nothing broke, so nothing is red. The popover's words.
+    func neverSignedIn(_ account: Account) -> String? {
+        let state = AccountState.of(account)
+        return state == .notSetUp || state == .notSignedIn ? state.words : nil
+    }
+
+    /// The same for a whole provider, when none of its accounts ever worked.
+    func neverSignedIn(_ accounts: [Account]) -> String? {
+        let words = accounts.compactMap(neverSignedIn)
+        guard words.count == accounts.count else { return nil }
+        return words.first { $0 == AccountState.notSignedIn.words } ?? words.first
+    }
+
     /// Whether the last refresh says the login needs signing in again.
     func needsReauth(_ account: Account) -> Bool {
-        guard let tag = (account.lastError as? UsageError)?.tag else { return false }
+        guard neverSignedIn(account) == nil, let tag = (account.lastError as? UsageError)?.tag else { return false }
         return tag == "sessionExpired" || tag == "authenticationRequired"
     }
 
