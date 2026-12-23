@@ -15,14 +15,16 @@ struct AppSettingsDefaultThemeTests {
         return AppSettings(repository: JSONSettingsRepository(store: JSONSettingsStore(fileURL: file)))
     }
 
-    private var expectedDefault: String { AppSettings.isChristmasPeriod() ? "christmas" : "ay" }
-
     @Test func `should start on Ay`() throws {
-        #expect(try settings(stored: nil).themeMode == expectedDefault)
+        #expect(try settings(stored: nil).themeMode == "ay")
     }
 
     @Test func `should move the old default to Ay when nobody picked it`() throws {
-        #expect(try settings(stored: #"{"app":{"themeMode":"system"}}"#).themeMode == expectedDefault)
+        #expect(try settings(stored: #"{"app":{"themeMode":"system"}}"#).themeMode == "ay")
+    }
+
+    @Test func `should move a Christmas that came by itself to Ay`() throws {
+        #expect(try settings(stored: #"{"app":{"themeMode":"christmas","userHasChosenTheme":false}}"#).themeMode == "ay")
     }
 
     @Test(arguments: ["system", "light", "dark", "cli", "christmas", "pop", "platformer"])

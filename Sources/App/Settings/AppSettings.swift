@@ -41,7 +41,7 @@ public final class AppSettings {
         }
     }
 
-    /// Whether the user has explicitly chosen a theme (vs auto-enabled Christmas)
+    /// Whether the person picked a theme, rather than being on the default
     public var userHasChosenTheme: Bool {
         didSet {
             repository.setUserHasChosenTheme(userHasChosenTheme)
@@ -592,36 +592,19 @@ public final class AppSettings {
         // Launch at login - read from SMAppService (system service, not JSON)
         self.launchAtLogin = SMAppService.mainApp.status == .enabled
 
-        applySeasonalTheme()
+        applyDefaultTheme()
         self.isInitializing = false
     }
 
-    // MARK: - Seasonal Theme
+    // MARK: - Default Theme
 
-    public static func isChristmasPeriod(date: Date = Date()) -> Bool {
-        let calendar = Calendar.current
-        let components = calendar.dateComponents([.month, .day], from: date)
-        guard let month = components.month, let day = components.day else { return false }
-        return month == 12 && (24...26).contains(day)
-    }
-
-    /// A stored theme nobody picked: ay-bar wrote it itself, as the old
-    /// default or for the season. Any other stored theme was a choice, even
+    /// Ay is for whoever never picked a theme. A stored `system` or
+    /// `christmas` without a pick was written by ay-bar itself, as the old
+    /// default or for the season; any other stored theme was a choice, even
     /// one made before `userHasChosenTheme` was kept.
-    private static func wasNeverPicked(_ mode: String) -> Bool {
-        mode == "system" || mode == "christmas"
-    }
-
-    private func applySeasonalTheme() {
-        let isChristmas = Self.isChristmasPeriod()
-
-        if isChristmas {
-            if !userHasChosenTheme {
-                themeMode = "christmas"
-            }
-        } else if !userHasChosenTheme, Self.wasNeverPicked(themeMode) {
-            themeMode = ThemeRegistry.defaultThemeId
-        }
+    private func applyDefaultTheme() {
+        guard !userHasChosenTheme, ["system", "christmas"].contains(themeMode) else { return }
+        themeMode = ThemeRegistry.defaultThemeId
     }
 
     // MARK: - Provider Settings Access
