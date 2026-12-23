@@ -20,7 +20,7 @@ struct AccountCards: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             ForEach(Array(provider.accounts.enumerated()), id: \.element.id) { index, account in
-                AccountCard(provider: provider, account: account, index: index, text: text, monitor: monitor,
+                AccountSettingsCard(provider: provider, account: account, index: index, text: text, monitor: monitor,
                             isEditing: editing == account.id,
                             edit: canEdit ? { editing = editing == account.id ? nil : account.id } : nil)
                     .draggable(account.id)
@@ -48,7 +48,7 @@ struct AccountCards: View {
 }
 
 /// One account: its name and plan, its address, and what it needs.
-private struct AccountCard: View {
+private struct AccountSettingsCard: View {
     let provider: Provider
     let account: Account
     let index: Int
@@ -66,10 +66,14 @@ private struct AccountCard: View {
     @State private var help: String?
 
     private var isPinned: Bool { settings.menuBarProviderIds.contains(account.id) }
-    private var shownName: String { settings.shown(account.displayName) }
+    private var shownName: String {
+        let accounts = provider.accounts
+        guard let place = accounts.firstIndex(where: { $0.id == account.id }) else { return settings.shortName(account.displayName) }
+        return settings.shortNames(accounts.map(\.displayName))[place]
+    }
 
     private var detail: String {
-        if let email = account.accountEmail, email != account.displayName { return settings.shown(email) }
+        if let email = account.accountEmail, email != shownName { return settings.shown(email) }
         return account.isDefault ? text.defaultLoginDescription : ""
     }
 

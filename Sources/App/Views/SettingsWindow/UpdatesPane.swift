@@ -5,8 +5,6 @@ import Infrastructure
 /// Updates: the version, how new ones are found, and what changed. A build
 /// without Sparkle never looks for updates, and says so.
 struct UpdatesPane: View {
-    /// How many changes are listed; the changelog has the rest
-    private static let most = 12
     private static let changelog = URL(string: "https://github.com/tanguc/ay-bar/blob/main/CHANGELOG.md")!
     private static let releases = URL(string: "https://github.com/tanguc/ay-bar/releases")!
 
@@ -39,7 +37,7 @@ struct UpdatesPane: View {
                     AyButton("All changes", height: 24) { NSWorkspace.shared.open(Self.changelog) }
                 } content: {
                     VStack(alignment: .leading, spacing: 9) {
-                        ForEach(notes.lines.prefix(Self.most), id: \.self) { line in
+                        ForEach(notes.highlights(), id: \.self) { line in
                             HStack(alignment: .firstTextBaseline, spacing: 11) {
                                 Circle().fill(theme.textTertiary).frame(width: 4, height: 4).offset(y: -3).accessibilityHidden(true)
                                 Text((try? AttributedString(markdown: line)) ?? AttributedString(line))
@@ -47,9 +45,6 @@ struct UpdatesPane: View {
                                     .foregroundStyle(theme.textSecondary)
                                     .fixedSize(horizontal: false, vertical: true)
                             }
-                        }
-                        if notes.lines.count > Self.most {
-                            SettingsNote("And \(notes.lines.count - Self.most) more.")
                         }
                     }
                     .padding(14)

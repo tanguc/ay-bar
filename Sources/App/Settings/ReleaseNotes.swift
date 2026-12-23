@@ -5,6 +5,16 @@ struct ReleaseNotes: Equatable {
     let title: String
     let lines: [String]
 
+    /// The few lines Settings shows: the first sentence of each change, without
+    /// the ones about files and addresses, which only the changelog explains.
+    func highlights(_ most: Int = 5) -> [String] {
+        Array(lines.map { line in
+            line.firstRange(of: ". ").map { String(line[..<$0.lowerBound]) + "." } ?? line
+        }
+        .filter { !$0.contains("~/") && !$0.contains("://") }
+        .prefix(most))
+    }
+
     /// The notes of `version`. A build made between two releases has no
     /// section of its own, so it shows what came since the last one.
     static func of(_ version: String, in changelog: String) -> ReleaseNotes? {

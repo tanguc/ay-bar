@@ -44,7 +44,7 @@ struct MenuBarPane: View {
 
             if settings.menuBarShows == .chosen {
                 ForEach(chosen, id: \.id) { account in
-                    MenuBarAccountCard(account: account, name: settings.shown(monitor.lineupName(of: account)), settings: settings)
+                    MenuBarAccountCard(account: account, name: names[account.id] ?? account.displayName, settings: settings)
                 }
             }
 
@@ -102,6 +102,12 @@ struct MenuBarPane: View {
         max(Int(MenuBarItemReader.oldAfter), settings.refreshInterval.seconds.map { $0 * 3 / 2 } ?? 0) / 60
     }
 
+    /// Every account's short name, told apart from the others in the menu bar
+    private var names: [String: String] {
+        let lineup = monitor.lineup
+        return Dictionary(zip(lineup.map(\.id), settings.shortNames(lineup.map(monitor.lineupName(of:)))), uniquingKeysWith: { first, _ in first })
+    }
+
     private var accounts: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack {
@@ -110,7 +116,7 @@ struct MenuBarPane: View {
                 Text("\(settings.menuBarProviderIds.count) of 3").ayFont(11.5).foregroundStyle(theme.textTertiary)
             }
             SettingsPills(options: monitor.lineup.map(\.id),
-                          label: { id in monitor.login(id: id).map { settings.shown(monitor.lineupName(of: $0)) } ?? id },
+                          label: { names[$0] ?? $0 },
                           isSelected: { settings.menuBarProviderIds.contains($0) },
                           isEnabled: { settings.menuBarProviderIds.contains($0) ? settings.menuBarProviderIds.count > 1
                                                                                  : settings.menuBarProviderIds.count < 3 }) { id in

@@ -30,6 +30,11 @@ struct ReleaseNotesTests {
         #expect(notes == ReleaseNotes(title: "What changed since 0.2.0", lines: ["New here"]))
     }
 
+    @Test func `should show only the first sentence of a few changes, and none about files`() {
+        let lines = ["**Search**: finds a setting. It reads every pane.", "Moves `~/.old` to `~/.new`. Nothing is lost.", "One", "Two"]
+        #expect(ReleaseNotes(title: "", lines: lines).highlights(2) == ["**Search**: finds a setting.", "One"])
+    }
+
     @Test func `should say nothing about a version the changelog doesn't have`() {
         #expect(ReleaseNotes.of("9.9.9", in: changelog(unreleased: "")) == nil)
     }

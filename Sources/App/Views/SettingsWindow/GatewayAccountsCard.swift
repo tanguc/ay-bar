@@ -36,7 +36,7 @@ struct GatewayAccountsCard: View {
             if let accounts = model.accounts {
                 if accounts.isEmpty { SettingsNote("The gateway holds no account yet.").settingsRowPadding() }
                 ForEach(accounts) { account in
-                    SettingsRow(title: AppSettings.shared.shown(account.identity ?? account.id),
+                    SettingsRow(title: AppSettings.shared.shortName(account.identity ?? account.id),
                                 subtitle: GatewayAddAccountWords.accountLine(account)) {}
                         .accessibilityElement(children: .combine)
                 }

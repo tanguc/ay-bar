@@ -32,7 +32,7 @@ struct GeneralPane: View {
                 SettingsToggle(.touchBar, subtitle: "Show the tightest quota on the Touch Bar.", isOn: $settings.touchBarEnabled)
             }
 
-            SettingsGroup("In the popover", subtitle: "Sections shown under the quotas.") {
+            SettingsGroup("In the popover", subtitle: "What the popover and its Models tab show.") {
                 ForEach(UsageSection.allCases, id: \.self) { section in
                     SettingsToggle(section.item, subtitle: section.subtitle, isOn: Binding(
                         get: { settings.isShown(section) },

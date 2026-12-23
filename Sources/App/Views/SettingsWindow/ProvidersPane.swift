@@ -418,7 +418,7 @@ private struct QuotaVisibilityCard: View {
                 get: { !monitor.hiddenQuotaKeys(for: provider).contains(key) },
                 set: { watched in
                     refused = monitor.setQuota(key, hidden: !watched, for: provider)
-                        ? nil : "Keep at least one quota: \(AppSettings.shared.shown(monitor.lineupName(of: provider))) needs something to watch."
+                        ? nil : "Keep at least one quota: \(AppSettings.shared.shortName(monitor.lineupName(of: provider))) needs something to watch."
                 }
             ))
         }
