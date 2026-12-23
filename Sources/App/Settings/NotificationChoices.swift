@@ -37,6 +37,12 @@ final class NotificationChoices {
         store.write(value: isOn, key: event.key)
     }
 
+    /// The gateway logins last seen broken, so a relaunch doesn't tell them again
+    var brokenLogins: [String]? {
+        get { store.read(key: "alerts.brokenLogins") }
+        set { store.write(value: newValue, key: "alerts.brokenLogins") }
+    }
+
     /// The saved choice, for a caller off the main actor.
     nonisolated static func isOn(_ event: Event, in store: JSONSettingsStore = .shared) -> Bool {
         store.read(key: event.key) ?? event.isOnByDefault

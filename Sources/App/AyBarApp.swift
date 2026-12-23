@@ -224,6 +224,8 @@ struct AyBarApp: App {
         self.gatewayLogins = gatewayLogins
         let loginSender = sessionAlertSender
         let loginAlerts = GatewayLoginAlerts(
+            broken: NotificationChoices.shared.brokenLogins.map(Set.init),
+            save: { NotificationChoices.shared.brokenLogins = $0.sorted() },
             isOn: { NotificationChoices.shared.isOn($0) },
             // alone, a hidden login has no number to go by: its masked email tells more
             name: { label in

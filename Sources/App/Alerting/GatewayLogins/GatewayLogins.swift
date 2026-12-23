@@ -84,13 +84,15 @@ enum GatewayLoginsState: Equatable {
     static let staleAfter: TimeInterval = 20 * 60
 
     static func reading(_ data: Data?, now: Date) -> GatewayLoginsState {
-        guard let data, let report = try? JSONDecoder().decode(GatewayLoginReport.self, from: data) else {
-            return .silent
-        }
+        guard let report = report(data) else { return .silent }
         if now.timeIntervalSince(report.updated) > staleAfter {
             return .stale(lastUpdate: report.updated)
         }
         return .current(broken: report.items.filter(\.isBroken))
+    }
+
+    static func report(_ data: Data?) -> GatewayLoginReport? {
+        data.flatMap { try? JSONDecoder().decode(GatewayLoginReport.self, from: $0) }
     }
 
     var broken: [GatewayLoginReport.Item] {
@@ -107,8 +109,8 @@ final class GatewayLogins {
     /// Only assigned when it changes, so an unchanged file never repaints
     private(set) var state: GatewayLoginsState = .silent
 
-    /// Told each new state; `GatewayLoginAlerts` listens
-    @ObservationIgnored var onChange: ((GatewayLoginsState) -> Void)?
+    /// Told a current report when the state changed; `GatewayLoginAlerts` listens
+    @ObservationIgnored var onChange: ((GatewayLoginReport) -> Void)?
 
     @ObservationIgnored private let file: URL
     @ObservationIgnored private let legacyFile: URL?
@@ -160,7 +162,7 @@ final class GatewayLogins {
             AppLog.monitor.info("Gateway logins broken: \(broken.count)")
         }
         state = next
-        onChange?(next)
+        if case .current = next, let report = GatewayLoginsState.report(data) { onChange?(report) }
     }
 }
 
