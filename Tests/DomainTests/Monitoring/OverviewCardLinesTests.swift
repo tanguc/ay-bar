@@ -2,7 +2,7 @@ import Foundation
 import Testing
 @testable import Domain
 
-/// The *Bars* page's lines: every quota the card's login has, ordered so like
+/// The *Bars* page's lines: every quota each login of the card has, ordered so like
 /// sits beside like across rows (docs/features/all-providers/design.md).
 @MainActor
 @Suite
@@ -45,7 +45,7 @@ struct OverviewCardLinesTests {
             quota(52, .modelSpecific("sonnet"), windowHours: 24 * 7)
         )))
 
-        #expect(card.lines.count == 4)
+        #expect(card.lines(of: card.logins[0]).count == 4)
     }
 
     @Test
@@ -56,7 +56,7 @@ struct OverviewCardLinesTests {
             quota(9, .session, windowHours: 5)
         )))
 
-        #expect(card.lines.map(\.quotaType) == [.session, .weekly, .modelSpecific("sonnet")])
+        #expect(card.lines(of: card.logins[0]).map(\.quotaType) == [.session, .weekly, .modelSpecific("sonnet")])
     }
 
     @Test
@@ -67,23 +67,32 @@ struct OverviewCardLinesTests {
             quota(20, .weekly, windowHours: 24 * 7)
         )))
 
-        #expect(card.lines.map(\.percentRemaining) == [30, 20, 60])
+        #expect(card.lines(of: card.logins[0]).map(\.percentRemaining) == [30, 20, 60])
     }
 
     @Test
-    func `should read the same login the ring reads`() {
+    func `should draw the lines of every login, not only the healthiest one's`() {
         let card = card("codex",
                         login("personal", snapshot(quota(74, .session, windowHours: 5))),
                         login("work", snapshot(quota(18, .session, windowHours: 5))))
 
-        // A product's logins are interchangeable: the rows read the one you'd work on.
-        #expect(card.lines.map(\.percentRemaining) == [74])
+        #expect(card.logins.map { card.lines(of: $0).map(\.percentRemaining) } == [[74], [18]])
     }
 
     @Test
     func `should draw nothing for a provider with no numbers`() {
         let card = card("kimi", login("kimi", nil))
 
-        #expect(card.lines.isEmpty)
+        #expect(card.lines(of: card.logins[0]).isEmpty)
+    }
+
+    @Test
+    func `should count accounts, not providers, by their health`() {
+        let logins = [59.0, 19, 3, 91, 0].enumerated().map { login("\($0)", snapshot(quota($1, .session, windowHours: 5))) }
+        let overview = Overview(cards: [OverviewCard(id: "claude", name: "Claude", logins: logins)])
+
+        #expect(overview.healthy == 2)
+        #expect(overview.warning == 1)
+        #expect(overview.critical == 2)
     }
 }

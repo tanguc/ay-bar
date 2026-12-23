@@ -48,11 +48,11 @@ It's stored as `app.popoverOpensOn` in `~/.aybar/settings.json` ([settings](../.
 |---|---|
 | **Accounts** (default) | a card with a row per account, each at the limit that runs out first |
 | **Rings** | a card led by the quota that runs out first, the next one under it |
-| **Bars** | a row with a bar per quota it watches, so you can read two providers against each other |
+| **Bars** | a row with every account and a bar per quota it watches, so you can read two providers against each other |
 
 Rings answer *which provider can I keep working with?* Bars answer *how much room do I have on each window?* — a card shows one provider's tightest quota, so a provider with three or more quotas is cut to two, and two rings compare different windows.
 
-In **Bars** each row is a provider, in your pill order, and each line is one of its quotas:
+In **Bars** each row is a provider, in your pill order, and each line is one quota of one of its accounts:
 
 - Lines are ordered by the window the provider states, **shortest first**. Most
   providers don't state windows, so their lines simply read tightest first;

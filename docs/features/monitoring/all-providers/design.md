@@ -64,7 +64,7 @@ today). The divider shows when either of them does.
 | `AppSettings.popoverOpensOn` | `Sources/App/Settings/AppSettings.swift` | the observed setting; replaces `overviewModeEnabled` |
 | Pill row, *All* page, header | `MenuContentView`, `OverviewCardView` | render `Overview` and `PopoverPage`: never count, compare or pick a quota |
 | *Open on* row | `GeneralPane` | replaces the *Overview Mode* switch |
-| `OverviewCard.lines` | same file as `OverviewCard` | every quota of the login the card already reads, in window order — what **Bars** draws. An extension of `tightestOf`, not a second way to choose a login |
+| `OverviewCard.lines(of:)` | same file as `OverviewCard` | every quota of one login, in window order. **Bars** draws them for each of the card's logins |
 | `AllPageStyle` | `Sources/Domain/App/AllPageStyle.swift` | `.rings` (default) or `.bars`. The page's own choice of how to print, like `PopoverOpensOn` — never a flag on `OverviewCard` |
 | `AppSettingsRepository.allPageStyle()` / `setAllPageStyle(_:)` | Domain port, `JSONSettingsRepository` | keeps it at `app.allPageStyle`; unset reads `.rings` |
 | `AppSettings.allPageStyle` | `Sources/App/Settings/AppSettings.swift` | the observed setting; writes through on change |
@@ -96,8 +96,8 @@ today). The divider shows when either of them does.
 | the menu bar keeps showing the selected provider; All does not change it | unchanged |
 | the style is the page's: it chooses how a provider is printed and nothing else — the login a card reads, the numbers, the status and the badge are the same either way | `AllPageStyle` |
 | unset means Rings, so nobody's All page changes after updating | `JSONSettingsRepository` |
-| in **Bars**, each row prints the card it sits under: the row sits where the pill order put the card (`Overview.cards`), and it reads the same login the card reads | `OverviewCard.lines` |
-| lines are ordered by their **stated** window, shortest first, so like sits beside like across rows; a quota whose window the provider never stated sorts last, tightest first. Never a window guessed from a name ([CANONICAL §5](../../../architecture/CANONICAL_MODEL.md#5--the-laws-on-the-node-that-owns-them)) | `OverviewCard.lines` |
+| in **Bars**, each row prints the card it sits under: the row sits where the pill order put the card (`Overview.cards`), and it prints every unpaused login, never only the healthiest | `OverviewCard.lines(of:)` |
+| lines are ordered by their **stated** window, shortest first, so like sits beside like across rows; a quota whose window the provider never stated sorts last, tightest first. Never a window guessed from a name ([CANONICAL §5](../../../architecture/CANONICAL_MODEL.md#5--the-laws-on-the-node-that-owns-them)) | `OverviewCard.lines(of:)` |
 | a provider with no numbers still gets a row, saying *Unavailable*, *Not set up* or *Syncing*, and still opens its page | `OverviewCard.badge` |
 | a tap opens that provider's page in either style; **Bars** never replaces the ring cards, it is one more way to ask | `MenuContentView` → `PopoverPage.provider` |
 

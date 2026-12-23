@@ -62,12 +62,13 @@ public struct Overview: Sendable {
     /// The quota that runs out first across every card.
     public var tightest: UsageQuota? { tightestCard?.tightest }
 
-    /// Cards that are critical or out — of those with numbers.
-    public var critical: Int { cards.filter { ($0.status ?? .healthy) >= .critical }.count }
-    /// Cards running low.
-    public var warning: Int { cards.filter { $0.status == .warning }.count }
-    /// Cards with numbers and room to spare.
-    public var healthy: Int { cards.filter { $0.status == .healthy }.count }
+    private var statuses: [QuotaStatus] { cards.flatMap(\.logins).compactMap(\.status) }
+    /// Accounts that are critical or out — of those with numbers.
+    public var critical: Int { statuses.count { $0 >= .critical } }
+    /// Accounts running low.
+    public var warning: Int { statuses.count { $0 == .warning } }
+    /// Accounts with numbers and room to spare.
+    public var healthy: Int { statuses.count { $0 == .healthy } }
 }
 
 /// One product on *All*: its word, its tightest quota and the next — or, in
@@ -154,8 +155,8 @@ public struct OverviewCard: Identifiable, Sendable {
         logins.count > 1 ? login?.name : nil
     }
 
-    /// Every quota of the login this card reads — the **lines** the *Bars*
-    /// page draws, instead of a card's two rows. Ordered by the window the
+    /// Every quota of one login — the **lines** the *Bars* page draws, instead
+    /// of a card's two rows. Ordered by the window the
     /// provider **stated**, shortest first, so like sits beside like when the
     /// rows are read down the page: every session in one column, every weekly
     /// in the next. A quota whose window was never stated sorts last, tightest
@@ -163,9 +164,8 @@ public struct OverviewCard: Identifiable, Sendable {
     ///
     /// Quotas the person hides never reach here: `QuotaMonitor` hands over a
     /// snapshot with them already gone.
-    public var lines: [UsageQuota] {
-        guard let quotas = tightestOf?.login.snapshot?.quotas else { return [] }
-        return quotas.sorted(by: readsBefore)
+    public func lines(of login: Login) -> [UsageQuota] {
+        (login.snapshot?.quotas ?? []).sorted(by: readsBefore)
     }
 
     /// Quotas in line order: a stated window first and shorter, ties and

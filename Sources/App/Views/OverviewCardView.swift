@@ -85,31 +85,14 @@ struct OverviewBarRowView: View {
                         .popoverFont(11, weight: .semibold)
                         .foregroundStyle(theme.textPrimary)
                         .lineLimit(1)
-                    if let account = card.tightestLogin {
-                        Text(account)
-                            .popoverFont(9, weight: .medium)
-                            .foregroundStyle(theme.textTertiary)
-                            .lineLimit(1)
-                    }
                     Spacer(minLength: 0)
-                    if card.badge.showsBadge {
+                    if card.logins.count == 1, card.badge.showsBadge {
                         Text(card.badge.badgeText)
                             .popoverFont(9, weight: .semibold)
                             .foregroundStyle(card.badge.badgeColor(theme))
                     }
                 }
-                if card.lines.isEmpty {
-                    Text(card.badge.badgeText.capitalized)
-                        .popoverFont(10, weight: .semibold)
-                        .foregroundStyle(theme.textSecondary)
-                } else {
-                    // Keyed by the quota, not the row's offset: a refresh can
-                    // reorder lines, and identity by position would hand one
-                    // line's view to another quota's content.
-                    ForEach(Array(card.lines.enumerated()), id: \.element.quotaType) { index, quota in
-                        OverviewQuotaLineView(quota: quota, delay: Double(index) * 0.05)
-                    }
-                }
+                ForEach(card.logins, id: \.id) { account($0) }
             }
             .padding(.horizontal, 10)
             .padding(.vertical, 8)
@@ -129,6 +112,43 @@ struct OverviewBarRowView: View {
         .buttonStyle(.plain)
         .onHover { isHovering = $0 }
         .help("Open \(settings.shown(card.name))")
+    }
+}
+
+extension OverviewBarRowView {
+    /// One account's lines, under its name when there are several to tell apart
+    private func account(_ login: OverviewCard.Login) -> some View {
+        let badge = ProviderBadgeState(of: [login.state], quotaStatus: login.status)
+        let lines = card.lines(of: login)
+        return VStack(alignment: .leading, spacing: 5) {
+            if card.logins.count > 1 {
+                HStack(spacing: 6) {
+                    Text(login.name)
+                        .popoverFont(10, weight: .semibold)
+                        .foregroundStyle(theme.textSecondary)
+                        .lineLimit(1).truncationMode(.middle)
+                    Spacer(minLength: 0)
+                    if badge.showsBadge {
+                        Text(badge.badgeText)
+                            .popoverFont(9, weight: .semibold)
+                            .foregroundStyle(badge.badgeColor(theme))
+                    }
+                }
+                .padding(.top, 3)
+            }
+            if lines.isEmpty {
+                Text(badge.badgeText.capitalized)
+                    .popoverFont(10, weight: .semibold)
+                    .foregroundStyle(theme.textSecondary)
+            } else {
+                // Keyed by the quota, not the row's offset: a refresh can
+                // reorder lines, and identity by position would hand one
+                // line's view to another quota's content.
+                ForEach(Array(lines.enumerated()), id: \.element.quotaType) { index, quota in
+                    OverviewQuotaLineView(quota: quota, delay: Double(index) * 0.05)
+                }
+            }
+        }
     }
 }
 
