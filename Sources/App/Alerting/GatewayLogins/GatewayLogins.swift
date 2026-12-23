@@ -107,6 +107,9 @@ final class GatewayLogins {
     /// Only assigned when it changes, so an unchanged file never repaints
     private(set) var state: GatewayLoginsState = .silent
 
+    /// Told each new state; `GatewayLoginAlerts` listens
+    @ObservationIgnored var onChange: ((GatewayLoginsState) -> Void)?
+
     @ObservationIgnored private let file: URL
     @ObservationIgnored private let legacyFile: URL?
     @ObservationIgnored private let interval: Duration
@@ -157,6 +160,7 @@ final class GatewayLogins {
             AppLog.monitor.info("Gateway logins broken: \(broken.count)")
         }
         state = next
+        onChange?(next)
     }
 }
 

@@ -14,13 +14,17 @@ public final class Notifications: AlertDestination, @unchecked Sendable {
     public static let signedOutCategory = "SIGNED_OUT"
 
     private let alertSender: AlertSender
+    /// Whether the person wants this alert on this Mac
+    private let wants: @Sendable (Alert) -> Bool
 
-    public init() {
+    public init(wants: @escaping @Sendable (Alert) -> Bool = { _ in true }) {
         self.alertSender = SystemAlertSender()
+        self.wants = wants
     }
 
-    init(alertSender: AlertSender) {
+    init(alertSender: AlertSender, wants: @escaping @Sendable (Alert) -> Bool = { _ in true }) {
         self.alertSender = alertSender
+        self.wants = wants
     }
 
     /// Asks macOS to let ay-bar show notifications.
@@ -32,6 +36,7 @@ public final class Notifications: AlertDestination, @unchecked Sendable {
     }
 
     public func announce(_ alert: Alert) async {
+        guard wants(alert) else { return }
         let (title, body, category) = switch alert {
         case .quota(let alert):
             ("\(alert.login) is below \(alert.below)%", "\(alert.left)% left.", Self.quotaAlertCategory)
