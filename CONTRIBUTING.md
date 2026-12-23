@@ -1,6 +1,6 @@
 # Contributing
 
-Thanks for helping. This page covers building, testing and getting a PR merged. Agents working in the repo also read [AGENTS.md](AGENTS.md).
+Thanks for helping. This page covers building, testing and getting a PR merged.
 
 ## Build & test
 
@@ -17,6 +17,10 @@ tuist build AyBar -C Release
 
 - `tuist test` caches results and skips targets it thinks are unchanged. To force a real run: `xcodebuild test -workspace AyBar.xcworkspace -scheme AyBar -destination 'platform=macOS,arch=arm64'`.
 - Coverage: `tuist test --result-bundle-path TestResults.xcresult -- -enableCodeCoverage YES`.
+- Tests use Swift Testing on the Debug configuration. The app's own tests run inside a copy of AyBar that starts nothing (no menu bar item, no keychain, no network), and the others use temporary folders, so a run doesn't touch `~/.aybar`, `~/.config/aybar` or `~/.claude`. One test writes a throwaway item named `com.tanguc.aybar.tests.<uuid>` to your login keychain and deletes it again.
+- If `xcode-select` points at the Command Line Tools, run `export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer` first.
+- One scheme at a time (Domain, Infrastructure, AppTests, AcceptanceTests, or a module such as Providers): the `xcodebuild test` command above with `-scheme Providers`.
+- A Debug build has its own bundle id (`com.tanguc.aybar.debug`) and can run beside the installed app.
 - SwiftUI previews work in Xcode (`⌘⌥↩`); the project sets `ENABLE_DEBUG_DYLIB` for them.
 - "No such module" errors from SourceKit in your editor are expected; modules resolve when Tuist builds.
 - The modules are also a Swift package, `AyBarKit`, in the root `Package.swift`: `swift test` runs their tests without Tuist. It builds SwiftTerm's Metal shader, so it needs Xcode's Metal Toolchain once (`xcodebuild -downloadComponent MetalToolchain`).
@@ -31,11 +35,11 @@ Ask your agent to "add a new provider for X" to load the `add-provider` skill (`
 
 ## Rules
 
-- **Start from the problem.** An issue or PR says what someone was doing and what got in the way before it proposes a fix: a request for a solution hides the real need (the [XY problem](https://xyproblem.info)). The issue and PR templates ask in that order; the design follows the problem, in the design docs ([AGENTS.md](AGENTS.md#design-docs-are-the-source-of-truth)).
+- **Start from the problem.** An issue or PR says what someone was doing and what got in the way before it proposes a fix: a request for a solution hides the real need (the [XY problem](https://xyproblem.info)). The issue and PR templates ask in that order; the design follows the problem, in the [design docs](docs/architecture/ARCHITECTURE.md).
 - **Test first.** Chicago-school TDD with Swift Testing and `@Mockable`: assert on resulting state, not on calls. Bugs get a failing test before the fix (`fix-bug` skill).
-- Follow the layering and naming in [AGENTS.md](AGENTS.md).
+- Follow the layering and naming in [docs/architecture/ARCHITECTURE.md](docs/architecture/ARCHITECTURE.md).
 - By opening a pull request you agree that your contribution is licensed under the [Apache License 2.0](LICENSE), like the rest of AyBar.
-- **One CHANGELOG line** under `## [Unreleased]` for anything a user would notice. It is shown in Sparkle's update dialog, so write the effect in the user's words, ≤300 characters, and end with an absolute issue or PR link. `Added` and `Changed` lines also link their doc (`→ [docs](…)`), and each kind of change has one heading, in the order `Removed` → `Changed` → `Fixed` → `Added`; past minors live in [docs/changelog/](docs/changelog/).
+- **One CHANGELOG line** under `## [Unreleased]` for anything a user would notice. It is shown in Sparkle's update dialog, so write the effect in the user's words, ≤300 characters, and end with an absolute issue or PR link. `Added` and `Changed` lines also link their doc (`→ [docs](…)`), and each kind of change has one heading, in the order `Removed` → `Changed` → `Fixed` → `Added`.
 
 ## Docs
 
