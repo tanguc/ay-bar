@@ -1,0 +1,297 @@
+import DataSources
+import Foundation
+import Mockable
+import Providers
+import Quotas
+import Testing
+#if canImport(FoundationNetworking)
+import FoundationNetworking
+#endif
+
+/// The Claude accounts ay-gateway holds, shown without anything set up: a fake
+/// gateway, a temporary home and made-up accounts.
+@MainActor
+@Suite
+struct ClaudeGatewayAccountsTests {
+    static let organization = "11111111-2222-3333-4444-555555555555"
+    /// `jane@example.com` in `organization`, as the gateway names its file
+    static let jane = GatewayLogin(file: "claude-\(sha256Hex(organization).prefix(8))-jane@example.com.json",
+                                   name: "personal", email: "jane@example.com")
+    static let work = GatewayLogin(file: "claude-0a1b2c3d-work@example.com.json", name: "work", email: "work@example.com")
+
+    /// Answers `/v1/claude/usage` for the files it holds and 404 for others,
+    /// and the usage API for `own-token`.
+    final class FakeGateway: @unchecked Sendable {
+        private let lock = NSLock()
+        private var used: [String: Int]
+        private var asked: [URL] = []
+        init(_ used: [GatewayLogin: Int]) { self.used = Dictionary(uniqueKeysWithValues: used.map { (sha256Hex($0.key.file), $0.value) }) }
+        func drop(_ login: GatewayLogin) { lock.withLock { used[sha256Hex(login.file)] = nil } }
+        var urls: [URL] { lock.withLock { asked } }
+
+        func answer(_ request: URLRequest) -> (Data, URLResponse) {
+            lock.withLock {
+                asked.append(request.url!)
+                if request.url?.host() != "127.0.0.1" {
+                    return (Data(#"{ "five_hour": { "utilization": 5 } }"#.utf8), ClaudeHarness.response(200))
+                }
+                let auth = URLComponents(url: request.url!, resolvingAgainstBaseURL: false)?.queryItems?.first { $0.name == "auth" }?.value
+                guard let percent = auth.flatMap({ used[$0] }) else {
+                    return (Data(#"{"error":"no claude login on this gateway matches"}"#.utf8), ClaudeHarness.response(404))
+                }
+                return (Data(#"{ "five_hour": { "utilization": \#(percent) } }"#.utf8), ClaudeHarness.response(200))
+            }
+        }
+    }
+
+    /// Claude over `gateway`, with the gateway's key file in the temporary home.
+    private func provider(_ claude: ClaudeHarness, _ gateway: FakeGateway = FakeGateway([:]),
+                          settings: InMemoryProviderSettings = InMemoryProviderSettings(), hasKeyFile: Bool = true) throws -> Provider {
+        let file = claude.home.appendingPathComponent("gateway.json")
+        if hasKeyFile { try Data(#"{"api_key":"client-key"}"#.utf8).write(to: file) }
+        settings.setValue(file.path, "gatewayKeyFile", forProvider: "claude")
+        given(claude.network).request(.any).willProduce { @Sendable in gateway.answer($0) }
+        return try claude.provider(settings: settings, accounts: settings.accounts(forProvider: "claude"))
+    }
+
+    // MARK: - Only `ay login`
+
+    @Test
+    func `should show each account of the gateway under its name, without an empty one for Claude Code`() async throws {
+        let claude = try ClaudeHarness()
+        defer { claude.cleanUp() }
+        let gateway = FakeGateway([Self.jane: 20, Self.work: 70])
+        let provider = try provider(claude, gateway)
+
+        #expect(provider.accounts.follow([Self.jane, Self.work]))
+        for account in provider.accounts { try await provider.refresh(account) }
+
+        #expect(provider.accounts.map(\.displayName) == ["personal", "work"])
+        #expect(provider.accounts.map { $0.snapshot?.sessionQuota?.percentRemaining } == [80, 30])
+        #expect(provider.accounts.allSatisfy { $0.answeredBy == "gateway" && $0.madeBy == .gateway })
+        #expect(provider.accounts.unpaused.count == 2)
+        #expect(provider.accounts.allSatisfy { !$0.id.contains("@") })
+        #expect(!provider.accounts.follow([Self.jane, Self.work]))
+    }
+
+    @Test
+    func `should show the email of an account nobody named, and its name once it has one`() throws {
+        let claude = try ClaudeHarness()
+        defer { claude.cleanUp() }
+        let provider = try provider(claude)
+        provider.accounts.follow([GatewayLogin(file: Self.work.file, email: Self.work.email)])
+        #expect(provider.accounts.map(\.displayName) == ["work@example.com"])
+
+        #expect(provider.accounts.follow([Self.work]))
+        #expect(provider.accounts.map(\.displayName) == ["work"])
+
+        provider.accounts.rename(provider.accounts[0], to: "Client")
+        provider.accounts.follow([GatewayLogin(file: Self.work.file, name: "other", email: Self.work.email)])
+        #expect(provider.accounts.map(\.displayName) == ["Client"])
+    }
+
+    @Test
+    func `should show the accounts at the next start before the gateway answers`() throws {
+        let claude = try ClaudeHarness()
+        defer { claude.cleanUp() }
+        let settings = InMemoryProviderSettings()
+        try provider(claude, settings: settings).accounts.follow([Self.work])
+
+        let next = try provider(claude, settings: settings)
+        #expect(next.accounts.map(\.displayName) == ["work"])
+        #expect(!next.accounts.follow([Self.work]))
+    }
+
+    // MARK: - A login of Claude Code beside the gateway
+
+    @Test
+    func `should show somebody's own login and the gateway's other account, each once`() throws {
+        let claude = try ClaudeHarness()
+        defer { claude.cleanUp() }
+        try claude.writeClaudeConfig(email: "own@example.com")
+        let provider = try provider(claude)
+
+        provider.accounts.follow([Self.work])
+
+        #expect(provider.accounts.map(\.id) == ["claude", provider.accounts[1].id])
+        #expect(provider.accounts[1].displayName == "work")
+        #expect(!provider.accounts[0].isLinkedToGateway)
+    }
+
+    @Test
+    func `should show the account signed in at both once, read through the gateway`() async throws {
+        let claude = try ClaudeHarness()
+        defer { claude.cleanUp() }
+        try claude.writeAccount(email: "Jane@example.com", organization: Self.organization)
+        let provider = try provider(claude, FakeGateway([Self.jane: 20]))
+
+        #expect(provider.accounts.follow([Self.jane]))
+        try await provider.refresh(provider.accounts[0])
+
+        #expect(provider.accounts.map(\.id) == ["claude"])
+        #expect(provider.accounts[0].displayName == "personal")
+        #expect(provider.accounts[0].answeredBy == "gateway")
+        #expect(provider.accounts[0].snapshot?.sessionQuota?.percentRemaining == 80)
+        #expect(!provider.accounts.follow([Self.jane]))
+    }
+
+    @Test
+    func `should show the same email in two organizations twice`() throws {
+        let claude = try ClaudeHarness()
+        defer { claude.cleanUp() }
+        try claude.writeAccount(email: "jane@example.com", organization: "99999999-2222-3333-4444-555555555555")
+        let provider = try provider(claude)
+
+        provider.accounts.follow([Self.jane])
+
+        #expect(provider.accounts.count == 2)
+    }
+
+    @Test
+    func `should tell a file without an organization apart by its email`() throws {
+        let claude = try ClaudeHarness()
+        defer { claude.cleanUp() }
+        try claude.writeAccount(email: "jane@example.com", organization: Self.organization)
+        let provider = try provider(claude)
+
+        provider.accounts.follow([GatewayLogin(file: "claude-jane@example.com.json", email: "jane@example.com")])
+
+        #expect(provider.accounts.count == 1)
+        #expect(provider.accounts[0].isLinkedToGateway)
+    }
+
+    @Test
+    func `should read an added folder's account through the gateway, and on its own again when it is gone from there`() throws {
+        let claude = try ClaudeHarness()
+        defer { claude.cleanUp() }
+        try claude.writeClaudeConfig(email: "own@example.com")
+        let folder = try claude.writeLogin(in: "work", email: "work@example.com")
+        let settings = InMemoryProviderSettings()
+        settings.addAccount(ProviderAccountConfig(accountId: "w", label: "Client", email: "work@example.com",
+                                                  probeConfig: ["folder": folder.path, "accountId": "work@example.com"], madeBy: .folder),
+                            forProvider: "claude")
+        let provider = try provider(claude, settings: settings)
+
+        provider.accounts.follow([Self.work])
+        #expect(provider.accounts.map(\.id) == ["claude", "claude.w"])
+        #expect(provider.accounts[1].isLinkedToGateway)
+        #expect(provider.accounts[1].displayName == "Client")
+        #expect(settings.accounts(forProvider: "claude").first?.probeConfig["gatewayAuth"] == Self.work.file)
+
+        #expect(provider.accounts.follow([]))
+        #expect(provider.accounts.map(\.id) == ["claude", "claude.w"])
+        #expect(!provider.accounts[1].isLinkedToGateway)
+        #expect(settings.accounts(forProvider: "claude").first?.probeConfig
+            == ["folder": folder.path, "accountId": "work@example.com"])
+    }
+
+    // MARK: - What the person set up wins
+
+    @Test
+    func `should leave an account set up by hand as it is, and not add it again`() throws {
+        let claude = try ClaudeHarness()
+        defer { claude.cleanUp() }
+        let settings = InMemoryProviderSettings(dataSourceKinds: ["claude": "gateway"])
+        settings.setValue(Self.jane.file, "gatewayAuth", forProvider: "claude")
+        settings.addAccount(ProviderAccountConfig(accountId: "w", label: "Client", email: "work@example.com",
+                                                  probeConfig: ["gatewayAuth": "auth/\(Self.work.file)"]), forProvider: "claude")
+        let provider = try provider(claude, settings: settings)
+
+        #expect(!provider.accounts.follow([Self.jane, Self.work]))
+
+        #expect(provider.accounts.map(\.id) == ["claude", "claude.w"])
+        #expect(settings.value("gatewayAuth", forProvider: "claude") == Self.jane.file)
+        provider.accounts.follow([])
+        #expect(provider.accounts.count == 2)
+        #expect(settings.value("gatewayAuth", forProvider: "claude") == Self.jane.file)
+    }
+
+    @Test
+    func `should keep reading the source the person picked for their own login`() async throws {
+        let claude = try ClaudeHarness()
+        defer { claude.cleanUp() }
+        try claude.writeCredentials()
+        try claude.writeAccount(email: "jane@example.com", organization: Self.organization)
+        let provider = try provider(claude, FakeGateway([Self.jane: 20, Self.work: 70]),
+                                    settings: InMemoryProviderSettings(dataSourceKinds: ["claude": "api"]))
+
+        provider.accounts.follow([Self.jane, Self.work])
+        for account in provider.accounts { try await provider.refresh(account) }
+
+        #expect(provider.accounts.map(\.answeredBy) == ["api", "gateway"])
+    }
+
+    // MARK: - Gone
+
+    @Test
+    func `should let go of an account the gateway no longer holds, and find it again under the same id`() throws {
+        let claude = try ClaudeHarness()
+        defer { claude.cleanUp() }
+        let settings = InMemoryProviderSettings()
+        let provider = try provider(claude, settings: settings)
+        provider.accounts.follow([Self.jane, Self.work])
+        let id = provider.accounts[1].id
+
+        #expect(provider.accounts.follow([Self.jane]))
+        #expect(provider.accounts.map(\.displayName) == ["personal"])
+        #expect(settings.accounts(forProvider: "claude").count == 1)
+
+        provider.accounts.follow([Self.jane, Self.work])
+        #expect(provider.accounts[1].id == id)
+
+        // nothing of the gateway left: Claude Code's own login is all there is
+        provider.accounts.follow([])
+        #expect(provider.accounts.map(\.id) == ["claude"])
+    }
+
+    @Test
+    func `should keep an account the person removed away until they sign in to it again`() throws {
+        let claude = try ClaudeHarness()
+        defer { claude.cleanUp() }
+        let provider = try provider(claude)
+        provider.accounts.follow([Self.jane, Self.work])
+
+        provider.accounts.remove(provider.accounts[1])
+        #expect(!provider.accounts.follow([Self.jane, Self.work]))
+        #expect(provider.accounts.map(\.displayName) == ["personal"])
+
+        provider.accounts.welcomeBackRemoved()
+        #expect(provider.accounts.follow([Self.jane, Self.work]))
+        #expect(provider.accounts.map(\.displayName) == ["personal", "work"])
+    }
+
+    @Test
+    func `should call an account signed out when the gateway has no login for it`() async throws {
+        let claude = try ClaudeHarness()
+        defer { claude.cleanUp() }
+        let gateway = FakeGateway([Self.work: 70])
+        let provider = try provider(claude, gateway)
+        provider.accounts.follow([Self.work])
+        gateway.drop(Self.work)
+
+        await #expect(throws: UsageError.sessionExpired()) { try await provider.refresh(provider.accounts[0]) }
+
+        #expect(gateway.urls.count == 1)
+        #expect(provider.accounts[0].snapshot == nil)
+    }
+
+    @Test
+    func `should move an account in the shown order while Claude Code's own login is hidden`() throws {
+        let claude = try ClaudeHarness()
+        defer { claude.cleanUp() }
+        let provider = try provider(claude)
+        provider.accounts.follow([Self.jane, Self.work])
+
+        provider.accounts.move(provider.accounts[1], to: 0)
+
+        #expect(provider.accounts.map(\.displayName) == ["work", "personal"])
+    }
+}
+
+private extension ClaudeHarness {
+    /// `~/.claude.json` signed in as `email` in `organization`
+    func writeAccount(email: String, organization: String) throws {
+        let account = ["emailAddress": email, "organizationUuid": organization, "accountUuid": "aaaaaaaa-0000-0000-0000-000000000000"]
+        try JSONSerialization.data(withJSONObject: ["oauthAccount": account]).write(to: home.appendingPathComponent(".claude.json"))
+    }
+}

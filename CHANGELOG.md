@@ -29,6 +29,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 - A read that times out or loses its connection is asked once more before the provider shows *Couldn't connect*. A write is never sent twice.
 
 ### Fixed
+- Signing in with `ay login` is enough: ay-bar finds the Claude accounts ay-gateway holds and shows each one's limits, with nothing to set up. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/providers/claude/README.md#through-the-gateway)
+- Claude Code 2.1.357's *Estimated cost* screen no longer ends in an error: ay-bar says how to sign in. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/providers/claude/README.md#gotchas)
+- An account the gateway no longer has says *Signed out*, not *HTTP error: 404*. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/providers/claude/README.md#gotchas)
+- Bars on the All page say in full when a limit resets, and *critical* everywhere, no longer *low* in one place. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/features/monitoring/all-providers/README.md)
 - While ay-gateway doesn't answer, accounts keep their last color, dimmed, and only the banner is red. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/troubleshooting.md)
 - Opening ay-bar the first time shows your numbers at once. macOS asks about notifications when there is one to show. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/install.md#permissions)
 - A provider that isn't set up says what it takes, Claude Code without a login says *Not signed in*, and an account whose login is gone says *Signed out*. None loads forever. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/troubleshooting.md)

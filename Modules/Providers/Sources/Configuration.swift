@@ -63,6 +63,12 @@ public final class Configuration {
         return definition.defaultDataSource
     }
 
+    /// Whether the person picked the data source, rather than having the default.
+    var isPicked: Bool { settings.dataSourceKind(forProvider: id) != nil }
+
+    /// What a login runs changed outside this page: its data sources are remade.
+    func remake() { revision += 1 }
+
     /// Switches the data source. `false` when the provider has no such one.
     @discardableResult
     public func use(_ kind: String) -> Bool {

@@ -49,6 +49,9 @@ struct AccountsCardText {
         if account.folder?.goesWithAccount == true {
             return "Removes \(account.displayName) from ay-bar and deletes the sign-in ay-bar kept for it."
         }
+        if account.madeBy == .gateway {
+            return "Removes \(account.displayName) from ay-bar. It stays signed in on ay-gateway; sign in to it again in Settings, Gateway to get it back."
+        }
         return "Removes \(account.displayName) from ay-bar. Its login and folder stay where they are."
     }
 
@@ -61,6 +64,9 @@ struct AccountsCardText {
     /// `nil` when the card can sign in again itself — a folder ay-bar
     /// made; otherwise how the person does it in their own folder.
     func reauthHelp(for account: Account) -> String? {
+        if account.madeBy == .gateway {
+            return "Sign in to it again in Settings, Gateway, or run ay login."
+        }
         if account.madeBy == .form {
             if let folder = signedInFolder(of: account) {
                 return "Sign in again in \(folder) with your CLI, then refresh."

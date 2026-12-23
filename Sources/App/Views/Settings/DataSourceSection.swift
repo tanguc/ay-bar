@@ -56,9 +56,16 @@ struct DataSourceSection: View {
             if let summary = text.choices.first(where: { $0.kind == kind })?.summary { SettingsNote(summary.replacingOccurrences(of: "`", with: "")) }
             if let note = text.note(for: kind) { SettingsNote(note) }
             if let cacheNote = text.cacheNote(for: kind) { SettingsNote(cacheNote) }
+            if let gatewayNote { SettingsNote(gatewayNote) }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .settingsRowPadding()
+    }
+
+    /// The accounts this choice isn't about
+    private var gatewayNote: String? {
+        guard kind != ProviderDefinition.Accounts.gatewayDataSource, provider.accounts.hasFoundAtGateway else { return nil }
+        return "Accounts found on ay-gateway are read there."
     }
 
     /// Saved when the person presses Return or picks a file.

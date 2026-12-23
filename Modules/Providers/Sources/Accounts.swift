@@ -20,10 +20,21 @@ public final class Accounts {
         /// opt-in to the product too.
         case added(Account, byKey: Bool)
         case removed(Account)
+        /// Its account at ay-gateway was found, or is gone from there.
+        case linked(Account)
     }
 
     /// The logins, in the person's order — never empty, one the default.
     private(set) var logins: [Account] = []
+    /// Nobody signed in to the vendor's CLI on this Mac, read when ay-gateway
+    /// brought accounts of its own.
+    private var plainIsUnused = false
+
+    /// The logins to show: every one, without a plain login nobody signed in
+    /// to while ay-gateway's accounts are there.
+    private var shown: [Account] {
+        plainIsUnused && logins.contains { $0.madeBy == .gateway } ? logins.filter { !$0.isDefault } : logins
+    }
 
     @ObservationIgnored private let definition: ProviderDefinition
     @ObservationIgnored private let settings: any MultiAccountSettingsRepository
@@ -54,6 +65,8 @@ public final class Accounts {
         logins = [Account(definition: definition, settings: settings, login: ProviderAccount(providerId: id, label: label),
                           values: [:], usageHistory: plainHistory, guestPasses: guestPasses)]
         for config in saved { attach(config) }
+        readGatewayLink(of: plain)
+        if saved.contains(where: { $0.madeBy == .gateway }) { plainIsUnused = isPlainUnused }
         let order = settings.accountOrder(forProvider: id)
         logins = logins.enumerated().sorted { lhs, rhs in
             let (left, right) = (order.firstIndex(of: lhs.element.accountId) ?? order.count + lhs.offset,
@@ -82,10 +95,10 @@ public final class Accounts {
 
     /// The logins not paused — the one filter the product, the lineup and
     /// every judgement read (CANONICAL §5). A paused login is out of all of them.
-    public var unpaused: [Account] { logins.filter { !$0.isPaused } }
+    public var unpaused: [Account] { shown.filter { !$0.isPaused } }
 
     /// The paused logins: on the product's page, out of every judgement.
-    public var paused: [Account] { logins.filter { $0.isPaused } }
+    public var paused: [Account] { shown.filter { $0.isPaused } }
 
     /// More than one unpaused login, so each needs telling apart by name.
     public var hasSeveral: Bool {
@@ -211,6 +224,13 @@ public final class Accounts {
         for setting in definition.accountSettings {
             configuration.vault?.delete(setting.id, provider: account.id)
         }
+        if let auth = account.values[ProviderDefinition.Accounts.gatewayAuthValue], canReadGateway {
+            removedAtGateway.insert(GatewayLogin.fileName(auth))
+        }
+        forget(account)
+    }
+
+    private func forget(_ account: Account) {
         logins.removeAll { $0 === account }
         account.usageHistory = nil
         settings.removeAccount(accountId: account.accountId, forProvider: id)
@@ -232,9 +252,11 @@ public final class Accounts {
 
     /// *Move* — puts a login at `index` in the person's order, saved.
     public func move(_ account: Account, to index: Int) {
-        guard let from = logins.firstIndex(where: { $0 === account }) else { return }
-        logins.remove(at: from)
-        logins.insert(account, at: Swift.min(Swift.max(0, index), logins.count))
+        var moved = shown
+        guard let from = moved.firstIndex(where: { $0 === account }) else { return }
+        moved.remove(at: from)
+        moved.insert(account, at: Swift.min(Swift.max(0, index), moved.count))
+        logins = moved + logins.filter { login in !moved.contains { $0 === login } }
         settings.setAccountOrder(logins.map(\.accountId), forProvider: id)
     }
 
@@ -267,6 +289,8 @@ public final class Accounts {
         let history = definition.usageHistory(forAccount: values).flatMap { own in makeUsageHistory?(own, login.id) }
         let account = Account(definition: definition, settings: settings, login: login, values: values,
                               madeBy: config.madeBy, usageHistory: history)
+        account.gatewayName = values[Self.gatewayName]
+        account.isLinkedToGateway = config.madeBy != .gateway && Self.isFound(values)
         logins.append(account)
         return account
     }
@@ -327,10 +351,204 @@ public final class Accounts {
     }
 }
 
+// MARK: - The accounts ay-gateway holds
+
+public extension Accounts {
+    /// Whether this provider can read an account at ay-gateway.
+    var canReadGateway: Bool { definition.dataSource(ProviderDefinition.Accounts.gatewayDataSource) != nil }
+
+    /// Whether any login came from ay-gateway without being set up here.
+    var hasFoundAtGateway: Bool { logins.contains { $0.madeBy == .gateway || $0.isLinkedToGateway } }
+
+    /// The accounts the person removed here show up again when ay-gateway
+    /// still holds them.
+    func welcomeBackRemoved() { removedAtGateway = [] }
+
+    /// Follows the accounts ay-gateway holds: `held` is all of them. One
+    /// already set up here by hand stays as it is. One a login here is signed
+    /// in to is read through the gateway in that login's place. Every other
+    /// one is an account of its own, and goes when the gateway lets it go; its
+    /// kept usage stays. Answers whether anything changed.
+    @discardableResult
+    func follow(_ held: [GatewayLogin]) -> Bool {
+        guard canReadGateway else { return false }
+        let gatewayAuth = ProviderDefinition.Accounts.gatewayAuthValue
+        var changed = false
+        let byHand = Set(logins.compactMap { login -> String? in
+            guard login.madeBy != .gateway, !login.isLinkedToGateway else { return nil }
+            return (login.isDefault ? settings.value(gatewayAuth, forProvider: id) : login.values[gatewayAuth]).map(GatewayLogin.fileName)
+        })
+        let removed = removedAtGateway.intersection(held.map(\.file))
+        if removed != removedAtGateway { removedAtGateway = removed }
+        var rest = held.filter { !byHand.contains($0.file) }
+
+        for login in logins where login.madeBy != .gateway {
+            guard login.isLinkedToGateway || gatewayAccount(of: login) == nil else { continue }
+            let person = whoIsSignedIn(to: login)
+            let match = rest.firstIndex { held in person.map(held.isSame) ?? false }.map { rest.remove(at: $0) }
+            if link(login, to: match) { changed = true }
+        }
+
+        rest.removeAll { removed.contains($0.file) }
+        for login in logins where login.madeBy == .gateway {
+            guard !rest.contains(where: { $0.accountId == login.accountId }) else { continue }
+            forget(login)
+            changed = true
+        }
+        for found in rest {
+            var values = [gatewayAuth: found.file]
+            values[Self.gatewayName] = found.name
+            if let known = logins.first(where: { $0.accountId == found.accountId }) {
+                guard known.values != values else { continue }
+                keep(values, of: known)
+                known.gatewayName = found.name
+                changed = true
+            } else if add(ProviderAccountConfig(accountId: found.accountId, label: "", email: found.email,
+                                                probeConfig: values, madeBy: .gateway)) != nil {
+                changed = true
+            }
+        }
+
+        let unused = logins.contains { $0.madeBy == .gateway } && isPlainUnused
+        if unused != plainIsUnused {
+            plainIsUnused = unused
+            changed = true
+        }
+        return changed
+    }
+}
+
+private extension Accounts {
+    static var gatewayName: String { "gatewayName" }
+    /// Holds the same value as `gatewayAuth` while ay-bar set that itself, so
+    /// a value the person writes over it is theirs.
+    static var gatewayFound: String { "gatewayAuthFound" }
+    static var gatewayRemoved: String { "gatewayRemoved" }
+
+    static func isFound(_ values: [String: String]) -> Bool {
+        values[gatewayFound] != nil && values[gatewayFound] == values[ProviderDefinition.Accounts.gatewayAuthValue]
+    }
+
+    /// The gateway accounts the person removed here, by file name.
+    var removedAtGateway: Set<String> {
+        get { Set((settings.value(Self.gatewayRemoved, forProvider: id) ?? "").split(separator: "\n").map(String.init)) }
+        set { settings.setValue(newValue.isEmpty ? nil : newValue.sorted().joined(separator: "\n"), Self.gatewayRemoved, forProvider: id) }
+    }
+
+    /// The gateway account a login reads, saved for it.
+    func gatewayAccount(of login: Account) -> String? {
+        let key = ProviderDefinition.Accounts.gatewayAuthValue
+        let value = login.isDefault ? settings.value(key, forProvider: id) : login.values[key]
+        return value.flatMap { $0.trimmingCharacters(in: .whitespaces).isEmpty ? nil : $0 }
+    }
+
+    /// Reads what an earlier launch linked the plain login to.
+    func readGatewayLink(of login: Account) {
+        let keys = [ProviderDefinition.Accounts.gatewayAuthValue, Self.gatewayFound, Self.gatewayName]
+        let values = keys.reduce(into: [String: String]()) { $0[$1] = settings.value($1, forProvider: id) }
+        login.isLinkedToGateway = Self.isFound(values)
+        login.gatewayName = login.isLinkedToGateway ? values[Self.gatewayName] : nil
+    }
+
+    /// Reads `login` at `held` from now on, or on its own again with `nil`.
+    func link(_ login: Account, to held: GatewayLogin?) -> Bool {
+        let now = login.isLinkedToGateway ? gatewayAccount(of: login) : nil
+        guard now != held?.file || login.gatewayName != held?.name else { return false }
+        let new = [ProviderDefinition.Accounts.gatewayAuthValue: held?.file, Self.gatewayFound: held?.file, Self.gatewayName: held?.name]
+        if login.isDefault {
+            for (key, value) in new { settings.setValue(value, key, forProvider: id) }
+        } else {
+            keep(new.reduce(into: login.values) { $0[$1.key] = $1.value }, of: login)
+        }
+        login.isLinkedToGateway = held != nil
+        login.gatewayName = held?.name
+        guard now != held?.file else { return true }
+        configuration.remake()
+        let history = login.isDefault ? definition.usageHistory(forDefaultAccount: configuration.defaultAccountValues)
+                                      : definition.usageHistory(forAccount: login.values)
+        login.usageHistory = history.flatMap { makeUsageHistory?($0, login.id) }
+        // what the other source said no longer counts; its numbers stay until the next read
+        login.lastError = nil
+        login.failuresInARow = 0
+        onChange(.linked(login))
+        return true
+    }
+
+    /// A login's values, saved and in use.
+    func keep(_ values: [String: String], of login: Account) {
+        if let saved = settings.accounts(forProvider: id).first(where: { $0.accountId == login.accountId }) {
+            settings.updateAccount(saved.with(values), forProvider: id)
+        }
+        login.values = values
+    }
+
+    /// Nobody signed in to the plain login, and nothing about it was set by hand.
+    var isPlainUnused: Bool {
+        !configuration.isPicked && plain.snapshot == nil && gatewayAccount(of: plain) == nil && whoIsSignedIn(to: plain) == nil
+    }
+
+    /// Who a login's own files say is signed in. Asked of a data source that
+    /// looks up no key, so no keychain is read.
+    func whoIsSignedIn(to login: Account) -> GatewayLogin.Person? {
+        guard let rule = definition.accounts?.folder,
+              let source = try? configuration.sources(for: login.values, isDefault: login.isDefault).first(where: { !$0.companion && $0.credential == nil })
+        else { return nil }
+        let live = makeDataSource(source, login.id)
+        func field(_ name: String) -> String? {
+            guard rule.signedInAs.fields[name] != nil, let field = try? IdentityField(path: "$signedInAs.\(name)"),
+                  let value = live.value(of: field), !value.isEmpty else { return nil }
+            return value
+        }
+        guard let email = field("email") else { return nil }
+        return GatewayLogin.Person(email: email, ids: [field("organizationId"), field("accountId")].compactMap(\.self))
+    }
+}
+
+/// An account ay-gateway holds, as its account list names it.
+public struct GatewayLogin: Sendable, Hashable {
+    /// The gateway's file for it, which names it when its limits are asked for.
+    public let file: String
+    /// What the person called it on the gateway, when they did.
+    public let name: String?
+    public let email: String?
+
+    public init(file: String, name: String? = nil, email: String? = nil) {
+        self.file = Self.fileName(file)
+        self.name = name
+        self.email = email
+    }
+
+    /// The gateway takes a file's path or its name for the same account.
+    static func fileName(_ path: String) -> String {
+        String(path.trimmingCharacters(in: .whitespaces).split(separator: "/").last ?? "")
+    }
+
+    /// Its id here: the same each time it is found, so what is kept under it
+    /// is found again, and without the email its file name holds.
+    var accountId: String { "gateway-" + sha256Hex(file).prefix(12) }
+
+    /// Who a login on this Mac is signed in as.
+    struct Person: Equatable {
+        let email: String
+        /// The organization and the account, as the vendor numbers them.
+        let ids: [String]
+    }
+
+    /// The same email in the same organization. The gateway writes the first 8
+    /// characters of the organization's hash into the file name; a file or a
+    /// login without one is told apart by its email alone.
+    func isSame(as person: Person) -> Bool {
+        guard let email, email.lowercased() == person.email.lowercased() else { return false }
+        let parts = file.split(separator: "-", maxSplits: 2).map(String.init)
+        guard parts.count == 3, parts[1].count == 8, parts[1].allSatisfy(\.isHexDigit), !person.ids.isEmpty else { return true }
+        return person.ids.contains { sha256Hex($0).hasPrefix(parts[1].lowercased()) }
+    }
+}
+
 // MARK: - Its logins, as a collection
 
 extension Accounts: @MainActor RandomAccessCollection {
-    public var startIndex: Int { logins.startIndex }
-    public var endIndex: Int { logins.endIndex }
-    public subscript(position: Int) -> Account { logins[position] }
+    public var startIndex: Int { shown.startIndex }
+    public var endIndex: Int { shown.endIndex }
+    public subscript(position: Int) -> Account { shown[position] }
 }

@@ -110,6 +110,8 @@ struct MenuContentView: View {
             // Passive: opening the popover is not explicit intent, so Codex in
             // RPC mode must not spawn `codex app-server` here before the session
             // was explicitly verified (issue #216).
+            // beside the refresh: it reads the accounts it finds itself
+            Task { await GatewayAccountFinder.shared?.look() }
             await refresh(kind: .passive)
             // nothing to show here: look whether there is anything elsewhere
             if monitor.lineup.allSatisfy({ $0.snapshot == nil }) { await monitor.refreshUnread() }
@@ -124,7 +126,8 @@ struct MenuContentView: View {
             // Another product was picked while the popover is open. Background
             // refresh is the app's own loop.
             if openAccount == nil { detail = nil }
-            Task { await refresh() }
+            Task { await GatewayAccountFinder.shared?.look() }
+        Task { await refresh() }
         }
         .onChange(of: page) { _, newPage in
             if newPage == .all { Task { await refresh(kind: .passive) } }
@@ -305,7 +308,7 @@ struct MenuContentView: View {
     @ViewBuilder
     private var setupHint: some View {
         if monitor.lineup.count == 1, let account = monitor.lineup.first {
-            let setup = monitor.setupNotice(of: account)
+            let setup = monitor.shownSetup(of: account)
             PopoverNotice(icon: "wrench.and.screwdriver", title: setup.title, detail: setup.text,
                           button: setup.url == nil ? nil : setup.button) {
                 if let url = setup.url { NSWorkspace.shared.open(url) }

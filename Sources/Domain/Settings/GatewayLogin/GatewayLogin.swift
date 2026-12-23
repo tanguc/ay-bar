@@ -188,3 +188,15 @@ public protocol GatewayLoginManaging: Sendable {
     /// The credentials the gateway holds
     func accounts(_ connection: GatewayManagementConnection) async throws -> [GatewayAccount]
 }
+
+/// The name `ay` gives an account: a pin of the gateway's account-scope
+/// plugin, with the credentials it may use as file patterns.
+public struct GatewayAccountPin: Equatable, Sendable {
+    public let name: String
+    public let credentials: [String]
+
+    public init(name: String, credentials: [String]) {
+        self.name = name
+        self.credentials = credentials
+    }
+}

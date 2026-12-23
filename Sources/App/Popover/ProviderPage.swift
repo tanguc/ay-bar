@@ -74,7 +74,7 @@ struct ProviderPage: View {
                     creditsAreOff: usage?.extraUsageIsOff == true,
                     isOld: isOld && account.lastError != nil,
                     isInUse: tab.logins.count > 1 && tab.provider.inUse?.isInUse(account) == true,
-                    setup: monitor.setupNotice(of: account),
+                    setup: monitor.shownSetup(of: account),
                     onUse: canUse(account) ? { newSessions.use(account) } : nil,
                     signIn: actions.addAccount,
                     open: { actions.open(account) }

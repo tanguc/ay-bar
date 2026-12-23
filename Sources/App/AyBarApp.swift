@@ -219,6 +219,13 @@ struct AyBarApp: App {
         restWhenEmpty.follow(monitor)
         // *Signed out* follows every refresh, failed ones too: a sign-in that ended, told once.
         SignedOutAlerts(destination: destinations).follow(monitor, name: accountName)
+        // The accounts ay-gateway holds: found on their own, with nothing to set up.
+        if let claude = monitor.providers.all.first(where: { $0.id == "claude" }) {
+            let finder = GatewayAccountFinder(provider: claude, monitor: monitor)
+            GatewayAccountFinder.shared = finder
+            finder.follow()
+            Task { await finder.look() }
+        }
         AppLog.monitor.info("QuotaMonitor initialized")
 
         let sessionMonitor = SessionMonitor()

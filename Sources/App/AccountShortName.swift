@@ -50,6 +50,12 @@ extension AppSettings {
 
 @MainActor
 extension QuotaMonitor {
+    /// What an account without numbers takes, with what ay-gateway lacks first
+    func shownSetup(of account: Account) -> ProviderDefinition.Setup {
+        let setup = setupNotice(of: account)
+        return GatewayAccountFinder.shared?.setup(setup, for: account) ?? setup
+    }
+
     func label(of account: Account) -> String { AppSettings.shared.label(of: account, in: product(of: account)) }
     func lineupLabel(of account: Account) -> String { AppSettings.shared.lineupLabel(of: account, in: product(of: account)) }
 }

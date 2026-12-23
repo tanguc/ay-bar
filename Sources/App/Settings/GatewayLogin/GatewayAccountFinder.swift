@@ -1,0 +1,160 @@
+import Domain
+import Foundation
+import Infrastructure
+import Observation
+import Providers
+
+/// Finds the Claude accounts ay-gateway holds, so somebody who signed in with
+/// `ay login` alone sees their limits without setting anything up.
+///
+/// Looks when ay-bar starts, when the popover opens, after a refresh asked
+/// for by hand or a sign-in, and with the refreshes at most every 5 minutes.
+/// A Mac without the gateway's key file sends nothing. A gateway that doesn't
+/// answer changes nothing: accounts go only when it says they are gone.
+@MainActor
+@Observable
+final class GatewayAccountFinder {
+    /// What it asks the gateway
+    struct Gateway: Sendable {
+        var accounts: @Sendable (GatewayManagementConnection) async throws -> [GatewayAccount]
+        var pins: @Sendable (GatewayManagementConnection) async throws -> [GatewayAccountPin]
+
+        init(accounts: @escaping @Sendable (GatewayManagementConnection) async throws -> [GatewayAccount],
+             pins: @escaping @Sendable (GatewayManagementConnection) async throws -> [GatewayAccountPin]) {
+            self.accounts = accounts
+            self.pins = pins
+        }
+
+        init(_ client: GatewayManagementClient = GatewayManagementClient()) {
+            self.init(accounts: { try await client.accounts($0) }, pins: { try await client.accountPins($0) })
+        }
+    }
+
+    static let interval: TimeInterval = 300
+    /// The app's own, there once it runs
+    static var shared: GatewayAccountFinder?
+
+    /// The gateway is set up here, but not the key its account list needs
+    private(set) var needsManagementKey = false
+
+    @ObservationIgnored private let provider: Provider
+    @ObservationIgnored private let monitor: QuotaMonitor
+    @ObservationIgnored private let gateway: Gateway
+    @ObservationIgnored private let keys: any GatewayManagementKeyHolder
+    @ObservationIgnored private let now: () -> Date
+    @ObservationIgnored private var lastLook: Date?
+    @ObservationIgnored private var looking: Task<Bool, Never>?
+
+    init(provider: Provider, monitor: QuotaMonitor, gateway: Gateway = Gateway(),
+         keys: (any GatewayManagementKeyHolder)? = nil, now: @escaping () -> Date = Date.init) {
+        self.provider = provider
+        self.monitor = monitor
+        self.gateway = gateway
+        self.keys = keys ?? GatewayPluginsModel.shared
+        self.now = now
+    }
+
+    /// Looks along with the refreshes, so nothing runs while they are off.
+    func follow() {
+        let look: @MainActor (Account) async -> Void = { [weak self] _ in
+            guard let self, isDue else { return }
+            // the refresh that brought this on doesn't wait for it
+            Task { await self.look() }
+        }
+        monitor.onRefreshed(look)
+        monitor.onRefreshFailed(look)
+    }
+
+    private var isDue: Bool { lastLook.map { now().timeIntervalSince($0) >= Self.interval } ?? true }
+
+    /// Asks the gateway which accounts it holds, and reads the new ones.
+    func look() async {
+        let changed: Bool
+        if let looking {
+            changed = await looking.value
+        } else {
+            let task = Task { await ask() }
+            looking = task
+            changed = await task.value
+            looking = nil
+        }
+        if changed { await monitor.followLogins() }
+    }
+
+    /// Somebody signed in to an account from here: they want to see it, also
+    /// when they removed it before.
+    func lookAfterSignIn() async {
+        provider.accounts.welcomeBackRemoved()
+        await look()
+    }
+
+    /// Whether anything changed
+    private func ask() async -> Bool {
+        lastLook = now()
+        guard keyFileExists else {
+            needsManagementKey = false
+            return provider.accounts.hasFoundAtGateway && provider.accounts.follow([])
+        }
+        let connection: GatewayManagementConnection
+        switch keys.managementConnection() {
+        case let .success(found):
+            connection = found
+            needsManagementKey = false
+        case let .failure(error):
+            needsManagementKey = error == .noKey || error == .rejectedKey
+            return false
+        }
+        do {
+            let held = try await gateway.accounts(connection).filter { Self.canRead($0) }
+            let pins = try await gateway.pins(connection)
+            return provider.accounts.follow(Self.logins(held, pins: pins))
+        } catch {
+            if (error as? GatewayManagementError) == .rejectedKey {
+                keys.keyRejected()
+                needsManagementKey = true
+            }
+            return false
+        }
+    }
+
+    /// The file with the key ay-bar reads limits with
+    private var keyFileExists: Bool {
+        guard let setting = provider.definition.setting("gatewayKeyFile"),
+              let path = provider.configuration.value(of: setting, ownValues: [:]) else { return false }
+        return FileManager.default.fileExists(atPath: NSString(string: path).expandingTildeInPath)
+    }
+
+    // MARK: - What the gateway answered
+
+    /// A Claude sign-in in use. A Console key has no plan, so no limits.
+    static func canRead(_ account: GatewayAccount) -> Bool {
+        account.provider.lowercased() == "claude" && !account.disabled && account.id.lowercased().hasSuffix(".json")
+    }
+
+    /// Each account with its name: that of the pin that reaches it alone. A
+    /// pin for several accounts names none of them.
+    static func logins(_ held: [GatewayAccount], pins: [GatewayAccountPin]) -> [GatewayLogin] {
+        var names: [String: String] = [:]
+        for pin in pins {
+            let reached = held.filter { account in pin.credentials.contains { matches($0, account.id) } }
+            if let only = reached.first, reached.count == 1, names[only.id] == nil { names[only.id] = pin.name }
+        }
+        return held.map { GatewayLogin(file: $0.id, name: names[$0.id], email: $0.email) }
+    }
+
+    /// The gateway's file patterns: `*`, `?`, `[ab]` and `\\` before a plain one.
+    private static func matches(_ pattern: String, _ file: String) -> Bool {
+        fnmatch(pattern, file, FNM_PATHNAME) == 0
+    }
+
+    // MARK: - Words
+
+    /// What to do about an account without numbers: with the gateway set up
+    /// here, its missing key comes first.
+    func setup(_ setup: ProviderDefinition.Setup, for account: Account) -> ProviderDefinition.Setup {
+        guard needsManagementKey, account.providerId == provider.id else { return setup }
+        return ProviderDefinition.Setup(
+            title: "ay-gateway's key is missing",
+            text: "ay-bar can't ask ay-gateway for your accounts. Save its management key in Settings, Gateway.")
+    }
+}

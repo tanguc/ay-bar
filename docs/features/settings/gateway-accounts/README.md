@@ -15,7 +15,7 @@ It uses the gateway's management key, the one [gateway plugins](../gateway-plugi
 3. Sign in there. ay-bar checks with the gateway every 2 seconds. **Cancel** stops the login on the gateway too, and **Open Again** reopens the page if you closed it.
 4. On success the card says *Signed in as \<email\>* and the account list reloads. The email comes from the gateway's credential list, masked when *Hide account emails* is on.
 
-The gateway now serves the account. ay-bar does not set up the `ay` CLI's per-account pin key or its profile: if you use the CLI, `ay login` does that for a Claude account, and `ay-claude-<name>` starts Claude Code on it.
+The gateway now serves the account, and a Claude account shows up in ay-bar with its limits, [on its own](../../../providers/claude/README.md#through-the-gateway). ay-bar does not set up the `ay` CLI's per-account pin key or its profile: if you use the CLI, `ay login` does that for a Claude account, and `ay-claude-<name>` starts Claude Code on it.
 
 ## Providers offered
 
@@ -45,6 +45,7 @@ ay-bar asks `GET /v8/management/oauth/status` with no state once, which starts n
 | Status | `GET /v8/management/oauth/status?state=<state>` | `GET /v0/management/get-auth-status?state=<state>` |
 | Cancel | `DELETE /v8/management/oauth/session?state=<state>` | `DELETE /v0/management/oauth-session?state=<state>` |
 | Accounts | `GET /v0/management/auth-files` | same |
+| Their names | `GET /v8/management/config/plugins/configs/account-scope/pins` | none |
 
 `is_webui=true` makes the gateway open the callback listener itself, as its web UI needs. The status answers `wait`, `ok` or `error`. ay-bar reads only the id, provider, email, label, status and timestamps of each credential, never its tokens.
 

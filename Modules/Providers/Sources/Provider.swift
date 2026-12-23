@@ -140,6 +140,9 @@ public final class Provider {
 
     private func follow(_ change: Accounts.Change) {
         switch change {
+        case .linked(let account):
+            // a read under way still ends; the next one no longer waits for it
+            refreshTasks[account.id] = nil
         case .added(_, let byKey):
             // Supplying a login's key opts its product in (an opt-in provider).
             if byKey { isEnabled = true }
@@ -227,8 +230,8 @@ public final class Provider {
     /// mapping: what came back, or which step failed. An explicit test checks
     /// a CLI session the way an explicit refresh does (#216).
     public func testConnection(_ account: Account? = nil) async -> Result<Response, DataSourceError> {
-        let account = account ?? defaultAccount
-        guard let active = dataSource(configuration.activeKind, for: account) else {
+        let account = account ?? (accounts.contains { $0.isDefault } ? defaultAccount : accounts.first ?? defaultAccount)
+        guard let active = dataSource(configuration.activeKind, for: account) ?? startingDataSource(for: account) else {
             return .failure(DataSourceError(.fetch, .noData))
         }
         do {
@@ -319,7 +322,8 @@ public final class Provider {
     /// Where a login's refresh starts: the active data source — or, when the
     /// login's patch left it out, the next one along its fallback chain.
     private func startingDataSource(for account: Account) -> DataSource? {
-        var kind: String? = configuration.activeKind
+        let isAtGateway = account.madeBy == .gateway || account.isLinkedToGateway && !configuration.isPicked
+        var kind: String? = isAtGateway ? ProviderDefinition.Accounts.gatewayDataSource : configuration.activeKind
         var seen: Set<String> = []
         while let current = kind, seen.insert(current).inserted {
             if let source = dataSource(current, for: account), !source.definition.companion { return source }

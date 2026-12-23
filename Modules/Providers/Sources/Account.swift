@@ -32,10 +32,17 @@ public final class Account: Identifiable {
     /// What the person gave, or its login file holds.
     public let email: String?
     /// Its account settings — the Codex folder, the login's account id.
-    public let values: [String: String]
+    public internal(set) var values: [String: String]
     /// How it was added — `nil` for the default login and for logins saved
     /// before it was recorded.
     public let madeBy: AccountOrigin?
+
+    /// The name ay-gateway gives this account, when it was found there.
+    public internal(set) var gatewayName: String?
+    /// Whether it was matched to an account of ay-gateway without the person
+    /// setting that up: its limits come from there while no data source was
+    /// picked by hand.
+    public internal(set) var isLinkedToGateway = false
 
     /// The login's own *Pause* — never the product's switch. Kept under the
     /// login's on-switch, so the saved settings read as before.
@@ -132,11 +139,12 @@ public final class Account: Identifiable {
     /// The email the data source reported, else the one it was added with.
     public var accountEmail: String? { snapshot?.accountEmail ?? email }
 
-    /// What it is called: the name the person gave it, else its login's
-    /// email, else the product's name.
+    /// What it is called: the name the person gave it, else the one
+    /// ay-gateway knows it by, else its login's email, else the product's name.
     public var displayName: String {
         let given = label.trimmingCharacters(in: .whitespacesAndNewlines)
         if !given.isEmpty { return given }
+        if let gatewayName, !gatewayName.isEmpty { return gatewayName }
         return accountEmail ?? definition.profile.name
     }
 

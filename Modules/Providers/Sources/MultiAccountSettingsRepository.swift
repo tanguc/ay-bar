@@ -92,6 +92,12 @@ public struct ProviderAccountConfig: Sendable, Equatable, Codable {
                               probeConfig: probeConfig, madeBy: madeBy)
     }
 
+    /// The same login with other values.
+    func with(_ values: [String: String]) -> ProviderAccountConfig {
+        ProviderAccountConfig(accountId: accountId, label: label, email: email, organization: organization,
+                              probeConfig: values, madeBy: madeBy)
+    }
+
     /// The same login, recorded as added that way.
     public func made(by origin: AccountOrigin) -> ProviderAccountConfig {
         ProviderAccountConfig(accountId: accountId, label: label, email: email, organization: organization,
@@ -110,7 +116,7 @@ public struct ProviderAccountConfig: Sendable, Equatable, Codable {
 }
 
 /// How a login was added: *Choose Signed-in Folder*, *Sign in with browser*
-/// (into a folder ay-bar made), or the account's form.
+/// (into a folder ay-bar made), the account's form, or found on ay-gateway.
 public enum AccountOrigin: String, Sendable, Equatable, Codable {
-    case folder, signIn, form
+    case folder, signIn, form, gateway
 }

@@ -47,6 +47,6 @@ final class GatewayReach {
 }
 
 extension Account {
-    /// Whether its limits last came through ay-gateway
-    var readsThroughGateway: Bool { answeredBy == "gateway" }
+    /// Whether its limits last came through ay-gateway, or can only come from there
+    var readsThroughGateway: Bool { answeredBy == "gateway" || madeBy == .gateway }
 }

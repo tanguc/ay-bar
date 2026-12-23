@@ -115,6 +115,24 @@ extension GatewayManagementClient: GatewayLoginManaging {
         return files.compactMap(\.account)
     }
 
+    /// The accounts' names. A gateway without the account-scope plugin, or
+    /// older than its v8 routes, has none.
+    public func accountPins(_ connection: GatewayManagementConnection) async throws -> [GatewayAccountPin] {
+        // only the pins are asked for, and only their file patterns are read: the
+        // rest of the config holds the gateway's keys
+        struct Pin: Decodable { var credentials: [String]? }
+        let data: Data
+        do {
+            data = try await send(try request("GET", "/v8/management/config/plugins/configs/account-scope/pins", connection), route: "account names")
+        } catch GatewayManagementError.managementUnavailable, GatewayManagementError.rejected(status: 404, message: _) {
+            return []
+        }
+        guard let pins = try? JSONDecoder().decode([String: Pin].self, from: data) else {
+            throw GatewayManagementError.malformedResponse
+        }
+        return pins.map { GatewayAccountPin(name: $0.key, credentials: $0.value.credentials ?? []) }.sorted { $0.name < $1.name }
+    }
+
     /// A provider id the gateway can take as a query value: its ids are short
     /// ASCII names, and anything else is refused before it is sent
     static func queryValue(_ id: String) -> Bool {

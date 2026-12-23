@@ -8,7 +8,9 @@ Shows your Claude Code 5-hour session and weekly limits, any model-specific week
 
 ## Setup
 
-1. Install [Claude Code](https://claude.ai/code) and run `claude` once in a terminal to sign in (`claude login`).
+1. Sign in, in one of two ways:
+   - With AyStack: `ay login`. ay-bar finds the accounts by itself, see [Through the gateway](#through-the-gateway).
+   - Without it: install [Claude Code](https://claude.ai/code) and run `claude` once in a terminal to sign in (`claude login`).
 2. Settings → Providers → Claude: turn it on (it is on by default).
 3. Optional: in the same pane, **Claude Configuration → Data fetching method** picks CLI or API.
 
@@ -25,6 +27,18 @@ Each mode falls back to the other when it fails. In API mode, **CLI fallback** (
 ## Through the gateway
 
 The **Gateway** mode reads a login's limits from the gateway's `/v1/claude/usage` with the gateway's own login, so the gateway is the only one renewing the token and ay-bar never asks you to sign in again while the gateway answers. The login is named by the sha256 of its gateway auth file name (the `gatewayAuth` value it already keeps for its usage history), never by email. The plan badge comes from the profile the gateway adds. It uses the same **ay-gateway** address and **gateway key file** as the API credits below.
+
+You don't have to set any of this up. When the gateway key file exists, ay-bar asks ay-gateway which Claude accounts it holds and shows each one, under the name you gave it with `ay`, or its email when it has none:
+
+- An account you also signed in to with Claude Code (same email and organization) is shown once and read through the gateway. Your other Claude Code logins stay beside the gateway's accounts.
+- What you set up by hand stays as it is: a `gatewayAuth` you wrote, and the data source you picked for your own logins. An account you set up already is not added again.
+- An account that is gone from the gateway, or switched off there, goes from ay-bar too. Its usage history stays, and is there again if the account comes back.
+- An account you remove in ay-bar stays away until you sign in to an account from Settings → Gateway.
+- When nobody is signed in to Claude Code itself, ay-bar leaves out the empty entry for it.
+
+ay-bar looks when it starts, when you open it or press refresh, after a sign-in from Settings → Gateway, and with its refreshes at most every 5 minutes. The list needs the gateway's management key, which the AyStack installer saves for you. If you wrote the key file yourself, save the management key in Settings → **Gateway**; until then the Claude card asks for it. While the gateway doesn't answer, nothing is added or taken away.
+
+Only Claude accounts are found this way. The gateway has no route that tells the limits of a Codex or Copilot account, so ay-bar still reads those from their own tools.
 
 When the gateway is down, refuses, or doesn't hold the login (a login with no `gatewayAuth`, or one held by another gateway), the refresh falls back to the **API** mode with ay-bar's own login. A rate limit falls back to nothing.
 
@@ -47,6 +61,8 @@ A shell alias or function (`alias c=…`) can't be used: ay-bar starts a program
 
 ## Gotchas
 
+- **"API Usage Billing" and "Estimated cost: $0.0000" in Claude Code.** That is what `/usage` shows for a session that runs through the gateway while Claude Code has no login of its own (the line was "Total cost:" before 2.1.357). There are no limits in it, so ay-bar says *Not signed in*: run `ay login`, or run `claude` and sign in. An API account that is signed in, or has a cost, still gets its cost card.
+- **"Signed out" on an account from the gateway.** The gateway no longer has that login. Sign in again in Settings → Gateway, or with `ay login`.
 - **One session named "ay-bar Probe".** The CLI data source reuses a single Claude session instead of creating a new empty one on every refresh, so `~/.claude/projects` and the `/resume` picker stay clean. If you delete that session, the next refresh simply recreates it.
 - **`claude setup-token` alone isn't enough.** The `CLAUDE_CODE_OAUTH_TOKEN` it creates can only be used for inference and can't read quota. ay-bar uses a full `claude login` credential when one exists, and removes that variable when it runs the CLI.
 - **Slow SessionStart hooks can make Claude look unavailable.** ay-bar runs `claude /usage` and waits up to 20 seconds for the Usage screen. It opens only after Claude Code has finished its own startup, so hooks that take longer than that (or a very busy machine) make the CLI time out even though you're working in Claude fine. ay-bar then falls back to the usage API, so you only see "Claude Unavailable" if that fails too. Run `claude` in a terminal and watch for `(running SessionStart hooks… N/M)`; if that counter is still climbing after ~15 seconds, that is the cause. Speeding up or trimming those hooks fixes it, and the API data source skips the CLI entirely.

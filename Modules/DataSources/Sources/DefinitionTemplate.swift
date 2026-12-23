@@ -82,6 +82,11 @@ extension UsageLog.Definition {
     }
 }
 
+/// The sha256 of a text in hexadecimal, as `#sha256` fills it in.
+public func sha256Hex(_ text: String) -> String {
+    SHA256.hash(data: Data(text.utf8)).map { String(format: "%02x", $0) }.joined()
+}
+
 /// `{{<scope>.<name>}}` in a definition's strings.
 public enum Placeholders {
     /// The names in `value`'s strings still waiting for a value.
@@ -118,7 +123,7 @@ public enum Placeholders {
         guard !value.hasPrefix("~"), !value.contains("${") else { return nil }
         let parts = transform.split(separator: ".")
         guard parts.count == 2, parts[0] == "sha256", let digits = Int(parts[1]) else { return nil }
-        let hash = SHA256.hash(data: Data(value.utf8)).map { String(format: "%02x", $0) }.joined()
+        let hash = sha256Hex(value)
         return String(hash.prefix(max(0, digits)))
     }
 

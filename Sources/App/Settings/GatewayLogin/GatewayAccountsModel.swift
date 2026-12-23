@@ -57,6 +57,7 @@ final class GatewayAccountsModel {
 
     @ObservationIgnored private let client: any GatewayManaging & GatewayLoginManaging
     @ObservationIgnored private let keys: any GatewayManagementKeyHolder
+    @ObservationIgnored private let onSignedIn: @MainActor () async -> Void
     @ObservationIgnored private let openURL: @MainActor (URL) -> Void
     @ObservationIgnored private let pollInterval: Duration
     @ObservationIgnored private let browserTimeout: Duration
@@ -75,12 +76,14 @@ final class GatewayAccountsModel {
     /// provider says, 30 minutes at most on the gateway.
     init(client: any GatewayManaging & GatewayLoginManaging = GatewayManagementClient(),
          keys: (any GatewayManagementKeyHolder)? = nil,
+         onSignedIn: @escaping @MainActor () async -> Void = { await GatewayAccountFinder.shared?.lookAfterSignIn() },
          openURL: @escaping @MainActor (URL) -> Void = { NSWorkspace.shared.open($0) },
          pollInterval: Duration = .seconds(2),
          browserTimeout: Duration = .seconds(330),
          deviceTimeout: Duration = .seconds(900)) {
         self.client = client
         self.keys = keys ?? GatewayPluginsModel.shared
+        self.onSignedIn = onSignedIn
         self.openURL = openURL
         self.pollInterval = pollInterval
         self.browserTimeout = browserTimeout
@@ -206,6 +209,7 @@ final class GatewayAccountsModel {
                 }
                 login = .signedIn(provider, identity: account?.identity, warning: warning)
                 AppLog.ui.info("Gateway login: \(provider.id) signed in")
+                await onSignedIn()
             case let .failed(reason):
                 login = .failed(provider, GatewayAddAccountWords.gatewayFailure(reason))
                 AppLog.ui.warning("Gateway login: \(provider.id) failed on the gateway")

@@ -159,6 +159,9 @@
           "timeout": 20
         }
       },
+      "errors": {
+        "http.404": { "sessionExpired": "ay-gateway no longer has this account. Sign in to it again with ay login." }
+      },
       "cache": { "ttl": 300 },
       "mapping": {
         "json": {
@@ -547,7 +550,7 @@
   ],
   "setup": {
     "title": "See your session and weekly limits",
-    "text": "ay-bar reads your plan's limits through Claude Code. Install it and sign in once; Claude Desktop keeps working as it is.",
+    "text": "Sign in with ay login. Or install Claude Code, run claude once and sign in. ay-bar then finds your limits by itself; Claude Desktop keeps working as it is.",
     "url": "https://claude.ai/code",
     "button": "Set up Claude Code"
   },
@@ -588,6 +591,8 @@
         "id": "$.oauthAccount.emailAddress",
         "email": "$.oauthAccount.emailAddress",
         "organization": "$.oauthAccount.displayName",
+        "organizationId": "$.oauthAccount.organizationUuid",
+        "accountId": "$.oauthAccount.accountUuid",
         "billingType": "$.oauthAccount.billingType",
         "organizationType": "$.oauthAccount.organizationType",
         "rateLimitTier": "$.oauthAccount.organizationRateLimitTier"

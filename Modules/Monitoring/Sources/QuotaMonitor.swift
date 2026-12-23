@@ -464,6 +464,13 @@ public final class QuotaMonitor {
         selectedProviderId = first.id
     }
 
+    /// Logins came or went: a selection that is gone moves to one that is
+    /// there, and the new ones are read.
+    public func followLogins() async {
+        selectFirstEnabledIfNeeded()
+        await refreshUnread()
+    }
+
     /// Selects the first enabled provider if the selection is on no page the
     /// popover still shows — a product turned off, or a login gone. Called on
     /// initialization, and whenever a login or a product leaves the page.

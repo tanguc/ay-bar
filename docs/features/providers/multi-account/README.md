@@ -8,6 +8,8 @@ Claude and Codex can each watch more than one login: a personal and a work accou
 
 ## Add an account
 
+The Claude accounts ay-gateway holds are added [on their own](../../../providers/claude/README.md#through-the-gateway). For another one:
+
 Open **Settings → Providers → Claude** (or **Codex**) **→ Accounts → Add Account**, then pick one of two ways:
 
 - **Sign in with browser.** ay-bar makes a new folder for this login and runs the provider's own sign-in in it (`claude auth login`, or `codex login`). Finish signing in in your browser. Your usual login isn't touched.

@@ -167,6 +167,8 @@ public struct ProviderDefinition: Sendable, Equatable, Codable {
         /// added login keeps it in its probe config, the plain login under
         /// its provider's settings; it is never asked on a form.
         public static let gatewayAuthValue = "gatewayAuth"
+        /// The data source that reads an account at ay-gateway.
+        public static let gatewayDataSource = "gateway"
 
         /// *Choose Signed-in Folder*: where the vendor keeps a login, and who
         /// is signed in to it.
@@ -428,8 +430,10 @@ public struct ProviderDefinition: Sendable, Equatable, Codable {
     }
 
     private func reads(for values: [String: String], signedInAs: String?) throws -> [DataSourceDefinition] {
-        try dataSources.compactMap { source -> DataSourceDefinition? in
-            var source = knowingWhoIsSignedIn(source)
+        // Fork: an account of the gateway alone has no folder to read
+        let isOnlyAtGateway = values[Accounts.folderValue] == nil && values[Accounts.gatewayAuthValue] != nil
+        return try dataSources.compactMap { source -> DataSourceDefinition? in
+            var source = isOnlyAtGateway ? source : knowingWhoIsSignedIn(source)
             if let cli, let setup = accounts?.cli { source = source.runningCLI(cli, with: setup) }
             let named = source.unfilled(scope: "account")
             guard var read = try source.forAccount(values) else { return nil }
@@ -440,6 +444,7 @@ public struct ProviderDefinition: Sendable, Equatable, Codable {
                 if accountSettings.contains(where: { $0.id == missing && !$0.dataSources.isEmpty }) { return nil }
                 // Fork: a login the gateway doesn't hold reads without its gateway sources.
                 if missing == Accounts.gatewayAuthValue { return nil }
+                if isOnlyAtGateway, missing == Accounts.folderValue { return nil }
                 throw DefinitionError.missingAccountValue(id, missing)
             }
             return read

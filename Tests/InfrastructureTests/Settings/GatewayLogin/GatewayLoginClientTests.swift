@@ -40,6 +40,31 @@ struct GatewayLoginClientTests {
         GatewayLoginProvider.builtIn.first { $0.id == id }!
     }
 
+    // MARK: - The accounts' names
+
+    @Test func `should read the accounts' names from the account-scope pins`() async throws {
+        let api = FakeAPI()
+        api.routes["GET /v8/management/config/plugins/configs/account-scope/pins"] = (200, """
+        {"work": {"credentials": ["claude-a.json"], "client_keys_sha256": ["00"]}, "personal": {"scope": "main"}}
+        """)
+        #expect(try await client(api).accountPins(Self.connection) == [
+            GatewayAccountPin(name: "personal", credentials: []), GatewayAccountPin(name: "work", credentials: ["claude-a.json"]),
+        ])
+    }
+
+    @Test(arguments: [(404, #"{"error":"not_found"}"#), (404, "404 page not found")])
+    func `should have no names on a gateway without pins`(status: Int, body: String) async throws {
+        let api = FakeAPI()
+        api.routes["GET /v8/management/config/plugins/configs/account-scope/pins"] = (status, body)
+        #expect(try await client(api).accountPins(Self.connection).isEmpty)
+    }
+
+    @Test func `should not take a gateway in trouble for one without names`() async {
+        let api = FakeAPI()
+        api.routes["GET /v8/management/config/plugins/configs/account-scope/pins"] = (500, "{}")
+        await #expect(throws: GatewayManagementError.self) { _ = try await client(api).accountPins(Self.connection) }
+    }
+
     // MARK: - Which routes
 
     @Test func `should take a gateway that answers the bare v8 status as v8`() async throws {
