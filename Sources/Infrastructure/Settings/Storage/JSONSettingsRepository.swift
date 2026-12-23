@@ -204,7 +204,7 @@ public final class JSONSettingsRepository:
     }
 
     public func hideAccountEmail() -> Bool {
-        store.read(key: "app.hideAccountEmail") ?? false
+        store.read(key: "app.hideAccountEmail") ?? true
     }
 
     public func setHideAccountEmail(_ hide: Bool) {

@@ -24,18 +24,18 @@ struct InUseStrip: View {
             }
             if let problem = sessions.problem {
                 Text(problem)
-                    .font(theme.font(size: 10, weight: .medium))
+                    .font(theme.font(size: 10.5, weight: .medium))
                     .foregroundStyle(theme.statusCritical)
             }
         }
     }
 
-    /// "New terminal sessions use personal · Desktop & IDE keep their own login".
+    /// "New terminal sessions use personal. Desktop and IDE keep their own login.".
     private func line(_ login: Account) -> some View {
         (Text(Image(systemName: "terminal")) + Text(" New terminal sessions use ")
-            + Text(settings.shown(login.displayName)).bold().foregroundColor(theme.textPrimary)
-            + Text(" · Desktop & IDE keep their own login"))
-            .font(theme.font(size: 10, weight: .medium))
+            + Text(settings.shortName(login.displayName)).bold().foregroundColor(theme.textPrimary)
+            + Text(". Desktop and IDE keep their own login."))
+            .font(theme.font(size: 10.5, weight: .medium))
             .foregroundStyle(theme.textTertiary)
             .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -43,12 +43,12 @@ struct InUseStrip: View {
     private func suggestion(from: Account, to: Account) -> some View {
         HStack(spacing: 8) {
             Image(systemName: "terminal.fill").foregroundStyle(theme.statusWarning)
-            Text("\(settings.shown(from.displayName)) is low — \(settings.shown(to.displayName)) has \(to.percentLeft.map { "\(Int($0))%" } ?? "more") left")
+            Text("\(settings.shortName(from.displayName)) is low, \(settings.shortName(to.displayName)) has \(to.percentLeft.map { "\(Int($0))%" } ?? "more") left")
                 .font(theme.font(size: 11, weight: .medium))
                 .foregroundStyle(theme.textPrimary)
                 .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 4)
-            InUseButton(title: "Use \(settings.shown(to.displayName))", prominent: true) { sessions.use(to) }
+            InUseButton(title: "Use \(settings.shortName(to.displayName))", prominent: true) { sessions.use(to) }
         }
         .padding(10)
         .background(RoundedRectangle(cornerRadius: 10).fill(theme.statusWarning.opacity(0.12)))
@@ -90,7 +90,7 @@ struct InUseSetupCard: View {
             .overlay(RoundedRectangle(cornerRadius: 8).stroke(theme.glassBorder, lineWidth: theme.cardBorderWidth))
             HStack(spacing: 6) {
                 InUseButton(title: "Add to \(sessions.file.abbreviatingHome)", prominent: true) { sessions.setUp() }
-                InUseButton(title: "Copy — I'll Add It", prominent: false) {
+                InUseButton(title: "Copy, I'll Add It", prominent: false) {
                     let lines = sessions.setUpByHand()
                     NSPasteboard.general.clearContents()
                     NSPasteboard.general.setString(lines, forType: .string)
@@ -165,7 +165,7 @@ struct InUseSettingsSection: View {
                     .fixedSize()
                 }
                 ForEach(inUse.logins, id: \.id) { login in
-                    Toggle(settings.shown(login.displayName), isOn: Binding(
+                    Toggle(settings.shortName(login.displayName), isOn: Binding(
                         get: { policy.mayPick(login) },
                         set: { policy.setMayPick($0, login) }
                     ))
@@ -221,7 +221,7 @@ struct InUseButton: View {
                 .overlay(Capsule().stroke(prominent ? theme.accentPrimary.opacity(0.6) : theme.glassBorder, lineWidth: 1))
                 .contentShape(Capsule())
         }
-        .buttonStyle(.plain)
+        .ayButtonStyle()
     }
 }
 

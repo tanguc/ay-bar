@@ -1,0 +1,193 @@
+import AppKit
+import Domain
+import Foundation
+import Infrastructure
+import Providers
+import SwiftUI
+import Testing
+@testable import AyBar
+
+/// Where the pictures go: `nil` leaves the suite out.
+private let popoverRenderFolder: URL? = {
+    let environment = ProcessInfo.processInfo.environment
+    guard let path = environment["AY_RENDER_DIR"], let home = environment["CFFIXED_USER_HOME"],
+          FileManager.default.homeDirectoryForCurrentUser.path == home else { return nil }
+    return URL(filePath: path)
+}()
+
+/// Draws the popover's pages with made-up accounts into `AY_RENDER_DIR`. They
+/// read the shared settings, so it only runs with a home of its own:
+///
+///     TEST_RUNNER_AY_RENDER_DIR=/tmp/popover TEST_RUNNER_CFFIXED_USER_HOME=/tmp/ay-home \
+///       xcodebuild test -scheme AppTests -only-testing:AppTests/PopoverRenderTests
+@MainActor
+@Suite(.serialized, .enabled(if: popoverRenderFolder != nil))
+struct PopoverRenderTests {
+    private func draw(_ view: some View, _ name: String, dark: Bool = true) throws {
+        let host = NSHostingView(rootView: view)
+        let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 400, height: 900), styleMask: [.borderless],
+                              backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+        window.isOpaque = false
+        window.backgroundColor = .clear
+        window.appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
+        window.contentView = host
+        for _ in 0..<5 {
+            window.setContentSize(host.fittingSize)
+            host.layoutSubtreeIfNeeded()
+            RunLoop.main.run(until: Date().addingTimeInterval(0.05))
+        }
+        let size = host.bounds.size
+        let bitmap = try #require(NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: Int(size.width) * 2, pixelsHigh: Int(size.height) * 2,
+                                                   bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false,
+                                                   colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0))
+        bitmap.size = size
+        host.cacheDisplay(in: host.bounds, to: bitmap)
+        try save(bitmap, name)
+        window.close()
+    }
+
+    private func save(_ bitmap: NSBitmapImageRep, _ name: String) throws {
+        let folder = try #require(popoverRenderFolder)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        try #require(bitmap.representation(using: .png, properties: [:])).write(to: folder.appending(path: "\(name).png"))
+    }
+
+    private func everyone(sessions: Bool = false) async -> PopoverFixture {
+        let fixture = PopoverFixture(PopoverFixture.everyone)
+        if sessions { fixture.addSessions() }
+        await fixture.monitor.readToday()
+        return fixture
+    }
+
+    private func with(claude people: [PopoverFixture.Person]) -> PopoverFixture {
+        PopoverFixture([("claude", people)] + PopoverFixture.everyone.dropFirst(), history: false)
+    }
+
+    @Test func `should draw all accounts`() async throws {
+        try draw(await everyone().popover(page: .all), "popover-01-all-providers")
+    }
+
+    @Test func `should draw a provider near its limits`() async throws {
+        try draw(await everyone(sessions: true).popover(), "popover-02-quotas-near-limit")
+    }
+
+    @Test func `should draw an account`() async throws {
+        try draw(await everyone().popover(detail: .account("claude")), "popover-03-account-detail")
+    }
+
+    @Test func `should draw a reached limit`() throws {
+        var client = PopoverFixture.client
+        client.quotas[0] = PopoverFixture.quota(.session, 0, hours: 1.8, window: 5)
+        client.credits = 0
+        try draw(with(claude: [client, PopoverFixture.work, PopoverFixture.personal]).popover(), "state-01-limit-reached")
+    }
+
+    @Test func `should draw a signed-out account`() throws {
+        var client = PopoverFixture.client
+        client.error = UsageError.sessionExpired()
+        client.age = 3 * 3600
+        try draw(with(claude: [client, PopoverFixture.work, PopoverFixture.personal]).popover(), "state-02-signed-out")
+    }
+
+    @Test func `should draw a gateway that does not answer`() async throws {
+        let people = PopoverFixture.claude.map { person in
+            var person = person
+            person.error = UsageError.executionFailed("Could not connect to the server.")
+            person.age = 12 * 60
+            return person
+        }
+        let fixture = with(claude: people)
+        let reach = GatewayReach(address: { "http://127.0.0.1:8317" }, answers: { _ in false })
+        await reach.check(after: fixture.monitor.lineup)
+        try draw(fixture.popover(reach: reach), "state-03-gateway-not-answering")
+    }
+
+    @Test func `should draw the first numbers on their way`() throws {
+        let people = PopoverFixture.claude.map { PopoverFixture.Person(name: $0.name, quotas: [], hasNumbers: false) }
+        try draw(with(claude: people).popover(), "state-04-loading")
+    }
+
+    @Test func `should draw no accounts`() throws {
+        let nobody = PopoverFixture.Person(name: "", quotas: [], error: UsageError.cliNotFound("claude"), hasNumbers: false)
+        try draw(PopoverFixture(ProviderFactory.builtInDefinitions.keys.sorted().map { ($0, [nobody]) }, history: false).popover(), "state-05-no-accounts")
+    }
+
+    @Test func `should draw an account that fails and a paused one`() throws {
+        var (failing, paused) = (PopoverFixture.work, PopoverFixture.personal)
+        failing.error = UsageError.executionFailed("The server answered 500")
+        paused.isPaused = true
+        let fixture = with(claude: [PopoverFixture.client, failing, paused])
+        try draw(fixture.popover(), "extra-failed-and-paused")
+        let logins = fixture.products[0].accounts
+        try draw(fixture.popover(detail: .account(logins[1].id)), "extra-detail-failed")
+        try draw(fixture.popover(detail: .account(logins[2].id)), "extra-detail-paused")
+    }
+
+    @Test func `should draw every theme`() async throws {
+        let fixture = await everyone(sessions: true)
+        for theme in ThemeRegistry.shared.allThemes {
+            try draw(fixture.popover(theme: theme.id), "theme-\(theme.id)", dark: theme.appearance != .light && theme.id != "light")
+        }
+    }
+
+    /// Every state of the menu bar item, drawn by the item's own code
+    @Test(arguments: [1, 2]) func `should draw the menu bar item`(scale: Int) throws {
+        typealias Content = StatusItemLabelDriver.LabelContent
+        func item(_ bars: [MenuBarLabel.Bar], _ change: (inout Content) -> Void = { _ in }) -> Content {
+            var label = MenuBarLabel(text: "80%", status: bars.map(\.status).max() ?? .healthy)
+            label.bars = bars
+            var content = Content(label: bars.isEmpty ? nil : label, fallbackStatus: .healthy, sessionPhase: nil, themeModeId: "ay")
+            change(&content)
+            return content
+        }
+        let states: [(String, Content)] = [
+            ("fine", item([bar(80, .healthy), bar(60, .healthy)])),
+            ("running low", item([bar(21, .warning), bar(60, .healthy)])),
+            ("almost empty", item([bar(80, .healthy), bar(5, .critical)])),
+            ("used up", item([bar(80, .healthy), bar(0, .depleted)])),
+            ("signed out", item([bar(80, .healthy), bar(60, .healthy)]) { $0.brokenLogins = ["Work"] }),
+            ("low, signed out", item([bar(80, .healthy), bar(5, .critical)]) { $0.brokenLogins = ["Work"] }),
+            ("old numbers", item([bar(80, .healthy), bar(60, .healthy)]) { $0.isOld = true }),
+            ("one limit", item([bar(48, .healthy)])),
+            ("no numbers", item([])),
+        ]
+        for dark in [true, false] {
+            let view = HStack(spacing: 14) {
+                ForEach(states, id: \.0) { name, content in
+                    var content = content
+                    let _ = content.isDarkAppearance = dark
+                    VStack(spacing: 5) {
+                        Image(nsImage: StatusItemLabelDriver.compose(content, theme: BlockTheme.ay)).frame(height: 24)
+                        Text(name).font(.system(size: 9)).foregroundStyle(dark ? .white : .black)
+                    }
+                }
+            }
+            .padding(12).background(dark ? Color(hex: 0x1B1B1D) : Color(hex: 0xE9E9EC))
+            let renderer = ImageRenderer(content: view.environment(\.colorScheme, dark ? .dark : .light))
+            renderer.scale = CGFloat(scale)
+            try save(NSBitmapImageRep(cgImage: #require(renderer.cgImage)), "menubar-\(dark ? "dark" : "light")-\(scale)x")
+        }
+    }
+
+    private func bar(_ left: Double, _ status: QuotaStatus) -> MenuBarLabel.Bar {
+        MenuBarLabel.Bar(name: "x", fraction: left / 100, status: status)
+    }
+
+    @Test func `should draw what is hard to fit`() async throws {
+        let long = "client.with.a.very.long.name@subsidiary.example.com"
+        var people = (0..<9).map { index in
+            var person = PopoverFixture.claude[index % 3]
+            person = PopoverFixture.Person(name: index == 0 ? long : "Account \(index)", plan: person.plan, quotas: person.quotas, credits: person.credits)
+            return person
+        }
+        people[1].error = UsageError.executionFailed("The server answered 500 with a long explanation of what went wrong")
+        let ids = ["codex", "copilot", "gemini", "antigravity", "cursor", "kimi", "zai", "openrouter", "deepseek"]
+        let fixture = PopoverFixture([("claude", people)] + ids.map { ($0, [PopoverFixture.work]) }, history: false)
+        try draw(fixture.popover(), "fit-many")
+        try draw(fixture.popover(page: .all), "fit-many-all")
+        try draw(PopoverFixture([("claude", [PopoverFixture.work])], history: false).popover(), "fit-one")
+        try draw(await everyone(sessions: true).popover(textSize: .large), "fit-large-text")
+        try draw(await everyone().popover(detail: .account("claude"), theme: "light"), "fit-detail-light", dark: false)
+    }
+}

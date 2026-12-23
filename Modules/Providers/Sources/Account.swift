@@ -64,6 +64,8 @@ public final class Account: Identifiable {
     public internal(set) var snapshot: UsageSnapshot?
     /// Today's `UsageError`, so every screen that reads one keeps reading one.
     public internal(set) var lastError: Error?
+    /// How many refreshes failed since one worked
+    public internal(set) var failuresInARow = 0
     /// Which step failed last — lookup, fetch or mapping. `nil` after a success.
     public internal(set) var lastFailedStep: DataSourceError.Step?
     /// The kind of the data source that produced `snapshot` — *via RPC*.
@@ -104,6 +106,10 @@ public final class Account: Identifiable {
         default: return false
         }
     }
+
+    /// Failing, as a person should hear about it: one failed refresh is often
+    /// a passing hiccup, so numbers only count as old after two in a row.
+    public var isFailing: Bool { lastError != nil && (snapshot == nil || failuresInARow > 1) }
 
     public var readsUsage: Bool { usageHistory?.hasUsage == true }
 
@@ -159,6 +165,7 @@ public final class Account: Identifiable {
         guard !isPaused else { return nil }
         snapshot = usage
         lastError = nil
+        failuresInARow = 0
         lastFailedStep = nil
         answeredBy = kind
         return usage
@@ -189,6 +196,7 @@ public final class Account: Identifiable {
     @discardableResult
     func fail(_ error: Error) -> Error {
         guard !isPaused else { return error }
+        failuresInARow += 1
         if let failure = error as? DataSourceError {
             lastError = failure.reason
             lastFailedStep = failure.step

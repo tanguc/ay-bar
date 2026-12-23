@@ -79,6 +79,7 @@ struct StatusColorOverridingTheme: AppThemeProvider {
     /// Follows a healthy colour the person chose
     var dotHealthy: Color { resolved(.healthy) ?? base.dotHealthy }
     var errorColor: Color { base.errorColor }
+    var hoverFill: Color { base.hoverFill }
     func statusWords(for status: QuotaStatus) -> Color { resolved(status) ?? base.statusWords(for: status) }
     var healthyBar: Color { resolved(.healthy) ?? base.healthyBar }
     var modelColors: [Color] { base.modelColors }

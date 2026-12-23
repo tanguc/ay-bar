@@ -50,6 +50,7 @@ struct JSONMapper: Reading {
             accountEmail: mapping.email.lazy.compactMap { scope.string($0) }.first { !$0.isEmpty },
             accountTier: mapping.plan.lazy.compactMap { plan(for: $0, in: scope) }.first,
             costUsage: cost,
+            extraUsageIsOff: cost == nil && mapping.cost.contains { isOff($0, in: scope) },
             extensionMetrics: notes.isEmpty ? nil : notes
         )
     }
@@ -271,6 +272,13 @@ struct JSONMapper: Reading {
             return ScriptOutput.tier(rule.plans[value.lowercased()] ?? value)
         }
         return .custom(rule.badges[value.lowercased()] ?? value.uppercased())
+    }
+
+    /// The rule waits for extra usage to be on, and the answer says it is off.
+    /// An answer that doesn't mention it says nothing.
+    private func isOff(_ rule: CostRule, in scope: JSONScope) -> Bool {
+        guard rule.kind == .extraUsage, let condition = rule.when, condition.equals == .bool(true) else { return false }
+        return Self.holds(Match(path: condition.path, equals: .bool(false)), in: scope)
     }
 
     private func cost(for rule: CostRule, in scope: JSONScope, providerId: String) -> CostUsage? {

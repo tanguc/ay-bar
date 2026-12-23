@@ -85,11 +85,11 @@ struct ClaudeUsageScreenTests {
     }
 
     @Test
-    func `should show the weekly window as a warning at 35% left`() throws {
+    func `should show the weekly window as healthy at 35% left`() throws {
         let snapshot = try read(Self.sampleClaudeOutput)
 
         #expect(snapshot.weeklyQuota?.percentRemaining == 35)
-        #expect(snapshot.weeklyQuota?.status == .warning)
+        #expect(snapshot.weeklyQuota?.status == .healthy)
     }
 
     @Test
@@ -734,6 +734,7 @@ struct ClaudeUsageScreenTests {
         let snapshot = try read(Self.maxWithExtraUsageNotEnabled)
 
         #expect(snapshot.costUsage == nil)
+        #expect(snapshot.extraUsageIsOff)
         #expect(snapshot.sessionQuota?.percentRemaining == 18)
     }
 

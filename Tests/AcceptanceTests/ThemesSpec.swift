@@ -11,7 +11,6 @@ import Mockable
 /// Behaviors covered:
 /// - #49: User selects Dark/Light/CLI/Christmas theme → UI updates immediately
 /// - #50: System theme follows macOS light/dark mode
-/// - #51: Christmas theme auto-enables Dec 24–26, reverts after
 ///
 /// Note: Theme types (ThemeMode, ThemeRegistry) are in the App layer,
 /// which is not accessible from this test target. These scenarios would

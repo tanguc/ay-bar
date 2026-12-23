@@ -1,0 +1,82 @@
+import Domain
+import Foundation
+import Providers
+import SwiftUI
+
+/// What an account's card has to say: its numbers, or why there are none.
+enum AccountState: Equatable {
+    case numbers
+    /// Refreshes keep failing; the numbers are from before
+    case old(since: Date, reason: String)
+    /// The person stopped reading it
+    case paused(lastNumbers: Date?)
+    case signedOut(lastNumbers: Date?)
+    /// No tool or sign-in on this Mac yet
+    case notSetUp
+    case loading
+    case failed(reason: String, detail: String)
+
+    @MainActor
+    static func of(_ account: Account) -> AccountState {
+        if account.isPaused { return .paused(lastNumbers: account.snapshot?.capturedAt) }
+        let failure = RefreshReport.of(account).failure
+        // the plain login has never signed in here; an added one had to
+        if account.needsSetup, account.isDefault || (account.lastError as? UsageError)?.meansSignedOut != true { return .notSetUp }
+        if let error = account.lastError as? UsageError, error.meansSignedOut {
+            return .signedOut(lastNumbers: account.snapshot?.capturedAt)
+        }
+        if let usage = account.snapshot {
+            guard account.isFailing, let failure else { return .numbers }
+            return .old(since: usage.capturedAt, reason: [failure.headline, failure.detail].compactMap { $0 }.joined(separator: ". "))
+        }
+        if let failure, !account.isSyncing {
+            return .failed(reason: failure.headline ?? "Unavailable", detail: failure.detail)
+        }
+        return .loading
+    }
+
+    /// Numbers on show that are not from now
+    var hasOldNumbers: Bool {
+        switch self {
+        case .old, .paused: true
+        default: false
+        }
+    }
+
+    var isBroken: Bool {
+        switch self {
+        case .signedOut, .failed, .old: true
+        default: false
+        }
+    }
+}
+
+private extension UsageError {
+    var meansSignedOut: Bool {
+        switch self {
+        case .authenticationRequired, .sessionExpired: true
+        default: false
+        }
+    }
+}
+
+extension AccountTier {
+    /// The plan beside a name: "Max 20x", "Pro"
+    var planName: String {
+        switch self {
+        case .claudeMax: "Max"
+        case .claudePro: "Pro"
+        case .claudeApi: "API"
+        case .custom(let name): name
+        }
+    }
+}
+
+extension AppThemeProvider {
+    /// The dot before an account's name
+    func dot(for status: QuotaStatus?, isBroken: Bool = false) -> Color {
+        if isBroken { return errorColor }
+        guard let status else { return blockEmpty }
+        return status == .healthy ? dotHealthy : statusColor(for: status)
+    }
+}

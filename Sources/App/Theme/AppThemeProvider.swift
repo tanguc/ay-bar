@@ -250,6 +250,10 @@ public protocol AppThemeProvider {
     /// Something is broken, such as a login: never used for a low quota
     var errorColor: Color { get }
 
+    /// A raised surface under the pointer: buttons, rows and tiles that are
+    /// `raised` at rest
+    var hoverFill: Color { get }
+
     /// A status written in words, on a card or the window. A theme whose
     /// status colour is too pale to read there gives a darker one, or ink
     func statusWords(for status: QuotaStatus) -> Color
@@ -368,6 +372,7 @@ public extension AppThemeProvider {
     var textOnSelected: Color { textOnAccent }
     var dotHealthy: Color { statusHealthy }
     var errorColor: Color { statusCritical }
+    var hoverFill: Color { raised.mix(with: textPrimary, by: 0.08) }
     func statusWords(for status: QuotaStatus) -> Color { isOutlined ? textPrimary : statusColor(for: status) }
     var healthyBar: Color { statusHealthy }
     var modelColors: [Color] { ModelColors.palette }

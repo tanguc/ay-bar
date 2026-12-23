@@ -110,6 +110,8 @@ struct ScriptOutput: Decodable {
     let notes: [Note]?
     let plan: String?
     let cost: Cost?
+    /// `true` when the report says extra usage is switched off
+    let extraUsageIsOff: Bool?
     let account: Account?
     let error: ErrorRef?
 
@@ -149,6 +151,7 @@ struct ScriptOutput: Decodable {
             loginMethod: account?.loginMethod,
             accountTier: plan.map(Self.tier),
             costUsage: costUsage,
+            extraUsageIsOff: extraUsageIsOff ?? false,
             extensionMetrics: notes.flatMap { notes in
                 let metrics = notes.compactMap { note -> ExtensionMetric? in
                     guard let label = note.label ?? note.group else { return nil }

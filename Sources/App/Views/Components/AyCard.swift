@@ -5,7 +5,8 @@ extension View {
     /// themes, the shadow. Add the padding yourself.
     /// - Parameters:
     ///   - radius: 8 in the popover, 10 in Settings
-    ///   - border: a colour for a card that needs attention
+    ///   - border: a colour for a card that needs attention. A printed theme
+    ///     keeps its ink outline.
     ///   - isRaised: one step lighter, for a hovered card
     func ayCard(radius: CGFloat = AySize.cardRadius, border: Color? = nil, isRaised: Bool = false) -> some View {
         modifier(AyCard(radius: radius, border: border, isRaised: isRaised))
@@ -26,7 +27,7 @@ private struct AyCard: ViewModifier {
                     .overlay(shape.fill(isRaised ? theme.raised : .clear))
                     .themeShadow(theme)
             }
-            .overlay(shape.strokeBorder(border ?? theme.glassBorder, lineWidth: theme.cardBorderWidth))
+            .overlay(shape.strokeBorder(theme.isOutlined ? theme.glassBorder : border ?? theme.glassBorder, lineWidth: theme.cardBorderWidth))
     }
 }
 

@@ -431,7 +431,7 @@ struct ProviderTests {
 
         acme.accounts[1].isPaused = true
 
-        #expect(acme.status == .critical)
+        #expect(acme.status == .warning)
     }
 
     @Test
@@ -441,7 +441,7 @@ struct ProviderTests {
         let acme = acme(network, logins: ["new"])
         try await acme.refresh(acme.accounts[0])
 
-        #expect(acme.status == .critical)
+        #expect(acme.status == .warning)
         #expect(acme.accounts.best === acme.accounts[0])
     }
 }

@@ -18,9 +18,9 @@ struct DailyUsageCardTests {
         let big = report(cost: Decimal(string: "2345.67")!, tokens: 4_567_800_000)
 
         for textSize in PopoverTextSize.allCases {
-            for metric in [DailyUsageMetric.cost, .tokens] {
-                let smallCard = try #require(renderedHeight(of: card(metric, small, at: textSize)))
-                let bigCard = try #require(renderedHeight(of: card(metric, big, at: textSize)))
+            for metric in ["Cost", "Tokens"] {
+                let smallCard = try #require(renderedHeight(of: try card(metric, small, at: textSize)))
+                let bigCard = try #require(renderedHeight(of: try card(metric, big, at: textSize)))
                 #expect(bigCard <= smallCard, "\(metric) at \(textSize)")
             }
         }
@@ -37,10 +37,11 @@ struct DailyUsageCardTests {
 
     /// A card as wide as one of the two in a row of the popover at that size.
     @MainActor
-    private func card(_ metric: DailyUsageMetric, _ report: DailyUsageReport,
-                      at textSize: PopoverTextSize) -> some View {
-        DailyUsageCardView(metric: metric, report: report, delay: 0)
-            .frame(width: (textSize.popoverWidth - 2 * 16 - 10) / 2)
+    private func card(_ metric: String, _ report: DailyUsageReport,
+                      at textSize: PopoverTextSize) throws -> some View {
+        let tiles = TodayUsage(report: report, hasCost: true, apps: []).tiles
+        return TodayTile(tile: try #require(tiles.first { $0.label == metric }))
+            .frame(width: (textSize.popoverWidth - 2 * 14 - 8) / 2)
             .environment(\.popoverTextSize, textSize)
     }
 

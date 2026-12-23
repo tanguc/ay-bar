@@ -28,6 +28,9 @@ public struct UsageSnapshot: Sendable, Equatable {
     /// Cost-based usage data (for Claude API accounts)
     public let costUsage: CostUsage?
 
+    /// The provider says this account could pay for more use, and that the
+    /// person has it switched off
+    public let extraUsageIsOff: Bool
 
     /// Daily usage report from local session JSONL analysis (e.g., Claude Code)
     public let dailyUsageReport: DailyUsageReport?
@@ -46,6 +49,7 @@ public struct UsageSnapshot: Sendable, Equatable {
         loginMethod: String? = nil,
         accountTier: AccountTier? = nil,
         costUsage: CostUsage? = nil,
+        extraUsageIsOff: Bool = false,
         dailyUsageReport: DailyUsageReport? = nil,
         extensionMetrics: [ExtensionMetric]? = nil
     ) {
@@ -57,6 +61,7 @@ public struct UsageSnapshot: Sendable, Equatable {
         self.loginMethod = loginMethod
         self.accountTier = accountTier
         self.costUsage = costUsage
+        self.extraUsageIsOff = extraUsageIsOff
         self.dailyUsageReport = dailyUsageReport
         self.extensionMetrics = extensionMetrics
     }
@@ -146,7 +151,7 @@ public struct UsageSnapshot: Sendable, Equatable {
             providerId: providerId, quotas: watched, capturedAt: capturedAt,
             accountEmail: accountEmail, accountOrganization: accountOrganization,
             loginMethod: loginMethod, accountTier: accountTier, costUsage: costUsage,
-            dailyUsageReport: dailyUsageReport,
+            extraUsageIsOff: extraUsageIsOff, dailyUsageReport: dailyUsageReport,
             extensionMetrics: extensionMetrics
         )
     }
@@ -159,7 +164,7 @@ public struct UsageSnapshot: Sendable, Equatable {
             providerId: providerId, quotas: quotas, capturedAt: capturedAt,
             accountEmail: accountEmail ?? email, accountOrganization: accountOrganization ?? organization,
             loginMethod: loginMethod, accountTier: accountTier, costUsage: costUsage,
-            dailyUsageReport: dailyUsageReport,
+            extraUsageIsOff: extraUsageIsOff, dailyUsageReport: dailyUsageReport,
             extensionMetrics: extensionMetrics
         )
     }

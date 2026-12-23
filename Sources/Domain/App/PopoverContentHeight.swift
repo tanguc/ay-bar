@@ -6,21 +6,17 @@ import Foundation
 /// Height policy for the popover's scrollable content region.
 ///
 /// Pure math, kept in Domain so it is unit-testable: the cap must never
-/// let content push the action bar off-screen. The popover chrome (header,
-/// provider pills, action bar, margins) surrounds the scrollable middle,
+/// let content push the footer off-screen. The popover chrome (header,
+/// tabs, footer) surrounds the scrollable middle,
 /// so the cap is the space that remains once the chrome is on screen.
 public enum PopoverContentHeight {
-    /// Vertical chrome around the scrollable region (header + pills +
-    /// action bar + paddings).
-    public static let chrome: CGFloat = 260
+    /// Vertical chrome around the scrollable region (header, tabs, footer),
+    /// with room for a theme's score line and floor.
+    public static let chrome: CGFloat = 200
 
-    /// Ceiling for overview mode (original design value — overview lists
-    /// every provider and prefers a compact window).
-    public static let overviewCeiling: CGFloat = 500
-    /// Ceiling for one provider's page: its quota cards and today's cards
-    /// show at once; the usage sections below scroll, so turning every one
-    /// on never makes the popover as tall as the screen.
-    public static let pageCeiling: CGFloat = 560
+    /// Tall enough for three accounts, today and a few sessions at once; more
+    /// than that scrolls, so the popover never takes the whole of a big screen.
+    public static let ceiling: CGFloat = 760
 
     /// Usable floor for degenerate displays: below this, a usable scroll
     /// region is preferred over strict on-screen fit.
@@ -30,16 +26,9 @@ public enum PopoverContentHeight {
     /// - Parameters:
     ///   - visibleScreenHeight: `NSScreen.visibleFrame.height` of the
     ///     screen hosting the popover.
-    ///   - overviewMode: whether the popover lists all providers.
-    ///   - sessionCardHeight: the Claude Code card above the scrolled cards,
-    ///     measured, with its padding; 0 when no session is running. It is
-    ///     chrome too, but its height depends on how many sessions there are.
-    public static func maxHeight(
-        visibleScreenHeight: CGFloat,
-        overviewMode: Bool,
-        sessionCardHeight: CGFloat = 0
-    ) -> CGFloat {
-        let available = max(visibleScreenHeight - chrome - sessionCardHeight, usableFloor)
-        return min(overviewMode ? overviewCeiling : pageCeiling, available)
+    ///   - scale: the popover's text size, which its chrome grows with.
+    public static func maxHeight(visibleScreenHeight: CGFloat, scale: CGFloat = 1) -> CGFloat {
+        let available = max(visibleScreenHeight - chrome * scale, usableFloor)
+        return min(ceiling * scale, available)
     }
 }

@@ -1,0 +1,143 @@
+import Domain
+import Foundation
+import Providers
+import Testing
+@testable import AyBar
+
+/// What the popover's cards, footer and gateway notice say about an account.
+@MainActor
+@Suite
+struct PopoverStateTests {
+    private func fixture(_ people: [PopoverFixture.Person]) -> PopoverFixture {
+        PopoverFixture([("claude", people)], history: false)
+    }
+
+    private func person(_ error: (any Error)? = nil, hasNumbers: Bool = true) -> PopoverFixture.Person {
+        .init(name: "Work", quotas: PopoverFixture.work.quotas, error: error, hasNumbers: hasNumbers)
+    }
+
+    private func state(_ person: PopoverFixture.Person, isAdded: Bool = false) -> AccountState {
+        let fixture = fixture(isAdded ? [PopoverFixture.client, person] : [person])
+        return AccountState.of(fixture.products[0].accounts.last!)
+    }
+
+    @Test func `should tell numbers, old numbers, a failure and a first read apart`() {
+        #expect(state(person()) == .numbers)
+        #expect(state(person(hasNumbers: false)) == .loading)
+        if case .old = state(person(UsageError.executionFailed("x"))) {} else { Issue.record("expected old numbers") }
+        var once = person(UsageError.executionFailed("x"))
+        once.failures = 1
+        #expect(state(once) == .numbers)
+        var paused = person()
+        paused.isPaused = true
+        if case .paused(let last) = state(paused) { #expect(last != nil) } else { Issue.record("expected paused") }
+        if case .failed = state(person(UsageError.executionFailed("x"), hasNumbers: false)) {} else { Issue.record("expected a failure") }
+    }
+
+    @Test func `should call an ended sign-in signed out, and a login never set up not set up`() {
+        if case .signedOut(let last) = state(person(UsageError.sessionExpired())) { #expect(last != nil) } else { Issue.record("expected signed out") }
+        #expect(state(person(UsageError.authenticationRequired, hasNumbers: false)) == .notSetUp)
+        #expect(state(person(UsageError.authenticationRequired, hasNumbers: false), isAdded: true) == .signedOut(lastNumbers: nil))
+        #expect(state(person(UsageError.cliNotFound("claude"), hasNumbers: false)) == .notSetUp)
+    }
+
+    @Test func `should say in the footer when the numbers were read and from where`() {
+        let good = fixture([person()]).monitor.lineup
+        #expect(Freshness.line(good) == "Updated \(QuotaTime.clock(good[0].snapshot!.capturedAt)) via ay-gateway")
+        let failed = fixture([person(UsageError.executionFailed("x"))]).monitor.lineup
+        #expect(Freshness.line(failed).hasPrefix("Last updated "))
+        #expect(Freshness.line([]) == "Not updated yet")
+    }
+
+    // MARK: - The gateway
+
+    private actor Asked {
+        var count = 0
+        func add() { count += 1 }
+    }
+
+    @Test func `should ask the gateway only after an account that reads through it failed`() async {
+        let asked = Asked()
+        let reach = GatewayReach(address: { "http://127.0.0.1:8317" }, answers: { _ in await asked.add(); return false })
+        await reach.check(after: fixture([person()]).monitor.lineup)
+        #expect(await asked.count == 0)
+        #expect(reach.silentSince == nil)
+
+        await reach.check(after: fixture([person(UsageError.executionFailed("x"))]).monitor.lineup)
+        #expect(await asked.count == 1)
+        #expect(reach.silentSince != nil)
+
+        await reach.check(after: fixture([person()]).monitor.lineup)
+        #expect(reach.silentSince == nil)
+    }
+
+    @Test func `should not blame a gateway that answers`() async {
+        let reach = GatewayReach(address: { "http://127.0.0.1:8317" }, answers: { _ in true })
+        await reach.check(after: fixture([person(UsageError.executionFailed("x"))]).monitor.lineup)
+        #expect(reach.silentSince == nil)
+        #expect(reach.host == "127.0.0.1:8317")
+    }
+
+    @Test func `should promise another try only when one is planned`() {
+        let line = { GatewaySilentSection.line(host: "h", since: Date(), interval: $0) }
+        #expect(line(.fiveMinutes).hasSuffix("It tries again every 5 minutes."))
+        #expect(line(.oneMinute).hasSuffix("It tries again every minute."))
+        #expect(line(.off).contains("Background refresh is off"))
+    }
+
+    // MARK: - Today
+
+    private func report(cost: Decimal, tokens: Int, was: Decimal, _ wasTokens: Int) -> DailyUsageReport {
+        let day = Date()
+        return DailyUsageReport(
+            today: DailyUsageStat(date: day, totalCost: cost, totalTokens: tokens, workingTime: 0, sessionCount: tokens > 0 ? 1 : 0),
+            previous: DailyUsageStat(date: day.addingTimeInterval(-86_400), totalCost: was, totalTokens: wasTokens, workingTime: 0, sessionCount: wasTokens > 0 ? 1 : 0))
+    }
+
+    @Test func `should compare today with yesterday and leave out a cost nobody counts`() {
+        let day = report(cost: 5, tokens: 500, was: 10, 2000)
+        let priced = TodayUsage(report: day, hasCost: true, apps: [])
+        #expect(priced.tiles.map(\.label) == ["Cost", "Tokens"])
+        #expect(priced.tiles.map(\.share) == [0.5, 0.25])
+        #expect(priced.tiles[0].was == "$10.00")
+        #expect(TodayUsage(report: day, hasCost: false, apps: [("Claude Desktop", day)]).tiles.map(\.label) == ["Tokens", "Claude Desktop tokens"])
+        #expect(TodayUsage(report: nil, hasCost: true, apps: []).isEmpty)
+    }
+
+    @Test func `should share the last seven days between the models that were used`() throws {
+        let lines = [ModelUsageLine(model: "claude-opus-5-5", spend: Spend(outputTokens: 750, totalTokens: 750, cost: 3)),
+                     ModelUsageLine(model: "claude-haiku-5-5", spend: Spend(outputTokens: 250, totalTokens: 250, cost: 1))]
+        let day = DailyUsageStat(date: Date(), totalCost: 4, totalTokens: 1000, workingTime: 0, sessionCount: 1, lines: lines)
+        let shares = try #require(ModelShare.lastSevenDays(of: [Days([day], knowsCost: true)]))
+        #expect(shares.models == [ModelShare(name: "Opus 5.5", percent: 75), ModelShare(name: "Haiku 5.5", percent: 25)])
+        #expect(shares.unit == "cost")
+        #expect(ModelShare.lastSevenDays(of: []) == nil)
+    }
+
+    @Test func `should add up the models past the third when there are more than four`() throws {
+        let lines = ["a", "b", "c", "d", "e"].enumerated().map { index, name in
+            ModelUsageLine(model: name, spend: Spend(outputTokens: 500 - index * 100, totalTokens: 500 - index * 100, cost: 0))
+        }
+        let day = DailyUsageStat(date: Date(), totalCost: 0, totalTokens: 1500, workingTime: 0, sessionCount: 1, lines: lines)
+        let shares = try #require(ModelShare.lastSevenDays(of: [Days([day], knowsCost: false)]))
+        #expect(shares.models.count == 4)
+        #expect(shares.models.last?.name == ModelShare.other)
+        #expect(Int(shares.models.last!.percent.rounded()) == 20)
+        #expect(shares.unit == "tokens")
+    }
+
+    @Test(arguments: [(0.0, 0, "0% of yesterday"), (0.01, 1, "1% of yesterday"), (0.76, 8, "76% of yesterday"), (0.99, 9, "99% of yesterday"),
+                      (1.0, 10, "100% of yesterday"), (1.24, 10, "124% of yesterday")])
+    func `should light a block for each tenth of yesterday`(share: Double, blocks: Int, caption: String) {
+        let tile = TodayUsage.Tile(label: "Cost", value: "$1", was: "$1", share: share, detail: nil)
+        #expect(tile.blocks == blocks)
+        #expect(tile.caption == caption)
+        #expect(tile.isAhead == (share > 1))
+    }
+
+    @Test func `should say there was nothing yesterday`() {
+        let tile = TodayUsage.Tile(label: "Cost", value: "$1", was: nil, share: nil, detail: nil)
+        #expect(tile.blocks == 0)
+        #expect(tile.caption == "nothing yesterday")
+    }
+}

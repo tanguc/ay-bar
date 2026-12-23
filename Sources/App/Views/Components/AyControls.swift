@@ -33,7 +33,7 @@ struct AySegmentedControl<Option: Hashable>: View {
                 }
             }
         }
-        .padding(2)
+        .padding(3)
         .background(RoundedRectangle(cornerRadius: 7).fill(isOnCard ? AnyShapeStyle(theme.well) : AnyShapeStyle(theme.cardGradient)))
         .overlay(RoundedRectangle(cornerRadius: 7).strokeBorder(theme.glassBorder, lineWidth: 1))
         .accessibilityElement(children: .contain)
@@ -71,7 +71,7 @@ struct AySegmentedControl<Option: Hashable>: View {
                     }
                     .contentShape(.rect)
             }
-            .buttonStyle(.plain)
+            .ayButtonStyle(radius: 5)
             .onHover { isHovering = $0 }
             .accessibilityAddTraits(isSelected ? .isSelected : [])
         }
@@ -109,7 +109,7 @@ struct AySwitch: View {
                 .frame(width: AySize.switchSize.width, height: AySize.switchSize.height)
                 .contentShape(.rect)
         }
-        .buttonStyle(.plain)
+        .ayButtonStyle(radius: AySize.switchSize.height / 2)
         .opacity(isEnabled ? 1 : 0.45)
         .accessibilityRepresentation { Toggle(label, isOn: $isOn) }
     }
@@ -122,10 +122,15 @@ struct AyButton: View {
         case main
         /// Anything else
         case normal
+        /// What a page can do with its subject, on the window: raised, with
+        /// a border and strong words
+        case action
         /// Outlined on the footer's card
         case outlined
         /// Words alone
         case plain
+        /// Words alone beside an `action`, as strong as it
+        case plainAction
         /// Removes something
         case destructive
     }
@@ -159,17 +164,17 @@ struct AyButton: View {
             HStack(spacing: 6) {
                 if let icon { Image(systemName: icon).ayFont(11, .medium) }
                 Text(isBusy ? busyTitle ?? title : title)
-                    .ayFont(12, kind == .main ? .semibold : .regular)
+                    .ayFont(12, isStrong ? .semibold : .regular)
                     .lineLimit(1)
             }
             .foregroundStyle(words)
-            .padding(.horizontal, 11)
+            .padding(.horizontal, kind == .action || kind == .plainAction ? 12 : 11)
             .frame(height: height)
             .background(shape.fill(fill))
-            .overlay(shape.strokeBorder(line, lineWidth: 1))
+                        .overlay(shape.strokeBorder(line, lineWidth: 1))
             .contentShape(.rect)
         }
-        .buttonStyle(.plain)
+        .ayButtonStyle()
         .disabled(isBusy)
         .opacity(isEnabled && !isBusy ? 1 : 0.5)
         .onHover { isHovering = $0 }
@@ -177,29 +182,32 @@ struct AyButton: View {
 
     private var shape: RoundedRectangle { RoundedRectangle(cornerRadius: 6) }
 
+    private var isStrong: Bool { [.main, .action, .plainAction].contains(kind) }
+
     private var words: Color {
         switch kind {
-        case .main: theme.textOnAccent
-        case .normal, .outlined: theme.textPrimary
-        case .plain: isHovering ? theme.textPrimary : theme.textSecondary
+        // dark words can't be read on the dimmed accent
+        case .main: isEnabled && !isBusy ? theme.textOnAccent : theme.textPrimary
+        case .normal, .action, .outlined: theme.textPrimary
+        case .plain, .plainAction: isHovering ? theme.textPrimary : theme.textSecondary
         case .destructive: theme.errorColor
         }
     }
 
     private var fill: AnyShapeStyle {
         switch kind {
-        case .main: AnyShapeStyle(theme.accentGradient)
-        case .normal, .destructive: AnyShapeStyle(isHovering ? theme.glassBorder : theme.raised)
+        case .main: theme.mainButtonFill(isHovering: isHovering)
+        case .normal, .action, .destructive: AnyShapeStyle(isHovering ? theme.hoverFill : theme.raised)
         case .outlined: AnyShapeStyle(isHovering ? theme.raised : theme.glassBackground)
-        case .plain: AnyShapeStyle(isHovering ? theme.raised : .clear)
+        case .plain, .plainAction: AnyShapeStyle(isHovering ? theme.raised : .clear)
         }
     }
 
     private var line: Color {
         switch kind {
-        case .outlined: theme.glassBorder
+        case .outlined, .action: theme.glassBorder
         case .main, .normal, .destructive: theme.isOutlined ? theme.glassBorder : .clear
-        case .plain: .clear
+        case .plain, .plainAction: .clear
         }
     }
 }
@@ -210,6 +218,7 @@ struct AyIconButton: View {
     /// The tooltip, and what VoiceOver says
     let label: String
     var size: CGFloat = 28
+    var iconSize: CGFloat = 13
     let action: () -> Void
 
     @Environment(\.appTheme) private var theme
@@ -218,14 +227,14 @@ struct AyIconButton: View {
     var body: some View {
         Button(action: action) {
             Image(systemName: icon)
-                .ayFont(12)
+                .ayFont(iconSize, .semibold)
                 .foregroundStyle(theme.textSecondary)
                 .frame(width: size, height: size)
                 .background(RoundedRectangle(cornerRadius: 6).fill(isHovering ? AnyShapeStyle(theme.raised) : AnyShapeStyle(theme.cardGradient)))
                 .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(theme.glassBorder, lineWidth: 1))
                 .contentShape(.rect)
         }
-        .buttonStyle(.plain)
+        .ayButtonStyle()
         .onHover { isHovering = $0 }
         .help(label)
         .accessibilityLabel(label)

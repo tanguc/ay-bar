@@ -400,6 +400,7 @@ public final class Provider {
             accountEmail: answered.lazy.compactMap(\.accountEmail).first,
             accountTier: answered.lazy.compactMap(\.accountTier).first,
             costUsage: answered.lazy.compactMap(\.costUsage).first,
+            extraUsageIsOff: answered.contains(where: \.extraUsageIsOff),
             extensionMetrics: metrics.isEmpty ? nil : metrics
         )
         let kind = sources.indices.first { if case .success = results[$0] { return true } else { return false } }.map { sources[$0].kind }
@@ -443,7 +444,7 @@ public final class Provider {
             providerId: usage.providerId, quotas: usage.quotas + added, capturedAt: usage.capturedAt,
             accountEmail: usage.accountEmail, accountOrganization: usage.accountOrganization,
             loginMethod: usage.loginMethod, accountTier: usage.accountTier, costUsage: usage.costUsage,
-            dailyUsageReport: usage.dailyUsageReport, extensionMetrics: usage.extensionMetrics
+            extraUsageIsOff: usage.extraUsageIsOff, dailyUsageReport: usage.dailyUsageReport, extensionMetrics: usage.extensionMetrics
         )
     }
 
@@ -493,6 +494,7 @@ public final class Provider {
             loginMethod: usage.loginMethod,
             accountTier: usage.accountTier,
             costUsage: usage.costUsage,
+            extraUsageIsOff: usage.extraUsageIsOff,
             dailyUsageReport: usage.dailyUsageReport,
             extensionMetrics: usage.extensionMetrics
         )

@@ -76,6 +76,7 @@ function read(response, context) {
   var result = { quotas: quotas, plan: plan };
   var cost = extraUsage(screen, lower, lines);
   if (cost) result.cost = cost;
+  else if (lower.indexOf("extra usage not enabled") !== -1) result.extraUsageIsOff = true;
   if (account.email || account.organization) {
     result.account = { email: account.email || null, organization: account.organization || null };
   }
