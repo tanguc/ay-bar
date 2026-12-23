@@ -203,11 +203,11 @@ public final class JSONSettingsRepository:
         store.write(value: shown, key: "app.usageSections.\(section.rawValue)")
     }
 
-    public func hideAccountEmail() -> Bool {
-        store.read(key: "app.hideAccountEmail") ?? true
+    public func hideAccountEmail() -> Bool? {
+        store.read(key: "app.hideAccountEmail")
     }
 
-    public func setHideAccountEmail(_ hide: Bool) {
+    public func setHideAccountEmail(_ hide: Bool?) {
         store.write(value: hide, key: "app.hideAccountEmail")
     }
 

@@ -28,8 +28,6 @@ struct QuotaColumn: Hashable {
 /// account without numbers says what is wrong and what to do.
 struct AccountCard: View {
     let name: String
-    /// Its email where `name` is short for it
-    var fullName: String? = nil
     let plan: String?
     let status: QuotaStatus?
     let state: AccountState
@@ -104,7 +102,7 @@ struct AccountCard: View {
         HStack(spacing: 8) {
             AyDot(color: theme.dot(for: status, isBroken: state.isBroken))
             Text(name).ayFont(12.5, .semibold).foregroundStyle(theme.textPrimary)
-                .lineLimit(1).truncationMode(.middle).help(fullName ?? name)
+                .lineLimit(1).truncationMode(.middle).help(name)
             if let plan {
                 Text(plan).ayFont(10.5).foregroundStyle(theme.textTertiary).lineLimit(1).fixedSize()
             }

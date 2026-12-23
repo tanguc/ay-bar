@@ -186,11 +186,10 @@ public final class AppSettings {
         }
     }
 
-    /// *Hide account email* (#375): emails show masked — `s•••@g•••.com` —
-    /// in the popover and the menu bar. Settings still shows them in full.
-    public var hideAccountEmail: Bool {
+    /// How accounts' emails show in the popover, Settings and the menu bar (#375)
+    public var accountEmails: AccountEmails {
         didSet {
-            repository.setHideAccountEmail(hideAccountEmail)
+            repository.setHideAccountEmail(accountEmails.isHidden)
         }
     }
 
@@ -541,7 +540,7 @@ public final class AppSettings {
         self.nativeMenuBarIconsEnabled = repository.nativeMenuBarIconsEnabled()
         self.highContrastEnabled = repository.highContrastEnabled()
         self.shownUsageSections = Set(UsageSection.allCases.filter(repository.isShown))
-        self.hideAccountEmail = repository.hideAccountEmail()
+        self.accountEmails = AccountEmails(isHidden: repository.hideAccountEmail())
         self.popoverTitle = PopoverTitle(repository.popoverTitle())
         // The stored size decodes through the Domain fallback so an unknown raw
         // value (from a newer build's settings file) renders default instead of

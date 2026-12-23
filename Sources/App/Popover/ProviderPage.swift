@@ -27,7 +27,7 @@ struct ProviderPage: View {
                 VStack(alignment: .leading, spacing: AySize.cardSpacing) {
                     cards
                     if let state = newSessions.state(of: tab.provider) {
-                        InUseStrip(state: state).padding(.top, 2)
+                        InUseStrip(state: state, name: monitor.label(of:)).padding(.top, 2)
                     }
                 }
             }
@@ -55,8 +55,8 @@ struct ProviderPage: View {
     private var cards: some View {
         let usages = listed.compactMap(monitor.usage(of:)).filter { !$0.hasQuotaGroups }
         let columns = QuotaColumn.shared(by: usages.map(actions.readings), withCredits: usages.contains(where: \.extraUsageIsOff))
-        let names = settings.shortNames(listed.map(monitor.lineupName(of:)))
-        ForEach(Array(zip(listed, names)), id: \.0.id) { account, name in
+        ForEach(listed, id: \.id) { account in
+            let name = monitor.lineupLabel(of: account)
             let usage = monitor.usage(of: account)
             if let usage, usage.hasQuotaGroups {
                 QuotaGroupCards(name: tab.logins.count > 1 ? name : nil, usage: usage,
@@ -65,7 +65,6 @@ struct ProviderPage: View {
             } else {
                 AccountCard(
                     name: name,
-                    fullName: settings.shown(monitor.lineupName(of: account)),
                     plan: usage?.accountTier?.planName,
                     status: usage == nil && account.lastError != nil || account.isPaused ? nil : monitor.status(of: account),
                     state: AccountState.of(account),

@@ -45,7 +45,7 @@ struct MenuBarItemReader {
         let shownIds = [primaryId] + additional.map(\.providerId)
         let accountNames = MenuBarAccountName.names(Dictionary(uniqueKeysWithValues: Set(shownIds).compactMap { id in
             monitor.login(id: id)
-                .flatMap { monitor.product(of: $0)?.accounts.hasSeveral == true ? (id, settings.shown($0.displayName)) : nil }
+                .flatMap { monitor.product(of: $0)?.accounts.hasSeveral == true ? (id, settings.label(of: $0, in: monitor.product(of: $0))) : nil }
         }))
         // the tightest account changes by itself, and a name would make the item jump
         let namesAccounts = settings.menuBarAccountLabelsEnabled && !picksTightest
@@ -61,7 +61,7 @@ struct MenuBarItemReader {
             additionalLabels: additional,
             primaryId: primaryId,
             primaryProviderId: login == nil ? nil : primaryId,
-            primaryProviderName: login.map { settings.shown(monitor.lineupName(of: $0)) },
+            primaryProviderName: login.map { settings.lineupLabel(of: $0, in: monitor.product(of: $0)) },
             accountNames: namesAccounts ? accountNames : [:],
             fallbackStatus: monitor.selectedLogin.flatMap { monitor.usage(of: $0) }?
                 .overallStatus(under: settings.statusPolicy) ?? .healthy,
@@ -74,7 +74,7 @@ struct MenuBarItemReader {
             nativeMenuBarIconsEnabled: settings.nativeMenuBarIconsEnabled,
             primaryIsResting: resting.contains(primaryId),
             restingIds: resting.subtracting([primaryId]),
-            brokenLogins: gatewayLogins?.broken.map { settings.shown($0.label) } ?? [],
+            brokenLogins: settings.shortNames(gatewayLogins?.broken.map(\.label) ?? [], kind: "Login"),
             showsPlug: settings.menuBarShowsBrokenLogin,
             style: settings.menuBarStyle,
             isOld: isOld,
@@ -94,7 +94,7 @@ struct MenuBarItemReader {
     /// "Client: 5-hour 21% left, Weekly 5% left", since blocks carry no text.
     private func summary(login: Account?, label: MenuBarLabel?) -> String? {
         guard let login else { return nil }
-        let name = settings.shown(monitor.lineupName(of: login))
+        let name = settings.lineupLabel(of: login, in: monitor.product(of: login))
         guard let label else { return "\(name): no numbers yet" }
         guard !label.bars.isEmpty else { return "\(name) \(label.text)" }
         let word = settings.usageDisplayMode == .used ? "used" : "left"

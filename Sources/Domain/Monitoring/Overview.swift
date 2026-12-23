@@ -18,13 +18,14 @@ public struct Overview: Sendable {
     /// *All* — and a product with no unpaused login has nothing to ring here,
     /// so it has no card either.
     @MainActor
-    public init(_ monitor: QuotaMonitor) {
+    /// - Parameter name: what each account is called
+    public init(_ monitor: QuotaMonitor, name: (Account) -> String = { $0.displayName }) {
         self.init(cards: monitor.tabs.compactMap { tab in
             guard !tab.unpaused.isEmpty else { return nil }
             return OverviewCard(id: tab.id, name: tab.name, logins: tab.unpaused.map { account in
                 OverviewCard.Login(
                     id: account.id,
-                    name: account.displayName,
+                    name: name(account),
                     snapshot: monitor.usage(of: account),
                     status: monitor.status(of: account),
                     state: .init(isSyncing: account.isSyncing, failed: account.isFailing,

@@ -8,9 +8,9 @@ import Providers
 /// use as a menu to change it. It renders and tells; it decides nothing.
 struct InUseStrip: View {
     let state: NewSessions.State
+    let name: (Account) -> String
     @Environment(NewSessions.self) private var sessions
     @Environment(\.appTheme) private var theme
-    private var settings: AppSettings { .shared }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -33,7 +33,7 @@ struct InUseStrip: View {
     /// "New terminal sessions use personal. Desktop and IDE keep their own login.".
     private func line(_ login: Account) -> some View {
         (Text(Image(systemName: "terminal")) + Text(" New terminal sessions use ")
-            + Text(settings.shortName(login.displayName)).bold().foregroundColor(theme.textPrimary)
+            + Text(name(login)).bold().foregroundColor(theme.textPrimary)
             + Text(". Desktop and IDE keep their own login."))
             .font(theme.font(size: 10.5, weight: .medium))
             .foregroundStyle(theme.textTertiary)
@@ -43,12 +43,12 @@ struct InUseStrip: View {
     private func suggestion(from: Account, to: Account) -> some View {
         HStack(spacing: 8) {
             Image(systemName: "terminal.fill").foregroundStyle(theme.statusWarning)
-            Text("\(settings.shortName(from.displayName)) is low, \(settings.shortName(to.displayName)) has \(to.percentLeft.map { "\(Int($0))%" } ?? "more") left")
+            Text("\(name(from)) is low, \(name(to)) has \(to.percentLeft.map { "\(Int($0))%" } ?? "more") left")
                 .font(theme.font(size: 11, weight: .medium))
                 .foregroundStyle(theme.textPrimary)
                 .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 4)
-            InUseButton(title: "Use \(settings.shortName(to.displayName))", prominent: true) { sessions.use(to) }
+            InUseButton(title: "Use \(name(to))", prominent: true) { sessions.use(to) }
         }
         .padding(10)
         .background(RoundedRectangle(cornerRadius: 10).fill(theme.statusWarning.opacity(0.12)))
@@ -164,8 +164,9 @@ struct InUseSettingsSection: View {
                     .labelsHidden()
                     .fixedSize()
                 }
-                ForEach(inUse.logins, id: \.id) { login in
-                    Toggle(settings.shortName(login.displayName), isOn: Binding(
+                let names = AppSettings.shared.shortNames(inUse.logins.map(\.displayName), kind: inUse.command.name.capitalized)
+                ForEach(Array(zip(inUse.logins, names)), id: \.0.id) { login, name in
+                    Toggle(name, isOn: Binding(
                         get: { policy.mayPick(login) },
                         set: { policy.setMayPick($0, login) }
                     ))

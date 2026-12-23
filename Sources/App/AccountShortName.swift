@@ -1,37 +1,53 @@
+import Domain
 import Foundation
+import Monitoring
+import Providers
 
-/// What an account is called in a list. A name the person gave stays; an
-/// email is cut to the part before the `@`, and keeps its domain only when
-/// two accounts of the list would otherwise read the same. Two that still
-/// read the same, as masked emails can, are numbered.
+/// What an account is called in lists, on cards and in the menu bar. A name
+/// the person gave stays. An email is cut to the part before the `@`, and
+/// keeps its domain only when two accounts would otherwise read the same.
+/// For someone who hides emails it becomes the provider and a position.
 enum AccountShortName {
-    static func names(_ names: [String], isMasked: Bool) -> [String] {
-        let short = names.map { cut($0, isMasked: isMasked) }
-        let told = names.indices.map { index in
-            isAlone(short[index], in: short) ? short[index] : masked(names[index], isMasked)
+    /// - Parameter hidden: what stands for a hidden email, such as "Claude"
+    static func names(_ names: [String], hidden: String?) -> [String] {
+        if let hidden {
+            return names.enumerated().map { AccountEmailMask.hasEmail($1) ? "\(hidden) \($0 + 1)" : $1 }
         }
-        return told.indices.map { index in
-            guard !isAlone(told[index], in: told) else { return told[index] }
-            let before = told[..<index].filter { $0 == told[index] }.count
-            return "\(before + 1) \(told[index])"
+        let short = names.map(cut)
+        return names.indices.map { index in
+            short.filter { $0 == short[index] }.count > 1 ? names[index] : short[index]
         }
     }
 
-    private static func isAlone(_ name: String, in names: [String]) -> Bool { names.filter { $0 == name }.count < 2 }
-
-    private static func masked(_ name: String, _ isMasked: Bool) -> String { isMasked ? AccountEmailMask.masked(name) : name }
-
-    private static func cut(_ name: String, isMasked: Bool) -> String {
-        let name = masked(name, isMasked)
+    private static func cut(_ name: String) -> String {
         guard !name.contains(" "), let at = name.firstIndex(of: "@"), at > name.startIndex else { return name }
         return String(name[..<at])
     }
 }
 
+@MainActor
 extension AppSettings {
-    /// Accounts listed together, by their names in the same order
-    func shortNames(_ names: [String]) -> [String] { AccountShortName.names(names, isMasked: hideAccountEmail) }
+    /// - Parameter kind: "Claude" for its accounts
+    func shortNames(_ names: [String], kind: String) -> [String] {
+        AccountShortName.names(names, hidden: accountEmails == .hidden ? kind : nil)
+    }
 
-    /// An account named on its own
-    func shortName(_ name: String) -> String { shortNames([name])[0] }
+    /// The same everywhere, since it is told apart from every account of its
+    /// provider and not only from those on show.
+    func label(of account: Account, in product: Provider?) -> String {
+        let logins = product.map { Array($0.accounts) } ?? [account]
+        let names = shortNames(logins.map(\.displayName), kind: product?.name ?? account.displayName)
+        return logins.firstIndex { $0 === account }.map { names[$0] } ?? account.displayName
+    }
+
+    /// The provider's name while it has one account, else the account's
+    func lineupLabel(of account: Account, in product: Provider?) -> String {
+        product.map { $0.accounts.hasSeveral } ?? true ? label(of: account, in: product) : product?.name ?? account.displayName
+    }
+}
+
+@MainActor
+extension QuotaMonitor {
+    func label(of account: Account) -> String { AppSettings.shared.label(of: account, in: product(of: account)) }
+    func lineupLabel(of account: Account) -> String { AppSettings.shared.lineupLabel(of: account, in: product(of: account)) }
 }

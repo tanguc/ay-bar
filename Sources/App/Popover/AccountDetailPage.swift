@@ -16,6 +16,7 @@ struct AccountDetailPage: View {
     @Environment(NewSessions.self) private var newSessions
     @Environment(\.appTheme) private var theme
     @State private var settings = AppSettings.shared
+    @State private var isRevealed = false
 
     var body: some View {
         let usage = monitor.usage(of: account)
@@ -45,7 +46,7 @@ struct AccountDetailPage: View {
     private func title(_ usage: UsageSnapshot?) -> some View {
         HStack(spacing: 8) {
             AyDot(color: theme.dot(for: account.isPaused ? nil : monitor.status(of: account), isBroken: AccountState.of(account).isBroken), size: 8)
-            Text(settings.shortName(monitor.lineupName(of: account))).ayFont(17, .semibold).foregroundStyle(theme.textPrimary)
+            Text(monitor.lineupLabel(of: account)).ayFont(17, .semibold).foregroundStyle(theme.textPrimary)
                 .lineLimit(1)
                 .accessibilityAddTraits(.isHeader)
             if let plan = usage?.accountTier?.planName {
@@ -53,18 +54,29 @@ struct AccountDetailPage: View {
             }
             Spacer(minLength: 4)
             if let who = usage?.accountEmail ?? usage?.accountOrganization {
-                Text(settings.shown(who)).ayNumber(11).foregroundStyle(theme.textTertiary).lineLimit(1).truncationMode(.middle)
-                if who.contains("@") {
-                    Button { settings.hideAccountEmail.toggle() } label: {
-                        Image(systemName: settings.hideAccountEmail ? "eye" : "eye.slash").ayFont(11)
-                            .foregroundStyle(theme.textSecondary).frame(width: 22, height: 22).contentShape(.rect)
-                    }
-                    .ayButtonStyle()
-                    .help(settings.hideAccountEmail ? "Show account emails" : "Hide account emails")
-                    .accessibilityLabel(settings.hideAccountEmail ? "Show account emails" : "Hide account emails")
-                }
+                Text(isRevealed ? who : settings.shownEmail(who)).ayNumber(11).foregroundStyle(theme.textTertiary).lineLimit(1).truncationMode(.middle)
+                if who.contains("@") { eye }
             }
         }
+    }
+
+    /// Emails hidden everywhere come back for this page alone: the eye never
+    /// undoes that choice.
+    private var eye: some View {
+        let isShown = isRevealed || settings.accountEmails == .shown
+        return Button {
+            switch settings.accountEmails {
+            case .hidden: isRevealed.toggle()
+            case .masked: settings.accountEmails = .shown
+            case .shown: settings.accountEmails = .masked
+            }
+        } label: {
+            Image(systemName: isShown ? "eye.slash" : "eye").ayFont(11)
+                .foregroundStyle(theme.textSecondary).frame(width: 22, height: 22).contentShape(.rect)
+        }
+        .ayButtonStyle()
+        .help(isShown ? "Mask account emails" : "Show account emails")
+        .accessibilityLabel(isShown ? "Mask account emails" : "Show account emails")
     }
 
     @ViewBuilder
@@ -143,13 +155,11 @@ struct ModelShareSection: View {
 }
 
 struct ModelShare: Identifiable, Equatable {
-    static let other = "Other"
     let name: String
     let percent: Double
     var id: String { name }
 
-    /// The busiest first, four rows at most: past that the fourth adds up
-    /// the rest as Other.
+    /// The busiest first, cut short as every list of models is.
     static func lastSevenDays(of months: [Days]) -> (models: [ModelShare], unit: String)? {
         let weeks = months.map { Days(Array($0.stats.suffix(7)), knowsCost: $0.hasCost) }
         let inCost = !weeks.isEmpty && weeks.allSatisfy { $0.defaultUnit == .cost }
@@ -162,8 +172,9 @@ struct ModelShare: Identifiable, Equatable {
         var models = amounts.map { ModelShare(name: $0.key, percent: $0.value / total * 100) }
             .filter { $0.percent > 0 }
             .sorted { ($0.percent, $1.name) > ($1.percent, $0.name) }
-        if models.count > 4 {
-            models = models.prefix(3) + [ModelShare(name: other, percent: models.dropFirst(3).reduce(0) { $0 + $1.percent })]
+        let kept = ModelTop.shown(of: models.count)
+        if kept < models.count {
+            models = models.prefix(kept) + [ModelShare(name: ModelTop.other, percent: models.dropFirst(kept).reduce(0) { $0 + $1.percent })]
         }
         return (models, inCost ? "cost" : "tokens")
     }
