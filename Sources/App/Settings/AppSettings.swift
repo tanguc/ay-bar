@@ -547,6 +547,7 @@ public final class AppSettings {
         self.statusLevels = StatusLevels(warning: repository.warningPercent() ?? StatusLevels.defaultWarning,
                                          critical: repository.criticalPercent() ?? StatusLevels.defaultCritical)
         self.menuBarStyle = repository.menuBarStyle()
+        repository.keepMenuBarQuotaFromBefore()
         self.menuBarShows = repository.menuBarShows()
         self.menuBarShowsBrokenLogin = repository.menuBarShowsBrokenLogin()
         self.menuBarDimsOldNumbers = repository.menuBarDimsOldNumbers()

@@ -56,6 +56,29 @@ struct AppSettingsDefaultThemeTests {
         #expect(try settings(stored: #"{"app":{"menuBarPercentageProviderId":"codex"}}"#).menuBarShows == .chosen)
     }
 
+    /// 0.4.1 stored neither the account nor the quota it fell back to
+    @Test(arguments: ["menuBarPercentageEnabled", "menuBarDurationEnabled"])
+    func `should keep the 5-hour limit somebody who updates saw in the menu bar`(numbers: String) throws {
+        let file = FileManager.default.temporaryDirectory.appending(path: "\(UUID().uuidString)/settings.json")
+        try FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try Data(#"{"app":{"\#(numbers)":true}}"#.utf8).write(to: file)
+        let open = { AppSettings(repository: JSONSettingsRepository(store: JSONSettingsStore(fileURL: file))) }
+
+        let updated = open()
+        #expect(updated.menuBarShows == .chosen)
+        #expect(updated.menuBarPercentageProviderId == "claude")
+        #expect(updated.menuBarPercentageQuotaKey == "session")
+        // also after they pick a style, which 0.4.1 didn't have
+        updated.menuBarStyle = .blocks
+        #expect(open().menuBarShows == .chosen)
+    }
+
+    @Test func `should show the tightest limit on a new Mac, whatever style is picked there`() throws {
+        #expect(try settings(stored: #"{"app":{"menuBarStyle":"numbers","menuBarPercentageEnabled":true}}"#).menuBarShows == .tightest)
+        #expect(try settings(stored: #"{"app":{"menuBarShows":"tightest","menuBarPercentageEnabled":true}}"#).menuBarShows == .tightest)
+        #expect(try settings(stored: #"{"app":{"menuBarPercentageEnabled":false}}"#).menuBarShows == .tightest)
+    }
+
     @Test func `should draw blocks until the person picks another style`() throws {
         #expect(try settings(stored: #"{"app":{"menuBarPercentageEnabled":true}}"#).menuBarStyle == .numbers)
         #expect(try settings(stored: #"{"app":{"menuBarDurationEnabled":true}}"#).menuBarStyle == .numbers)

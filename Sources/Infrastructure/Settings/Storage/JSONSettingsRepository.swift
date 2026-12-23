@@ -351,6 +351,16 @@ public final class JSONSettingsRepository:
         return picked == nil && menuBarAdditionalProviderIds().isEmpty ? .tightest : .chosen
     }
 
+    /// Up to 0.4.1 whoever turned the numbers on without choosing an account
+    /// saw Claude's 5-hour limit, and nothing said so in the file. They keep it:
+    /// it is written down before a style of their own hides that they updated.
+    public func keepMenuBarQuotaFromBefore() {
+        let shows: String? = store.read(key: "app.menuBarShows")
+        let style: String? = store.read(key: "app.menuBarStyle")
+        guard shows == nil, style == nil, menuBarStyle() == .numbers else { return }
+        setMenuBarShows(.chosen)
+    }
+
     public func setMenuBarShows(_ shows: MenuBarShows) {
         store.write(value: shows.rawValue, key: "app.menuBarShows")
     }
