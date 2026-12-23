@@ -118,7 +118,13 @@ public struct DailyUsageStat: Sendable, Equatable, Codable {
     /// What the whole day spent — its tokens by kind and its cost.
     public var spend: Spend {
         Spend(inputTokens: inputTokens, outputTokens: outputTokens, cacheCreationTokens: cacheCreationTokens,
-              cacheReadTokens: cacheReadTokens, totalTokens: totalTokens, cost: totalCost)
+              cacheReadTokens: cacheReadTokens, totalTokens: totalTokens, cost: totalCost, requests: requests)
+    }
+
+    /// How many model calls the day took, `nil` when its lines don't know.
+    public var requests: Int? {
+        guard !lines.isEmpty else { return isEmpty ? 0 : nil }
+        return lines.reduce(Spend.none) { $0 + $1.spend }.requests
     }
 
     /// The day split by project: its named lines and, when they leave some
@@ -129,7 +135,7 @@ public struct DailyUsageStat: Sendable, Equatable, Codable {
     /// keeps it, and a mix only sums (quota-by-project design §3).
     public var projectSplit: [ProjectUsageLine] {
         let remainder = spend - projects.reduce(Spend.none) { $0 + $1.spend }
-        return remainder == .none ? projects : projects + [ProjectUsageLine(project: "", spend: remainder)]
+        return remainder.isNothing ? projects : projects + [ProjectUsageLine(project: "", spend: remainder)]
     }
 
     /// Two days of one date as one: every count, the cost, the time and the
