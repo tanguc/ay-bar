@@ -132,7 +132,7 @@ struct ShowMoreButton: View {
     @Binding var showsAll: Bool
 
     var body: some View {
-        if models > ModelTop.count {
+        if models > ModelTop.shown(of: models) {
             AyButton(showsAll ? "Show fewer" : "Show all \(models) models", kind: .plain, height: 22) { showsAll.toggle() }
         }
     }

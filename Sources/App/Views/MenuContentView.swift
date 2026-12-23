@@ -46,7 +46,7 @@ struct MenuContentView: View {
     @State private var hasRequestedNotificationPermission = false
     @State var reach = GatewayReach()
 
-    private var overview: Overview { Overview(monitor) }
+    private var overview: Overview { Overview(monitor, name: monitor.label(of:)) }
 
     /// All needs two providers; otherwise the provider.
     private var showsAll: Bool { page.shown(allOffered: overview.isOffered, leaderboardOn: false) == .all }

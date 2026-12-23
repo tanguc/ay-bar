@@ -114,15 +114,17 @@ struct PopoverStateTests {
         #expect(ModelShare.lastSevenDays(of: []) == nil)
     }
 
-    @Test func `should add up the models past the third when there are more than four`() throws {
-        let lines = ["a", "b", "c", "d", "e"].enumerated().map { index, name in
-            ModelUsageLine(model: name, spend: Spend(outputTokens: 500 - index * 100, totalTokens: 500 - index * 100, cost: 0))
+    @Test func `should list five models and add up the rest past the fourth when there are six`() throws {
+        let lines = ["a", "b", "c", "d", "e", "f"].enumerated().map { index, name in
+            ModelUsageLine(model: name, spend: Spend(outputTokens: 600 - index * 100, totalTokens: 600 - index * 100, cost: 0))
         }
-        let day = DailyUsageStat(date: Date(), totalCost: 0, totalTokens: 1500, workingTime: 0, sessionCount: 1, lines: lines)
+        let day = DailyUsageStat(date: Date(), totalCost: 0, totalTokens: 2100, workingTime: 0, sessionCount: 1, lines: lines)
         let shares = try #require(ModelShare.lastSevenDays(of: [Days([day], knowsCost: false)]))
-        #expect(shares.models.count == 4)
-        #expect(shares.models.last?.name == ModelShare.other)
-        #expect(Int(shares.models.last!.percent.rounded()) == 20)
+        #expect(shares.models.count == 5)
+        #expect(shares.models.last?.name == ModelTop.other)
+        #expect(Int(shares.models.last!.percent.rounded()) == 14)
+        let five = DailyUsageStat(date: Date(), totalCost: 0, totalTokens: 2000, workingTime: 0, sessionCount: 1, lines: Array(lines.prefix(5)))
+        #expect(ModelShare.lastSevenDays(of: [Days([five], knowsCost: false)])?.models.last?.name == "e")
         #expect(shares.unit == "tokens")
     }
 

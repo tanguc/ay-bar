@@ -292,9 +292,11 @@ struct JSONSettingsRepositoryAppTests {
         let (repo, dir) = makeRepository()
         defer { cleanup(dir) }
 
-        #expect(repo.hideAccountEmail() == true)
+        #expect(repo.hideAccountEmail() == nil)
         repo.setHideAccountEmail(true)
         #expect(repo.hideAccountEmail() == true)
+        repo.setHideAccountEmail(nil)
+        #expect(repo.hideAccountEmail() == nil)
     }
 
     @Test

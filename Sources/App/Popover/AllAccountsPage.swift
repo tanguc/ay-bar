@@ -10,14 +10,14 @@ struct AllAccountsPage: View {
     private var settings: AppSettings { .shared }
 
     var body: some View {
-        let names = overview.cards.map { settings.shortNames($0.logins.map(\.name)) }
-        let columns = RowColumns(names: Array(names.joined()), font: textSize.scaled(11.5), room: textSize.scaled(64), values: overview.cards.flatMap(\.logins).map {
+        let names = overview.cards.flatMap { $0.logins.map(\.name) }
+        let columns = RowColumns(names: names, font: textSize.scaled(11.5), room: textSize.scaled(64), values: overview.cards.flatMap(\.logins).map {
             AccountRow.reading($0, mode: settings.usageDisplayMode)?.value ?? ""
         })
         AySection(title: "Every account", note: "Limit that runs out first") {
             VStack(spacing: AySize.cardSpacing) {
-                ForEach(Array(zip(overview.cards, names)), id: \.0.id) { card, names in
-                    ProviderCard(card: card, names: names, columns: columns, settings: settings) { open(card) }
+                ForEach(overview.cards) { card in
+                    ProviderCard(card: card, columns: columns, settings: settings) { open(card) }
                 }
             }
         }
@@ -39,7 +39,6 @@ private struct RowColumns {
 
 private struct ProviderCard: View {
     let card: OverviewCard
-    let names: [String]
     let columns: RowColumns
     let settings: AppSettings
     let open: () -> Void
@@ -58,8 +57,8 @@ private struct ProviderCard: View {
                     Image(systemName: "chevron.right").ayFont(9, .bold).foregroundStyle(theme.textTertiary)
                         .accessibilityHidden(true)
                 }
-                ForEach(Array(zip(card.logins, names)), id: \.0.id) { login, name in
-                    AccountRow(name: name, fullName: settings.shown(login.name), columns: columns, login: login, mode: settings.usageDisplayMode)
+                ForEach(card.logins, id: \.id) { login in
+                    AccountRow(name: login.name, columns: columns, login: login, mode: settings.usageDisplayMode)
                 }
             }
             .padding(.horizontal, AySize.cardPadding.width)
@@ -77,7 +76,6 @@ private struct ProviderCard: View {
 
 private struct AccountRow: View {
     let name: String
-    let fullName: String
     let columns: RowColumns
     let login: OverviewCard.Login
     let mode: UsageDisplayMode
@@ -88,7 +86,7 @@ private struct AccountRow: View {
         let reading = Self.reading(login, mode: mode)
         HStack(spacing: 10) {
             Text(name).ayFont(11.5).foregroundStyle(theme.textSecondary)
-                .lineLimit(1).truncationMode(.middle).help(fullName)
+                .lineLimit(1).truncationMode(.middle).help(name)
                 .frame(width: textSize.scaled(columns.name), alignment: .leading)
             if let reading {
                 Group {

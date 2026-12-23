@@ -87,7 +87,7 @@ struct OverviewBarRowView: View {
                         .foregroundStyle(theme.textPrimary)
                         .lineLimit(1)
                     if let account = card.tightestLogin {
-                        Text(settings.shortName(account))
+                        Text(account)
                             .popoverFont(9, weight: .medium)
                             .foregroundStyle(theme.textTertiary)
                             .lineLimit(1)
@@ -316,7 +316,7 @@ struct OverviewCardView: View {
     }
 
     private func title(_ quota: UsageQuota, login: String?) -> String {
-        QuotaLineText.title(quota, login: login, shown: { settings.shown($0) })
+        QuotaLineText.title(quota, login: login, shown: { $0 })
     }
 
     /// A percentage in the person's display mode; a balance as its amount.

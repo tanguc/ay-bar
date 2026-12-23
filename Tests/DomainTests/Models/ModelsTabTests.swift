@@ -181,9 +181,10 @@ struct ModelTopTests {
         #expect(folded.reduce(0) { $0 + $1.spend.totalTokens } == 2100)
     }
 
-    @Test func `should have no Other for four models`() {
+    @Test func `should have no Other for four models or five`() {
         let four = Array(lines.prefix(4))
         #expect(ModelTop.folded(four, rest: ModelTop.rest(of: four) { Double($0.totalTokens) }) == four)
+        #expect(ModelTop.rest(of: Array(lines.prefix(5))) { Double($0.totalTokens) }.isEmpty)
     }
 
     @Test func `should add up the live models past the first four, idle ones included by name`() throws {

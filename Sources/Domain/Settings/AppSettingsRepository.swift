@@ -74,9 +74,9 @@ public protocol AppSettingsRepository: Sendable {
     func isShown(_ section: UsageSection) -> Bool
     func setShown(_ section: UsageSection, _ shown: Bool)
 
-    /// *Hide account email* (#375): emails show masked in the popover and menu bar.
-    func hideAccountEmail() -> Bool
-    func setHideAccountEmail(_ hide: Bool)
+    /// *Hide account emails* (#375): `nil` until the person chooses
+    func hideAccountEmail() -> Bool?
+    func setHideAccountEmail(_ hide: Bool?)
 
     /// The popover header's title as the person typed it, `""` when never set.
     /// `PopoverTitle` decides what it shows.

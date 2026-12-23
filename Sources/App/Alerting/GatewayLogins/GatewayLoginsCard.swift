@@ -39,7 +39,7 @@ struct GatewayLoginsCard: View {
                   systemImage: "powerplug.portrait.fill")
                 .ayFont(12, .semibold)
                 .foregroundStyle(theme.errorColor)
-            ForEach(Array(zip(broken, settings.shortNames(broken.map(\.label)))), id: \.0.id) { item, name in
+            ForEach(Array(zip(broken, settings.shortNames(broken.map(\.label), kind: "Login"))), id: \.0.id) { item, name in
                 row(item, name: name)
             }
         }
@@ -57,7 +57,6 @@ struct GatewayLoginsCard: View {
                     .ayFont(12, .semibold)
                     .foregroundStyle(theme.textPrimary)
                     .lineLimit(1)
-                    .help(settings.shown(item.label))
                 Spacer(minLength: 4)
                 if let since = item.since {
                     Text(GatewayLoginWords.since(since))
