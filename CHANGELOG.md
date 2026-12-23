@@ -1,12 +1,14 @@
 # Changelog
 
-All notable changes to AyBar (called TosunBar until 0.1.0) are recorded here.
+All notable changes to ay-bar (called TosunBar until 0.1.0, then AyBar until 0.4.1) are recorded here.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html), starting at 0.1.0.
 
 ## [Unreleased]
 
 ### Changed
+- AyBar is now ay-bar everywhere you see it: the app is `ay-bar.app`. Settings, accounts and hooks stay, Launch at Login moves to the new app at its first launch, and a running AyBar is quit so only one copy runs. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/install.md#update-from-aybar)
+- The local API's MCP server now says its name is `ay-bar`. A client you added as `aybar` keeps working. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/features/alerting/local-api/README.md)
 - TosunBar is now AyBar: the app, its bundle id (`com.tanguc.aybar`), its URL scheme (`aybar://`), its folders (`~/.aybar`, `~/.config/aybar`, `~/Library/Logs/AyBar`) and the `AYBAR_*` variables. The app icon and logo are still the bull. → [docs](https://github.com/tanguc/ay-bar/blob/main/README.md#configuration)
 - At its first launch AyBar moves `~/.tosun-bar` and `~/.config/tosun-bar` to the new folders and leaves a link at each old path. It never writes over a folder that's already there.
 - For this release only, AyBar still opens `tosun-bar://` links, hands extensions their settings under the `TOSUN_BAR_*` names as well, replaces a Claude Code hook or shell block installed under the old name, and reads the gateway logins from `tosun-auth-watch` while `ay-watch` hasn't written its file yet.

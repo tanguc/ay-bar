@@ -1,6 +1,6 @@
-# Where AyBar gets its numbers
+# Where ay-bar gets its numbers
 
-AyBar has three kinds of source:
+ay-bar has three kinds of source:
 
 - **Provider APIs.** The key comes from the provider's own CLI login, an environment variable, a browser sign-in, or a key you save in the app.
 - **Local CLIs and files.** Some providers are read through their CLI (for example `claude`, `codex app-server`, `kiro-cli acp`), run in a dedicated folder, `~/Library/Application Support/AyBar/Probe`. Others are read from files and databases the tools keep on disk: Codex and Oh My Pi session logs, Mistral Vibe logs, opencode's database, Windsurf's and JetBrains' local state.
@@ -8,7 +8,7 @@ AyBar has three kinds of source:
 
 A provider can have several sources. You pick one in Settings, and some fall back to the next when it fails.
 
-Claude can also read its limits through the gateway, so AyBar needs no login of its own. Put the gateway's client key in `~/.config/aybar/gateway.json`, a JSON file such as `{"api_key": "..."}`, and pick Gateway as the data source ([details](providers/claude/README.md#through-the-gateway)). If the gateway is down, the Claude card falls back to AyBar's own login. The installer does not write this file.
+Claude can also read its limits through the gateway, so ay-bar needs no login of its own. Put the gateway's client key in `~/.config/aybar/gateway.json`, a JSON file such as `{"api_key": "..."}`, and pick Gateway as the data source ([details](providers/claude/README.md#through-the-gateway)). If the gateway is down, the Claude card falls back to ay-bar's own login. The installer does not write this file.
 
 ## Optional servers and hooks
 

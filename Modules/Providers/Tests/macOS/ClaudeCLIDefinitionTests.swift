@@ -61,7 +61,7 @@ struct ClaudeCLIDefinitionTests {
     // MARK: - Probe session marking (issue #222)
 
     @Test
-    func `should mark the Claude sessions AyBar starts as its own (#222)`() throws {
+    func `should mark the Claude sessions ay-bar starts as its own (#222)`() throws {
         #expect(try call("cli").environment.set["AYBAR_PROBE"] == "1")
         #expect(try call("cliCost").environment.set["AYBAR_PROBE"] == "1")
     }
@@ -135,7 +135,7 @@ struct ClaudeCLIDefinitionTests {
     // MARK: - Working directory
 
     @Test
-    func `should run both commands in AyBar's dedicated folder`() throws {
+    func `should run both commands in ay-bar's dedicated folder`() throws {
         #expect(try call("cli").workingDirectory == .dedicated)
         #expect(try call("cliCost").workingDirectory == .dedicated)
     }
@@ -143,7 +143,7 @@ struct ClaudeCLIDefinitionTests {
     // MARK: - One shared probe session (issue #132)
 
     @Test
-    func `should run both commands in one named AyBar session, the same id every time (#132)`() throws {
+    func `should run both commands in one named ay-bar session, the same id every time (#132)`() throws {
         let usage = try call("cli").session
         let cost = try call("cliCost").session
 
@@ -154,7 +154,7 @@ struct ClaudeCLIDefinitionTests {
             let session = try #require(session)
             #expect(session.id == .stable("AyBar Probe"))
             #expect(session.resumeOn == ["already in use"])
-            #expect(session.create == ["--session-id", "{{id}}", "--name", "AyBar Probe"])
+            #expect(session.create == ["--session-id", "{{id}}", "--name", "ay-bar Probe"])
             #expect(session.resume == ["--resume", "{{id}}"])
             #expect(session.recreateOn == ["no conversation found", "no session found"])
             #expect(session.unsupportedOn.contains("unknown option '--session-id'"))
@@ -165,7 +165,7 @@ struct ClaudeCLIDefinitionTests {
     }
 
     @Test
-    func `should create the dedicated folder under AyBar's application support`() {
+    func `should create the dedicated folder under ay-bar's application support`() {
         let url = CLIWorkingDirectory.resolve()
 
         #expect(url.path.contains("AyBar/Probe"))
@@ -394,7 +394,7 @@ struct ClaudeCLIDefinitionTests {
     }
 
     @Test
-    func `should trust AyBar's folder, keep the rest of the config and show the usage when the CLI asks`() async throws {
+    func `should trust ay-bar's folder, keep the rest of the config and show the usage when the CLI asks`() async throws {
         let claude = try ClaudeHarness()
         defer { claude.cleanUp() }
         try claude.writeClaudeConfig(email: "user@example.com", extra: ["numStartups": 3])
@@ -411,7 +411,7 @@ struct ClaudeCLIDefinitionTests {
     }
 
     @Test
-    func `should keep the other trusted projects when AyBar's folder is trusted`() async throws {
+    func `should keep the other trusted projects when ay-bar's folder is trusted`() async throws {
         let claude = try ClaudeHarness()
         defer { claude.cleanUp() }
         try claude.writeClaudeConfig(extra: ["projects": ["/Users/test/project": ["hasTrustDialogAccepted": true]]])

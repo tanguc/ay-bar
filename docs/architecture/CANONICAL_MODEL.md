@@ -1,8 +1,8 @@
 ---
-description: THE normative tree AyBar binds to — every node from the Monitor down, the word the screen prints for it, its laws and their owners, and the bounded contexts; read before adding or changing any domain type or provider.
+description: THE normative tree ay-bar binds to — every node from the Monitor down, the word the screen prints for it, its laws and their owners, and the bounded contexts; read before adding or changing any domain type or provider.
 ---
 
-# AyBar — the canonical model
+# ay-bar — the canonical model
 
 > ONE tree. The menu bar, the popover, the Settings window, the notch, the
 > Touch Bar and Notify! all read it; none of them adds a rule to it. A node is
@@ -114,7 +114,7 @@ Monitor  ◆                                  THE ROOT — what the menu bar is 
 │       │       │   │                       json(paths, each, used|left, resets) · text(patterns) ·
 │       │       │   │                       script(file) — JavaScript in QuickJS, no I/O,
 │       │       │   │                       for a format no rule can say (a TUI screen)
-│       │       │   │                       · usage — AyBar's own documented output (extensions)
+│       │       │   │                       · usage — ay-bar's own documented output (extensions)
 │       │       │   └── fallback: kind?     the data source to try when this one fails — Codex's
 │       │       │                           RPC falls back to its terminal
 │       │       ├── fetchResponse(for: Account) → Response   "Test Connection" — looks up the key and fetches;
@@ -664,7 +664,7 @@ test first. Findings that need a decision first are in §9.
 | Data Sources | `DataSource` reads the refresher's state to decide renewal; the secret field names are a set on the aggregate | the refresher is told and answers a renewal; `Credential` knows its secrets |
 | SDK clients | Bedrock's prices and model names in `AWSClients`' Swift | a price file in the definition |
 | Activity | a permission prompt isn't followed: `Notification` isn't installed, as nothing says when the person answers one | `PermissionRequest` matched to its tool's `PostToolUse`, or a signal from Claude Code on approval |
-| Activity | "AyBar's own CLI run" decided in four places; `AYBAR_PROBE` written by hand in `claude.json` and the guest-pass runner | Data Sources marks every child it starts and answers "is this one of my runs" |
+| Activity | "ay-bar's own CLI run" decided in four places; `AYBAR_PROBE` written by hand in `claude.json` and the guest-pass runner | Data Sources marks every child it starts and answers "is this one of my runs" |
 | Activity | the notch ranks quotas by `percentRemaining`, and prints its own phase words and colours | `Left.share`; `Phase.label` and its colour |
 | Activity | following Claude Code (hooks file, setting, event loop, sweep, notification text) in `HooksPane` and `AyBarApp` | an Activity root told `turnOn()` / `turnOff()`; the App constructs it |
 | Leaderboard | "upload now" after each command, the copied-key retry and the off-notice choice in `AppLeaderboard`; the privacy preview rebuilds the wire format; a member's mix counted in two views | the membership's commands; the encoder's preview; `Board.Member.mix` |

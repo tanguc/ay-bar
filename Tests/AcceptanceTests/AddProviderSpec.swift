@@ -7,7 +7,7 @@ import Providers
 @testable import Infrastructure
 
 /// USER_JOURNEYS §5 — "Add a custom provider from an API". Ken pays for a
-/// gateway AyBar doesn't ship and tracks its credits without a script.
+/// gateway ay-bar doesn't ship and tracks its credits without a script.
 @Suite("Feature: Add Provider")
 struct AddProviderSpec {
 

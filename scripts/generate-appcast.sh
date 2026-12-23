@@ -11,7 +11,7 @@
 #
 # Example:
 #   SPARKLE_EDDSA_PRIVATE_KEY="..." ./scripts/generate-appcast.sh \
-#     AyBar-1.0.0.zip 1.0.0 https://github.com/.../AyBar-1.0.0.zip
+#     ay-bar-1.0.0.zip 1.0.0 https://github.com/.../ay-bar-1.0.0.zip
 
 set -e
 
@@ -90,9 +90,9 @@ cat > "$APPCAST_FILE" << EOF
 <?xml version="1.0" encoding="utf-8"?>
 <rss version="2.0" xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle" xmlns:dc="http://purl.org/dc/elements/1.1/">
   <channel>
-    <title>AyBar Updates</title>
+    <title>ay-bar Updates</title>
     <link>https://tanguc.github.io/ay-bar/appcast.xml</link>
-    <description>Most recent updates for AyBar</description>
+    <description>Most recent updates for ay-bar</description>
     <language>en</language>
     <item>
       <title>Version ${VERSION}</title>

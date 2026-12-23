@@ -3,7 +3,7 @@ import Foundation
 
 /// Fork: credentials in one 0600 JSON file instead of the Keychain. A Keychain
 /// item is tied to the app's signature and to the tool that created it, so a
-/// locally built AyBar asked for the login password on every read after a
+/// locally built ay-bar asked for the login password on every read after a
 /// rebuild (2026-11-27). Values never reach the log.
 public final class FileCredentialRepository: CredentialRepository, @unchecked Sendable {
     /// `~/.aybar/credentials.json`

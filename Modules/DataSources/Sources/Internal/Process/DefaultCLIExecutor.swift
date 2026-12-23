@@ -15,7 +15,7 @@ public struct DefaultCLIExecutor: CLIExecutor {
     private let environmentExclusions: [String]
 
     /// Environment variables to set on the subprocess (after exclusions and
-    /// terminal defaults). Probes pass `AYBAR_PROBE=1` so AyBar's
+    /// terminal defaults). Probes pass `AYBAR_PROBE=1` so ay-bar's
     /// installed hook command can skip the sessions it spawns itself (#222).
     private let environmentAdditions: [String: String]
 

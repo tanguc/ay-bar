@@ -1,21 +1,21 @@
 ---
-description: Sign an account in to ay-gateway from AyBar, no terminal, through the gateway's own OAuth login, and list its accounts. Use when Add Account offers no provider, a login never finishes, or a remote gateway needs a browser on its machine.
+description: Sign an account in to ay-gateway from ay-bar, no terminal, through the gateway's own OAuth login, and list its accounts. Use when Add Account offers no provider, a login never finishes, or a remote gateway needs a browser on its machine.
 ---
 
 # Gateway accounts
 
-Settings → **Gateway** → **Accounts** lists the logins ay-gateway holds, and **Add Account** signs a new one in. The person icon in the dropdown's bottom bar opens the same thing. The gateway runs the OAuth login and keeps the credential; AyBar opens the sign-in page and waits for the gateway to say it's done. AyBar never sees a token.
+Settings → **Gateway** → **Accounts** lists the logins ay-gateway holds, and **Add Account** signs a new one in. The person icon in the dropdown's bottom bar opens the same thing. The gateway runs the OAuth login and keeps the credential; ay-bar opens the sign-in page and waits for the gateway to say it's done. ay-bar never sees a token.
 
 It uses the gateway's management key, the one [gateway plugins](../gateway-plugins/README.md) use. Save it first.
 
 ## Adding an account
 
 1. **Add Account** asks the gateway which login routes it has and shows the providers it can sign in to.
-2. Pick one. AyBar asks the gateway for the sign-in page and opens it in your default browser.
-3. Sign in there. AyBar checks with the gateway every 2 seconds. **Cancel** stops the login on the gateway too, and **Open Again** reopens the page if you closed it.
+2. Pick one. ay-bar asks the gateway for the sign-in page and opens it in your default browser.
+3. Sign in there. ay-bar checks with the gateway every 2 seconds. **Cancel** stops the login on the gateway too, and **Open Again** reopens the page if you closed it.
 4. On success the card says *Signed in as \<email\>* and the account list reloads. The email comes from the gateway's credential list, masked when *Hide account email* is on.
 
-The gateway now serves the account. AyBar does not set up the `ay` CLI's per-account pin key or its profile: if you use the CLI, `ay login` does that for a Claude account, and `ay <name>` starts Claude Code on it.
+The gateway now serves the account. ay-bar does not set up the `ay` CLI's per-account pin key or its profile: if you use the CLI, `ay login` does that for a Claude account, and `ay <name>` starts Claude Code on it.
 
 ## Providers offered
 
@@ -27,17 +27,17 @@ The gateway now serves the account. AyBar does not set up the `ay` CLI's per-acc
 | Gemini (Antigravity) | browser | always |
 | A plugin's login | browser | the gateway has v8 routes and the plugin is loaded and reports an OAuth provider |
 
-These are the logins the `ay login` CLI knows. The gateway has a few more built in (Kimi, xAI, Meta, Devin); AyBar leaves them out. Copilot signs in to github.com only; a GitHub Enterprise tenant still needs the gateway's `-copilot-login -copilot-host`.
+These are the logins the `ay login` CLI knows. The gateway has a few more built in (Kimi, xAI, Meta, Devin); ay-bar leaves them out. Copilot signs in to github.com only; a GitHub Enterprise tenant still needs the gateway's `-copilot-login -copilot-host`.
 
 A device-code login shows the code to type on the provider's page, with a **Copy Code** button.
 
 ## A gateway on another machine
 
-A browser login ends with the provider sending the browser to `localhost` on a port the gateway listens on (54545 for Claude, 1455 for Codex). Only the gateway's machine listens there. So when the gateway address is not this Mac, AyBar does not open the page here: it shows the link with **Copy Link**, and the login has to finish in a browser on the gateway's machine. A device-code login (Copilot) works from any browser.
+A browser login ends with the provider sending the browser to `localhost` on a port the gateway listens on (54545 for Claude, 1455 for Codex). Only the gateway's machine listens there. So when the gateway address is not this Mac, ay-bar does not open the page here: it shows the link with **Copy Link**, and the login has to finish in a browser on the gateway's machine. A device-code login (Copilot) works from any browser.
 
 ## Routes used
 
-AyBar asks `GET /v8/management/oauth/status` with no state once, which starts nothing, to tell a v8 gateway from an older one.
+ay-bar asks `GET /v8/management/oauth/status` with no state once, which starts nothing, to tell a v8 gateway from an older one.
 
 | Step | v8 | v0 |
 |---|---|---|
@@ -46,7 +46,7 @@ AyBar asks `GET /v8/management/oauth/status` with no state once, which starts no
 | Cancel | `DELETE /v8/management/oauth/session?state=<state>` | `DELETE /v0/management/oauth-session?state=<state>` |
 | Accounts | `GET /v0/management/auth-files` | same |
 
-`is_webui=true` makes the gateway open the callback listener itself, as its web UI needs. The status answers `wait`, `ok` or `error`. AyBar reads only the id, provider, email, label, status and timestamps of each credential, never its tokens.
+`is_webui=true` makes the gateway open the callback listener itself, as its web UI needs. The status answers `wait`, `ok` or `error`. ay-bar reads only the id, provider, email, label, status and timestamps of each credential, never its tokens.
 
 ## When it stops
 
@@ -57,7 +57,7 @@ AyBar asks `GET /v8/management/oauth/status` with no state once, which starts no
 | The gateway has no login for this provider | HTTP 404 on the start route: an older gateway. |
 | The gateway could not finish the login: ... | The gateway's own reason, such as a state mismatch or a failed token exchange. |
 | The gateway stopped waiting for the provider | The gateway gives a browser login 5 minutes. |
-| No sign-in came back within N minutes | AyBar's own limit: 5.5 minutes for a browser login, the device code's lifetime for a device login. AyBar cancels the login on the gateway. |
+| No sign-in came back within N minutes | ay-bar's own limit: 5.5 minutes for a browser login, the device code's lifetime for a device login. ay-bar cancels the login on the gateway. |
 | The gateway answered HTTP 500: failed to start callback server | Another login holds the callback port on the gateway's machine, often a CLI login still running. |
 
 Three failed status checks in a row end the login. A 401 ends it at once.
@@ -66,4 +66,4 @@ Three failed status checks in a row end the login. A 401 ends it at once.
 
 - **One login at a time.** The buttons stay off while one runs.
 - **No email in the result.** A Claude login that writes over an existing credential with the same timestamp can't be told apart; the card then says the account is in the list.
-- **No secrets in the log.** AyBar logs the provider id and the outcome. The key, the page link, the state, the device code and the email stay out of `~/Library/Logs/AyBar/AyBar.log`.
+- **No secrets in the log.** ay-bar logs the provider id and the outcome. The key, the page link, the state, the device code and the email stay out of `~/Library/Logs/AyBar/AyBar.log`.

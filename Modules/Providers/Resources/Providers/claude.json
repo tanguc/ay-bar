@@ -62,7 +62,7 @@
           },
           "session": {
             "id": { "stable": "AyBar Probe" },
-            "create": ["--session-id", "{{id}}", "--name", "AyBar Probe"],
+            "create": ["--session-id", "{{id}}", "--name", "ay-bar Probe"],
             "resume": ["--resume", "{{id}}"],
             "resumeOn": ["already in use"],
             "recreateOn": ["no conversation found", "no session found"],
@@ -123,7 +123,7 @@
           },
           "session": {
             "id": { "stable": "AyBar Probe" },
-            "create": ["--session-id", "{{id}}", "--name", "AyBar Probe"],
+            "create": ["--session-id", "{{id}}", "--name", "ay-bar Probe"],
             "resume": ["--resume", "{{id}}"],
             "resumeOn": ["already in use"],
             "recreateOn": ["no conversation found", "no session found"],
@@ -148,7 +148,7 @@
     {
       "kind": "gateway",
       "label": "Gateway",
-      "summary": "Reads the plan usage through ay-gateway's /v1/claude/usage with the gateway's own login, so AyBar has no login to renew. Falls back to the API when the gateway is down or doesn't hold the login.",
+      "summary": "Reads the plan usage through ay-gateway's /v1/claude/usage with the gateway's own login, so ay-bar has no login to renew. Falls back to the API when the gateway is down or doesn't hold the login.",
       "credential": { "jsonFile": { "path": "{{setting.gatewayKeyFile}}", "token": "$.api_key", "everyLogin": true } },
       "fetch": {
         "http": {
@@ -545,7 +545,7 @@
   ],
   "setup": {
     "title": "See your session and weekly limits",
-    "text": "AyBar reads your plan's limits through Claude Code. Install it and sign in once; Claude Desktop keeps working as it is.",
+    "text": "ay-bar reads your plan's limits through Claude Code. Install it and sign in once; Claude Desktop keeps working as it is.",
     "url": "https://claude.ai/code",
     "button": "Set up Claude Code"
   },

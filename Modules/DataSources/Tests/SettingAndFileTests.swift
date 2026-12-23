@@ -7,7 +7,7 @@ import Testing
 import FoundationNetworking
 #endif
 
-/// Two cases *Add Provider* needs: a key the person pasted into AyBar
+/// Two cases *Add Provider* needs: a key the person pasted into ay-bar
 /// (`setting`, kept in its vault, never in a file), and a usage file on disk
 /// (`file`) — *Start from: API · File*.
 @Suite
@@ -41,7 +41,7 @@ struct SettingAndFileTests {
     """
 
     @Test
-    func `should send the key the person saved in AyBar as the definition says`() async throws {
+    func `should send the key the person saved in ay-bar as the definition says`() async throws {
         let network = MockNetworkClient()
         given(network).request(.matching { @Sendable in $0.value(forHTTPHeaderField: "Authorization") == "Bearer sk-or-1" })
             .willReturn((Data("{}".utf8), HTTPURLResponse(url: URL(string: "https://openrouter.ai")!, statusCode: 200, httpVersion: nil, headerFields: nil)!))
@@ -60,8 +60,8 @@ struct SettingAndFileTests {
     }
 
     @Test
-    func `should name where the key is kept, never its value, when it is saved in AyBar`() throws {
-        #expect(try source(Self.api).credential?.lookupOrder == ["API key saved in AyBar"])
+    func `should name where the key is kept, never its value, when it is saved in ay-bar`() throws {
+        #expect(try source(Self.api).credential?.lookupOrder == ["API key saved in ay-bar"])
     }
 
     @Test

@@ -15,7 +15,7 @@ public enum NotifyConstants {
     public static let defaultWidgetEnabled = true
 
     /// The Home Screen widget ships behind a server side kill switch, so a
-    /// AyBar that supports it can meet a gateway that is not serving it yet.
+    /// ay-bar that supports it can meet a gateway that is not serving it yet.
     /// On by default anyway: a 503 is handled as "not yet" rather than as an
     /// error, and leaving it off would mean nobody sees the surface on the day
     /// it is switched on.
@@ -25,8 +25,8 @@ public enum NotifyConstants {
 /// Settings for publishing quota state to a Notify! device.
 ///
 /// Standalone protocol rather than a `ProviderSettingsRepository` sub-protocol:
-/// Notify! is not a provider AyBar reads a quota from, it is a destination
-/// AyBar writes to, so none of the provider vocabulary (enable in the
+/// Notify! is not a provider ay-bar reads a quota from, it is a destination
+/// ay-bar writes to, so none of the provider vocabulary (enable in the
 /// popover, custom card URL, probe mode) applies. Mirrors
 /// `HookSettingsRepository`, the other feature that is a peer of the providers
 /// rather than one of them.
@@ -34,7 +34,7 @@ public enum NotifyConstants {
 /// The device token is a secret and goes to the Keychain-backed credential
 /// store, never to `~/.aybar/settings.json`.
 public protocol NotifySettingsRepository: Sendable {
-    /// Whether AyBar publishes to Notify! at all.
+    /// Whether ay-bar publishes to Notify! at all.
     func isNotifyEnabled() -> Bool
     func setNotifyEnabled(_ enabled: Bool)
 
@@ -85,16 +85,16 @@ public protocol NotifySettingsRepository: Sendable {
     func notifyTileOrder() -> NotifyTileOrder
     func setNotifyTileOrder(_ order: NotifyTileOrder)
 
-    /// The handle of the Live Activity AyBar started, so later updates
+    /// The handle of the Live Activity ay-bar started, so later updates
     /// address that exact tile and never one the user started elsewhere.
     func notifyActivityId() -> String?
     func setNotifyActivityId(_ activityId: String?)
 
-    /// The handle of the widget AyBar created, for the same reason.
+    /// The handle of the widget ay-bar created, for the same reason.
     func notifyWidgetId() -> String?
     func setNotifyWidgetId(_ widgetId: String?)
 
-    /// The handle of the Home Screen widget AyBar created.
+    /// The handle of the Home Screen widget ay-bar created.
     func notifyScreenWidgetId() -> String?
     func setNotifyScreenWidgetId(_ screenWidgetId: String?)
 }

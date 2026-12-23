@@ -74,11 +74,11 @@ struct AppLogTests {
     func `should recognise a test run Xcode started`() {
         let environment = ["XCTestConfigurationFilePath": "/tmp/AppTests.xctestconfiguration"]
 
-        #expect(AppLog.isTestRun(arguments: ["/tmp/DerivedData/AyBar.app/Contents/MacOS/AyBar"], environment: environment))
+        #expect(AppLog.isTestRun(arguments: ["/tmp/DerivedData/ay-bar.app/Contents/MacOS/ay-bar"], environment: environment))
     }
 
     @Test(arguments: [
-        ["/Applications/AyBar.app/Contents/MacOS/AyBar"],
+        ["/Applications/ay-bar.app/Contents/MacOS/ay-bar"],
         [#"C:\Users\someone\AppData\Local\AyBarWindows\current\AyBar.exe"#],
         [#"C:\Users\someone\AppData\Local\AyBarWindows\current\aybar-upload.exe"#],
         ["/home/someone/.local/share/aybar/aybar-probe", "--json"],
@@ -99,7 +99,7 @@ struct AppLogTests {
         #expect(try String(contentsOf: AppLog.logFileURL, encoding: .utf8).contains("] [INFO] [monitor] \(line)\n"))
     }
 
-    /// A process that logs its outcome and ends at once, as AyBar for
+    /// A process that logs its outcome and ends at once, as ay-bar for
     /// Windows' hourly `aybar-upload.exe` calls `exit` right after its
     /// last line: the lines are in the log once it has ended.
     @Test(.startsSecondProcess)

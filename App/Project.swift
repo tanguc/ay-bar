@@ -75,6 +75,8 @@ let project = Project(
             name: "AyBar",
             destinations: .macOS,
             product: .app,
+            // people see ay-bar.app; the target, scheme and Swift module stay AyBar
+            productName: "ay-bar",
             bundleId: "com.tanguc.aybar",
             deploymentTargets: .macOS("15.0"),
             infoPlist: .file(path: "../Sources/App/Info.plist"),
@@ -101,6 +103,7 @@ let project = Project(
                     "CODE_SIGN_IDENTITY": "-",
                     "ASSETCATALOG_COMPILER_APPICON_NAME": "AppIcon",
                     "PRODUCT_BUNDLE_IDENTIFIER": "com.tanguc.aybar",
+                    "PRODUCT_MODULE_NAME": "AyBar",
                 ],
                 debug: [
                     "SWIFT_ACTIVE_COMPILATION_CONDITIONS": "DEBUG",

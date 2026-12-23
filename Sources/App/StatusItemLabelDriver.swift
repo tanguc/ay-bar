@@ -375,7 +375,7 @@ final class StatusItemLabelDriver {
         hasAppliedTooltip = true
         lastTooltip = tooltip
         button.toolTip = tooltip.isEmpty ? nil : tooltip
-        button.setAccessibilityLabel(tooltip.isEmpty ? "AyBar" : tooltip)
+        button.setAccessibilityLabel(tooltip.isEmpty ? "ay-bar" : tooltip)
     }
 
     /// Fork: a fixed length sized to our image. With a variable length every

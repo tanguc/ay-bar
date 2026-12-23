@@ -5,10 +5,10 @@ import Infrastructure
 /// Gateway pane: the gateway's accounts, with "Add account", and its plugins
 /// with an on/off switch each. The
 /// gateway persists the choice to its config and reloads without a restart,
-/// so AyBar only shows what the gateway reports and sends the change.
+/// so ay-bar only shows what the gateway reports and sends the change.
 ///
-/// The management key is the gateway's own secret, not the client key AyBar
-/// reads usage with. It is kept in AyBar's app credentials, like the other
+/// The management key is the gateway's own secret, not the client key ay-bar
+/// reads usage with. It is kept in ay-bar's app credentials, like the other
 /// secrets typed into the app.
 struct GatewayPane: View {
     @Environment(\.appTheme) private var theme
@@ -104,7 +104,7 @@ struct GatewayPane: View {
             }
             .padding(.top, 10)
 
-            note("This is the gateway's management secret, not the client key AyBar reads usage with. The gateway only accepts it from this Mac unless remote-management.allow-remote is on. It is kept in AyBar's app credentials (~/.aybar/credentials.json, owner-only).")
+            note("This is the gateway's management secret, not the client key ay-bar reads usage with. The gateway only accepts it from this Mac unless remote-management.allow-remote is on. It is kept in ay-bar's app credentials (~/.aybar/credentials.json, owner-only).")
                 .padding(.top, 10)
         }
     }

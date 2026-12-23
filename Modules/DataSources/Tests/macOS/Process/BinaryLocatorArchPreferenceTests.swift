@@ -4,8 +4,8 @@ import Testing
 
 @testable import DataSources
 
-/// Which binary AyBar picks and spawns (issue #251): an Intel-only CLI or
-/// login shell runs under Rosetta, and macOS names AyBar — the app that
+/// Which binary ay-bar picks and spawns (issue #251): an Intel-only CLI or
+/// login shell runs under Rosetta, and macOS names ay-bar — the app that
 /// spawned it — in its "apps for Intel processors" warning.
 @Suite
 struct BinaryLocatorArchPreferenceTests {

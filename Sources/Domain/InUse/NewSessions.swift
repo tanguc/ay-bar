@@ -160,7 +160,7 @@ public final class NewSessions {
             if let waiting { apply(waiting) }
             waiting = nil
         } catch {
-            problem = "AyBar couldn't write \(file.path): \(error.localizedDescription)"
+            problem = "ay-bar couldn't write \(file.path): \(error.localizedDescription)"
         }
     }
 
@@ -185,7 +185,7 @@ public final class NewSessions {
                 try? product.inUse?.use(product.defaultAccount)
             }
         } catch {
-            problem = "AyBar couldn't change \(file.path): \(error.localizedDescription)"
+            problem = "ay-bar couldn't change \(file.path): \(error.localizedDescription)"
         }
     }
 

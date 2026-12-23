@@ -4,7 +4,7 @@ description: The red dot and the dropdown card that tell you an ay-gateway login
 
 # Gateway logins
 
-An ay-gateway login can break without anything in AyBar going red: a
+An ay-gateway login can break without anything in ay-bar going red: a
 refresh token is revoked, an account is signed out, the gateway answers
 `503 auth_unavailable`. A separate login watcher checks every login every few
 minutes and writes what it found to:
@@ -13,7 +13,7 @@ minutes and writes what it found to:
 ~/Library/Application Support/ay-watch/status.json
 ```
 
-AyBar reads that file every 30 seconds. It never calls the gateway or the
+ay-bar reads that file every 30 seconds. It never calls the gateway or the
 providers for this, and never reads the Keychain.
 
 ## What you see
@@ -35,5 +35,5 @@ are masked, in the dropdown and in the tooltip.
 
 - **The dot stays after a fix**: the file only changes at the watcher's next
   check, a few minutes later.
-- **Never anything**: the file is missing. AyBar stays silent on purpose;
+- **Never anything**: the file is missing. ay-bar stays silent on purpose;
   start the watcher.

@@ -9,13 +9,13 @@ that calls a model for every observation it saves. When that worker stops,
 falls back to a slower endpoint or builds up a queue, nothing else on the Mac
 says so. This card does.
 
-The card is for people who run claude-mem. AyBar looks for
+The card is for people who run claude-mem. ay-bar looks for
 `~/.claude-mem/settings.json`, the file the worker's address is read from.
 Without it there is no card and nothing else happens: no request, not even to
 localhost. It looks again every ten minutes and when Settings, General opens.
 
 With the file, and the claude-mem switch in Settings, General on (the
-default), AyBar reads, once a minute and only on this Mac:
+default), ay-bar reads, once a minute and only on this Mac:
 
 - the worker's `/api/llm-usage?window=1h` and `?window=24h`: requests,
   errors, latency, tokens, by model, purpose and endpoint

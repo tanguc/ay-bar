@@ -5,7 +5,7 @@ import Foundation
 /// The port a local server tells its scripts — the hooks' and the local API's.
 @Suite
 struct PortFileTests {
-    /// A port file of the test's own, so a running AyBar's is never touched.
+    /// A port file of the test's own, so a running ay-bar's is never touched.
     private let file = PortFile(path: FileManager.default.temporaryDirectory
         .appendingPathComponent("portfile-\(UUID().uuidString)/port").path)
 
@@ -21,7 +21,7 @@ struct PortFileTests {
     }
 
     @Test
-    func `should read back the port AyBar left`() throws {
+    func `should read back the port ay-bar left`() throws {
         try file.write(19847)
 
         #expect(file.read() == 19847)
@@ -29,7 +29,7 @@ struct PortFileTests {
     }
 
     @Test
-    func `should find no port once AyBar removes its port file`() throws {
+    func `should find no port once ay-bar removes its port file`() throws {
         try file.write(12345)
         file.remove()
 
@@ -37,12 +37,12 @@ struct PortFileTests {
     }
 
     @Test
-    func `should find no port when AyBar left no port file`() {
+    func `should find no port when ay-bar left no port file`() {
         #expect(file.read() == nil)
     }
 
     @Test
-    func `should read back the port AyBar left on a later write`() throws {
+    func `should read back the port ay-bar left on a later write`() throws {
         try file.write(12345)
         try file.write(9999)
 

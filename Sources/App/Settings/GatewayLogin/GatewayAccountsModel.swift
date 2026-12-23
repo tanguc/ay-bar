@@ -17,10 +17,10 @@ protocol GatewayManagementKeyHolder: AnyObject {
 extension GatewayPluginsModel: GatewayManagementKeyHolder {}
 
 /// The gateway's accounts and the "Add account" flow: pick a provider, the
-/// gateway hands back a sign-in page, the browser opens it, and AyBar asks
+/// gateway hands back a sign-in page, the browser opens it, and ay-bar asks
 /// the gateway every few seconds whether the login came back.
 ///
-/// The gateway does the OAuth work and keeps the credential. AyBar never sees
+/// The gateway does the OAuth work and keeps the credential. ay-bar never sees
 /// a token: it reads the new credential's email from the credential list.
 @MainActor
 @Observable

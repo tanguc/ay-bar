@@ -1,7 +1,7 @@
 import Foundation
 import Observation
 
-/// *Webhooks*: the person's list of URLs that hear the alerts AyBar
+/// *Webhooks*: the person's list of URLs that hear the alerts ay-bar
 /// already decides — a Slack channel, a script, a service. A destination like
 /// this Mac's notifications: it is told every alert and sends it to each
 /// webhook that wants it, once, with no retry. It decides nothing about quota

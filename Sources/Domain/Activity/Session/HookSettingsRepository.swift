@@ -8,8 +8,8 @@ public enum HookConstants {
     /// Default port for the hook HTTP server
     public static let defaultPort: UInt16 = 19847
 
-    /// Environment variable AyBar sets on the claude sessions it spawns
-    /// itself (quota probes). The hook command AyBar installs checks it
+    /// Environment variable ay-bar sets on the claude sessions it spawns
+    /// itself (quota probes). The hook command ay-bar installs checks it
     /// and exits without POSTing, so a background quota poll can't loop back
     /// through the user's hooks as a Claude session (#222).
     public static let probeEnvironmentKey = "AYBAR_PROBE"
@@ -19,7 +19,7 @@ public enum HookConstants {
     public static let legacyProbeEnvironmentKey = "TOSUN_BAR_PROBE"
 
     /// HTTP header the installed hook command sends with the Claude Code
-    /// process ID (Claude Code exports it to hooks as `CLAUDE_PID`). AyBar
+    /// process ID (Claude Code exports it to hooks as `CLAUDE_PID`). ay-bar
     /// uses it to notice a session whose process died without a `SessionEnd`.
     public static let processIdHeader = "X-AyBar-Pid"
 

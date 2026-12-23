@@ -3,7 +3,7 @@ import Observation
 import Diagnostics
 
 /// fork: *Gateway logins*: the ay-gateway logins a separate watcher checks
-/// every few minutes and writes to `status.json`. AyBar only reads that
+/// every few minutes and writes to `status.json`. ay-bar only reads that
 /// file: no network, no keychain. No file means no watcher, and the feature
 /// stays silent.
 struct GatewayLoginReport: Decodable, Equatable {

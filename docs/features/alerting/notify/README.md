@@ -4,13 +4,13 @@ description: Send quota to your iPhone through the Notify! app, as a Lock Screen
 
 # Notify!
 
-AyBar can put your quota on your iPhone through [Notify!](https://getnotifyapp.com), a third-party app that shows content other programs push to it. You don't need an AyBar iPhone app. It's off by default.
+ay-bar can put your quota on your iPhone through [Notify!](https://getnotifyapp.com), a third-party app that shows content other programs push to it. You don't need an ay-bar iPhone app. It's off by default.
 
 There are three surfaces, and each can be switched off on its own:
 
 | Surface | Shows | Updates |
 |---|---|---|
-| **Live Activity** (Lock Screen) | "AyBar", a bar and reset countdown for the worst quota, and up to six quota windows below | Pushed, at most once a minute |
+| **Live Activity** (Lock Screen) | "ay-bar", a bar and reset countdown for the worst quota, and up to six quota windows below | Pushed, at most once a minute |
 | **Lock Screen widget** | One quota as a gauge: a bar on the rectangular widget, a ring on the circular one | When iOS redraws widgets, about every 15 minutes |
 | **Home Screen widget** | The same content as the Live Activity, but it stays where you put it | When iOS redraws widgets, about every 15 minutes |
 
@@ -30,7 +30,7 @@ Everything is in **Settings → Notify!**.
 1. Install [Notify!](https://getnotifyapp.com) on your iPhone (it also runs on Mac and in a browser through web push).
 2. **For the Live Activity, open Notify! once on the iPhone or iPad you're publishing to.** Until you do, the device has nothing that lets another program start a Live Activity. The widgets don't need this.
 3. In Notify!, copy your **device ID** and **device token**.
-4. Paste them into **Device ID** and **Token**, then press **Save Link**. You can also paste a whole Notify! notification URL into Device ID, and AyBar splits it into ID and token.
+4. Paste them into **Device ID** and **Token**, then press **Save Link**. You can also paste a whole Notify! notification URL into Device ID, and ay-bar splits it into ID and token.
 5. Optional: **Verify Device** checks the pair with Notify! and shows the device's name. It runs only when you press it, because Notify! allows only a few checks a minute.
 6. Turn on **Publish to Notify!**.
 
@@ -55,7 +55,7 @@ Notify! issues IDs for several kinds of destination, and not all of them can sho
 | `WB…` | Browser | no | yes |
 | `GRP…` | Group | no | no |
 
-With a Mac or browser ID, AyBar disables just the Live Activity switch and says why. A group only forwards notifications to its members and has no screen of its own, so use the ID and token of a single device instead.
+With a Mac or browser ID, ay-bar disables just the Live Activity switch and says why. A group only forwards notifications to its members and has no screen of its own, so use the ID and token of a single device instead.
 
 ## What leaves your Mac
 
@@ -66,15 +66,15 @@ The device token is stored in the **Keychain**, never in `~/.aybar/settings.json
 ## Gotchas
 
 - **"This device cannot show a Live Activity yet"**: open the Notify! app once on the phone, then press **Send Now**.
-- **Live Activity dismissed**: if you swipe it away, AyBar starts a new one on the next update. If you delete a widget in Notify!, AyBar creates a replacement.
+- **Live Activity dismissed**: if you swipe it away, ay-bar starts a new one on the next update. If you delete a widget in Notify!, ay-bar creates a replacement.
 - **"Notify! is waiting N minutes before another Live Activity"**: Notify! limits how often a Live Activity can be started. Wait it out. Opening the Notify! app on the phone may clear it sooner. The widgets keep updating meanwhile.
-- **Home Screen widget paused**: if Notify! hasn't switched on Home Screen widgets for your account, AyBar pauses only that surface for six hours and tries again. The other two keep going.
-- **The Live Activity ends after two hours without updates**, and the Home Screen widget dims. AyBar republishes at least every 90 minutes while it's running, so this only happens when the Mac is asleep or AyBar is closed.
-- **Widgets lag behind the Mac.** iOS decides when widgets redraw, roughly every 15 minutes, so AyBar doesn't send widget updates more often than that.
-- **"Stored in AyBar's app credentials rather than the Keychain"** appears on builds you compile yourself. They're ad-hoc signed, so the Keychain refuses them. The token then goes to AyBar's app credential store, still not `settings.json`. Release builds use the Keychain.
-- **AyBar never takes over a Live Activity or widget you created with another script.** It always creates its own and keeps updating those.
+- **Home Screen widget paused**: if Notify! hasn't switched on Home Screen widgets for your account, ay-bar pauses only that surface for six hours and tries again. The other two keep going.
+- **The Live Activity ends after two hours without updates**, and the Home Screen widget dims. ay-bar republishes at least every 90 minutes while it's running, so this only happens when the Mac is asleep or ay-bar is closed.
+- **Widgets lag behind the Mac.** iOS decides when widgets redraw, roughly every 15 minutes, so ay-bar doesn't send widget updates more often than that.
+- **"Stored in ay-bar's app credentials rather than the Keychain"** appears on builds you compile yourself. They're ad-hoc signed, so the Keychain refuses them. The token then goes to ay-bar's app credential store, still not `settings.json`. Release builds use the Keychain.
+- **ay-bar never takes over a Live Activity or widget you created with another script.** It always creates its own and keeps updating those.
 
 ## See also
 
-- [design.md](design.md): the gateway API, publish cadence, error recovery, and why AyBar builds on Notify! instead of its own iPhone app
+- [design.md](design.md): the gateway API, publish cadence, error recovery, and why ay-bar builds on Notify! instead of its own iPhone app
 - [Notch](../../activity/notch/README.md): the same idea on the Mac

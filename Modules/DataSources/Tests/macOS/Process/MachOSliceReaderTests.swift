@@ -4,9 +4,9 @@ import Testing
 
 @testable import DataSources
 
-/// Reads the architecture slices of the binaries AyBar resolves and runs
+/// Reads the architecture slices of the binaries ay-bar resolves and runs
 /// (issue #251): an Intel-only CLI runs under Rosetta and macOS names
-/// AyBar in its "apps for Intel processors" warning.
+/// ay-bar in its "apps for Intel processors" warning.
 @Suite
 struct MachOSliceReaderTests {
 

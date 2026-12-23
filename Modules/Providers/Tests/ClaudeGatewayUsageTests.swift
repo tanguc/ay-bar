@@ -10,7 +10,7 @@ import FoundationNetworking
 #endif
 
 /// A Claude login's plan usage read through ay-gateway's /v1/claude/usage,
-/// with the gateway's own login: AyBar keeps no Claude token to renew, and
+/// with the gateway's own login: ay-bar keeps no Claude token to renew, and
 /// its own login is only the fallback.
 @MainActor @Suite
 struct ClaudeGatewayUsageTests {

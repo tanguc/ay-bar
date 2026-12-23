@@ -1,16 +1,16 @@
 # Sparkle Auto-Update Setup Guide
 
-This guide covers setting up and using Sparkle auto-updates for AyBar.
+This guide covers setting up and using Sparkle auto-updates for ay-bar.
 
 ## Overview
 
-AyBar uses [Sparkle](https://sparkle-project.org/) for automatic updates. When a new version is released, users are notified and can update with one click.
+ay-bar uses [Sparkle](https://sparkle-project.org/) for automatic updates. When a new version is released, users are notified and can update with one click.
 
 ## Architecture
 
 ```
 ┌─────────────────┐     ┌──────────────────┐     ┌─────────────────┐
-│   AyBar     │────▶│   appcast.xml    │────▶│  GitHub Release │
+│   ay-bar     │────▶│   appcast.xml    │────▶│  GitHub Release │
 │   (checks)      │     │  (GitHub Pages)  │     │  (downloads)    │
 └─────────────────┘     └──────────────────┘     └─────────────────┘
 ```
@@ -102,7 +102,7 @@ The `appcast.xml` follows Sparkle 2.x format:
 <?xml version="1.0" encoding="utf-8"?>
 <rss version="2.0" xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle">
   <channel>
-    <title>AyBar Updates</title>
+    <title>ay-bar Updates</title>
     <item>
       <title>Version 1.2.0</title>
       <pubDate>Wed, 25 Dec 2024 12:00:00 +0000</pubDate>
@@ -110,7 +110,7 @@ The `appcast.xml` follows Sparkle 2.x format:
       <sparkle:shortVersionString>1.2.0</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
       <enclosure
-        url="https://github.com/.../AyBar-1.2.0.zip"
+        url="https://github.com/.../ay-bar-1.2.0.zip"
         sparkle:edSignature="BASE64_SIGNATURE_HERE"
         length="12345678"
         type="application/octet-stream"

@@ -1,6 +1,6 @@
 # Release Setup Guide
 
-This guide explains how to set up the GitHub secrets required for automated releases of AyBar.
+This guide explains how to set up the GitHub secrets required for automated releases of ay-bar.
 
 ## Overview
 
@@ -286,7 +286,7 @@ The GitHub Actions workflow will automatically:
 
 ## Part 5: Beta Channel Updates
 
-AyBar uses Sparkle's channel feature to support beta updates. Users can opt into beta releases via Settings.
+ay-bar uses Sparkle's channel feature to support beta updates. Users can opt into beta releases via Settings.
 
 ### How Beta Channels Work
 
@@ -369,7 +369,7 @@ The following table documents all supported update scenarios:
 
 ## Part 6: Homebrew Cask (Automatic)
 
-AyBar is available on [Homebrew Cask](https://formulae.brew.sh/cask/aybar) and **updates automatically**.
+ay-bar is available on [Homebrew Cask](https://formulae.brew.sh/cask/ay-bar) and **updates automatically**.
 
 ### How It Works
 
@@ -387,10 +387,10 @@ After releasing a new version, you can check the cask status:
 
 ```bash
 # Check current Homebrew version
-brew info --cask aybar
+brew info --cask ay-bar
 
 # See the cask formula
-brew cat aybar
+brew cat ay-bar
 ```
 
 The Homebrew version typically updates within a few hours of a GitHub release.
@@ -401,7 +401,7 @@ In rare cases where the automatic update doesn't work:
 
 ```bash
 # Create a PR to update the cask
-brew bump-cask-pr aybar
+brew bump-cask-pr ay-bar
 ```
 
 Note: This will fail if BrewTestBot has already created a PR.
@@ -507,13 +507,13 @@ security find-identity -v -p codesigning
 
 ```bash
 # Check current Homebrew Cask version
-brew info --cask aybar
+brew info --cask ay-bar
 
 # Install from Homebrew
-brew install --cask aybar
+brew install --cask ay-bar
 
 # View cask formula
-brew cat aybar
+brew cat ay-bar
 ```
 
 ### Links
@@ -521,7 +521,7 @@ brew cat aybar
 - [Apple Developer Certificates](https://developer.apple.com/account/resources/certificates)
 - [App Store Connect API Keys](https://appstoreconnect.apple.com/access/api)
 - [Apple Notarization Documentation](https://developer.apple.com/documentation/security/notarizing_macos_software_before_distribution)
-- [Homebrew Cask aybar](https://formulae.brew.sh/cask/aybar)
+- [Homebrew Cask ay-bar](https://formulae.brew.sh/cask/ay-bar)
 
 ## Versioning
 

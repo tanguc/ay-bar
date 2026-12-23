@@ -5,7 +5,7 @@ import Infrastructure
 
 // MARK: - Native Touch Bar Driver
 
-/// Manages native macOS NSTouchBar presentation for AyBar when the dropdown or settings window is open.
+/// Manages native macOS NSTouchBar presentation for ay-bar when the dropdown or settings window is open.
 @MainActor
 public final class NativeTouchBarDriver: NSObject, NSTouchBarDelegate {
     public static let shared = NativeTouchBarDriver()
@@ -150,7 +150,7 @@ public struct TouchBarActiveProviderBadge: View {
             }
             return name
         }
-        return "AyBar"
+        return "ay-bar"
     }
 
     private var statusColor: Color {

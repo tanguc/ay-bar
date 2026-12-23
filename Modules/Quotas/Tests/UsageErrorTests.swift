@@ -22,7 +22,7 @@ struct UsageErrorTests {
     }
 
     @Test
-    func `should say when AyBar will try again after being rate limited`() {
+    func `should say when ay-bar will try again after being rate limited`() {
         let error = UsageError.rateLimited(retryAt: Date().addingTimeInterval(30 * 60))
         #expect(error.errorDescription?.hasPrefix("Rate limited. Retrying ") == true)
         #expect(error.errorDescription?.hasSuffix(".") == true)

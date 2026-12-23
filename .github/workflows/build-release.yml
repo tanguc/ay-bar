@@ -17,7 +17,9 @@ permissions:
   contents: write
 
 env:
-  APP_NAME: AyBar
+  APP_NAME: ay-bar
+  # the Xcode workspace and scheme keep the target's name
+  SCHEME: AyBar
 
 jobs:
   build:
@@ -65,8 +67,8 @@ jobs:
       - name: Build universal app
         run: |
           xcodebuild archive \
-            -workspace "$APP_NAME.xcworkspace" \
-            -scheme "$APP_NAME" \
+            -workspace "$SCHEME.xcworkspace" \
+            -scheme "$SCHEME" \
             -configuration Release \
             -archivePath "build/$APP_NAME.xcarchive" \
             -destination "generic/platform=macOS" \
@@ -121,8 +123,8 @@ jobs:
             echo
             echo "## Install"
             echo
-            echo "This build is not notarized. Unzip \`$ZIP\`, move \`AyBar.app\` to Applications and open it once."
-            echo "macOS will block it: go to System Settings > Privacy & Security, scroll to the AyBar message and click Open Anyway."
+            echo "This build is not notarized. Unzip \`$ZIP\`, move \`ay-bar.app\` to Applications and open it once."
+            echo "macOS will block it: go to System Settings > Privacy & Security, scroll to the ay-bar message and click Open Anyway."
             echo
             echo "Check the download against \`checksums.txt\` with \`shasum -a 256 -c checksums.txt\`."
           } > notes.md

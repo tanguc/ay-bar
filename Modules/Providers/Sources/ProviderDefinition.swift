@@ -153,7 +153,7 @@ public struct ProviderDefinition: Sendable, Equatable, Codable {
     /// default one, which is signed in on this Mac. Each runs the SAME
     /// definition read for it — its values filling `{{account.<name>}}`, and
     /// nothing of this Mac reached. A key or a folder given on the form is an
-    /// account-scope setting and needs nothing here; a folder AyBar
+    /// account-scope setting and needs nothing here; a folder ay-bar
     /// checks, a sign-in, and how the vendor's CLI runs for an added account
     /// are said once, here.
     public struct Accounts: Sendable, Equatable, Codable {

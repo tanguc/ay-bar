@@ -45,9 +45,9 @@ struct DataSourceSectionTextTests {
     }
 
     @Test
-    func `should say in one sentence what AyBar tries when a data source is unavailable`() throws {
-        #expect(DataSourceSectionText(definition: try claude()).fallback(for: "api") == "If API is unavailable, AyBar tries CLI.")
-        #expect(DataSourceSectionText(definition: try codex()).fallback(for: "rpc") == "If RPC is unavailable, AyBar tries Terminal.")
+    func `should say in one sentence what ay-bar tries when a data source is unavailable`() throws {
+        #expect(DataSourceSectionText(definition: try claude()).fallback(for: "api") == "If API is unavailable, ay-bar tries CLI.")
+        #expect(DataSourceSectionText(definition: try codex()).fallback(for: "rpc") == "If RPC is unavailable, ay-bar tries Terminal.")
         #expect(DataSourceSectionText(definition: try codex()).fallback(for: "api") == nil)
     }
 

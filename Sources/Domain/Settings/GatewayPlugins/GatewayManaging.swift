@@ -2,7 +2,7 @@ import Foundation
 import Mockable
 
 /// Where the gateway's management API is and the key that opens it. Not the
-/// client key AyBar reads usage with: the gateway keeps the two apart.
+/// client key ay-bar reads usage with: the gateway keeps the two apart.
 public struct GatewayManagementConnection: Equatable, Sendable {
     public let baseURL: URL
     public let key: String

@@ -4,7 +4,7 @@ description: Show live quota gauges on a MacBook Pro Touch Bar in every app, or 
 
 # Touch Bar
 
-AyBar draws a strip of quota gauges on the Touch Bar that stays visible in every app and full-screen Space. It needs no third-party tools and no Accessibility permission. The same switch also writes `~/.aybar/status.json`, which BetterTouchTool, MTMR, SwiftBar or your own scripts can read.
+ay-bar draws a strip of quota gauges on the Touch Bar that stays visible in every app and full-screen Space. It needs no third-party tools and no Accessibility permission. The same switch also writes `~/.aybar/status.json`, which BetterTouchTool, MTMR, SwiftBar or your own scripts can read.
 
 Works on MacBook Pro models with a Touch Bar (13-inch M1/M2 and the Intel models).
 
@@ -25,11 +25,11 @@ One cell per quota, centred on the bar, with a thin divider between cells. Each 
 
 The percentage follows the display mode chosen at the top of **Settings → Menu Bar**. The colour follows that quota's own status: blue while healthy, amber for warning, and red with a `!` when critical or depleted. With *Warn when a quota will run out before it resets* on, the status follows the forecast. A provider showing two gauges can therefore show two colours, while its entry in `status.json` carries the provider's overall status. See [Status colors](../../quota/status-colors/README.md) for the cutoffs.
 
-Tap anywhere on the gauges to open the AyBar popover.
+Tap anywhere on the gauges to open the ay-bar popover.
 
 ### While the popover or Settings is open
 
-Any app can put its own buttons on the Touch Bar while its window is in front. While AyBar's popover or Settings window is in front, you get:
+Any app can put its own buttons on the Touch Bar while its window is in front. While ay-bar's popover or Settings window is in front, you get:
 
 - a badge with the selected provider, its lowest quota and a status dot
 - a scrolling row of enabled providers. Tap one to select it.
@@ -38,7 +38,7 @@ Any app can put its own buttons on the Touch Bar while its window is in front. W
 
 ## Use it from other tools
 
-With the Touch Bar switch on, AyBar rewrites `~/.aybar/status.json` every time the state changes, such as a refresh finishing or a different provider being selected. It doesn't poll. The file is replaced in one step, so a reader never sees half a file.
+With the Touch Bar switch on, ay-bar rewrites `~/.aybar/status.json` every time the state changes, such as a refresh finishing or a different provider being selected. It doesn't poll. The file is replaced in one step, so a reader never sees half a file.
 
 ```json
 {
@@ -73,7 +73,7 @@ With the Touch Bar switch on, AyBar rewrites `~/.aybar/status.json` every time t
 | `--icon [id]` | Path of a provider's PNG icon, if one exists |
 | `--refresh` / `--open` / `--settings` | Opens the matching `aybar://` URL |
 
-For `--btt` icons, put your own PNGs at `~/.aybar/icons/<provider-id>.png`, or at `scripts/icons/<provider-id>.png` next to the script. AyBar ships none, so without them the script uses an emoji.
+For `--btt` icons, put your own PNGs at `~/.aybar/icons/<provider-id>.png`, or at `scripts/icons/<provider-id>.png` next to the script. ay-bar ships none, so without them the script uses an emoji.
 
 ### BetterTouchTool
 
@@ -99,14 +99,14 @@ Add this to `~/Library/Application Support/MTMR/items.json`. MTMR reloads on sav
 }
 ```
 
-The widgets' tap actions use AyBar's URL schemes (`aybar://open`, `aybar://refresh`, `aybar://settings`); see [URL schemes](../../app/url-schemes/README.md).
+The widgets' tap actions use ay-bar's URL schemes (`aybar://open`, `aybar://refresh`, `aybar://settings`); see [URL schemes](../../app/url-schemes/README.md).
 
 ## Gotchas
 
 - **Turning the Touch Bar off also stops `status.json`.** BetterTouchTool, MTMR and scripts then read `"enabled": false`, and the helper script's BTT widget hides itself. Keep the switch on even on a Mac without a Touch Bar if something reads the file.
-- **Nothing on the bar.** The gauges hide when no Menu Bar provider is available. Check **Settings → Menu Bar** and the macOS **Touch Bar shows** setting. If another app has taken over the Touch Bar, quit and reopen AyBar.
+- **Nothing on the bar.** The gauges hide when no Menu Bar provider is available. Check **Settings → Menu Bar** and the macOS **Touch Bar shows** setting. If another app has taken over the Touch Bar, quit and reopen ay-bar.
 - **Private API.** The always-on bar uses undocumented macOS calls, so a macOS update could break it. The popover's buttons and `status.json` don't depend on those calls.
-- **"AyBar: Offline" in a helper widget** means `~/.aybar/status.json` is missing or unreadable. Make sure AyBar is running, then run `python3 scripts/touchbar_status.py --text` in a terminal to see what it reads.
+- **"ay-bar: Offline" in a helper widget** means `~/.aybar/status.json` is missing or unreadable. Make sure ay-bar is running, then run `python3 scripts/touchbar_status.py --text` in a terminal to see what it reads.
 
 ## See also
 

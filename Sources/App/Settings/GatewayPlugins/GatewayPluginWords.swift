@@ -10,7 +10,7 @@ enum GatewayPluginWords {
         case .badAddress:
             "The gateway address is not a usable URL. Fix it in Settings, Providers, Claude."
         case .rejectedKey:
-            "The gateway rejected the management key. Check it and save it again; AyBar stops asking until then so the gateway does not ban this Mac."
+            "The gateway rejected the management key. Check it and save it again; ay-bar stops asking until then so the gateway does not ban this Mac."
         case let .forbidden(reason):
             forbidden(reason)
         case .managementUnavailable:
@@ -22,7 +22,7 @@ enum GatewayPluginWords {
         case let .unreachable(reason):
             "Cannot reach the gateway: \(reason)"
         case .malformedResponse:
-            "The gateway answered something AyBar cannot read as a plugin list."
+            "The gateway answered something ay-bar cannot read as a plugin list."
         }
     }
 
@@ -69,5 +69,5 @@ enum GatewayPluginWords {
         "Switch off \(plugin.name)?"
     }
 
-    static let confirmMessage = "This plugin may be required by the gateway. If it is, the gateway stops serving requests until it is switched back on, and AyBar cannot do that for you."
+    static let confirmMessage = "This plugin may be required by the gateway. If it is, the gateway stops serving requests until it is switched back on, and ay-bar cannot do that for you."
 }

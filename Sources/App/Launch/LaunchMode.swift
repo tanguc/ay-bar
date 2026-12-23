@@ -1,7 +1,7 @@
 import Infrastructure
 import SwiftUI
 
-/// How AyBar was started: by the person, or by Xcode to host AppTests.
+/// How ay-bar was started: by the person, or by Xcode to host AppTests.
 ///
 /// Hosting tests, the app starts nothing — no providers, no Keychain, no
 /// refreshes, no menu bar. A local build is ad-hoc signed, so every touch of
@@ -24,8 +24,11 @@ enum AyBarMain {
     static func main() {
         switch LaunchMode.current {
         case .menuBarApp:
-            // before anything reads ~/.aybar; a test host never moves the real folders
+            // before anything reads ~/.aybar; a test host never quits the installed
+            // app, moves the real folders or registers a login item
+            RunningCopies.quitOthers()
             RenameMigration().run()
+            LoginItemMove().run()
             AyBarApp.main()
         case .testHost: TestHostApp.main()
         }

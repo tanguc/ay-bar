@@ -1,6 +1,6 @@
 import { defineConfig, triggers } from "cf/config";
 
-// AyBar's website: the landing page.
+// ay-bar's website: the landing page.
 // Static assets only (free, cached, not counted as Worker requests).
 export default defineConfig({
 	worker: {

@@ -99,13 +99,13 @@ on is a deliberate act by the person who will be asked about it.
 
 One fixed, documented default: **19848** (`LocalAPIServer.defaultPort`),
 with `127.0.0.1` understood.
-Chosen to sit beside the hook server's **19847** — AyBar's two local
+Chosen to sit beside the hook server's **19847** — ay-bar's two local
 ports are neighbours, one number apart, and a person who has typed one can
 guess the other. Not 3000/8080/9000: the memorable low ports are the ones
 every other dev tool already fights over, and losing that fight on a random
 machine would make the documented URL lie.
 
-If 19848 is taken (a second AyBar — a debug copy beside the installed
+If 19848 is taken (a second ay-bar — a debug copy beside the installed
 app — or any other process), the server does **not** move silently to a port
 no URL names: it takes an auto-assigned port, writes the real number to
 `~/.aybar/api-port`, and the Settings pane builds its `claude mcp add`
@@ -197,10 +197,10 @@ a value → `LocalAPIRouter` looks the route up → it hops to the main actor an
 reads `Overview(monitor)` → the payload encodes it → `LocalAPIResponseSerializer`
 makes bytes → send, close. One request per connection; no keep-alive to time out.
 
-**`claude mcp add --transport http aybar http://127.0.0.1:19848/mcp`.**
+**`claude mcp add --transport http ay-bar http://127.0.0.1:19848/mcp`.**
 The client POSTs `initialize` → `MCPKernel` answers
 `protocolVersion` (`2025-06-18`, echoed when the client names one we serve),
-`capabilities: {tools: {}}`, `serverInfo: {name: "aybar"}`. The client's
+`capabilities: {tools: {}}`, `serverInfo: {name: "ay-bar"}`. The client's
 `notifications/initialized` carries no id — a notification gets `202 Accepted`
 and nothing else. `tools/list` names the four tools; `tools/call` runs the
 same payload builders and returns `content: [{type: "text", text: <the JSON>}]`.
@@ -282,7 +282,7 @@ Swift Testing, Chicago school:
   a login with no numbers *healthy*. The question is the *All* page's, so the
   answer is `Overview`'s.
 - **MCP over stdio.** `claude mcp add --transport http` was the named
-  moment, and a stdio child process would put a second AyBar-shaped
+  moment, and a stdio child process would put a second ay-bar-shaped
   process on Mia's machine for every client.
 
 ## Is it easy to change?
@@ -292,4 +292,4 @@ Swift Testing, Chicago school:
 | a new read (say, cost this month) | the fact on `Overview` if it isn't there, a payload value, a route row and one tool row |
 | auth for out-of-process callers | the deferred token: one check at the top of `answer(_:)` |
 | SSE for tool progress | a second response path in the server behind the same kernel |
-| the same API for AyBar for Windows | the kernels are Foundation-only; only `LocalAPIServer` is platform work |
+| the same API for ay-bar for Windows | the kernels are Foundation-only; only `LocalAPIServer` is platform work |

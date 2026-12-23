@@ -189,7 +189,7 @@ struct GatewayPluginWordsTests {
         #expect(GatewayPluginWords.error(.managementUnavailable).contains("secret-key"))
     }
 
-    @Test func `should say a wrong key is wrong and that AyBar stops asking`() {
+    @Test func `should say a wrong key is wrong and that ay-bar stops asking`() {
         let text = GatewayPluginWords.error(.rejectedKey)
         #expect(text.contains("rejected"))
         #expect(text.contains("stops asking"))

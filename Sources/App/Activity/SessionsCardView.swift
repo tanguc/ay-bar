@@ -363,7 +363,7 @@ struct SessionsCardView: View {
 }
 
 /// Whether the Claude Code card shows its Done sessions. Kept while
-/// AyBar runs, so closing and reopening the popover leaves it as it was;
+/// ay-bar runs, so closing and reopening the popover leaves it as it was;
 /// closed at launch, and never a setting.
 @MainActor
 @Observable

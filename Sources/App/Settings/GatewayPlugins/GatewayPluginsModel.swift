@@ -60,7 +60,7 @@ final class GatewayPluginsModel {
         hasKey = credentials.exists(forKey: CredentialKey.gatewayManagementKey)
     }
 
-    /// The Claude provider's gateway address: the one place AyBar keeps it
+    /// The Claude provider's gateway address: the one place ay-bar keeps it
     static func settingsAddress() -> String {
         let value = AppSettings.shared.provider.value("gatewayURL", forProvider: "claude")?
             .trimmingCharacters(in: .whitespacesAndNewlines) ?? ""

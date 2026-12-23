@@ -2,7 +2,7 @@
 description: How each case a provider definition can use works — what the person sees and the one piece behind each, settings in one form with two scopes, HTTP in steps, commands and terminals, worded failures; read before adding a fetch, credential or setting case.
 ---
 
-# AyBar — the engine
+# ay-bar — the engine
 
 > **#5 of 5** in [the design](ARCHITECTURE.md) · **Answers:** how each case
 > works — every fetch, credential, setting and CLI rule a definition can use ·
@@ -214,7 +214,7 @@ under that id; only a CLI that answers the id is taken gets a **resume** of
 the same id.
 
 ```text
-refresh ─► create:  --session-id <this login's stable id> --name "AyBar Probe"
+refresh ─► create:  --session-id <this login's stable id> --name "ay-bar Probe"
              │  answers ───────────────────────────────► read it        (one launch)
              │  "already in use" (a CLI that kept the session)
              ▼
@@ -227,7 +227,7 @@ refresh ─► create:  --session-id <this login's stable id> --name "AyBar Prob
 ```json
 "session": {
   "id": { "stable": "AyBar Probe" },
-  "create": ["--session-id", "{{id}}", "--name", "AyBar Probe"],
+  "create": ["--session-id", "{{id}}", "--name", "ay-bar Probe"],
   "resume": ["--resume", "{{id}}"],
   "resumeOn": ["already in use"],
   "unsupportedOn": ["unknown option '--session-id'"]

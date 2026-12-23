@@ -464,10 +464,10 @@ public struct CommandCall: Sendable, Equatable, Codable {
     }
 }
 
-/// Where a CLI runs. `dedicated` is AyBar's own trusted directory, so a
+/// Where a CLI runs. `dedicated` is ay-bar's own trusted directory, so a
 /// CLI's folder-trust prompt never blocks a fetch.
 public enum WorkingDirectory: String, Sendable, Equatable, Codable {
-    /// AyBar's own folder, so a CLI's folder-trust prompt never blocks it.
+    /// ay-bar's own folder, so a CLI's folder-trust prompt never blocks it.
     case dedicated
 }
 

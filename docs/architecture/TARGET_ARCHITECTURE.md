@@ -2,7 +2,7 @@
 description: How a provider runs — a provider as a JSON definition, one DataSource type that fetches for every provider through single-job workers, the product and its roles, the runtime from definition to popover, testing; read before changing the lifecycle, a role or a flow.
 ---
 
-# AyBar — the target architecture
+# ay-bar — the target architecture
 
 > **#3 of 5** in [the design](ARCHITECTURE.md) · **Answers:** how a provider
 > runs — from a JSON file, through one `DataSource`, to the popover ·

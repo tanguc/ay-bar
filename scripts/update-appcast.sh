@@ -109,7 +109,7 @@ NEW_ITEM=$(cat << EOF
             <sparkle:shortVersionString>${VERSION}</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
 ${CHANNEL_TAG}
-            <description><![CDATA[<h2>AyBar ${VERSION}</h2>
+            <description><![CDATA[<h2>ay-bar ${VERSION}</h2>
 <p><em>Released ${DISPLAY_DATE}</em></p>
 ${HTML_NOTES}
 <p><a href="https://github.com/tanguc/ay-bar/releases/tag/v${VERSION}">View full release notes</a></p>
@@ -199,7 +199,7 @@ cat > "$APPCAST_FILE" << EOF
 <?xml version="1.0" encoding="utf-8" standalone="yes"?>
 <rss xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle" version="2.0">
     <channel>
-        <title>AyBar</title>
+        <title>ay-bar</title>
 $ITEMS_TO_WRITE
     </channel>
 </rss>

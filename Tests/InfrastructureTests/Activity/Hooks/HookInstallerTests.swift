@@ -6,12 +6,12 @@ import Domain
 @Suite
 struct HookInstallerTests {
     @Test
-    func `should carry AyBar's marker so the installed hook can be recognised as AyBar's`() {
+    func `should carry ay-bar's marker so the installed hook can be recognised as ay-bar's`() {
         #expect(HookInstaller.hookCommand.contains(HookInstaller.hookMarker))
     }
 
     @Test
-    func `should send each Claude Code event to AyBar on this Mac`() {
+    func `should send each Claude Code event to ay-bar on this Mac`() {
         #expect(HookInstaller.hookCommand.contains("curl"))
         #expect(HookInstaller.hookCommand.contains("POST"))
         #expect(HookInstaller.hookCommand.contains("localhost"))
@@ -19,7 +19,7 @@ struct HookInstallerTests {
     }
 
     @Test
-    func `should tell AyBar which Claude Code process sent the event, so it can notice when it is gone`() {
+    func `should tell ay-bar which Claude Code process sent the event, so it can notice when it is gone`() {
         #expect(HookInstaller.hookCommand.contains("-H \"\(HookConstants.processIdHeader): $CLAUDE_PID\""))
     }
 
@@ -31,12 +31,12 @@ struct HookInstallerTests {
     }
 
     @Test
-    func `should find AyBar's port in the file AyBar leaves for it`() {
+    func `should find ay-bar's port in the file ay-bar leaves for it`() {
         #expect(HookInstaller.hookCommand.contains("aybar-hook-port"))
     }
 
     @Test
-    func `should listen to every session event AyBar reads but permission prompts`() {
+    func `should listen to every session event ay-bar reads but permission prompts`() {
         let read = SessionEvent.EventName.allCases.filter { $0 != .notification }.map(\.rawValue)
         #expect(Set(HookInstaller.hookEvents) == Set(read))
     }
@@ -151,7 +151,7 @@ struct HookInstallerTests {
     }
 
     @Test
-    func `should remove only AyBar's hook when turning it off, leaving other tools' hooks`() throws {
+    func `should remove only ay-bar's hook when turning it off, leaving other tools' hooks`() throws {
         let file = SettingsFile()
         defer { file.remove() }
         try file.write(#"{"hooks":{"Stop":[{"matcher":".*","hooks":[{"type":"command","command":"say done"}]}]}}"#)
@@ -190,6 +190,31 @@ struct HookInstallerTests {
 
         #expect(HookInstaller.isInstalled(at: file.path) == false)
         #expect(try file.read()["hooks"] == nil)
+    }
+
+    // what AyBar 0.4 wrote, before the app became ay-bar.app
+    private static let ayBarCommand = #"__aybar_hook() { PORT=$(cat "$HOME/.claude/aybar-hook-port" 2>/dev/null || echo 19847); cat | curl -s -X POST "http://localhost:${PORT}/hook" -H "X-AyBar-Pid: $CLAUDE_PID" -d @- > /dev/null 2>&1 & }; __aybar_hook"#
+
+    @Test
+    func `should keep one hook per event when ay-bar replaces AyBar`() throws {
+        let file = SettingsFile()
+        defer { file.remove() }
+        try file.write(#"{"hooks":{"SessionStart":[{"matcher":".*","hooks":[{"type":"command","command":"say hi"}]},"#
+            + #"{"matcher":".*","hooks":[{"type":"command","command":\#(Self.json(Self.ayBarCommand))}]}]}}"#)
+
+        #expect(HookInstaller.isInstalled(at: file.path))
+        try HookInstaller.install(at: file.path)
+
+        #expect(try commands(file.hooks("SessionStart")) == ["say hi", HookInstaller.hookCommand])
+    }
+
+    @Test
+    func `should not depend on where the app is or what it is called`() {
+        #expect(!HookInstaller.hookCommand.contains(".app"))
+        #expect(!HookInstaller.hookCommand.contains("/Applications"))
+        // hooks already running in open sessions post these names
+        #expect(HookInstaller.hookCommand.contains("__aybar_hook"))
+        #expect(HookInstaller.hookCommand.contains("X-AyBar-Pid"))
     }
 
     private static func json(_ string: String) -> String {
@@ -242,7 +267,7 @@ struct HookInstallerTests {
     // MARK: - Probe sessions (issue #222)
 
     @Test
-    func `should send nothing when the session is AyBar's own Claude run (#222)`() {
+    func `should send nothing when the session is ay-bar's own Claude run (#222)`() {
         let command = HookInstaller.hookCommand
 
         // The guard references the probe marker and returns before any POST.

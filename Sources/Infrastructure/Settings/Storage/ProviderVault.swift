@@ -1,7 +1,7 @@
 import Domain
 import Foundation
 
-/// The vault definition-driven providers read their keys from — AyBar's credential
+/// The vault definition-driven providers read their keys from — ay-bar's credential
 /// store, under `provider.<id>.<name>`. A definition names the key; the value
 /// lives only here.
 public struct ProviderVault: SecretVault, @unchecked Sendable {

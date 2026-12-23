@@ -38,7 +38,7 @@ public struct GatewayLoginProvider: Equatable, Hashable, Identifiable, Sendable 
         self.isPlugin = isPlugin
     }
 
-    /// The built-in logins AyBar offers, the ones the `ay login` CLI knows.
+    /// The built-in logins ay-bar offers, the ones the `ay login` CLI knows.
     /// The gateway has more (Kimi, xAI, Meta, Devin); they are left out on purpose.
     public static let builtIn: [GatewayLoginProvider] = [
         GatewayLoginProvider(id: "claude", name: "Claude", flow: .browser, legacyRoute: "anthropic-auth-url"),

@@ -1,10 +1,10 @@
 import Foundation
 import Domain
 
-/// Installs and uninstalls AyBar hooks in ~/.claude/settings.json.
+/// Installs and uninstalls ay-bar hooks in ~/.claude/settings.json.
 /// Hook commands use the __aybar_hook function wrapper for identification.
 public enum HookInstaller {
-    /// The marker function name used to identify AyBar hooks
+    /// The marker function name used to identify ay-bar hooks
     static let hookMarker = "__aybar_hook"
 
     /// The marker of a hook installed before the rename, so launch and
@@ -20,12 +20,12 @@ public enum HookInstaller {
 
     /// The hook command template. Port is read from the discovery file at runtime.
     ///
-    /// Sessions AyBar spawns itself (quota probes) carry `AYBAR_PROBE=1`,
+    /// Sessions ay-bar spawns itself (quota probes) carry `AYBAR_PROBE=1`,
     /// so the guard returns before the curl POST — a background quota poll must
     /// not loop back through the user's hooks as a Claude session (#222).
     ///
     /// Claude Code exports its process ID to hooks as `CLAUDE_PID`; the POST
-    /// carries it in a header so AyBar can notice when the process is gone.
+    /// carries it in a header so ay-bar can notice when the process is gone.
     /// It also carries what the terminal set in Claude Code's environment
     /// (`TERM_PROGRAM`, `ITERM_SESSION_ID`, `TMUX_PANE`, …), so a click on the
     /// session can bring its terminal forward.
@@ -40,7 +40,7 @@ public enum HookInstaller {
             .joined()
     }
 
-    /// The event names to register hooks for: every event AyBar reads
+    /// The event names to register hooks for: every event ay-bar reads
     /// that has a matcher.
     static let hookEvents = SessionEvent.EventName.allCases.map(\.rawValue).filter { matcher(for: $0) != nil }
 
@@ -56,7 +56,7 @@ public enum HookInstaller {
         }
     }
 
-    /// Every event AyBar has ever hooked, to take its hook off one it no
+    /// Every event ay-bar has ever hooked, to take its hook off one it no
     /// longer listens to.
     private static var everyEvent: [String] {
         SessionEvent.EventName.allCases.map(\.rawValue)
@@ -77,7 +77,7 @@ public enum HookInstaller {
         for event in everyEvent {
             var matcherEntries = hooks[event] as? [[String: Any]] ?? [[String: Any]]()
 
-            // Remove any existing AyBar matcher entries for this event
+            // Remove any existing ay-bar matcher entries for this event
             matcherEntries.removeAll { entry in
                 containsAyBarHook(in: entry)
             }
@@ -105,7 +105,7 @@ public enum HookInstaller {
         try writeSettings(settings, to: path)
     }
 
-    /// Uninstalls AyBar hooks from the Claude settings file.
+    /// Uninstalls ay-bar hooks from the Claude settings file.
     /// Preserves hooks from other tools.
     public static func uninstall(at path: String = settingsPath) throws {
         guard var settings = try? readOrCreateSettings(at: path) else { return }
@@ -134,7 +134,7 @@ public enum HookInstaller {
         try writeSettings(settings, to: path)
     }
 
-    /// Detects whether AyBar hooks are currently installed.
+    /// Detects whether ay-bar hooks are currently installed.
     public static func isInstalled(at path: String = settingsPath) -> Bool {
         guard let settings = readSettings(at: path),
               let hooks = settings["hooks"] as? [String: Any] else {
@@ -150,7 +150,7 @@ public enum HookInstaller {
         }
     }
 
-    /// Checks if a matcher entry contains an AyBar hook command.
+    /// Checks if a matcher entry contains an ay-bar hook command.
     private static func containsAyBarHook(in matcherEntry: [String: Any]) -> Bool {
         guard let innerHooks = matcherEntry["hooks"] as? [[String: Any]] else { return false }
         return innerHooks.contains { hook in

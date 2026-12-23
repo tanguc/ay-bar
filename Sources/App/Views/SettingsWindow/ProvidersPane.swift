@@ -92,7 +92,7 @@ struct ProvidersPane: View {
                 importError = nil
                 importing = IdentifiedReview(value: try ProviderCatalog().review(Data(contentsOf: url)))
             } catch {
-                importError = "Not an AyBar provider: \(error.localizedDescription)"
+                importError = "Not an ay-bar provider: \(error.localizedDescription)"
             }
         }
     }

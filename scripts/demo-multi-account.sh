@@ -1,5 +1,5 @@
 #!/bin/bash
-# Runs a Debug AyBar against a throwaway home with "Acme", a demo provider
+# Runs a Debug ay-bar against a throwaway home with "Acme", a demo provider
 # with three accounts, so the multi-account screens can be checked by hand:
 # the popover tab, the account chips and the warning line, the menu bar names,
 # and Settings → Providers → Acme → Accounts (rename, reorder, pin, pause,
@@ -12,17 +12,17 @@
 # Your real ~/.aybar, Keychain and CLIs are never touched: the app runs
 # with CFFIXED_USER_HOME pointing at the demo home, built-in providers off.
 #
-# Usage: scripts/demo-multi-account.sh [path/to/AyBar.app]
+# Usage: scripts/demo-multi-account.sh [path/to/ay-bar.app]
 #        (defaults to the newest Debug build in DerivedData)
 
 set -euo pipefail
 
-APP="${1:-$(ls -td ~/Library/Developer/Xcode/DerivedData/AyBar-*/Build/Products/Debug/AyBar.app 2>/dev/null | head -1)}"
+APP="${1:-$(ls -td ~/Library/Developer/Xcode/DerivedData/AyBar-*/Build/Products/Debug/ay-bar.app 2>/dev/null | head -1)}"
 DEMO_HOME="${DEMO_HOME:-${TMPDIR:-/tmp}/aybar-demo}"
 PORT="${DEMO_PORT:-47813}"
 
-if [[ ! -x "$APP/Contents/MacOS/AyBar" ]]; then
-    echo "No Debug AyBar.app found. Build the AyBar scheme (Debug) or pass its path." >&2
+if [[ ! -x "$APP/Contents/MacOS/ay-bar" ]]; then
+    echo "No Debug ay-bar.app found. Build the AyBar scheme (Debug) or pass its path." >&2
     exit 1
 fi
 
@@ -30,8 +30,8 @@ if [[ "$(cd "$(dirname "$DEMO_HOME")" 2>/dev/null && pwd)/$(basename "$DEMO_HOME
     echo "DEMO_HOME must not be your home folder." >&2
     exit 1
 fi
-if pgrep -xq AyBar; then
-    echo "Quit AyBar first: two copies share one URL scheme and hook port." >&2
+if pgrep -xq 'ay-bar|AyBar'; then
+    echo "Quit ay-bar first: two copies share one URL scheme and hook port." >&2
     exit 1
 fi
 
@@ -96,5 +96,5 @@ SERVER=$!
 trap 'kill $SERVER 2>/dev/null' EXIT
 
 echo "Demo home: $DEMO_HOME"
-echo "Running $APP — quit AyBar to end the demo."
-CFFIXED_USER_HOME="$DEMO_HOME" HOME="$DEMO_HOME" "$APP/Contents/MacOS/AyBar"
+echo "Running $APP — quit ay-bar to end the demo."
+CFFIXED_USER_HOME="$DEMO_HOME" HOME="$DEMO_HOME" "$APP/Contents/MacOS/ay-bar"

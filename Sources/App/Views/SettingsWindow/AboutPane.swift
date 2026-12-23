@@ -28,7 +28,7 @@ struct AboutPane: View {
                     .clipShape(RoundedRectangle(cornerRadius: 18))
 
                 VStack(spacing: 4) {
-                    Text("AyBar")
+                    Text("ay-bar")
                         .font(theme.font(size: 20, weight: .bold))
                         .foregroundStyle(theme.textPrimary)
 

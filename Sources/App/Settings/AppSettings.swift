@@ -3,7 +3,7 @@ import Domain
 import Infrastructure
 import ServiceManagement
 
-/// Observable settings manager for AyBar preferences.
+/// Observable settings manager for ay-bar preferences.
 /// Thin `@Observable` wrapper around `AppSettingsRepository` for SwiftUI reactivity.
 /// All persistence is delegated to the repository (`~/.aybar/settings.json`).
 @MainActor
@@ -194,7 +194,7 @@ public final class AppSettings {
         }
     }
 
-    /// The name at the top of the popover, *AyBar* until the person
+    /// The name at the top of the popover, *ay-bar* until the person
     /// names it (Settings → Appearance → Popover Title).
     public var popoverTitle: PopoverTitle {
         didSet {
@@ -472,6 +472,7 @@ public final class AppSettings {
     public var launchAtLogin: Bool {
         didSet {
             guard !isInitializing else { return }
+            LoginItemMove().settle()
             do {
                 if launchAtLogin {
                     try SMAppService.mainApp.register()

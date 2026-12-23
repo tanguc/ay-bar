@@ -1,5 +1,5 @@
 #!/bin/bash
-# Runs a Debug AyBar against a throwaway home with sample data only, for
+# Runs a Debug ay-bar against a throwaway home with sample data only, for
 # the website's screenshots: no real account, email, username or usage.
 #
 #   Claude       — session, weekly and Sonnet quotas, plus 30 days of sample
@@ -13,7 +13,7 @@
 # fed by a local stub server, so nothing reaches a real CLI or API.
 # Your real ~/.aybar, Keychain and CLIs are never touched.
 #
-# Usage: scripts/demo-screenshots.sh [path/to/AyBar.app] [theme]
+# Usage: scripts/demo-screenshots.sh [path/to/ay-bar.app] [theme]
 #        theme: light (default), dark, cli, christmas, pop, system
 #        DEMO_SCENE=in-use  Claude gets a second login, "work" (a folder), and
 #                           the plain one is named "personal" — In use's strip,
@@ -50,7 +50,7 @@ cd "$(dirname "${BASH_SOURCE[0]}")/.."
 # folder can hold a newer app built before a provider was added.
 newest_app() {
     local app file ok
-    for app in $(ls -td ~/Library/Developer/Xcode/DerivedData/AyBar-*/Build/Products/Debug/AyBar.app 2>/dev/null); do
+    for app in $(ls -td ~/Library/Developer/Xcode/DerivedData/AyBar-*/Build/Products/Debug/ay-bar.app 2>/dev/null); do
         ok=1
         for file in Modules/Providers/Resources/Providers/*; do
             ls "$app"/Contents/Resources/*_Providers.bundle/Contents/Resources/"$(basename "$file")" >/dev/null 2>&1 || { ok=0; break; }
@@ -63,16 +63,16 @@ THEME="${2:-light}"
 DEMO_HOME="${DEMO_HOME:-${TMPDIR:-/tmp}/aybar-screenshots}"
 PORT="${DEMO_PORT:-47814}"
 
-if [[ ! -x "$APP/Contents/MacOS/AyBar" ]]; then
-    echo "No Debug AyBar.app found. Build the AyBar scheme (Debug) or pass its path." >&2
+if [[ ! -x "$APP/Contents/MacOS/ay-bar" ]]; then
+    echo "No Debug ay-bar.app found. Build the AyBar scheme (Debug) or pass its path." >&2
     exit 1
 fi
 if [[ "$(cd "$(dirname "$DEMO_HOME")" 2>/dev/null && pwd)/$(basename "$DEMO_HOME")" == "$HOME" ]]; then
     echo "DEMO_HOME must not be your home folder." >&2
     exit 1
 fi
-if pgrep -xq AyBar; then
-    echo "Quit AyBar first: two copies share one URL scheme and hook port." >&2
+if pgrep -xq 'ay-bar|AyBar'; then
+    echo "Quit ay-bar first: two copies share one URL scheme and hook port." >&2
     exit 1
 fi
 
@@ -290,6 +290,6 @@ echo "Demo home: $DEMO_HOME (theme: $THEME)"
 if [[ "${DEMO_SCENE:-}" == "sessions" && "$(cat "$HOME/.claude/aybar-hook-port" 2>/dev/null || echo 19847)" == 19847 ]]; then
     echo "Your own Claude Code sessions will show up too; see DEMO_SCENE=sessions above."
 fi
-echo "Running $APP — quit AyBar to end the demo."
+echo "Running $APP — quit ay-bar to end the demo."
 if [[ "${DEMO_SCENE:-}" == "cloudflare" ]]; then export CLOUDFLARE_API_TOKEN=demo-token; fi
-CFFIXED_USER_HOME="$DEMO_HOME" HOME="$DEMO_HOME" "$APP/Contents/MacOS/AyBar"
+CFFIXED_USER_HOME="$DEMO_HOME" HOME="$DEMO_HOME" "$APP/Contents/MacOS/ay-bar"

@@ -129,7 +129,7 @@ struct SessionMonitorTests {
     }
 
     @Test
-    func `should pick up a session that was running before AyBar started from its next event`() {
+    func `should pick up a session that was running before ay-bar started from its next event`() {
         let monitor = SessionMonitor()
 
         monitor.processEvent(makeEvent(sessionId: "older", eventName: .userPromptSubmit, cwd: "/tmp/older"))

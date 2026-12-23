@@ -35,10 +35,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     /// Fork: a clean exit says so, so a log that ends without this line
     /// ended in a crash (its report is in ~/Library/Logs/DiagnosticReports).
     func applicationWillTerminate(_ notification: Notification) {
-        AppLog.ui.info("AyBar quitting normally")
+        AppLog.ui.info("ay-bar quitting normally")
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        RunningCopies.watch()
         // A notification's button (In use: *Use for New Sessions*, *Undo*)
         // opens its `aybar://` link through the routing above.
         if Bundle.main.bundleIdentifier != nil {

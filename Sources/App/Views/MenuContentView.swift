@@ -398,7 +398,7 @@ struct MenuContentView: View {
         }
         let index = tabs.firstIndex { $0.contains(selectedProviderId) } ?? 0
         return ScoreLine(
-            providerName: tabs.indices.contains(index) ? settings.shown(tabs[index].name) : "AyBar",
+            providerName: tabs.indices.contains(index) ? settings.shown(tabs[index].name) : "ay-bar",
             status: statusText,
             quotas: selectedLogin?.snapshot?.quotas ?? [],
             tab: index + 1
@@ -1664,7 +1664,7 @@ struct MenuContentView: View {
                 }
             }
             .buttonStyle(.plain)
-            .help("Quit AyBar (⌘Q)")
+            .help("Quit ay-bar (⌘Q)")
             .keyboardShortcut("q")
         }
         .opacity(animateIn ? 1 : 0)

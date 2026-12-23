@@ -122,7 +122,7 @@ public final class TouchBarQuotaView: NSView {
 
     public override func touchesBegan(with event: NSEvent) {
         guard let _ = event.touches(matching: .any, in: self).first else { return }
-        // Tapping anywhere on the Touch Bar quota view opens AyBar
+        // Tapping anywhere on the Touch Bar quota view opens ay-bar
         if let url = URL(string: "aybar://open") {
             NSWorkspace.shared.open(url)
         }

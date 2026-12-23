@@ -41,7 +41,8 @@ on:
         default: false
 
 env:
-  APP_NAME: AyBar
+  APP_NAME: ay-bar
+  SCHEME: AyBar
   BUNDLE_ID: com.tanguc.aybar
   SWIFT_VERSION: "6.2"
   APP_ID: ${{ vars.APP_ID }}
@@ -192,8 +193,8 @@ jobs:
       - name: Archive for Mac App Store
         run: |
           xcodebuild archive \
-            -workspace "${APP_NAME}.xcworkspace" \
-            -scheme "${APP_NAME}" \
+            -workspace "${SCHEME}.xcworkspace" \
+            -scheme "${SCHEME}" \
             -configuration Release \
             -archivePath "$RUNNER_TEMP/${APP_NAME}.xcarchive" \
             -destination "generic/platform=macOS" \

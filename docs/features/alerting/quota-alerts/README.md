@@ -4,7 +4,7 @@ description: Get a notification when a login's quota falls below a percentage yo
 
 # Quota alerts
 
-AyBar already alerts you when a quota drops below 20% and when it's empty, and colours the menu bar. Quota alerts add your own percentages, so you hear at the point you care about: 35% before a long run, 60% when a job mustn't stop.
+ay-bar already alerts you when a quota drops below 20% and when it's empty, and colours the menu bar. Quota alerts add your own percentages, so you hear at the point you care about: 35% before a long run, 60% when a job mustn't stop.
 
 ## Set up
 
@@ -13,7 +13,7 @@ AyBar already alerts you when a quota drops below 20% and when it's empty, and c
 1. Type a whole percent from 1 to 99 (`35`, or `35%`) and press **Add** or Return.
 2. Keep up to five. Remove one with the **×** on its chip.
 
-20% and empty can't be added: AyBar already alerts there, and you'd get two notifications for the same moment.
+20% and empty can't be added: ay-bar already alerts there, and you'd get two notifications for the same moment.
 
 ## When it tells you
 
@@ -24,8 +24,8 @@ AyBar already alerts you when a quota drops below 20% and when it's empty, and c
 
 ## Gotchas
 
-- **Nothing arrives**: allow AyBar in **System Settings → Notifications**. With **Background Sync** off, the check runs only when you refresh or open the menu.
-- **Told again after a restart**: AyBar remembers what it told you only while it runs, so a login still below your percentage is told once more after a relaunch.
+- **Nothing arrives**: allow ay-bar in **System Settings → Notifications**. With **Background Sync** off, the check runs only when you refresh or open the menu.
+- **Told again after a restart**: ay-bar remembers what it told you only while it runs, so a login still below your percentage is told once more after a relaunch.
 - Alerts are the same for every provider, and go to macOS notifications only, not to [Notify!](../notify/README.md).
 
 ## See also

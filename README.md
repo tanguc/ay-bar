@@ -1,6 +1,6 @@
-# AyBar
+# ay-bar
 
-AyBar is a macOS menu bar app that shows how much of your AI subscriptions you have left, and when each limit resets.
+ay-bar is a macOS menu bar app that shows how much of your AI subscriptions you have left, and when each limit resets.
 
 It is for people who run into session or weekly limits, or pay for more than one AI tool. It reads 34 providers, including Claude, Codex, Copilot, Cursor and Gemini, with several accounts side by side for Claude and Codex. It works alone; with [ay-gateway](https://github.com/tanguc/ay-gateway) it can also manage the gateway's accounts and plugins.
 
@@ -10,12 +10,12 @@ On macOS 15 or later:
 
 ```bash
 curl -fsSL https://ay.sergentanguc.com/download | bash -s -- --components aybar
-open -a AyBar
+open -a ay-bar
 ```
 
-Leave out `-s -- --components aybar` to install all of [AyStack](#aystack). AyBar has no Dock icon: click it in the menu bar, pick a provider and follow its card. If you already use `claude` or `codex` in a terminal, those accounts show up by themselves.
+Leave out `-s -- --components aybar` to install all of [AyStack](#aystack). ay-bar has no Dock icon: click it in the menu bar, pick a provider and follow its card. If you already use `claude` or `codex` in a terminal, those accounts show up by themselves.
 
-macOS may ask to use a key in your keychain, because AyBar reads the login another tool stored. Choose Always Allow. The app is not notarized; if macOS refuses to open it, see [Troubleshooting](#troubleshooting).
+macOS may ask to use a key in your keychain, because ay-bar reads the login another tool stored. Choose Always Allow. The app is not notarized; if macOS refuses to open it, see [Troubleshooting](#troubleshooting).
 
 The installer sends install statistics that are stored with your IP address; add `--no-telemetry` to turn that off. The short link also logs the IP address of each download, whatever flags you pass. To avoid it, use `https://github.com/tanguc/ay-shipyard/releases/latest/download/install.sh` instead. The [ay-shipyard README](https://github.com/tanguc/ay-shipyard#telemetry) lists every field. To install the zip by hand or build from source, see [docs/install.md](docs/install.md).
 
@@ -81,27 +81,27 @@ There is no setup file to write. These are the settings people change first:
 - **Settings → General → Launch at Login**: off until you turn it on.
 - **Claude through ay-gateway**: put your gateway's client key in `~/.config/aybar/gateway.json` as `{"api_key": "..."}` and choose Gateway as Claude's [data source](docs/providers/claude/README.md#data-sources).
 
-AyBar keeps its settings in `~/.aybar/settings.json` and the keys you type in `~/.aybar/credentials.json`, a plain file only your user can read. It calls the providers you turn on and your gateway. It sends no analytics and does not check for updates.
+ay-bar keeps its settings in `~/.aybar/settings.json` and the keys you type in `~/.aybar/credentials.json`, a plain file only your user can read. It calls the providers you turn on and your gateway. It sends no analytics and does not check for updates.
 
 The session hooks (port 19847, adds entries to `~/.claude/settings.json`), the local API (port 19848) and the shell setup that picks a login for new terminals stay off until you turn them on. [docs/install.md](docs/install.md#files) lists every file, and [every permission](docs/install.md#permissions) macOS may ask for.
 
 ## Update
 
-Quit AyBar with the x in its popover, run the install command again, and open it. Settings and accounts stay. macOS may ask again for permissions you gave, because each version is signed separately.
+Quit ay-bar with the x in its popover, run the install command again, and open it. The app was called AyBar before; [updating from it](docs/install.md#update-from-aybar) keeps everything. Settings and accounts stay. macOS may ask again for permissions you gave, because each version is signed separately.
 
 ## Uninstall
 
-In AyBar, first turn off Launch at Login and the session hooks. Then quit it and run:
+In ay-bar, first turn off Launch at Login and the session hooks. Then quit it and run:
 
 ```bash
 curl -fsSL https://ay.sergentanguc.com/download | bash -s -- uninstall
 ```
 
-This removes everything the installer put on this Mac, the gateway included. If you only want AyBar gone, move the app to the Trash instead. Both leave `~/.aybar` and your saved keys; [docs/install.md](docs/install.md#remove-everything) shows how to remove the rest.
+This removes everything the installer put on this Mac, the gateway included. If you only want ay-bar gone, move the app to the Trash instead. Both leave `~/.aybar` and your saved keys; [docs/install.md](docs/install.md#remove-everything) shows how to remove the rest.
 
 ## Troubleshooting
 
-- **"Apple could not verify AyBar"**: click Done, open System Settings, Privacy & Security, and click **Open Anyway** next to AyBar.
+- **"Apple could not verify ay-bar"**: click Done, open System Settings, Privacy & Security, and click **Open Anyway** next to ay-bar.
 - **Nothing appears**: the icon can hide behind the notch or other menu bar items. `open aybar://open` opens the popover.
 - **The keychain keeps asking**: choose Always Allow, not Allow. It asks once more after each update.
 - **"Authentication required" on Claude**: run `claude` once in a terminal and sign in, or add the account in Settings.
@@ -115,10 +115,11 @@ ay-gateway and the tools around it, each in its own repository:
 - [ay](https://github.com/tanguc/ay): starts Claude Code on the account or model you name, and signs accounts in
 - [ay-bulkhead](https://github.com/tanguc/ay-bulkhead): gateway plugin that limits each client key to the accounts you choose
 - [ay-logbook](https://github.com/tanguc/ay-logbook): optional gateway plugin that archives every request and response
-- [AyBar](https://github.com/tanguc/ay-bar): menu bar app for usage, quotas and reset times
+- [ay-bar](https://github.com/tanguc/ay-bar): menu bar app for usage, quotas and reset times
 - [ay-shipyard](https://github.com/tanguc/ay-shipyard): the installer, updater and uninstaller for all of them
+
 ## More documentation
 
 [All docs](docs/README.md) · [settings file](docs/settings.md) · [data sources](docs/data-sources.md) · [install and removal](docs/install.md) · [contributing](CONTRIBUTING.md) · [changelog](CHANGELOG.md)
 
-AyBar is licensed under the Apache License 2.0. See [LICENSE](LICENSE) and [NOTICE](NOTICE).
+ay-bar is licensed under the Apache License 2.0. See [LICENSE](LICENSE) and [NOTICE](NOTICE).

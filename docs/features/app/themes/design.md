@@ -1,6 +1,6 @@
 # Themes — design
 
-> Applies [the design](../../../architecture/ARCHITECTURE.md) to how AyBar
+> Applies [the design](../../../architecture/ARCHITECTURE.md) to how ay-bar
 > looks. Users: [README.md](README.md). The code is the reference for every
 > property: `Sources/App/Theme/AppThemeProvider.swift`.
 
@@ -18,7 +18,7 @@
 - **Shared colours live in `BaseTheme`**; a theme takes them by name instead of
   repeating the values.
 - **What a theme says and draws is the theme's too**, never a branch on its id:
-  the header's line under AyBar (`tagline`), a status badge's words
+  the header's line under ay-bar (`tagline`), a status badge's words
   (`statusWord(for:)` — Platformer's HURRY UP! and GAME OVER) and their font
   (`badgeFont(size:)`), how a quota's bar
   is drawn (`progressStyle`: `.bar`, or `.blocks(10)` for Platformer), and how

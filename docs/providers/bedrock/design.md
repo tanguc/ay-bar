@@ -18,19 +18,19 @@ Bedrock is `Modules/Providers/Resources/Providers/bedrock.json` and `bedrock-cos
 
 ## Overview
 
-Add AWS Bedrock as a new provider to AyBar, enabling users to monitor their Bedrock usage and costs directly from the menu bar. This provider will query AWS CloudWatch for usage metrics, calculate costs using cached pricing data from the AWS Pricing API, and display budget-focused information with per-model breakdowns.
+Add AWS Bedrock as a new provider to ay-bar, enabling users to monitor their Bedrock usage and costs directly from the menu bar. This provider will query AWS CloudWatch for usage metrics, calculate costs using cached pricing data from the AWS Pricing API, and display budget-focused information with per-model breakdowns.
 
 ### Goals
 
 1. **Full Bedrock support** - Track all Bedrock models (Claude, Mistral, Llama, etc.)
 2. **Global community** - Support any AWS account, region, and common auth methods
 3. **Cost visibility** - Show real-time cost estimates with budget tracking
-4. **Pattern compliance** - Match AyBar's existing architecture and UI patterns exactly
+4. **Pattern compliance** - Match ay-bar's existing architecture and UI patterns exactly
 
 ### Non-Goals
 
-- Historical trend analysis (not in current AyBar)
-- Multi-account switching (not in current AyBar)
+- Historical trend analysis (not in current ay-bar)
+- Multi-account switching (not in current ay-bar)
 - Custom pricing agreements (use AWS Pricing API only)
 
 ---
@@ -40,7 +40,7 @@ Add AWS Bedrock as a new provider to AyBar, enabling users to monitor their Bedr
 ### Provider Hierarchy
 
 ```
-AyBar Providers
+ay-bar Providers
 ├── ClaudeProvider (existing)
 ├── CodexProvider (existing)
 ├── GeminiProvider (existing)
@@ -378,7 +378,7 @@ extension JSONSettingsRepository: BedrockSettingsRepository {
 
 ## BedrockProvider
 
-The main provider class following AyBar patterns.
+The main provider class following ay-bar patterns.
 
 ```swift
 /// AWS Bedrock provider - monitors usage via CloudWatch
@@ -599,7 +599,7 @@ New section in SettingsView for Bedrock configuration:
 │  ┌─────────────────────────────────────────────────────┐   │
 │  │ my-aws-profile                                  ▼   │   │
 │  └─────────────────────────────────────────────────────┘   │
-│  ℹ️ Credentials read from ~/.aws - not stored by AyBar  │
+│  ℹ️ Credentials read from ~/.aws - not stored by ay-bar  │
 │                                                             │
 │  Regions                                                    │
 │  ┌─────────────────────────────────────────────────────┐   │

@@ -10,7 +10,7 @@ Shows the [OpenUncensored](https://openuncensored.com) prepaid credit you can st
 
 1. Create an API key in your OpenUncensored account.
 2. Settings → Providers → OpenUncensored → turn it on. It is **off by default**.
-3. Give AyBar the key in one of three ways, checked in this order:
+3. Give ay-bar the key in one of three ways, checked in this order:
    - **Environment variable:** the one named in **Environment variable** (default `OPENUNCENSORED_API_KEY`).
    - **Key file:** the JSON file named in **Key file** (default `~/.config/aybar/openuncensored.json`), with the key at `$.api_key`: `{"api_key": "..."}`. Keep it readable by you only (`chmod 600`).
    - **API key:** paste the key into **API key** and press **Save**. It is stored in the macOS Keychain.
@@ -33,7 +33,7 @@ Shows the [OpenUncensored](https://openuncensored.com) prepaid credit you can st
 
 - **The balance never changes the status color.** There is no total to measure it against, so the card always counts as healthy and no low-balance notification fires. Keep an eye on the number itself.
 - **"Authentication required"** means OpenUncensored answered 401 or 403, or no key was found. Check the key and where you put it.
-- **The environment variable must be in AyBar's environment**, not only your shell profile. A variable exported in `~/.zshrc` isn't seen when the app starts from Finder or at login. Use the key file or paste the key instead.
+- **The environment variable must be in ay-bar's environment**, not only your shell profile. A variable exported in `~/.zshrc` isn't seen when the app starts from Finder or at login. Use the key file or paste the key instead.
 - **Pending usage can dip and come back.** The credit left is a little below your balance while requests are still being charged.
 
 ## See also

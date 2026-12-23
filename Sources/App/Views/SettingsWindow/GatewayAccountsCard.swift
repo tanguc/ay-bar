@@ -3,7 +3,7 @@ import SwiftUI
 import Domain
 
 /// The gateway's accounts, and "Add account": the gateway runs the OAuth
-/// login and keeps the credential; AyBar opens the page and waits for it.
+/// login and keeps the credential; ay-bar opens the page and waits for it.
 /// Everything changes in place, with no transition.
 struct GatewayAccountsCard: View {
     @Environment(\.appTheme) private var theme

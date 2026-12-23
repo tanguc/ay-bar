@@ -63,7 +63,7 @@ extension EnvironmentValues {
     }
 }
 
-// MARK: - AyBar App Theme
+// MARK: - ay-bar App Theme
 // Adaptive purple-pink gradients with glassmorphism
 // Distinct aesthetics for light and dark modes
 

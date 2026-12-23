@@ -223,7 +223,7 @@ struct AddProviderSheet: View {
             case .environment:
                 TextField("VARIABLE_NAME", text: $environmentVariable)
                     .textFieldStyle(.roundedBorder)
-                hint("Read when AyBar starts; a variable set only in your shell profile isn't visible to it.")
+                hint("Read when ay-bar starts; a variable set only in your shell profile isn't visible to it.")
             case .none:
                 EmptyView()
             }
@@ -246,7 +246,7 @@ struct AddProviderSheet: View {
             TextField("tool usage --json", text: $draft.command)
                 .textFieldStyle(.roundedBorder)
                 .font(.system(.body, design: .monospaced))
-            hint("AyBar runs this in its own folder, with your rights, each time it refreshes.")
+            hint("ay-bar runs this in its own folder, with your rights, each time it refreshes.")
         case .file:
             label("FILE")
             HStack {
@@ -498,7 +498,7 @@ struct AddProviderSheet: View {
         return source.profile.look
     }
 
-    /// A copy of a provider whose key the person gave AyBar needs that key
+    /// A copy of a provider whose key the person gave ay-bar needs that key
     /// again — keys are never copied.
     private var needsKeyForCopy: Bool {
         guard case .copy(let source) = draft.start else { return false }

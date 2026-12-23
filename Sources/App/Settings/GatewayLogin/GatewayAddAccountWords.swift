@@ -6,11 +6,11 @@ enum GatewayAddAccountWords {
     static func error(_ error: GatewayManagementError) -> String {
         switch error {
         case .noKey:
-            "Save the gateway's management key above first: AyBar adds accounts through the gateway's management API."
+            "Save the gateway's management key above first: ay-bar adds accounts through the gateway's management API."
         case .invalidPluginID:
             "That provider's name cannot be sent to the gateway."
         case .malformedResponse:
-            "The gateway answered something AyBar cannot read as a login step."
+            "The gateway answered something ay-bar cannot read as a login step."
         case .rejected(status: 404, _):
             "The gateway has no login for this provider."
         case .managementUnavailable:
@@ -43,11 +43,11 @@ enum GatewayAddAccountWords {
     static func afterSignIn(_ provider: GatewayLoginProvider) -> String {
         let serves = "The gateway serves this account now."
         guard provider.id == "claude" else { return serves }
-        return serves + " If you use the ay CLI, `ay login` sets up its pin key, then `ay <name>` starts Claude Code on it; AyBar does not."
+        return serves + " If you use the ay CLI, `ay login` sets up its pin key, then `ay <name>` starts Claude Code on it; ay-bar does not."
     }
 
     static func timedOut(_ provider: GatewayLoginProvider, minutes: Int) -> String {
-        "No \(provider.name) sign-in came back within \(minutes) minute\(minutes == 1 ? "" : "s"). AyBar cancelled the login on the gateway; start again when ready."
+        "No \(provider.name) sign-in came back within \(minutes) minute\(minutes == 1 ? "" : "s"). ay-bar cancelled the login on the gateway; start again when ready."
     }
 
     static func cancelled(_ provider: GatewayLoginProvider) -> String {
@@ -57,15 +57,15 @@ enum GatewayAddAccountWords {
     static func waiting(_ start: GatewayLoginStart) -> String {
         switch start.flow {
         case .device:
-            "Enter the code below on the page that opened, then approve. AyBar checks with the gateway every few seconds."
+            "Enter the code below on the page that opened, then approve. ay-bar checks with the gateway every few seconds."
         case .browser:
-            "Finish signing in in the browser. AyBar checks with the gateway every few seconds."
+            "Finish signing in in the browser. ay-bar checks with the gateway every few seconds."
         }
     }
 
     /// A browser login on a gateway that runs elsewhere
     static func browserOnGateway(host: String) -> String {
-        "The gateway runs on \(host), not on this Mac. After sign-in the provider sends the browser to localhost, and only the gateway's machine listens there, so this login has to finish in a browser on \(host). AyBar does not open it here: copy the link to a browser on that machine."
+        "The gateway runs on \(host), not on this Mac. After sign-in the provider sends the browser to localhost, and only the gateway's machine listens there, so this login has to finish in a browser on \(host). ay-bar does not open it here: copy the link to a browser on that machine."
     }
 
     static func providerNote(_ provider: GatewayLoginProvider, remoteHost: String?) -> String? {

@@ -4,7 +4,7 @@ import Quotas
 import Testing
 @testable import DataSources
 
-/// `usage` — AyBar's own documented output, which an extension's script
+/// `usage` — ay-bar's own documented output, which an extension's script
 /// prints: `quotas[]` (`type`, `percentRemaining`, `resetsAt`, `resetText`,
 /// `dollarRemaining`) and `costUsage`. Read exactly as extensions are today.
 @Suite

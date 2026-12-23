@@ -17,7 +17,7 @@ struct GeneralPane: View {
             SettingsCard {
                 SettingsRow(
                     title: "Launch at Login",
-                    subtitle: "Start AyBar automatically when you sign in to your Mac."
+                    subtitle: "Start ay-bar automatically when you sign in to your Mac."
                 ) {
                     SettingsSwitch(isOn: $settings.launchAtLogin)
                 }

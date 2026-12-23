@@ -97,7 +97,7 @@ struct AyBarApp: App {
     @State private var localAPITask: Task<Void, Never>?
     @State private var sessionSweepTask: Task<Void, Never>?
 
-    /// How often AyBar checks that each session's Claude Code process still exists.
+    /// How often ay-bar checks that each session's Claude Code process still exists.
     private static let sessionSweepInterval: Duration = .seconds(30)
 
     /// This Mac's notifications: a destination for every alert, and the
@@ -117,7 +117,7 @@ struct AyBarApp: App {
     init() {
         let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0.1.0"
         let build = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "1"
-        AppLog.ui.info("AyBar v\(version) (\(build)) initializing...")
+        AppLog.ui.info("ay-bar v\(version) (\(build)) initializing...")
 
         // Create the shared settings repository (JSON-backed: ~/.aybar/settings.json)
         // JSONSettingsRepository implements all sub-protocols:
@@ -273,7 +273,7 @@ struct AyBarApp: App {
             // Reconcile installed hooks so newly-added events (e.g.
             // UserPromptSubmit, which revives a stopped session) register for
             // existing users without re-toggling the setting. install() is
-            // idempotent — it replaces only AyBar's own matcher entries
+            // idempotent — it replaces only ay-bar's own matcher entries
             // per event and preserves hooks from other tools.
             if HookInstaller.isInstalled() {
                 try? HookInstaller.install()
@@ -290,7 +290,7 @@ struct AyBarApp: App {
         // Note: Notification permission is requested in onAppear, not here
         // Menu bar apps need the run loop to be active before requesting permissions
 
-        AppLog.ui.info("AyBar initialization complete")
+        AppLog.ui.info("ay-bar initialization complete")
     }
 
     /// App settings for theme
@@ -322,7 +322,7 @@ struct AyBarApp: App {
                 let events = try await hookServer.start()
                 AppLog.hooks.info("Hook server started, listening for events")
                 for await event in events {
-                    // Ignore AyBar's own background quota probe so routine
+                    // Ignore ay-bar's own background quota probe so routine
                     // polling doesn't spam "Claude Code Finished: Probe"
                     // notifications or pollute the recent-sessions list. (issue #172)
                     guard !event.isAyBarProbe else { continue }
@@ -377,7 +377,7 @@ struct AyBarApp: App {
     }
 
     @MainActor private func sendSessionNotification(for event: SessionEvent) {
-        // The session by its repo and title; one AyBar never saw, by its folder.
+        // The session by its repo and title; one ay-bar never saw, by its folder.
         let known = sessionMonitor.sessions.first { $0.id == event.sessionId }
             ?? sessionMonitor.recentSessions.first { $0.id == event.sessionId }
         let projectName = known?.repoAndTitle ?? (event.cwd as NSString).lastPathComponent
@@ -393,7 +393,7 @@ struct AyBarApp: App {
             }
         case .sessionEnd:
             // The session that just ended, not merely the newest in the list:
-            // several can be running, and one AyBar never saw has no entry.
+            // several can be running, and one ay-bar never saw has no entry.
             let ended = sessionMonitor.recentSessions.first { $0.id == event.sessionId }
             let taskCount = ended?.completedTaskCount ?? 0
             let summary = if let duration = ended?.durationDescription {
@@ -504,7 +504,7 @@ struct AyBarApp: App {
         // Standalone Settings window (opened from the popover's gear button).
         // Hidden title bar: the sidebar runs the full window height and the
         // traffic lights overlay its top — see SettingsWindowView.
-        Window("AyBar Settings", id: "settings") {
+        Window("ay-bar Settings", id: "settings") {
             Group {
                 #if ENABLE_SPARKLE
                 SettingsWindowView(monitor: monitor, notifyDriver: notifyDriver, onHookSettingsChanged: { enabled in

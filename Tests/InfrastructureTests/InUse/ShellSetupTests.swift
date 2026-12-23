@@ -4,7 +4,7 @@ import Domain
 @testable import Infrastructure
 
 /// The shell lines behind *In use*: each `claude` / `codex` reads the login
-/// chosen in AyBar and starts on its folder. Written once between
+/// chosen in ay-bar and starts on its folder. Written once between
 /// markers, removable without touching anything else in the file.
 @Suite(.serialized)
 struct ShellSetupTests {
@@ -44,7 +44,7 @@ struct ShellSetupTests {
         let lines = setup.lines(for: .zsh)
 
         #expect(lines.components(separatedBy: "function claude {").count == 2)
-        #expect(lines.contains("# AyBar → In use: new claude and codex sessions"))
+        #expect(lines.contains("# ay-bar → In use: new claude and codex sessions"))
     }
 
     // MARK: - Install and remove
@@ -70,7 +70,7 @@ struct ShellSetupTests {
     }
 
     @Test
-    func `should take out only AyBar's block when removed`() throws {
+    func `should take out only ay-bar's block when removed`() throws {
         try write(".zshrc", "alias ll='ls -l'\n")
         try setup.install(.zsh)
         try append(".zshrc", "export EDITOR=vim\n")
@@ -121,7 +121,7 @@ struct ShellSetupTests {
     // MARK: - What the lines do, run in the real shells
 
     @Test(arguments: [LoginShell.zsh, .bash])
-    func `should start a new session on the folder chosen in AyBar`(shell: LoginShell) throws {
+    func `should start a new session on the folder chosen in ay-bar`(shell: LoginShell) throws {
         try setup.install(shell)
         try record("claude", "/Users/you/.claude-work")
 

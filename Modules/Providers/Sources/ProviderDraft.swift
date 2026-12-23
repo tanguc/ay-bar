@@ -18,7 +18,7 @@ public struct ProviderDraft: Sendable, Equatable {
 
     /// *Key lookup order* for an API.
     public enum KeySource: Sendable, Equatable {
-        /// *API key* — pasted here, kept in AyBar's vault.
+        /// *API key* — pasted here, kept in ay-bar's vault.
         case apiKey
         /// *Environment variable* — named here, read from the environment.
         case environment(String)
