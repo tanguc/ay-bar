@@ -15,6 +15,13 @@
   or Christmas theme is the old system and is replaced, not extended.
 - **A new property gets a default** in the protocol extension (`cardBorderWidth`
   is `1`, `cardShadow` is none), so adding one never edits every theme.
+- **A block theme is a palette** (`BlockTheme+Presets.swift`): Ay, Ink, Graphite
+  and Mono share one type and differ in colours only. A new one is one more
+  `Palette` in `BlockTheme.all`.
+- **A status has a colour to fill and one to write.** `barColor(for:)` and
+  `statusColor(for:)` fill bars and dots; `statusWords(for:)` is for text. Light
+  and Christmas give their own, outlined themes write in ink, and a test keeps
+  each at 4.4 to 1 or more on its cards.
 - **Shared colours live in `BaseTheme`**; a theme takes them by name instead of
   repeating the values.
 - **What a theme says and draws is the theme's too**, never a branch on its id:

@@ -1,10 +1,10 @@
 ---
-description: Below the daily usage chart, the popover reads a login's last year — a heatmap of a cell a day, shaded by how full it was, and the model mix: which models you lean on, largest first. Use when the insights are missing or a number looks off.
+description: On the Models tab, under Stats, ay-bar reads a login's last year — a heatmap of a cell a day, shaded by how full it was, and the model mix: which models you lean on, largest first. Use when the insights are missing or a number looks off.
 ---
 
 # Usage insights
 
-Below *Daily usage — last 30 days*, the popover reads the same login's **last year**, two ways:
+At the bottom of [Models](../models/README.md) → **Stats**, ay-bar reads the **last year** of the accounts on show, two ways:
 
 | Card | Shows |
 |---|---|
@@ -37,4 +37,4 @@ They appear for the same providers that keep local session logs (Claude Code, Mi
 
 ## See also
 
-[design.md](design.md) — the values the insights build from a range of days · [daily usage](../daily-usage/README.md) — the cards and the chart the insights sit under · [Claude](../../../providers/claude/README.md)
+[design.md](design.md) — the values the insights build from a range of days · [daily usage](../daily-usage/README.md) — today's cards · [Claude](../../../providers/claude/README.md)

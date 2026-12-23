@@ -1,10 +1,10 @@
 ---
-description: Beside the model mix, the popover can split a login's year by the project it was spent in — which folders your tokens and cost went to, largest first. Use when the projects card is missing or a share looks off.
+description: On the Models tab, beside the model mix, ay-bar can split a login's year by the project it was spent in — which folders your tokens and cost went to, largest first. Use when the projects card is missing or a share looks off.
 ---
 
 # Quota by project
 
-Beside *Model mix — last year*, the popover can show **Projects — last year**: the same login's year split by the working directory each record was spent in, largest first — *marron 41%, api 33%, …*.
+In [Models](../models/README.md) → **Stats**, beside *Model mix — last year*, ay-bar can show **Projects — last year**: the same login's year split by the working directory each record was spent in, largest first — *marron 41%, api 33%, …*.
 
 | Card | Shows |
 |---|---|

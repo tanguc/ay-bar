@@ -10,18 +10,18 @@ Every quota window has a status, and the status picks its color in the menu bar,
 
 | Status | Remaining | Notification |
 |---|---|---|
-| Healthy | 50% or more | none |
-| Warning | 20% to under 50% | "quota is running low" |
-| Critical | above 0%, under 20% | "quota is critically low" |
+| Healthy | 25% or more | none |
+| Warning | 10% to under 25% | "quota is running low" |
+| Critical | above 0%, under 10% | "quota is critically low" |
 | Depleted | 0% | "quota is depleted" |
 
-The cutoffs are fixed; there is no setting for them. Settings → Appearance → Status Colors shows them under each level.
+Change the first two in Settings → **Notify**. They apply everywhere at once.
 
 **Notifications** fire when a provider's overall status gets worse, for example healthy → warning, or warning → critical. Nothing fires when it recovers. macOS asks for notification permission the first time.
 
 ## Warn when a quota will run out before it resets
 
-A fixed 50% cutoff warns you at 45% left even when the window resets in ten minutes, and says nothing at 60% left when you are burning through it in the first hour. This switch judges the pace instead.
+A fixed cutoff warns you at 20% left even when the window resets in ten minutes, and says nothing at 60% left when you are burning through it in the first hour. This switch judges the pace instead.
 
 Turn it on in Settings → **General** → **Warn when a quota will run out before it resets**. There is nothing else to set.
 
@@ -29,7 +29,7 @@ With it on, a quota's status follows the same answer as its **Pace** badge and i
 
 - **Warning** when, at its pace, the quota runs out before it refills: the badge says *Running hot* and the forecast says *Runs out in…*. 60% left can be a warning.
 - **Critical** when it runs out before it refills, and soon: within a tenth of the window, so 30 minutes of a 5-hour session or about 17 hours of a week.
-- **Healthy** when it lasts until it resets: the badge says *On track* or *Room to spare*. This holds however little is left, so 19% left with 8 minutes to go is healthy.
+- **Healthy** when it lasts until it resets: the badge says *On track* or *Room to spare*. This holds however little is left, so 9% left with 8 minutes to go is healthy.
 - **Depleted stays absolute**: 0% is depleted.
 - **The fixed thresholds apply until there's a pace**: in a window's first minutes (under 3% of it gone), for a quota with no reset time or window length, and for a balance with no ceiling.
 
@@ -41,9 +41,9 @@ Examples, in a 5-hour session:
 |---|---|---|---|---|
 | 58% | 41% | On track | Healthy | Healthy |
 | 60% | 15% | Running hot | Healthy | **Warning** |
-| 40% | 90% | Room to spare | Warning | **Healthy** |
-| 15% | 95% | Room to spare | Critical | **Healthy** |
-| 10% | 80% | Running hot | Critical | Critical |
+| 20% | 90% | Room to spare | Warning | **Healthy** |
+| 8% | 97% | Room to spare | Critical | **Healthy** |
+| 8% | 80% | Running hot | Critical | Critical |
 
 While any is left, a card never shows a low status beside *On track* or *Room to spare*.
 

@@ -40,13 +40,14 @@ Cost, today's usage and the 30-day chart stay on each provider's page.
 
 It's stored as `app.popoverOpensOn` in `~/.aybar/settings.json` ([settings](../../../settings.md)).
 
-## Read the All page as bars
+## Pick how the All page reads
 
 **Settings → General → All Page Style**:
 
 | Choice | Each provider reads as |
 |---|---|
-| **Rings** (default) | a card led by the quota that runs out first, the next one under it |
+| **Accounts** (default) | a card with a row per account, each at the limit that runs out first |
+| **Rings** | a card led by the quota that runs out first, the next one under it |
 | **Bars** | a row with a bar per quota it watches, so you can read two providers against each other |
 
 Rings answer *which provider can I keep working with?* Bars answer *how much room do I have on each window?* — a card shows one provider's tightest quota, so a provider with three or more quotas is cut to two, and two rings compare different windows.
@@ -69,4 +70,4 @@ It's stored as `app.allPageStyle` in `~/.aybar/settings.json` ([settings](../../
 - All shows only when two or more providers are on. With one, the popover shows that provider.
 - All replaces **Overview Mode**. If you had it on, the popover opens on All after the update. Bars is not Overview Mode brought back — it prints the quotas, not each provider's whole page.
 - The menu bar keeps showing the provider you last picked; All doesn't change it.
-- With many providers, bars scroll more than rings do, which is why rings are the default.
+- With many providers, bars scroll more than rings do.

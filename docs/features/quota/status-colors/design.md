@@ -19,8 +19,8 @@ act?"**: slow down, switch login, or carry on. The colour answers it before she
 reads a number, and a notification or webhook answers it when she isn't looking.
 
 What is true: every quota has a `left` and, when the vendor states one, a
-`window`. The share left alone gives a fixed answer: under 50% is worth a look,
-under 20% is urgent, 0 is gone. The person can also ask for a smarter answer:
+`window`. The share left alone gives a fixed answer: under 25% is worth a look,
+under 10% is urgent, 0 is gone. The person can also ask for a smarter answer:
 *warn me when, at this pace, it runs out before it refills*. That is the
 question the Pace badge (*Running hot*) and the forecast (*Runs out in…*)
 already answer, from one rule. The status asks the same rule, so one card never
