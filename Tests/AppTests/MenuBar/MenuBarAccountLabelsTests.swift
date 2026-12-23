@@ -46,7 +46,7 @@ struct MenuBarAccountLabelsTests {
                 .init(text: "7d 60%", status: .healthy),
             ]),
             primaryProviderId: "codex", primaryProviderName: "Personal",
-            fallbackStatus: .healthy, sessionPhase: nil, themeModeId: "dark", stacked: stacked
+            fallbackStatus: .healthy, sessionPhase: nil, themeModeId: "dark", stacked: stacked, style: .numbers
         )
     }
 }

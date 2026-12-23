@@ -73,7 +73,7 @@ struct MenuBarNativeIconsTests {
     @Test func `should redraw the menu bar in native-icon mode and leave the colored quotas unchanged`() throws {
         var content = StatusItemLabelDriver.LabelContent(label: MenuBarLabel(text: "40%", status: .critical),
             primaryProviderId: "codex", primaryProviderName: "Codex", fallbackStatus: .critical,
-            sessionPhase: nil, themeModeId: "dark")
+            sessionPhase: nil, themeModeId: "dark", style: .numbers)
         let original = content
         content.nativeMenuBarIconsEnabled = true
         #expect(content != original)

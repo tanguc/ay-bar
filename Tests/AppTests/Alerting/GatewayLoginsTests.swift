@@ -129,12 +129,13 @@ struct GatewayLoginsTests {
         #expect(GatewayLoginWords.since(today.addingTimeInterval(-26 * 3600), now: today, calendar: calendar) == "since Jan 14, 06:00")
     }
 
-    @Test func `should add a red dot to the menu bar only while a login is broken`() {
+    @Test func `should add a plug to the menu bar only while a login is broken`() {
         var content = StatusItemLabelDriver.LabelContent(label: nil, fallbackStatus: .healthy, sessionPhase: nil, themeModeId: "dark")
         let fine = StatusItemLabelDriver.compose(content, theme: DarkTheme())
         content.brokenLogins = ["home sessions"]
         let broken = StatusItemLabelDriver.compose(content, theme: DarkTheme())
-        #expect(broken.size.width == fine.size.width + StatusItemLabelDriver.brokenLoginDot.size.width + 3)
+        #expect(fine.size.width == 29)
+        #expect(broken.size.width == 46)
         #expect(content != StatusItemLabelDriver.LabelContent(label: nil, fallbackStatus: .healthy, sessionPhase: nil, themeModeId: "dark"))
     }
 }

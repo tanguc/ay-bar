@@ -68,7 +68,7 @@ struct QuotaMonitorMenuBarTests {
     }
 
     @Test
-    func `should show the chosen weekly quota as 65% used, in warning, in the menu bar`() async {
+    func `should show the chosen weekly quota as 80% used, in warning, in the menu bar`() async {
         // Given
         let settings = makeSettingsRepository()
         let probe = MockUsageProbe()
@@ -77,7 +77,7 @@ struct QuotaMonitorMenuBarTests {
             providerId: "claude",
             quotas: [
                 UsageQuota(percentRemaining: 75, quotaType: .session, providerId: "claude"),
-                UsageQuota(percentRemaining: 35, quotaType: .weekly, providerId: "claude"),
+                UsageQuota(percentRemaining: 20, quotaType: .weekly, providerId: "claude"),
             ],
             capturedAt: Date()
         ))
@@ -94,7 +94,7 @@ struct QuotaMonitorMenuBarTests {
         )
 
         // Then
-        #expect(display?.text == "65%")
+        #expect(display?.text == "80%")
         #expect(display?.status == .warning)
     }
 
@@ -172,15 +172,15 @@ struct QuotaMonitorMenuBarTests {
     @Test
     func `should name each extra menu bar provider beside its first quota, and show nothing when percentages are off`() async {
         let monitor = await makeRefreshedClaudeMonitor(quotas: [
-            UsageQuota(percentRemaining: 35, quotaType: .weekly, providerId: "claude"),
+            UsageQuota(percentRemaining: 20, quotaType: .weekly, providerId: "claude"),
         ])
         let labels = monitor.additionalMenuBarLabels(
             providerIds: ["claude", "missing"], showPercentage: true,
             showDuration: false, mode: .remaining
         )
-        #expect(labels.map(\.text) == ["Claude 35%"])
+        #expect(labels.map(\.text) == ["Claude 20%"])
         #expect(labels.first?.providerId == "claude")
-        #expect(labels.first?.label.text == "35%")
+        #expect(labels.first?.label.text == "20%")
         #expect(labels.first?.status == .warning)
         #expect(monitor.additionalMenuBarLabels(
             providerIds: ["claude"], showPercentage: false,
@@ -284,10 +284,10 @@ struct QuotaMonitorMenuBarTests {
 
     @Test
     func `should show both windows prefixed 5h and 7d, in the worse status, when two are chosen`() async {
-        // Given — session 75% (healthy), weekly 35% (warning)
+        // Given — session 75% (healthy), weekly 20% (warning)
         let monitor = await makeRefreshedClaudeMonitor(quotas: [
             UsageQuota(percentRemaining: 75, quotaType: .session, providerId: "claude"),
-            UsageQuota(percentRemaining: 35, quotaType: .weekly, providerId: "claude"),
+            UsageQuota(percentRemaining: 20, quotaType: .weekly, providerId: "claude"),
         ])
 
         // When
@@ -301,7 +301,7 @@ struct QuotaMonitorMenuBarTests {
         )
 
         // Then — both windows, prefixed, worst status (warning) wins
-        #expect(label?.text == "5h 75% | 7d 35%")
+        #expect(label?.text == "5h 75% | 7d 20%")
         #expect(label?.status == .warning)
     }
 
@@ -396,10 +396,10 @@ struct QuotaMonitorMenuBarTests {
 
     @Test
     func `should give a stacked menu bar one line per window, each in its own status`() async {
-        // Given: session 75% (healthy), weekly 35% (warning)
+        // Given: session 75% (healthy), weekly 20% (warning)
         let monitor = await makeRefreshedClaudeMonitor(quotas: [
             UsageQuota(percentRemaining: 75, quotaType: .session, providerId: "claude"),
-            UsageQuota(percentRemaining: 35, quotaType: .weekly, providerId: "claude"),
+            UsageQuota(percentRemaining: 20, quotaType: .weekly, providerId: "claude"),
         ])
 
         // When
@@ -415,11 +415,11 @@ struct QuotaMonitorMenuBarTests {
         // Then: joined text stays byte-identical (it doubles as the tooltip),
         // while each segment keeps its own prefixed text and per-window status
         // so a stacked renderer can tint the two lines independently
-        #expect(label?.text == "5h 75% | 7d 35%")
+        #expect(label?.text == "5h 75% | 7d 20%")
         #expect(label?.status == .warning)
         #expect(label?.segments == [
             MenuBarLabel.Segment(text: "5h 75%", status: .healthy),
-            MenuBarLabel.Segment(text: "7d 35%", status: .warning),
+            MenuBarLabel.Segment(text: "7d 20%", status: .warning),
         ])
     }
 
@@ -463,7 +463,7 @@ struct QuotaMonitorMenuBarTests {
                 resetsAt: Date().addingTimeInterval(3.0 * 3600 + 58.0 * 60 + 30)
             ),
             UsageQuota(
-                percentRemaining: 35,
+                percentRemaining: 20,
                 quotaType: .weekly,
                 providerId: "claude",
                 resetsAt: Date().addingTimeInterval(6.0 * 86400 + 30)
@@ -482,11 +482,61 @@ struct QuotaMonitorMenuBarTests {
 
         // Then: segments carry the full "percentage · duration" window texts,
         // each with its own per-window status (matching the dual-window test)
-        #expect(label?.text == "5h 75% · 3:58 | 7d 35% · 6d")
+        #expect(label?.text == "5h 75% · 3:58 | 7d 20% · 6d")
         #expect(label?.status == .warning)
         #expect(label?.segments == [
             MenuBarLabel.Segment(text: "5h 75% · 3:58", status: .healthy),
-            MenuBarLabel.Segment(text: "7d 35% · 6d", status: .warning),
+            MenuBarLabel.Segment(text: "7d 20% · 6d", status: .warning),
         ])
+    }
+
+    // MARK: - Tightest account
+
+    private func monitor(_ readings: [(id: String, session: Double?, weekly: Double?)]) async -> QuotaMonitor {
+        let settings = makeSettingsRepository()
+        let products = readings.map { reading in
+            let probe = MockUsageProbe()
+            given(probe).isAvailable().willReturn(true)
+            let quotas = [(reading.session, QuotaType.session), (reading.weekly, .weekly)].compactMap { left, type in
+                left.map { UsageQuota(percentRemaining: $0, quotaType: type, providerId: reading.id) }
+            }
+            given(probe).probe().willReturn(UsageSnapshot(providerId: reading.id, quotas: quotas, capturedAt: Date()))
+            return stubbedProduct(reading.id, probe: probe, settings: settings)
+        }
+        let monitor = makeMonitor(providers: kept(products))
+        await monitor.refreshAll()
+        return monitor
+    }
+
+    @Test
+    func `should pick the account and the window with the least left as the tightest`() async {
+        let monitor = await monitor([("claude", 80, 60), ("codex", 90, 5), ("gemini", 20, 70)])
+
+        let tightest = monitor.tightestMenuBarQuota()
+
+        #expect(tightest?.loginId == "codex")
+        #expect(tightest?.quotaKey == "weekly")
+    }
+
+    @Test
+    func `should keep the first account of the lineup when two are equally tight`() async {
+        let monitor = await monitor([("claude", 40, 60), ("codex", 40, 60)])
+
+        #expect(monitor.tightestMenuBarQuota()?.loginId == "claude")
+    }
+
+    @Test
+    func `should have no tightest account before the first numbers`() {
+        #expect(makeMonitor(providers: kept([])).tightestMenuBarQuota() == nil)
+    }
+
+    @Test
+    func `should read a session the provider leaves out as full`() async {
+        let monitor = await monitor([("claude", nil, 60)])
+
+        let bars = monitor.menuBarBars(providerId: "claude", primaryQuotaKey: "session", secondaryQuotaKey: "", mode: .remaining)
+
+        #expect(bars.map(\.fraction) == [1, 0.6])
+        #expect(bars.map(\.quotaKey) == ["session", "weekly"])
     }
 }

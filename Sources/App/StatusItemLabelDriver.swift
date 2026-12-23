@@ -31,7 +31,7 @@ final class StatusItemLabelDriver {
     private var statusItem: NSStatusItem?
     private var labelSync: ObservationRenderSync<LabelContent>?
     private var loopSync: ObservationRenderSync<RefreshLoopKey>?
-    private var blinkSync: ObservationRenderSync<Bool>?
+    private var countdownSync: ObservationRenderSync<Bool>?
     private var streamConsumer: Task<Void, Never>?
     private var wakeObserver: NSObjectProtocol?
     private var screenObserver: NSObjectProtocol?
@@ -44,10 +44,11 @@ final class StatusItemLabelDriver {
     /// One-shot latch so a missing button is logged once, not twice a second.
     private var hasLoggedMissingButton = false
 
-    /// Drives the countdown: every tick re-reads the label (picking up the
-    /// current wall clock) and flips `blinkPhase`. See `startBlinkTimer`.
-    private var blinkTimer: Timer?
-    private var blinkPhase = true
+    /// Re-reads the label so a countdown moves on, only while one is shown
+    private var countdownTimer: Timer?
+    /// Repaints once, when the numbers on screen become old
+    private var oldNumbersTask: Task<Void, Never>?
+    private var oldNumbersDate: Date?
 
     /// The image currently owned by this driver, and the content it encodes.
     /// Used both to skip redundant redraws (repainting an intact image can
@@ -79,7 +80,7 @@ final class StatusItemLabelDriver {
         self.gatewayLogins = gatewayLogins
     }
 
-    /// fork: *Gateway logins*: a broken one adds a red dot to the label
+    /// fork: *Gateway logins*: a broken one adds a plug to the item
     private let gatewayLogins: GatewayLogins?
 
     /// *Rest when empty*: a resting product's readout stays, dimmed.
@@ -96,6 +97,8 @@ final class StatusItemLabelDriver {
     struct LabelContent: Equatable {
         var label: MenuBarLabel?
         var additionalLabels: [MenuBarProviderLabel] = []
+        /// The login the primary readout reads
+        var primaryId: String? = nil
         var primaryProviderId: String? = nil
         var primaryProviderName: String? = nil
         /// Short account names by lineup id, for providers with several
@@ -118,19 +121,21 @@ final class StatusItemLabelDriver {
         var isDarkAppearance: Bool = true
         /// Global Appearance preference, included so toggling repaints immediately.
         var nativeMenuBarIconsEnabled: Bool = false
-        /// Blink phase for an H:MM countdown's separator colon. Only alternates
-        /// while the label actually holds a countdown colon, so a "2d" or "45m"
-        /// label keeps comparing equal across ticks and never repaints for the
-        /// blink alone (see `render`'s early-out).
-        var colonVisible: Bool = true
         /// *Rest when empty*: the primary readout's product is resting, so
         /// it is drawn dimmed.
         var primaryIsResting: Bool = false
         /// The additional readouts' lineup ids whose product is resting.
         var restingIds: Set<String> = []
         /// fork: the broken gateway logins' labels, masked as shown. Any
-        /// one draws the red dot and names itself in the tooltip
+        /// one draws the plug and names itself in the tooltip
         var brokenLogins: [String] = []
+        /// Whether a broken login may draw the plug
+        var showsPlug: Bool = true
+        var style: MenuBarStyle = .blocks
+        /// The numbers are older than the item may show without saying so
+        var isOld: Bool = false
+        /// What VoiceOver and the tooltip say about the primary readout
+        var primarySummary: String? = nil
     }
 
     /// Attaches to an `NSStatusItem` and starts rendering. Repeated callbacks
@@ -183,7 +188,7 @@ final class StatusItemLabelDriver {
         )
         labelSync = sync
         sync.start()
-        startBlinkLifecycle()
+        startCountdownLifecycle()
 
         // SwiftUI wipes `button.image` whenever the scene re-evaluates (every
         // dropdown open/close flips the `isPresented` binding). Restore it
@@ -227,72 +232,32 @@ final class StatusItemLabelDriver {
     }
 
     private func currentLabelContent() -> LabelContent {
-        let primaryQuotaKey = settings.menuBarPercentageQuotaKey.isEmpty
-            ? (monitor.login(id: menuBarProviderId).flatMap { monitor.usage(of: $0) }?.quotas.first?.quotaType.quotaKey ?? "session")
-            : settings.menuBarPercentageQuotaKey
-        let freshLabel = monitor.menuBarLabel(
-            providerId: menuBarProviderId,
-            primaryQuotaKey: primaryQuotaKey,
-            secondaryQuotaKey: settings.menuBarSecondaryQuotaKey,
-            showPercentage: settings.menuBarPercentageEnabled,
-            showDuration: settings.menuBarDurationEnabled,
-            mode: settings.usageDisplayMode
-        )
-
-        let selection = [menuBarProviderId,
-                         settings.menuBarPercentageQuotaKey, settings.menuBarSecondaryQuotaKey,
-                         String(settings.menuBarPercentageEnabled), String(settings.menuBarDurationEnabled),
-                         settings.usageDisplayMode.rawValue]
-        let label = freshLabel ?? (lastLabelSelection == selection
-            ? lastKnownLabel(whenFreshIsMissing: freshLabel) : nil)
+        let reader = MenuBarItemReader(monitor: monitor, settings: settings, sessionMonitor: sessionMonitor,
+                                       restWhenEmpty: restWhenEmpty, gatewayLogins: gatewayLogins)
+        let (fresh, expires) = reader.read(isDark: isDarkAppearance, at: Date())
+        var content = fresh
+        let selection = [fresh.primaryId ?? "", settings.menuBarPercentageQuotaKey, settings.menuBarSecondaryQuotaKey,
+                         settings.menuBarStyle.rawValue, String(settings.menuBarPercentageEnabled),
+                         String(settings.menuBarDurationEnabled), settings.usageDisplayMode.rawValue]
+        if content.label == nil, lastLabelSelection == selection {
+            content.label = lastKnownLabel(for: fresh.primaryId)
+        }
         lastLabelSelection = selection
-        let additionalLabels = monitor.additionalMenuBarLabels(
-            providerIds: settings.menuBarAdditionalProviderIds,
-            configurations: settings.menuBarProviderSettings,
-            showPercentage: settings.menuBarPercentageEnabled,
-            showDuration: settings.menuBarDurationEnabled,
-            mode: settings.usageDisplayMode
-        )
-        let hasCountdownColon = ([label].compactMap { $0 } + additionalLabels.map(\.label))
-            .contains { !CountdownColon.ranges(in: $0.text).isEmpty }
-        let primaryProvider = monitor.lineup.first { $0.id == menuBarProviderId }
-        let showsQuota = settings.menuBarPercentageEnabled || settings.menuBarDurationEnabled
-        let shownIds = [menuBarProviderId] + additionalLabels.map(\.providerId)
-        let accountNames = MenuBarAccountName.names(Dictionary(uniqueKeysWithValues: Set(shownIds).compactMap { id in
-            monitor.login(id: id)
-                .flatMap { monitor.product(of: $0)?.accounts.hasSeveral == true ? (id, settings.shown($0.displayName)) : nil }
-        }))
-        let primaryProviderName = Self.showsPrimaryLogo(
-            showsQuota: showsQuota,
-            hasOtherReadouts: !additionalLabels.isEmpty,
-            hasAccountName: accountNames[menuBarProviderId] != nil,
-            logoAlways: settings.menuBarProviderLogoEnabled
-        ) ? primaryProvider.map { settings.shown(monitor.lineupName(of: $0)) } : nil
+        repaintWhenOld(at: expires)
+        return content
+    }
 
-        let resting = Set(shownIds.filter { id in
-            monitor.login(id: id).flatMap { monitor.product(of: $0) }.map { restWhenEmpty?.isResting($0) == true } ?? false
-        })
-
-        return LabelContent(
-            label: label,
-            additionalLabels: additionalLabels,
-            primaryProviderId: primaryProviderName == nil ? nil : menuBarProviderId,
-            primaryProviderName: primaryProviderName,
-            // Hidden labels still keep the icon: the full names decide that above.
-            accountNames: settings.menuBarAccountLabelsEnabled ? accountNames : [:],
-            fallbackStatus: effectiveSelectedProviderStatus,
-            sessionPhase: sessionMonitor.activeSession?.phase,
-            themeModeId: settings.themeMode,
-            stacked: settings.menuBarStackedEnabled,
-            stackedSize: settings.menuBarStackedSize,
-            statusColors: settings.statusColorPolicy,
-            isDarkAppearance: isDarkAppearance,
-            nativeMenuBarIconsEnabled: settings.nativeMenuBarIconsEnabled,
-            colonVisible: hasCountdownColon ? blinkPhase : true,
-            primaryIsResting: resting.contains(menuBarProviderId),
-            restingIds: resting.subtracting([menuBarProviderId]),
-            brokenLogins: gatewayLogins?.broken.map { settings.shown($0.label) } ?? []
-        )
+    /// One wake-up at the moment the numbers become old, instead of a timer.
+    private func repaintWhenOld(at date: Date?) {
+        guard date != oldNumbersDate else { return }
+        oldNumbersDate = date
+        oldNumbersTask?.cancel()
+        guard let date else { return }
+        oldNumbersTask = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(max(0, date.timeIntervalSinceNow) + 1), tolerance: .seconds(15))
+            guard !Task.isCancelled else { return }
+            self?.labelSync?.renderNow()
+        }
     }
 
     /// Read from the button, not `NSApp`: on macOS 26 the bar is transparent
@@ -309,18 +274,12 @@ final class StatusItemLabelDriver {
     /// long as the menu-bar provider is enabled and still holds a snapshot, keep
     /// the last value we showed instead of blanking the number. Returns nil when
     /// we have nothing to fall back to, so the normal "no data yet" icon shows.
-    private func lastKnownLabel(whenFreshIsMissing freshLabel: MenuBarLabel?) -> MenuBarLabel? {
-        guard freshLabel == nil, let previous = lastContent?.label else { return nil }
+    private func lastKnownLabel(for primaryId: String?) -> MenuBarLabel? {
+        guard let previous = lastContent?.label else { return nil }
         let providerHasSnapshot = monitor.lineup.contains {
-            $0.id == menuBarProviderId && $0.snapshot != nil
+            $0.id == primaryId && $0.snapshot != nil
         }
         return providerHasSnapshot ? previous : nil
-    }
-
-    /// Status of the selected provider under the person's status policy.
-    /// Mirrors the dropdown's status logic for the icon-only fallback.
-    private var effectiveSelectedProviderStatus: QuotaStatus {
-        monitor.selectedLogin.flatMap { monitor.usage(of: $0) }?.overallStatus(under: settings.statusPolicy) ?? .healthy
     }
 
     private func render(_ content: LabelContent) {
@@ -359,14 +318,15 @@ final class StatusItemLabelDriver {
         button.image = image
         button.imagePosition = .imageOnly
         pinLength(to: button)
-        let primaryText = [content.primaryProviderName, content.label?.text, content.primaryIsResting ? RestText.readoutSuffix : nil]
+        let primaryText = [content.primarySummary, content.primaryIsResting ? RestText.readoutSuffix : nil]
             .compactMap { $0 }.joined(separator: " ")
         let additionalTexts = content.additionalLabels.map { label in
             content.restingIds.contains(label.providerId) ? "\(label.text) \(RestText.readoutSuffix)" : label.text
         }
         let readouts = settings.shown(([primaryText].filter { !$0.isEmpty } + additionalTexts)
             .joined(separator: " | "))
-        let tooltip = [readouts, GatewayLoginWords.tooltip(content.brokenLogins)]
+        let tooltip = [readouts, content.isOld ? MenuBarItemReader.oldNumbersNote : nil,
+                       GatewayLoginWords.tooltip(content.brokenLogins)]
             .compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: "\n")
         // The blink never changes the tooltip text; re-setting an identical
         // string would still round-trip into the system service, so apply the
@@ -406,13 +366,6 @@ final class StatusItemLabelDriver {
         showsQuota && (hasOtherReadouts || hasAccountName || logoAlways)
     }
 
-    /// Whether the themed status icon stands in for the readout. Not beside a
-    /// logo: the logo only shows when a readout was asked for, so a logo
-    /// without one is waiting for its first reading, and alone it says so.
-    static func showsStatusIcon(hasLabel: Bool, showsLogo: Bool) -> Bool {
-        !hasLabel && !showsLogo
-    }
-
     // MARK: - Image Composition
 
     /// Composes the full status-item image: optional session glyph, then the
@@ -438,31 +391,37 @@ final class StatusItemLabelDriver {
         var primary: [NSImage] = []
         // fork: no provider icon in the menu bar, the bars are the readout
 
-        if let id = content.primaryProviderId, let name = content.accountNames[id] {
+        if content.style != .icon, let id = content.primaryProviderId, let name = content.accountNames[id] {
             primary.append(StatusBarPercentageImageRenderer.image(text: name, color: .primary))
         }
 
-        if let label = content.label {
-            primary.append(quotaImage(label, stacked: content.stacked, size: content.stackedSize,
-                                      colonVisible: content.colonVisible, theme: theme, dark: content.isDarkAppearance))
+        switch content.style {
+        case .blocks:
+            // Ten empty blocks until there is something to count
+            primary.append(MenuBarBlocks.image(content.label?.bars ?? [], theme: theme, dark: content.isDarkAppearance))
+        case .numbers:
+            if let label = content.label {
+                primary.append(quotaImage(label, stacked: content.stacked, size: content.stackedSize,
+                                          theme: theme, dark: content.isDarkAppearance))
+            }
+        case .icon:
+            if theme.statusBarIconName == nil { primary.append(mark) }
         }
         parts += content.primaryIsResting ? primary.map(dimmed) : primary
 
-        // fork: no logo is drawn, so the status icon must show or the item is 0 wide at launch
-        if content.label == nil, showsStatusIcon(hasLabel: false, showsLogo: false) {
-            if let symbolName = statusIconSymbol(
-                theme: theme, status: content.fallbackStatus, besideSessionGlyph: showsSessionGlyph
-            ) {
-                parts.append(symbolImage(
-                    symbolName,
-                    color: NSColor(theme.menuBarStatusColor(for: content.fallbackStatus, darkMenuBar: content.isDarkAppearance))
-                ))
-            }
+        // the numbers have none yet, or the theme brings its own icon
+        if primary.isEmpty, let symbolName = statusIconSymbol(
+            theme: theme, status: content.fallbackStatus, besideSessionGlyph: showsSessionGlyph
+        ) {
+            parts.append(symbolImage(
+                symbolName,
+                color: NSColor(theme.menuBarStatusColor(for: content.fallbackStatus, darkMenuBar: content.isDarkAppearance))
+            ))
         }
 
-        for label in content.additionalLabels {
-            // Chips stand apart on their own; text needs a separator.
-            if !theme.isOutlined || label.stacked {
+        for label in content.style == .icon ? [] : content.additionalLabels {
+            // Chips and blocks stand apart on their own; text needs a separator.
+            if content.style == .numbers, !theme.isOutlined || label.stacked {
                 parts.append(StatusBarPercentageImageRenderer.image(
                     text: " | ", color: theme.menuBarStatusColor(for: label.status, darkMenuBar: content.isDarkAppearance)
                 ))
@@ -471,89 +430,66 @@ final class StatusItemLabelDriver {
             if let name = content.accountNames[label.providerId] {
                 readout.append(StatusBarPercentageImageRenderer.image(text: name, color: .primary))
             }
-            readout.append(quotaImage(label.label, stacked: label.stacked, size: label.stackedSize,
-                                      colonVisible: content.colonVisible, theme: theme, dark: content.isDarkAppearance))
+            readout.append(content.style == .blocks
+                ? MenuBarBlocks.image(label.label.bars, theme: theme, dark: content.isDarkAppearance)
+                : quotaImage(label.label, stacked: label.stacked, size: label.stackedSize,
+                             theme: theme, dark: content.isDarkAppearance))
             parts += content.restingIds.contains(label.providerId) ? readout.map(dimmed) : readout
         }
-        if !content.brokenLogins.isEmpty {
-            parts.append(brokenLoginDot)
+        if content.isOld { parts = parts.map { dimmed($0, to: oldNumbersAlpha) } }
+        if content.showsPlug, !content.brokenLogins.isEmpty {
+            parts.append(MenuBarBlocks.plug(dark: content.isDarkAppearance))
         }
         return hStack(parts, spacing: 3)
     }
 
-    /// fork: the red dot after the readouts while a gateway login is broken.
-    /// Fixed red on either menu bar, never a theme colour
-    static var brokenLoginDot: NSImage {
-        let diameter: CGFloat = 7
-        let image = NSImage(size: NSSize(width: diameter, height: diameter), flipped: false) { rect in
-            NSColor.systemRed.setFill()
-            NSBezierPath(ovalIn: rect).fill()
+    /// ay-bar's own mark, for the style that shows no quota
+    static var mark: NSImage {
+        guard let logo = NSImage(named: "AppLogo") else { return NSImage(size: .zero) }
+        let side: CGFloat = 18
+        return NSImage(size: NSSize(width: side, height: side), flipped: false) { rect in
+            logo.draw(in: rect)
             return true
         }
-        image.isTemplate = false
-        return image
     }
+
+    /// How faint the whole item is drawn while its numbers are old.
+    static let oldNumbersAlpha: CGFloat = 0.45
 
     /// How faint a resting product's readout is drawn.
     static let restingAlpha: CGFloat = 0.4
 
     /// A readout part, dimmed: *Rest when empty* keeps it in place, quieter.
-    static func dimmed(_ image: NSImage) -> NSImage {
+    static func dimmed(_ image: NSImage) -> NSImage { dimmed(image, to: restingAlpha) }
+
+    static func dimmed(_ image: NSImage, to alpha: CGFloat) -> NSImage {
         NSImage(size: image.size, flipped: false) { rect in
-            image.draw(in: rect, from: .zero, operation: .sourceOver, fraction: restingAlpha)
+            image.draw(in: rect, from: .zero, operation: .sourceOver, fraction: alpha)
             return true
         }
     }
 
     private static func quotaImage(_ label: MenuBarLabel, stacked: Bool, size: MenuBarStackedSize,
-                                   colonVisible: Bool, theme: any AppThemeProvider, dark: Bool) -> NSImage {
-        // fork: a bar meter as CodexBar draws it, the text stays in the tooltip
-        if !label.bars.isEmpty {
-            return barMeter(label.bars, theme: theme, dark: dark)
-        }
+                                   theme: any AppThemeProvider, dark: Bool) -> NSImage {
         if stacked, label.segments.count == 2 {
             return StatusBarStackedImageRenderer.image(
                 top: (label.segments[0].text, theme.menuBarStatusColor(for: label.segments[0].status, darkMenuBar: dark)),
                 bottom: (label.segments[1].text, theme.menuBarStatusColor(for: label.segments[1].status, darkMenuBar: dark)),
-                size: size, colonVisible: colonVisible
+                size: size
             )
         }
         if theme.isOutlined {
             // A printed theme's quota is a candy chip: its status colour,
             // inked, ink text — readable on a light or dark menu bar alike.
             let text = StatusBarPercentageImageRenderer.image(
-                text: label.text, color: theme.textOnStatus, colonVisible: colonVisible
+                text: label.text, color: theme.textOnStatus
             )
             return StatusBarChipRenderer.chip(text, fill: theme.statusColor(for: label.status),
                                               ink: theme.glassBorder, shadow: theme.cardShadow != nil)
         }
         return StatusBarPercentageImageRenderer.image(
-            text: label.text, color: theme.menuBarStatusColor(for: label.status, darkMenuBar: dark), colonVisible: colonVisible
+            text: label.text, color: theme.menuBarStatusColor(for: label.status, darkMenuBar: dark)
         )
-    }
-
-    // fork: thin monochrome bars, one per window, top first, as CodexBar draws them
-    static func barMeter(_ bars: [MenuBarLabel.Bar], theme: any AppThemeProvider, dark: Bool) -> NSImage {
-        let width: CGFloat = 24, height: CGFloat = 16, barHeight: CGFloat = 3.5, gap: CGFloat = 2.5
-        let total = CGFloat(bars.count) * barHeight + CGFloat(bars.count - 1) * gap
-        let ink = dark ? NSColor.white : NSColor.black
-        let track = ink.withAlphaComponent(0.25)
-        let fractions = bars.map(\.fraction)
-        return NSImage(size: NSSize(width: width, height: height), flipped: true) { _ in
-            var y = (height - total) / 2
-            for fraction in fractions {
-                let radius = barHeight / 2
-                track.setFill()
-                NSBezierPath(roundedRect: NSRect(x: 0, y: y, width: width, height: barHeight), xRadius: radius, yRadius: radius).fill()
-                if fraction > 0 {
-                    ink.setFill()
-                    NSBezierPath(roundedRect: NSRect(x: 0, y: y, width: max(barHeight, width * fraction), height: barHeight),
-                                 xRadius: radius, yRadius: radius).fill()
-                }
-                y += barHeight + gap
-            }
-            return true
-        }
     }
 
     /// Template assets contain only the mark, never the colored tile. Custom or
@@ -763,71 +699,46 @@ final class StatusItemLabelDriver {
             .first { $0.button != nil }
     }
 
-    // MARK: - Countdown Tick
+    // MARK: - Countdown
 
-    /// One second on, one second off — half the cadence a digital clock
-    /// blinks its separator at, so the pulse reads as a slow 1 Hz beat. Also
-    /// the rate the label re-reads the wall clock, so a countdown advances
-    /// within about a second of the true minute boundary.
-    ///
-    /// Deliberately equal to `minimumWriteInterval`, and never fired early by
-    /// the runloop: a 0.5s tick under the 1s write gate would replace the
-    /// bright phase with the dim one inside every window, leaving the colon
-    /// permanently dimmed (the pulse would die). At 1s each phase lands on the
-    /// window boundary and writes alternate cleanly.
-    private static let blinkInterval: TimeInterval = 1.0
-
-    /// Minimum spacing between actual status-item writes. The tick runs at the
-    /// same rate (see `blinkInterval`), but probe refreshes, hook events and
-    /// wake repaints can still render between ticks, and macOS 26's Control
-    /// Center status-items XPC service aborts under a rapid stream of updates
-    /// (issue #281) — so every render is coalesced through the gate.
+    /// Minimum spacing between actual status-item writes. Probe refreshes,
+    /// hook events and wake repaints can come in a burst, and macOS 26's
+    /// Control Center status-items XPC service aborts under a rapid stream of
+    /// updates (issue #281), so every render goes through the gate.
     private static let minimumWriteInterval: TimeInterval = 1.0
 
-    /// Starts watching whether a duration is shown at all, running the
-    /// countdown tick only while one is. Sibling of `startMonitoringLifecycle`.
-    ///
-    /// Before this existed the label had no clock: the countdown text is
-    /// computed fresh on every draw, but nothing *caused* a draw on a time
-    /// basis. It advanced only as a side effect of something else changing — a
-    /// probe result, a Claude Code hook event, opening the dropdown — so on an
-    /// idle machine with background refresh off it could sit visibly stale.
-    private func startBlinkLifecycle() {
-        guard blinkSync == nil else { return }
+    /// How often a shown countdown is read again. It counts minutes, so it is
+    /// at most half a minute late.
+    private static let countdownInterval: TimeInterval = 30
+
+    /// Runs the countdown timer only while the item prints a reset time.
+    private func startCountdownLifecycle() {
+        guard countdownSync == nil else { return }
         let sync = ObservationRenderSync<Bool>(
-            read: { [self] in settings.menuBarDurationEnabled },
+            read: { [self] in settings.menuBarStyle == .numbers && settings.menuBarDurationEnabled },
             render: { [self] showsDuration in
-                showsDuration ? startBlinkTimer() : stopBlinkTimer()
+                showsDuration ? startCountdownTimer() : stopCountdownTimer()
             }
         )
-        blinkSync = sync
+        countdownSync = sync
         sync.start()
     }
 
-    private func startBlinkTimer() {
-        guard blinkTimer == nil else { return }
-        let timer = Timer(timeInterval: Self.blinkInterval, repeats: true) { [weak self] _ in
-            MainActor.assumeIsolated {
-                guard let self else { return }
-                self.blinkPhase.toggle()
-                // refreshNow, not renderNow: the tick must keep the equality
-                // check so a colon-less label ("2d") never repaints.
-                self.labelSync?.refreshNow()
-            }
+    private func startCountdownTimer() {
+        guard countdownTimer == nil else { return }
+        let timer = Timer(timeInterval: Self.countdownInterval, repeats: true) { [weak self] _ in
+            // refreshNow keeps the equality check, so "2d" never repaints
+            MainActor.assumeIsolated { self?.labelSync?.refreshNow() }
         }
-        // .common, not the default mode: a runloop in tracking mode (any menu
-        // open) would otherwise stall the tick and freeze the colon mid-pulse.
+        timer.tolerance = 5
+        // .common, so an open menu doesn't stall it
         RunLoop.main.add(timer, forMode: .common)
-        blinkTimer = timer
+        countdownTimer = timer
     }
 
-    private func stopBlinkTimer() {
-        guard blinkTimer != nil else { return }
-        blinkTimer?.invalidate()
-        blinkTimer = nil
-        // Never leave the colon parked in its dimmed phase.
-        blinkPhase = true
-        labelSync?.refreshNow()
+    private func stopCountdownTimer() {
+        countdownTimer?.invalidate()
+        countdownTimer = nil
     }
 
     // MARK: - Background Refresh Lifecycle
@@ -863,23 +774,17 @@ final class StatusItemLabelDriver {
         )
     }
 
-    /// While the dropdown is closed we only need the menu-bar provider(s)
-    /// fresh, so narrow the periodic refresh to the selected + configured
-    /// menu-bar provider when a menu-bar readout is on; otherwise just the
-    /// selected provider. Disabled providers are dropped (issue #67).
-    /// The lineup id the menu bar follows. A product id such as `claude` names
-    /// its plain login; when that login is off (fork: every login has its own
-    /// folder), the product's first enabled login stands in, so the readout
-    /// does not go blank.
-    private var menuBarProviderId: String { monitor.lineupId(for: settings.menuBarPercentageProviderId) }
-
+    /// While the popover is closed only what the item shows has to be fresh:
+    /// every enabled account when it picks the tightest, else the selected
+    /// and the picked ones. Disabled providers are dropped (issue #67).
     private var backgroundRefreshProviderIds: [String]? {
-        guard settings.menuBarPercentageEnabled || settings.menuBarDurationEnabled else { return nil }
-        let enabledProviderIds = Set(monitor.lineup.map(\.id))
+        guard settings.menuBarStyle != .icon else { return nil }
+        let enabled = monitor.lineup.map(\.id)
+        guard settings.menuBarShows == .chosen else { return enabled }
         var seen = Set<String>()
-        return ([monitor.lineupId(for: monitor.selectedProviderId), menuBarProviderId]
+        return ([monitor.lineupId(for: monitor.selectedProviderId), monitor.lineupId(for: settings.menuBarPercentageProviderId)]
             + settings.menuBarAdditionalProviderIds)
-            .filter { enabledProviderIds.contains($0) && seen.insert($0).inserted }
+            .filter { enabled.contains($0) && seen.insert($0).inserted }
     }
 
     private func restartMonitoring(_ key: RefreshLoopKey) {
@@ -904,36 +809,6 @@ final class StatusItemLabelDriver {
             for await _ in stream {
                 self.labelSync?.renderNow()
             }
-        }
-    }
-}
-
-/// Pulses the separator colon of an H:MM countdown by fading it, shared by both
-/// status-bar renderers.
-///
-/// Fading rather than hiding is deliberate. The label is drawn in
-/// `monospacedDigitSystemFont`, where only the *digits* are fixed-width —
-/// punctuation stays proportional. Substituting a space for the colon would
-/// therefore change the label's width twice a second and shove every menu bar
-/// item to its left. The glyph always draws at full size; only its alpha
-/// changes, so the metrics are identical in both phases.
-enum CountdownColonStyle {
-    /// Alpha of the colon in its dimmed phase. Low enough to read as a pulse,
-    /// high enough that the time never looks like it lost a character.
-    private static let dimmedAlpha: CGFloat = 0.25
-
-    /// Dims the countdown colons in `attributed` when the blink phase is off.
-    /// A no-op in the visible phase, and for any text with no countdown colon.
-    @MainActor
-    static func apply(colonVisible: Bool, to attributed: NSMutableAttributedString, baseColor: Color) {
-        guard !colonVisible else { return }
-        let text = attributed.string
-        let ranges = CountdownColon.ranges(in: text)
-        guard !ranges.isEmpty else { return }
-
-        let dimmed = NSColor(baseColor).withAlphaComponent(dimmedAlpha)
-        for range in ranges {
-            attributed.addAttribute(.foregroundColor, value: dimmed, range: NSRange(range, in: text))
         }
     }
 }
@@ -978,14 +853,13 @@ enum StatusBarChipRenderer {
 
 enum StatusBarPercentageImageRenderer {
     @MainActor
-    static func image(text: String, color: Color, colonVisible: Bool = true) -> NSImage {
+    static func image(text: String, color: Color) -> NSImage {
         let font = NSFont.monospacedDigitSystemFont(ofSize: 12, weight: .semibold)
         let attributes: [NSAttributedString.Key: Any] = [
             .font: font,
             .foregroundColor: NSColor(color),
         ]
-        let attributedText = NSMutableAttributedString(string: text, attributes: attributes)
-        CountdownColonStyle.apply(colonVisible: colonVisible, to: attributedText, baseColor: color)
+        let attributedText = NSAttributedString(string: text, attributes: attributes)
         let textSize = attributedText.size()
         let imageSize = NSSize(width: ceil(textSize.width), height: ceil(textSize.height))
         let image = NSImage(size: imageSize, flipped: false) { _ in
@@ -1032,20 +906,14 @@ enum StatusBarStackedImageRenderer {
     static func image(
         top: (text: String, color: Color),
         bottom: (text: String, color: Color),
-        size: MenuBarStackedSize = .default,
-        colonVisible: Bool = true
+        size: MenuBarStackedSize = .default
     ) -> NSImage {
         let font = NSFont.monospacedDigitSystemFont(ofSize: size.stackedLinePointSize, weight: .semibold)
-        // Each line carries its own countdown (or none), so each is styled
-        // independently — but both share the phase, so the two colons pulse
-        // together instead of drifting against each other.
         func attributedLine(_ line: (text: String, color: Color)) -> NSAttributedString {
-            let attributed = NSMutableAttributedString(string: line.text, attributes: [
+            NSAttributedString(string: line.text, attributes: [
                 .font: font,
                 .foregroundColor: NSColor(line.color),
             ])
-            CountdownColonStyle.apply(colonVisible: colonVisible, to: attributed, baseColor: line.color)
-            return attributed
         }
         let topLine = attributedLine(top)
         let bottomLine = attributedLine(bottom)

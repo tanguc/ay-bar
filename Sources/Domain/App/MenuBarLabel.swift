@@ -35,12 +35,18 @@ public struct MenuBarLabel: Sendable, Equatable {
     /// `text` and `status` exactly, dual-window labels carry one per window.
     public let segments: [Segment]
 
-    /// fork: a bar per quota window for the bar meter, top first, `fraction` in 0...1
+    /// One quota window of the block symbol, top row first
     public struct Bar: Sendable, Equatable {
+        public let quotaKey: String
+        /// The window's name, for VoiceOver and the tooltip
+        public let name: String
+        /// 0...1, what is left or used, as the display mode asks
         public let fraction: Double
         public let status: QuotaStatus
 
-        public init(fraction: Double, status: QuotaStatus) {
+        public init(quotaKey: String = "", name: String = "", fraction: Double, status: QuotaStatus) {
+            self.quotaKey = quotaKey
+            self.name = name
             self.fraction = fraction
             self.status = status
         }

@@ -95,7 +95,7 @@ public struct BlockTheme: AppThemeProvider, Sendable {
 
     public func menuBarStatusColor(for status: QuotaStatus, darkMenuBar: Bool) -> Color {
         switch status {
-        case .healthy: darkMenuBar ? .white : .black
+        case .healthy: darkMenuBar ? .white : Color(hex: 0x17120F)
         case .warning, .critical, .depleted: darkMenuBar ? Self.orange : Self.orangeOnLight
         }
     }

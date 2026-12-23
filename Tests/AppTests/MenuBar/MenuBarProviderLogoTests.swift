@@ -22,29 +22,28 @@ struct MenuBarProviderLogoTests {
         #expect(!StatusItemLabelDriver.showsPrimaryLogo(showsQuota: false, hasOtherReadouts: true, hasAccountName: true, logoAlways: true))
     }
 
-    @Test func `should show the logo alone, without a chart icon, while waiting for the first reading`() {
-        #expect(!StatusItemLabelDriver.showsStatusIcon(hasLabel: false, showsLogo: true))
-        #expect(StatusItemLabelDriver.showsStatusIcon(hasLabel: false, showsLogo: false))
-        #expect(!StatusItemLabelDriver.showsStatusIcon(hasLabel: true, showsLogo: false))
-    }
-
-    @Test func `should show the status icon at launch, since the fork draws no provider logo`() {
+    @Test func `should show ten empty blocks at launch, whether or not a provider is known`() {
         var content = StatusItemLabelDriver.LabelContent(label: nil, fallbackStatus: .healthy, sessionPhase: nil, themeModeId: "dark")
         content.primaryProviderId = "claude"
         content.primaryProviderName = "Claude"
         let withProvider = StatusItemLabelDriver.compose(content, theme: DarkTheme())
+        // an empty image would leave an invisible, unclickable status item
+        #expect(withProvider.size.width == MenuBarBlocks.size.width.rounded(.up))
         content.primaryProviderId = nil
         content.primaryProviderName = nil
-        let chartOnly = StatusItemLabelDriver.compose(content, theme: DarkTheme())
-        // an empty image would leave an invisible, unclickable status item
-        #expect(withProvider.size.width > 0)
-        #expect(withProvider.size.width == chartOnly.size.width)
+        #expect(StatusItemLabelDriver.compose(content, theme: DarkTheme()).size.width == withProvider.size.width)
+    }
+
+    @Test func `should show the theme's status icon while the numbers have none yet`() {
+        let content = StatusItemLabelDriver.LabelContent(label: nil, fallbackStatus: .healthy, sessionPhase: nil,
+                                                         themeModeId: "dark", style: .numbers)
+        #expect(StatusItemLabelDriver.compose(content, theme: DarkTheme()).size.width > 0)
     }
 
     @Test func `should keep the menu bar width when a provider is known, since the fork draws no logo`() {
         var content = StatusItemLabelDriver.LabelContent(
             label: MenuBarLabel(text: "5h 81%", status: .healthy, segments: [.init(text: "5h 81%", status: .healthy)]),
-            fallbackStatus: .healthy, sessionPhase: nil, themeModeId: "dark"
+            fallbackStatus: .healthy, sessionPhase: nil, themeModeId: "dark", style: .numbers
         )
         let plain = StatusItemLabelDriver.compose(content, theme: DarkTheme())
         content.primaryProviderId = "claude"

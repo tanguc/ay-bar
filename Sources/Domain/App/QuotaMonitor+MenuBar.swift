@@ -167,7 +167,7 @@ extension QuotaMonitor {
         var label = compose()
         let bars = menuBarBars(providerId: providerId, primaryQuotaKey: primaryQuotaKey,
                                secondaryQuotaKey: secondaryQuotaKey, mode: mode)
-        // fork: bars still show when the configured text window is missing
+        // the blocks still show when the configured text window is missing
         if label == nil, let worst = bars.map(\.status).max() {
             label = MenuBarLabel(text: "", status: worst)
         }
@@ -175,8 +175,9 @@ extension QuotaMonitor {
         return label
     }
 
-    // fork: session on top and weekly below unless the menu bar settings pick other windows;
-    // a session window the provider omits (claude does while it is unused) reads as full
+    /// The windows the block symbol draws: the 5-hour one on top and the week
+    /// below, unless the person picked other windows. A session window the
+    /// provider leaves out, as Claude does until its first use, reads as full.
     func menuBarBars(providerId: String, primaryQuotaKey: String, secondaryQuotaKey: String,
                      mode: UsageDisplayMode) -> [MenuBarLabel.Bar] {
         let reported = lineup.first { $0.id == providerId }.flatMap { usage(of: $0) }?.quotas.map(\.quotaType.quotaKey) ?? []
@@ -187,11 +188,28 @@ extension QuotaMonitor {
         return keys.compactMap { key in
             guard let quota = quota(providerId: providerId, quotaKey: key), let left = quota.percentLeft else {
                 return key == "session" && reported.contains("weekly")
-                    ? MenuBarLabel.Bar(fraction: mode == .used ? 0 : 1, status: .healthy) : nil
+                    ? MenuBarLabel.Bar(quotaKey: key, name: QuotaType.session.displayName,
+                                       fraction: mode == .used ? 0 : 1, status: .healthy) : nil
             }
             let shown = mode == .used ? 100 - left : left
-            let status = menuBarPercentageDisplay(providerId: providerId, quotaKey: key, mode: mode)?.status ?? quota.status
-            return MenuBarLabel.Bar(fraction: min(max(shown / 100, 0), 1), status: status)
+            return MenuBarLabel.Bar(quotaKey: key, name: QuotaLabel(quota).name, fraction: min(max(shown / 100, 0), 1),
+                                    status: quota.status(under: statusPolicy))
         }
+    }
+
+    /// The enabled login closest to its limit in the windows the symbol
+    /// draws, and the window that makes it so: the worst status first, then
+    /// the least left, then the lineup's order. `nil` before any reading.
+    public func tightestMenuBarQuota() -> (loginId: String, quotaKey: String)? {
+        var tightest: (loginId: String, bar: MenuBarLabel.Bar)?
+        for login in lineup {
+            for bar in menuBarBars(providerId: login.id, primaryQuotaKey: "", secondaryQuotaKey: "", mode: .remaining) {
+                guard let current = tightest?.bar else { tightest = (login.id, bar); continue }
+                if bar.status > current.status || (bar.status == current.status && bar.fraction < current.fraction) {
+                    tightest = (login.id, bar)
+                }
+            }
+        }
+        return tightest.map { ($0.loginId, $0.bar.quotaKey) }
     }
 }
