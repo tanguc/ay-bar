@@ -30,7 +30,7 @@ struct SettingsPagesTests {
 
     @Test func `should mask emails and the home folder in the diagnostics`() throws {
         let line = "[2026-12-16T20:43:02.000Z] [ERROR] [probes] person@example.com: no file at /Users/someone/x.json"
-        let text = Diagnostics.text(settings: .shared, monitor: fixture.monitor, log: LogLine.parse(line), version: "1.2.3", build: "4",
+        let text = Diagnostics.text(settings: AppSettings(repository: fixture.repository), monitor: fixture.monitor, log: LogLine.parse(line), version: "1.2.3", build: "4",
                                     system: "test", home: "/Users/someone")
         #expect(text.contains("ay-bar: 1.2.3 (4)"))
         #expect(!text.contains("person@example.com"))
@@ -40,7 +40,7 @@ struct SettingsPagesTests {
 
     @Test func `should copy only the last 200 log lines`() {
         let log = (0..<250).map { "[2026-12-16T20:43:02.000Z] [INFO] [monitor] line \($0)" }.joined(separator: "\n")
-        let text = Diagnostics.text(settings: .shared, monitor: fixture.monitor, log: LogLine.parse(log), version: "1", build: "1")
+        let text = Diagnostics.text(settings: AppSettings(repository: fixture.repository), monitor: fixture.monitor, log: LogLine.parse(log), version: "1", build: "1")
         #expect(text.contains("line 249"))
         #expect(!text.contains("line 49\n"))
         #expect(text.contains("Last 200 log lines"))
