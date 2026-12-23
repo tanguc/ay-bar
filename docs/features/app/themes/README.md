@@ -26,7 +26,7 @@ Settings → **Appearance** → **Theme**, then click one. The change applies st
 | **Pop** | Cream dotted paper, thick ink outlines, hard shadows, candy-coloured status and chunky numbers |
 | **Platformer** | A Super Mario–style 8-bit level: blue sky, pixel clouds and hills on a brick floor, quota bars as a row of ten blocks, pixel text everywhere. A low quota says **HURRY UP!**, an empty one **GAME OVER** |
 
-**Platformer's text**: with Platformer chosen, Settings → **Appearance** → **Text** picks **Pixel** (every word and number in pixel fonts) or **Classic** (the same level in normal fonts, easier to read). Platformer also swaps the status pill for a score line (provider and status, coins left, the tab as WORLD, minutes to the reset as TIME) and a **?** block you can click to refresh, beside the usual Refresh button. A small runner walks the brick floor while the popover is open: it strolls when your quota is healthy, runs when it's low, falls into a pit (**GAME OVER**) when it's empty, and jumps for a coin each time a refresh finishes. With Reduce motion on, it stands still. To hide it, turn off Settings → **Appearance** → **Runner**.
+**Platformer's text**: with Platformer chosen, Settings → **Appearance** → **Text style** picks **Pixel** (every word and number in pixel fonts) or **Classic** (the same level in normal fonts, easier to read). Platformer also swaps the status pill for a score line (provider and status, coins left, the tab as WORLD, minutes to the reset as TIME) and a **?** block you can click to refresh, beside the usual Refresh button. A small runner walks the brick floor while the popover is open: it strolls when your quota is healthy, runs when it's low, falls into a pit (**GAME OVER**) when it's empty, and jumps for a coin each time a refresh finishes. With Reduce motion on, it stands still. To hide it, turn off Settings → **Appearance** → **Runner**.
 
 **Ay is the theme for everyone who never picked one.** A theme you chose stays. Christmas no longer turns itself on in December; pick it like any other.
 
@@ -35,11 +35,11 @@ Settings → **Appearance** → **Theme**, then click one. The change applies st
 Match ay-bar to your terminal with any iTerm2 color scheme:
 
 1. Get a `.itermcolors` file. You can export one from iTerm2 (Settings → Profiles → Colors → Color Presets… → Export), or download one of the 450+ schemes at [iTerm2-Color-Schemes](https://github.com/mbadolato/iTerm2-Color-Schemes/tree/master/schemes).
-2. Settings → **Appearance** → **Import Theme**, and pick the file.
+2. Settings → **Appearance** → **Import a terminal theme** → **Choose file**, and pick it.
 3. The theme appears in the grid under the scheme's name. Click it to use it.
 
 - Imported themes are saved in `~/.aybar/themes/` (one JSON file each) and come back after a restart.
-- To remove one, click the × on its tile. Built-in themes can't be removed.
+- To remove one, use its **Remove** button under **Your own theme**. Built-in themes can't be removed.
 - ay-bar keeps the parsed colors, not the file, and rebuilds the theme from them at every launch. So imported themes pick up improvements to the color mapping in later versions.
 
 ## Gotchas

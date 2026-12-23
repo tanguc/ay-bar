@@ -7,6 +7,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 ## [Unreleased]
 
 ### Changed
+- Settings has a sidebar with one page per subject and a search that finds every setting. Everything you set before is kept. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/settings.md)
+- Providers has the list on the left and the accounts on the right. A new account is added in place. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/features/providers/multi-account/README.md)
+- Moved in Settings: your own alert percentages and the pace warning to Notify, refresh to General, Notify! for iPhone to Sync and alerts, native icons to Menu bar. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/settings.md)
 - AyBar is now ay-bar everywhere you see it: the app is `ay-bar.app`. Settings, accounts and hooks stay, Launch at Login moves to the new app at its first launch, and a running AyBar is quit so only one copy runs. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/install.md#update-from-aybar)
 - The local API's MCP server now says its name is `ay-bar`. A client you added as `aybar` keeps working. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/features/alerting/local-api/README.md)
 - TosunBar is now AyBar: the app, its bundle id (`com.tanguc.aybar`), its URL scheme (`aybar://`), its folders (`~/.aybar`, `~/.config/aybar`, `~/Library/Logs/AyBar`) and the `AYBAR_*` variables. The app icon and logo are still the bull. → [docs](https://github.com/tanguc/ay-bar/blob/main/README.md#configuration)
@@ -27,6 +30,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 - **Models tab, Live**: each model's requests and tokens a minute with its accounts, which model has room now, and the model of each Claude Code session. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/features/usage-history/models/README.md)
 - **Models tab, Stats**: today, 7 or 30 days by model with cost and cost per request. Click a day for its hours and an hour for its minutes. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/features/usage-history/models/README.md)
 - **Ink, Graphite and Mono themes**, beside Ay. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/features/app/themes/README.md)
+- **More notifications**: when a gateway login breaks or works again, and, if you ask for it, when a Claude Code session waits for you. Each has its switch in Settings, Notify. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/settings.md)
+- **Logs, Updates and diagnostics in Settings**: read and filter ay-bar's log, see what changed in this version, and copy a report with emails masked. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/troubleshooting.md)
 - **Claude through the gateway**: a Gateway mode reads each login's 5-hour and weekly limits from ay-gateway's `/v1/claude/usage` with the gateway's own login, so AyBar has no Claude token to renew. AyBar's own login is the fallback when the gateway can't answer. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/providers/claude/README.md#through-the-gateway)
 - **OpenUncensored**: the prepaid credit left in dollars, with the balance and the usage not yet charged, read from its credits API with a key from an environment variable, a key file or the Keychain. Off until turned on. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/providers/openuncensored/README.md)
 - **Gateway accounts**: Add Account, in Settings, Gateway and the dropdown, signs an account in to ay-gateway through the gateway's own OAuth login, no terminal, then shows *Signed in as <email>*. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/features/settings/gateway-accounts/README.md)

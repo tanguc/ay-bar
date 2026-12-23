@@ -15,7 +15,7 @@ local logs.
 
 ## Set it up
 
-**Settings → Sync & Alerts → Webhooks → Add Webhook** (or **Edit** one you
+**Settings → Sync and alerts → Webhooks → Add webhook** (or **Edit** one you
 have):
 
 1. Paste the **URL** and pick the **channel**, as with any webhook.

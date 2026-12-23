@@ -18,7 +18,7 @@ What you get:
 
 ## Quick start
 
-1. Settings → **Hooks** → turn on **Claude Code Hooks**.
+1. Settings → **Hooks** → turn on **Claude Code hooks**.
 2. The pane should then say "Hooks installed in ~/.claude/settings.json".
 3. Start a new Claude Code session. Sessions that were already running when you turned hooks on pick them up only after they restart.
 4. Allow notifications for ay-bar if macOS asks. Without permission you still get the popover, menu bar and notch.

@@ -52,7 +52,7 @@ refreshed**. Its neighbours own the rest:
 ```text
   "Add Account…"                    ← an account is ADDED to a provider; it is not a provider
   "Sign in with browser"            ← one way to add: run the vendor's own login, in a new folder
-  "Choose Signed-in Folder"         ← another: point at a folder a login already lives in
+  "Choose signed-in folder"         ← another: point at a folder a login already lives in
   "API KEY" (on the Add Account form) ← a third: fill the provider's ACCOUNT-scope settings
   "work@acme.com" on the pill       ← an account is told apart by WHO it is
   "Rename"                          ← …or by the name the person gave it
@@ -97,7 +97,7 @@ own corner of the vault.**
 
 Mia's journey ([USER_JOURNEYS 2b, F13](../../../architecture/USER_JOURNEYS.md)):
 her terminal is signed in to *Personal*; she adds *Work — Acme* by
-*Sign in with browser*, *Choose Signed-in Folder* or the form's *API KEY*. She
+*Sign in with browser*, *Choose signed-in folder* or the form's *API KEY*. She
 thinks of each account by **how it is signed in**, and expects each to show its
 own numbers. Two accounts showing the same numbers is what makes her stop
 trusting both (#578).
@@ -186,7 +186,7 @@ says whose it is. Only a vendor whose login lives in a folder writes
 
 ```jsonc
 "accounts": {
-  "folder": {                                       // "Choose Signed-in Folder"
+  "folder": {                                       // "Choose signed-in folder"
     "default": "${CODEX_HOME:-~/.codex}",           // where the default account's login is kept
     "signedInAs": {                                 // "Signed in as …" — read once, for every source
       "file":  "{{account.folder}}/auth.json",
@@ -209,7 +209,7 @@ says whose it is. Only a vendor whose login lives in a folder writes
 | Key | Why it exists |
 |---|---|
 | `folder.default` | where the vendor keeps the default account's login; fills `{{account.folder}}` for it, and is never added a second time |
-| `folder.signedInAs` | the file that says who is signed in (a path, or a list where the vendor keeps the default account elsewhere), and its fields: `id`, and any of `email`, `organization`, `billingType`. It is the screen's *Signed in as …*: the pill's email when a mapping names none, what a mapping reads as `$signedInAs.<field>`, what *Choose Signed-in Folder* reads to say who is there, and the identity of an added folder account, checked before and after every fetch. A missing file means not signed in: fail closed, never another account |
+| `folder.signedInAs` | the file that says who is signed in (a path, or a list where the vendor keeps the default account elsewhere), and its fields: `id`, and any of `email`, `organization`, `billingType`. It is the screen's *Signed in as …*: the pill's email when a mapping names none, what a mapping reads as `$signedInAs.<field>`, what *Choose signed-in folder* reads to say who is there, and the identity of an added folder account, checked before and after every fetch. A missing file means not signed in: fail closed, never another account |
 | `folder.notSignedIn` | optional; what to do differs per vendor |
 | `signIn.args` | the vendor's login command; its program is the definition's `cli`, its environment `accounts.cli` |
 | `cli.environment.set` | the variables that point the vendor's CLI at the folder — `CODEX_HOME`, `CLAUDE_CONFIG_DIR`, or Kiro's `HOME` and `XDG_*` — written as a CLI fetch's `environment` already is. Fetch, refresh and sign-in run with them, and *In use* writes the same lines into the person's shell |
@@ -298,7 +298,7 @@ Monitor ◆                                  the menu bar's root
          │       ├── ways → [AddAccountWay] THE WAYS TO ADD — DERIVED from which keys are present:
          │       │     signIn(command)       "Sign in with browser" — run the vendor's login into a
          │       │                           NEW folder, then the folder rule checks it
-         │       │     folder(rule)          "Choose Signed-in Folder" — read who is signed in there
+         │       │     folder(rule)          "Choose signed-in folder" — read who is signed in there
          │       │     form                  fill the form's ACCOUNT-scope settings (slice 5)
          │       └── cli                   how the CLI runs as an added login — environment {set, unset}, args
          │                                 (what an added login reads is not written here: it is
@@ -381,7 +381,7 @@ point at — is gone.)
 
 ### `SignedInFolder` — where an added login lives
 
-> **Pointable as:** the folder *Choose Signed-in Folder* picks, or the one
+> **Pointable as:** the folder *Choose signed-in folder* picks, or the one
 > *Sign in with browser* makes.
 
 | | |
@@ -445,7 +445,7 @@ Every provider is a `Provider`: its enabled logins are its pills ([TARGET §2.1]
    │                               │     {{account.folder}} = folder             │
    │                               │   exit 0? else throw (folder removed)     │
    │                               ▼                                           │
-   ├─ "Choose Signed-in Folder" ─▶ provider.addAccount(signedInAt:) ◀─────────┘
+   ├─ "Choose signed-in folder" ─▶ provider.addAccount(signedInAt:) ◀─────────┘
    │                               │ definition.dataSources(forAccount: {folder})
    │                               │ → its credential + context lookups → who
    │                               │ refuse: default login · already listed · no key
@@ -601,7 +601,7 @@ provider with an `accounts` block gets it.
  1 ⊕ Add Account
       │
  2 HOW?   ← definition.accounts.ways, nothing else:
-      │      "Sign in with browser" (signIn) · "Choose Signed-in Folder" (folder) · "API key" (form)
+      │      "Sign in with browser" (signIn) · "Choose signed-in folder" (folder) · "API key" (form)
       │      only one case? this step is skipped
       ▼
  3 VERIFY ← each line is one step of DataSourceError, ticked as it passes:

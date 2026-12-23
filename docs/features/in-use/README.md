@@ -40,7 +40,7 @@ When it drops under your critical level (10%), and another login has more left:
 
 - **Terminal only.** Claude Desktop, and IDE extensions that don't start from your shell, keep their own login.
 - **An alias for `claude`** (Claude's local installer adds one) is replaced inside ay-bar's block by a function that runs the same program. Remove the block and your alias is back.
-- Only logins that are a folder can be in use: the plain login, and logins added with *Sign in with browser* or *Choose Signed-in Folder*.
+- Only logins that are a folder can be in use: the plain login, and logins added with *Sign in with browser* or *Choose signed-in folder*.
 - Check your provider's terms before relying on *Switch when low* to move between logins.
 
 ## See also

@@ -10,15 +10,15 @@ A webhook has no percent of its own. It sends the percents you already chose und
 
 ## Set up
 
-**Settings → Sync & Alerts → Webhooks → Add Webhook**:
+**Settings → Sync and alerts → Webhooks → Add webhook**:
 
 1. Paste the **URL**. It must be `https://`, except for a host on this Mac or your network (`localhost`, `192.168.…`, `*.local`).
 2. Pick the **channel**: **Slack** for a Slack incoming webhook, **JSON** for anything else.
 3. Pick **For**: **Every login**, or one provider.
 4. Tick what it **sends**: **Quota alerts**, **Status alerts**, the **Weekly recap**, **Signed-out alerts**, or any mix. The recap sends the week that closed each time your calendar's week turns — see [recap webhooks](../recap-alerts/README.md).
-5. Press **Add**, then **Send a test**.
+5. Press **Add**, then **Test**.
 
-Each webhook shows its name (the URL's host until you type one), its channel and scope, an on/off switch, and its last delivery: *Sent 2m ago*, *Failed — 404*, or *Nothing sent yet*.
+Each webhook shows its name (the URL's host until you type one), its channel and scope, an on/off switch, and its last delivery: *Sent 2m ago*, *Failed, 404*, or *Nothing sent yet*.
 
 **Edit** changes the name, channel, scope and what it sends. The URL is never shown again: leave the field empty to keep it, or paste a new one to replace it. **Remove** deletes the webhook and its URL. Turning a webhook off keeps it, its URL and its last delivery.
 

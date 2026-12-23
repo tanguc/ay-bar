@@ -43,7 +43,7 @@ Then:
 
 1. **Quit and reopen ay-bar.** Extensions are loaded only at launch.
 2. **Settings → Providers → My Provider** shows the fields your manifest declares, like any provider's settings. Enter the API key there.
-3. The provider appears in the popover like any other and refreshes with the rest (**Settings → Sync & Alerts** sets how often).
+3. The provider appears in the popover like any other and refreshes with the rest (**Settings → General** sets how often).
 
 To try the bundled example: `cp -R docs/features/providers/extensions/example-provider ~/.aybar/extensions/`. Its scripts print fixed sample data, so it works without an account.
 

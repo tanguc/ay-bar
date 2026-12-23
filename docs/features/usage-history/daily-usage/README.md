@@ -18,7 +18,7 @@ The last 30 days, by day, hour and model, are on the [Models](../models/README.m
 
 ## Quick start
 
-The cards and the chart are **on by default**. Turn each off or on in Settings → **General** → **Usage in the popover**: **Today** is the cards, **Last 30 days** the chart on the Models tab.
+The cards and the chart are **on by default**. Turn each off or on in Settings → **General** → **In the popover**: **Today** is the cards, **Last 30 days** the chart on the Models tab.
 
 They appear for providers that keep local session logs:
 
