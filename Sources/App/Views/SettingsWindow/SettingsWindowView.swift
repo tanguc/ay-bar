@@ -49,8 +49,6 @@ struct SettingsWindowView: View {
     /// and its runner, and a build without an updater has nothing to set there.
     static func isShown(_ item: SettingsItem, theme: (any AppThemeProvider)?) -> Bool {
         switch item {
-        case .textStyle: return theme?.textStyleName != nil
-        case .runner: return theme?.runner != nil
         case .updateChannel, .checkAutomatically, .installAutomatically:
             #if ENABLE_SPARKLE
             return true

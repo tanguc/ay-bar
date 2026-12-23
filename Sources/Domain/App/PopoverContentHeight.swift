@@ -10,8 +10,7 @@ import Foundation
 /// tabs, footer) surrounds the scrollable middle,
 /// so the cap is the space that remains once the chrome is on screen.
 public enum PopoverContentHeight {
-    /// Vertical chrome around the scrollable region (header, tabs, footer),
-    /// with room for a theme's score line and floor.
+    /// Vertical chrome around the scrollable region (header, tabs, footer).
     public static let chrome: CGFloat = 200
 
     /// Tall enough for three accounts, today and a few sessions at once; more

@@ -7,7 +7,7 @@ enum SettingsItem: String, CaseIterable, Identifiable {
     case launchAtLogin, opensOn, refreshEvery, refreshFaster, notch, notchWhenIdle, touchBar
     case today, lastThirtyDays, lastYear, modelMix, projectMix, weeklyRecap, allPageStyle, claudeMem, hideEmails
     // Appearance
-    case theme, importTheme, importedThemes, textStyle, runner, popoverTitle, popoverTextSize
+    case theme, importTheme, importedThemes, popoverTitle, popoverTextSize
     case highContrast, healthyColor, warningColor, criticalColor, depletedColor
     // Menu bar
     case menuBarStyle, menuBarShows, menuBarAccounts, resetTime, percentage, usageDisplay
@@ -43,7 +43,7 @@ enum SettingsItem: String, CaseIterable, Identifiable {
         case .launchAtLogin, .opensOn, .refreshEvery, .refreshFaster, .notch, .notchWhenIdle, .touchBar,
              .today, .lastThirtyDays, .lastYear, .modelMix, .projectMix, .weeklyRecap, .allPageStyle, .claudeMem, .hideEmails:
             .general
-        case .theme, .importTheme, .importedThemes, .textStyle, .runner, .popoverTitle, .popoverTextSize,
+        case .theme, .importTheme, .importedThemes, .popoverTitle, .popoverTextSize,
              .highContrast, .healthyColor, .warningColor, .criticalColor, .depletedColor:
             .appearance
         case .menuBarStyle, .menuBarShows, .menuBarAccounts, .resetTime, .percentage, .usageDisplay,
@@ -89,8 +89,6 @@ enum SettingsItem: String, CaseIterable, Identifiable {
         case .theme: "Theme"
         case .importTheme: "Import a terminal theme"
         case .importedThemes: "Imported themes"
-        case .textStyle: "Text"
-        case .runner: "Runner"
         case .popoverTitle: "Popover title"
         case .popoverTextSize: "Popover text size"
         case .highContrast: "High contrast"
@@ -187,11 +185,9 @@ enum SettingsItem: String, CaseIterable, Identifiable {
         case .hideEmails: ["privacy", "mask", "names", "screen share"]
         case .allPageStyle: ["overview", "accounts", "rings", "bars"]
         case .claudeMem: ["memory", "worker"]
-        case .theme: ["dark", "light", "system", "cli", "christmas", "pop", "platformer", "ink", "graphite", "mono", "preset"]
+        case .theme: ["dark", "light", "system", "cli", "christmas", "pop", "ink", "graphite", "mono", "preset"]
         case .importTheme: ["itermcolors", "iterm", "color scheme"]
         case .importedThemes: ["remove theme"]
-        case .textStyle: ["font", "pixel", "classic"]
-        case .runner: ["platformer"]
         case .popoverTitle: ["name", "header"]
         case .popoverTextSize: ["font size", "large", "zoom"]
         case .highContrast: ["accessibility", "status colors"]

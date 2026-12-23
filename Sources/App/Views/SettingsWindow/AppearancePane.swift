@@ -27,22 +27,6 @@ struct AppearancePane: View {
             }
             .settingsItem(.theme)
 
-            // a theme with fonts or a runner of its own lets the person keep its look without them
-            if let current, current.textStyleName != nil || current.runner != nil {
-                SettingsGroup {
-                    if let styleName = current.textStyleName {
-                        SettingsChoice(.textStyle, subtitle: "\(styleName) uses the theme's own fonts. Classic keeps the look in normal ones.",
-                                       options: ThemeTextStyle.allCases, selection: $settings.themeTextStyle) {
-                            $0 == .themed ? styleName : "Classic"
-                        }
-                    }
-                    if current.runner != nil {
-                        SettingsToggle(.runner, subtitle: "It runs when a quota is low and jumps for a coin after each refresh.",
-                                       isOn: $settings.themeRunnerShown)
-                    }
-                }
-            }
-
             SettingsGroup("Popover") {
                 SettingsRow(.popoverTitle, subtitle: "The name at its top. Leave it empty for \(PopoverTitle.productName).") {
                     SettingsTextField(placeholder: PopoverTitle.productName, text: Binding(

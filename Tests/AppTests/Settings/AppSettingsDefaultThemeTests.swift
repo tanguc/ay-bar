@@ -27,10 +27,28 @@ struct AppSettingsDefaultThemeTests {
         #expect(try settings(stored: #"{"app":{"themeMode":"christmas","userHasChosenTheme":false}}"#).themeMode == "ay")
     }
 
-    @Test(arguments: ["system", "light", "dark", "cli", "christmas", "pop", "platformer"])
+    @Test(arguments: ["system", "light", "dark", "cli", "christmas", "pop"])
     func `should keep a theme the person picked`(id: String) throws {
         let kept = try settings(stored: #"{"app":{"themeMode":"\#(id)","userHasChosenTheme":true}}"#)
         #expect(kept.themeMode == id)
+    }
+
+    /// A picked theme that this version doesn't have, such as from an older
+    /// ay-bar or a settings file copied from another Mac
+    @Test(arguments: ["platformer", "no-such-theme"])
+    func `should move a theme that is gone to Ay and store it`(id: String) throws {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        let file = dir.appendingPathComponent("settings.json")
+        try Data(#"{"app":{"themeMode":"\#(id)","userHasChosenTheme":true,"themeTextStyle":"classic","themeRunner":false}}"#.utf8).write(to: file)
+        let repository = JSONSettingsRepository(store: JSONSettingsStore(fileURL: file))
+        #expect(AppSettings(repository: repository).themeMode == "ay")
+        #expect(JSONSettingsRepository(store: JSONSettingsStore(fileURL: file)).themeMode() == "ay")
+    }
+
+    @Test func `should keep an imported theme whose file is missing`() throws {
+        let id = "imported-gone"
+        #expect(try settings(stored: #"{"app":{"themeMode":"\#(id)","userHasChosenTheme":true}}"#).themeMode == id)
     }
 
     @Test func `should show the account a person already picked in the menu bar, else the tightest`() throws {

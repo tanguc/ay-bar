@@ -23,7 +23,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 - *Pause* is now *Pause updates*, in the right-click menu and the account's detail. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/features/providers/multi-account/README.md)
 - The 30-day chart and the year's cards moved from under the quotas to Models, Stats. Their switches in Settings stay. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/features/usage-history/models/README.md)
 - claude-mem is one line in Quotas now, and grows into a card when something is wrong. Click it for its page. It turns amber above 10% errors. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/features/alerting/claude-mem/README.md)
-- Low and critical text is readable in the Light, Pop, Platformer and Christmas themes. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/features/app/themes/README.md)
+- Low and critical text is readable in the Light, Pop and Christmas themes. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/features/app/themes/README.md)
 - A read that times out or loses its connection is asked once more before the provider shows *Couldn't connect*. A write is never sent twice.
 
 ### Fixed

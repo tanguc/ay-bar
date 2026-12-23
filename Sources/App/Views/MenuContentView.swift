@@ -78,14 +78,6 @@ struct MenuContentView: View {
                 header
                 content
                 footer
-                // a theme's floor and its runner's lane
-                Color.clear.frame(height: theme.groundHeight + (theme.runner?.laneHeight ?? 0))
-            }
-            .overlay(alignment: .bottom) {
-                if let runner = theme.runner {
-                    GroundRunnerView(runner: runner, status: showsAll ? overview.status ?? .healthy : monitor.selectedProviderStatus,
-                                     isSyncing: isRefreshing, floorHeight: theme.groundHeight)
-                }
             }
 
             if showSharePass, let guestPass = guestPasses?.pass {
@@ -152,7 +144,6 @@ struct MenuContentView: View {
     private var header: some View {
         VStack(spacing: 0) {
             VStack(alignment: .leading, spacing: 10) {
-                if theme.headerStyle == .scoreLine { ScoreLineView(line: scoreLine) }
                 HStack(spacing: 10) {
                     Image("AppMark").resizable().frame(width: 28, height: 28).accessibilityHidden(true)
                     HStack(spacing: 4) {
@@ -195,17 +186,10 @@ struct MenuContentView: View {
         return "\(index + 1) of \(tab.unpaused.count)"
     }
 
-    @ViewBuilder
     private var refreshButton: some View {
-        // a score-line theme has its ? block here, which refreshes too
-        if theme.headerStyle == .scoreLine {
-            QuestionBlockButton(isSyncing: isRefreshing, action: refreshNow).help("Refresh (⌘R)")
-                .keyboardShortcut("r")
-        } else {
-            AyIconButton(icon: "arrow.clockwise", label: isRefreshing ? "Refreshing" : "Refresh (⌘R)", action: refreshNow)
-                .opacity(isRefreshing ? 0.45 : 1)
-                .keyboardShortcut("r")
-        }
+        AyIconButton(icon: "arrow.clockwise", label: isRefreshing ? "Refreshing" : "Refresh (⌘R)", action: refreshNow)
+            .opacity(isRefreshing ? 0.45 : 1)
+            .keyboardShortcut("r")
     }
 
     private var settingsButton: some View {
@@ -225,20 +209,6 @@ struct MenuContentView: View {
         }
         #endif
         return "Settings (⌘,)"
-    }
-
-    /// The selected tab as a game's score line: its name and status word,
-    /// its first quota's coins, the tab's place, the minutes to its reset.
-    private var scoreLine: ScoreLine {
-        let badge = showsAll ? overview.badge : monitor.selectedBadge
-        let status = badge.badgeText(in: theme)
-        if showsAll {
-            return ScoreLine(providerName: "All", status: status, quotas: overview.tightest.map { [$0] } ?? [], tab: 0)
-        }
-        let tabs = monitor.tabs
-        let index = tabs.firstIndex { $0.contains(monitor.selectedProviderId) } ?? 0
-        return ScoreLine(providerName: tabs.indices.contains(index) ? settings.shown(tabs[index].name) : "ay-bar",
-                         status: status, quotas: selectedLogin?.snapshot?.quotas ?? [], tab: index + 1)
     }
 
     // MARK: - Tabs

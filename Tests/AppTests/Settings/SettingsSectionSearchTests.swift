@@ -70,13 +70,7 @@ extension SettingsSectionSearchTests {
     }
 
     @Test func `should leave out a setting that has no row`() {
-        let results = SettingsSearchResult.matching("runner", providers: [], isShown: { $0 != .runner })
-        #expect(!results.contains(.setting(.runner)))
-    }
-
-    @MainActor
-    @Test func `should offer the runner only with a theme that has one`() {
-        #expect(!SettingsWindowView.isShown(.runner, theme: ThemeRegistry.shared.theme(for: "ay")))
-        #expect(SettingsWindowView.isShown(.theme, theme: nil))
+        let results = SettingsSearchResult.matching("notch", providers: [], isShown: { $0 != .notch })
+        #expect(!results.contains(.setting(.notch)))
     }
 }

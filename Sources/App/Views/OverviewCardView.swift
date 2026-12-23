@@ -94,13 +94,13 @@ struct OverviewBarRowView: View {
                     }
                     Spacer(minLength: 0)
                     if card.badge.showsBadge {
-                        Text(card.badge.badgeText(in: theme))
+                        Text(card.badge.badgeText)
                             .popoverFont(9, weight: .semibold)
                             .foregroundStyle(card.badge.badgeColor(theme))
                     }
                 }
                 if card.lines.isEmpty {
-                    Text(card.badge.badgeText(in: theme).capitalized)
+                    Text(card.badge.badgeText.capitalized)
                         .popoverFont(10, weight: .semibold)
                         .foregroundStyle(theme.textSecondary)
                 } else {
@@ -237,7 +237,7 @@ struct OverviewCardView: View {
                             row(tightest, login: card.tightestLogin)
                             if let next = card.next { row(next, login: nil) }
                         } else {
-                            Text(card.badge.badgeText(in: theme).capitalized)
+                            Text(card.badge.badgeText.capitalized)
                                 .popoverFont(10, weight: .semibold)
                                 .foregroundStyle(theme.textSecondary)
                         }
@@ -248,7 +248,7 @@ struct OverviewCardView: View {
                     Text(card.loginCount > 1 ? "\(card.loginCount) accounts" : " ")
                     Spacer()
                     if card.badge.showsBadge {
-                        Text(card.badge.badgeText(in: theme))
+                        Text(card.badge.badgeText)
                             .foregroundStyle(card.badge.badgeColor(theme))
                     }
                 }

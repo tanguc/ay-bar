@@ -53,7 +53,6 @@ struct RecapCardView: View {
                     .stroke(theme.glassBorder, lineWidth: theme.cardBorderWidth)
             }
         )
-        .themeRivets()
         .alert("The report could not be saved", isPresented: Binding(
             get: { saver.failure != nil },
             set: { if !$0 { saver.dismissFailure() } }

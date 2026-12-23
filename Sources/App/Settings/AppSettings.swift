@@ -26,21 +26,6 @@ public final class AppSettings {
         }
     }
 
-    /// How a theme with its own fonts prints text: in them, or its look in
-    /// normal fonts (Classic).
-    public var themeTextStyle: ThemeTextStyle {
-        didSet {
-            repository.setThemeTextStyle(themeTextStyle.rawValue)
-        }
-    }
-
-    /// Whether a theme's runner walks its floor.
-    public var themeRunnerShown: Bool {
-        didSet {
-            repository.setThemeRunnerShown(themeRunnerShown)
-        }
-    }
-
     /// Whether the person picked a theme, rather than being on the default
     public var userHasChosenTheme: Bool {
         didSet {
@@ -529,8 +514,6 @@ public final class AppSettings {
         // Load all values from repository
         self.themeMode = repository.themeMode()
         self.userHasChosenTheme = repository.userHasChosenTheme()
-        self.themeTextStyle = ThemeTextStyle(rawValue: repository.themeTextStyle()) ?? .themed
-        self.themeRunnerShown = repository.themeRunnerShown()
         self.claudeApiBudgetEnabled = repository.claudeApiBudgetEnabled()
         self.claudeApiBudget = Decimal(repository.claudeApiBudget())
         self.receiveBetaUpdates = repository.receiveBetaUpdates()
@@ -601,7 +584,12 @@ public final class AppSettings {
     /// `christmas` without a pick was written by ay-bar itself, as the old
     /// default or for the season; any other stored theme was a choice, even
     /// one made before `userHasChosenTheme` was kept.
+    /// A theme this version doesn't have becomes Ay too; an imported one is
+    /// left alone, as its file may only be missing for now.
     private func applyDefaultTheme() {
+        if ThemeRegistry.shared.theme(for: themeMode) == nil, !themeMode.hasPrefix("imported-") {
+            themeMode = ThemeRegistry.defaultThemeId
+        }
         guard !userHasChosenTheme, ["system", "christmas"].contains(themeMode) else { return }
         themeMode = ThemeRegistry.defaultThemeId
     }

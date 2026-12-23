@@ -55,22 +55,6 @@ public final class JSONSettingsRepository:
         store.write(value: mode, key: "app.themeMode")
     }
 
-    public func themeTextStyle() -> String {
-        store.read(key: "app.themeTextStyle") ?? "themed"
-    }
-
-    public func setThemeTextStyle(_ style: String) {
-        store.write(value: style, key: "app.themeTextStyle")
-    }
-
-    public func themeRunnerShown() -> Bool {
-        store.read(key: "app.themeRunner") ?? true
-    }
-
-    public func setThemeRunnerShown(_ shown: Bool) {
-        store.write(value: shown, key: "app.themeRunner")
-    }
-
     public func userHasChosenTheme() -> Bool {
         store.read(key: "app.userHasChosenTheme") ?? false
     }

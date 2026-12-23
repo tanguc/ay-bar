@@ -74,7 +74,6 @@ public struct ImportedTerminalTheme: AppThemeProvider {
     public var textSecondary: Color { props.textSecondary.color }
     public var textTertiary: Color { props.textTertiary.color }
     public var fontDesign: Font.Design { .monospaced }
-    public var customFontName: String? { nil }
 
     // MARK: - Status Colors
 

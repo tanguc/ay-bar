@@ -51,9 +51,7 @@ public struct AppThemeProviderModifier: ViewModifier {
         ThemeRegistry.shared.resolveTheme(
             for: themeModeId,
             systemColorScheme: systemColorScheme,
-            statusColors: AppSettings.shared.statusColorPolicy,
-            textStyle: AppSettings.shared.themeTextStyle,
-            showsRunner: AppSettings.shared.themeRunnerShown
+            statusColors: AppSettings.shared.statusColorPolicy
         )
     }
 
@@ -61,7 +59,7 @@ public struct AppThemeProviderModifier: ViewModifier {
         if let appearance = ThemeRegistry.shared.theme(for: themeModeId)?.appearance { return appearance }
         let mode = ThemeMode(rawValue: themeModeId)
         switch mode {
-        case .light, .pop, .platformer: return .light
+        case .light, .pop: return .light
         case .dark, .cli, .christmas, .ay: return .dark
         case .system: return systemColorScheme
         case .none:

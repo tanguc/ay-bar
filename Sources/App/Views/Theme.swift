@@ -11,7 +11,6 @@ enum ThemeMode: String, CaseIterable {
     case cli
     case christmas
     case pop
-    case platformer
     case ay
 
     var displayName: String {
@@ -22,7 +21,6 @@ enum ThemeMode: String, CaseIterable {
         case .cli: "CLI"
         case .christmas: "Christmas"
         case .pop: "Pop"
-        case .platformer: "Platformer"
         case .ay: "Ay"
         }
     }
@@ -35,7 +33,6 @@ enum ThemeMode: String, CaseIterable {
         case .cli: "terminal.fill"
         case .christmas: "snowflake"
         case .pop: "paintpalette.fill"
-        case .platformer: "gamecontroller.fill"
         case .ay: "square.grid.2x2.fill"
         }
     }
@@ -545,7 +542,7 @@ struct BadgeStyle: ViewModifier {
     let color: Color
 
     /// An outlined theme draws badges as solid outlined chips, as round as
-    /// its pills: Pop's are capsules, Platformer's square blocks.
+    /// its pills: Pop's are capsules.
     private var isOutlined: Bool { theme.cardBorderWidth > 1 }
 
     private var cornerRadius: CGFloat {
@@ -554,7 +551,7 @@ struct BadgeStyle: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .font(theme.badgeFont(size: popoverTextSize.readable(7)))
+            .font(AppTheme.captionFont(size: popoverTextSize.readable(7)))
             .foregroundStyle(theme.textOnStatus)
             .padding(.horizontal, 6)
             .padding(.vertical, 2)
@@ -578,63 +575,6 @@ struct BadgeStyle: ViewModifier {
 extension View {
     func badge(_ color: Color) -> some View {
         modifier(BadgeStyle(color: color))
-    }
-}
-
-// MARK: - Blinking
-
-/// Blinks a view on and off — no fade, like an arcade sign — while `isOn`:
-/// a badge a theme wants noticed (Platformer's HURRY UP!).
-struct Blinking: ViewModifier {
-    let isOn: Bool
-
-    func body(content: Content) -> some View {
-        if isOn {
-            WindowFrameTicker(interval: 0.5) { date in
-                let lit = Int(date.timeIntervalSinceReferenceDate * 2) % 2 == 0
-                content.opacity(lit ? 1 : 0.25)
-            }
-        } else {
-            content
-        }
-    }
-}
-
-// MARK: - Rivets
-
-/// A theme's rivets in a card's four corners (Platformer's), inked; nothing
-/// for a theme without them.
-struct ThemeRivets: ViewModifier {
-    @Environment(\.appTheme) private var theme
-
-    func body(content: Content) -> some View {
-        content.overlay {
-            if let size = theme.cardRivetSize {
-                ZStack {
-                    ForEach(0..<4, id: \.self) { corner in
-                        Rectangle()
-                            .fill(theme.glassBorder.opacity(0.55))
-                            .frame(width: size, height: size)
-                            .frame(maxWidth: .infinity, maxHeight: .infinity,
-                                   alignment: [Alignment.topLeading, .topTrailing, .bottomLeading, .bottomTrailing][corner])
-                    }
-                }
-                .padding(theme.cardBorderWidth + 3)
-                .allowsHitTesting(false)
-            }
-        }
-    }
-}
-
-extension View {
-    func themeRivets() -> some View {
-        modifier(ThemeRivets())
-    }
-}
-
-extension View {
-    func blinking(_ isOn: Bool) -> some View {
-        modifier(Blinking(isOn: isOn))
     }
 }
 
@@ -737,12 +677,6 @@ extension ProviderBadgeState {
         case .paused: "PAUSED"
         case .quota(let status): status.badgeText
         }
-    }
-
-    /// The header pill's text in `theme`'s own words for a quota's status.
-    func badgeText(in theme: any AppThemeProvider) -> String {
-        if case .quota(let status) = self { return theme.statusWord(for: status) }
-        return badgeText
     }
 
     /// Pill accent color, resolved against the active theme.

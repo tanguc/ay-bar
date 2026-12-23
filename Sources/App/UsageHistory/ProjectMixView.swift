@@ -35,7 +35,6 @@ struct ProjectMixView: View {
                     .stroke(theme.glassBorder, lineWidth: theme.cardBorderWidth)
             }
         )
-        .themeRivets()
     }
 
     // MARK: - Header

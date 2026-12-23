@@ -150,11 +150,20 @@ struct WindowFrameTickerTests {
         var isSyncing = true
     }
 
-    struct SyncHarness: View {
+    private struct SyncIndicator: View {
+        let isSyncing: Bool
+        var body: some View {
+            WindowFrameTicker(interval: 1.0 / 30.0, paused: !isSyncing) { date in
+                Rectangle().frame(width: 20, height: 20).offset(y: date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 1) * 3)
+            }
+        }
+    }
+
+    private struct SyncHarness: View {
         let state: SyncState
         var body: some View {
             VStack(spacing: 0) {
-                QuestionBlockButton(isSyncing: state.isSyncing, action: {})
+                SyncIndicator(isSyncing: state.isSyncing)
                 ScrollView(.vertical, showsIndicators: false) {
                     Text(state.isSyncing ? "Syncing" : "Idle")
                         .frame(height: 40)
@@ -166,35 +175,6 @@ struct WindowFrameTickerTests {
         }
     }
 
-    @Test func `should stop laying out the runner once the popover window closes`() throws {
-        let runner = try #require(PlatformerTheme().runner)
-        let window = NSWindow(
-            contentRect: NSRect(x: 0, y: 0, width: 380, height: 140),
-            styleMask: [.borderless],
-            backing: .buffered,
-            defer: false
-        )
-        let hosting = CountingHostingView(
-            rootView: GroundRunnerView(runner: runner, status: .warning, isSyncing: false, floorHeight: 36)
-        )
-        window.contentView = hosting
-        defer {
-            window.orderOut(nil)
-            window.contentView = nil
-        }
-        window.orderFrontRegardless()
-        RunLoop.main.run(until: Date().addingTimeInterval(0.08))
-
-        // MenuBarExtra(.window) closes its popover with orderOut(nil), which does
-        // not fire SwiftUI's .onDisappear.
-        window.orderOut(nil)
-        RunLoop.main.run(until: Date().addingTimeInterval(0.05))
-        hosting.layoutCount = 0
-        RunLoop.main.run(until: Date().addingTimeInterval(0.25))
-
-        #expect(hosting.layoutCount == 0)
-    }
-
     @Test func `should stop laying out sync indicators while the popover window is closed`() {
         let window = NSWindow(
             contentRect: NSRect(x: 0, y: 0, width: 380, height: 200),
@@ -204,7 +184,7 @@ struct WindowFrameTickerTests {
         )
         let hosting = CountingHostingView(
             rootView: VStack(spacing: 0) {
-                QuestionBlockButton(isSyncing: true, action: {})
+                SyncIndicator(isSyncing: true)
                 ScrollView(.vertical, showsIndicators: false) {
                     Text("Quota card")
                         .frame(height: 40)
@@ -249,7 +229,7 @@ struct WindowFrameTickerTests {
 
         hosting.layoutCount = 0
         RunLoop.main.run(until: Date().addingTimeInterval(0.2))
-        // At 30 FPS for the refresh block in 0.2s, layout passes stay in single
+        // At 30 FPS for the indicator in 0.2s, layout passes stay in single
         // or low double digits rather than spinning thousands of times per second.
         #expect(hosting.layoutCount <= 20)
 
@@ -258,35 +238,6 @@ struct WindowFrameTickerTests {
         hosting.layoutCount = 0
         RunLoop.main.run(until: Date().addingTimeInterval(0.25))
 
-        #expect(hosting.layoutCount == 0)
-    }
-
-    @Test func `should keep sync indicators still with Reduce Motion`() {
-        let window = NSWindow(
-            contentRect: NSRect(x: 0, y: 0, width: 380, height: 200),
-            styleMask: [.borderless],
-            backing: .buffered,
-            defer: false
-        )
-        let hosting = CountingHostingView(
-            rootView: VStack {
-                QuestionBlockButton(isSyncing: true, action: {})
-            }
-            // The public accessibility value is read-only; this overrides it
-            // for the test without changing the Mac's accessibility settings.
-            .environment(\._accessibilityReduceMotion, true)
-            .frame(width: 380)
-        )
-        window.contentView = hosting
-        defer {
-            window.orderOut(nil)
-            window.contentView = nil
-        }
-        window.orderFrontRegardless()
-        RunLoop.main.run(until: Date().addingTimeInterval(0.08))
-
-        hosting.layoutCount = 0
-        RunLoop.main.run(until: Date().addingTimeInterval(0.25))
         #expect(hosting.layoutCount == 0)
     }
 }

@@ -58,8 +58,7 @@ struct QuotaCardBar: View {
 
 /// A quota's or a budget's bar. Glass themes draw a thin flat track; an
 /// outlined theme (Pop) a tall inked capsule over a striped track, its fill
-/// ending in an ink edge; a theme whose `progressStyle` is blocks
-/// (Platformer) a row of inked blocks.
+/// ending in an ink edge.
 struct QuotaProgressBar<Fill: ShapeStyle>: View {
     /// 0–100; clamped.
     let percent: Double
@@ -72,28 +71,7 @@ struct QuotaProgressBar<Fill: ShapeStyle>: View {
     private var fraction: Double { max(0, min(100, percent)) / 100 }
 
     var body: some View {
-        switch theme.progressStyle {
-        case .blocks(let count): blocks(count)
-        case .bar: if theme.isOutlined { outlined } else { glass }
-        }
-    }
-
-    private func blocks(_ count: Int) -> some View {
-        let filled = animate ? ProgressBlocks.filled(percent: percent, of: count) : 0
-        return HStack(spacing: 2) {
-            ForEach(0..<count, id: \.self) { index in
-                Rectangle()
-                    .fill(index < filled ? AnyShapeStyle(fill) : AnyShapeStyle(theme.progressTrack))
-                    .overlay(alignment: .top) {
-                        // The lit block's shine.
-                        Rectangle().fill(.white.opacity(index < filled ? 0.45 : 0)).frame(height: 3)
-                    }
-            }
-        }
-        .padding(2)
-        .background(theme.glassBorder)
-        .frame(height: 14)
-        .animation(.easeOut(duration: 0.4).delay(delay + 0.2), value: animate)
+        if theme.isOutlined { outlined } else { glass }
     }
 
     private var glass: some View {
