@@ -50,10 +50,13 @@ struct ProvidersPane: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             SettingsPaneHeader(title: "Providers", subtitle: "Pick a provider to manage its accounts.") {
-                AyButton(settings.hideAccountEmail ? "Show emails" : "Hide emails", height: 24) {
-                    settings.hideAccountEmail.toggle()
+                // hidden everywhere is a choice made in General, not undone from here
+                if !settings.hideAccountEmail {
+                    AyButton(settings.accountEmails == .shown ? "Mask emails" : "Show emails", height: 24) {
+                        settings.accountEmails = settings.accountEmails == .shown ? .masked : .shown
+                    }
+                    .settingsItem(.showEmails)
                 }
-                .settingsItem(.showEmails)
                 AyButton("Add account", kind: .main, height: 24) { addingAccount = true }
                     .disabled(!canAddAccount || addingAccount)
                     .help(canAddAccount ? "Add another account to \(chosen?.name ?? "")"
@@ -418,7 +421,7 @@ private struct QuotaVisibilityCard: View {
                 get: { !monitor.hiddenQuotaKeys(for: provider).contains(key) },
                 set: { watched in
                     refused = monitor.setQuota(key, hidden: !watched, for: provider)
-                        ? nil : "Keep at least one quota: \(AppSettings.shared.shortName(monitor.lineupName(of: provider))) needs something to watch."
+                        ? nil : "Keep at least one quota: \(monitor.lineupLabel(of: provider)) needs something to watch."
                 }
             ))
         }

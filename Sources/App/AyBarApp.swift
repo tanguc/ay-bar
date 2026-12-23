@@ -225,6 +225,11 @@ struct AyBarApp: App {
         let loginSender = sessionAlertSender
         let loginAlerts = GatewayLoginAlerts(
             isOn: { NotificationChoices.shared.isOn($0) },
+            // alone, a hidden login has no number to go by: its masked email tells more
+            name: { label in
+                let settings = AppSettings.shared
+                return settings.hideAccountEmail ? settings.shown(label) : settings.shortNames([label], kind: "Login")[0]
+            },
             shown: { AppSettings.shared.shown($0) },
             send: { message in
                 Task { try? await loginSender.send(title: message.title, body: message.body, categoryIdentifier: "GATEWAY_LOGIN") }

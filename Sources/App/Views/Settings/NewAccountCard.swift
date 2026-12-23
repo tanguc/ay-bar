@@ -85,7 +85,7 @@ struct NewAccountCard: View {
         case .checking(let account):
             HStack(spacing: 8) {
                 ProgressView().controlSize(.small)
-                Text("Added \(AppSettings.shared.shortName(account.displayName)). Reading its usage.")
+                Text("Added \(AppSettings.shared.label(of: account, in: provider)). Reading its usage.")
                     .ayFont(12)
                     .foregroundStyle(theme.textPrimary)
             }

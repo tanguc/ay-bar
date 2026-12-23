@@ -5,7 +5,7 @@ import Foundation
 enum SettingsItem: String, CaseIterable, Identifiable {
     // General
     case launchAtLogin, opensOn, refreshEvery, refreshFaster, notch, notchWhenIdle, touchBar
-    case today, lastThirtyDays, lastYear, modelMix, projectMix, weeklyRecap, allPageStyle, claudeMem
+    case today, lastThirtyDays, lastYear, modelMix, projectMix, weeklyRecap, allPageStyle, claudeMem, hideEmails
     // Appearance
     case theme, importTheme, importedThemes, textStyle, runner, popoverTitle, popoverTextSize
     case highContrast, healthyColor, warningColor, criticalColor, depletedColor
@@ -41,7 +41,7 @@ enum SettingsItem: String, CaseIterable, Identifiable {
     var section: SettingsSection {
         switch self {
         case .launchAtLogin, .opensOn, .refreshEvery, .refreshFaster, .notch, .notchWhenIdle, .touchBar,
-             .today, .lastThirtyDays, .lastYear, .modelMix, .projectMix, .weeklyRecap, .allPageStyle, .claudeMem:
+             .today, .lastThirtyDays, .lastYear, .modelMix, .projectMix, .weeklyRecap, .allPageStyle, .claudeMem, .hideEmails:
             .general
         case .theme, .importTheme, .importedThemes, .textStyle, .runner, .popoverTitle, .popoverTextSize,
              .highContrast, .healthyColor, .warningColor, .criticalColor, .depletedColor:
@@ -84,6 +84,7 @@ enum SettingsItem: String, CaseIterable, Identifiable {
         case .projectMix: "Projects"
         case .weeklyRecap: "Weekly recap"
         case .allPageStyle: "All page style"
+        case .hideEmails: "Hide account emails"
         case .claudeMem: "claude-mem"
         case .theme: "Theme"
         case .importTheme: "Import a terminal theme"
@@ -183,6 +184,7 @@ enum SettingsItem: String, CaseIterable, Identifiable {
         case .modelMix: ["models", "popover section"]
         case .projectMix: ["folder", "popover section"]
         case .weeklyRecap: ["week", "month", "popover section"]
+        case .hideEmails: ["privacy", "mask", "names", "screen share"]
         case .allPageStyle: ["overview", "accounts", "rings", "bars"]
         case .claudeMem: ["memory", "worker"]
         case .theme: ["dark", "light", "system", "cli", "christmas", "pop", "platformer", "ink", "graphite", "mono", "preset"]
@@ -205,7 +207,7 @@ enum SettingsItem: String, CaseIterable, Identifiable {
         case .nativeIcons: ["monochrome", "grayscale", "black and white"]
         case .brokenLoginPlug: ["login broken", "orange"]
         case .dimOldNumbers: ["stale", "last refresh"]
-        case .showEmails: ["hide account emails", "mask", "privacy"]
+        case .showEmails: ["mask", "privacy"]
         case .providerList: ["enable", "disable", "claude", "codex", "gemini", "copilot"]
         case .providerOrder: ["reorder", "move"]
         case .addProvider: ["custom", "api", "cli"]

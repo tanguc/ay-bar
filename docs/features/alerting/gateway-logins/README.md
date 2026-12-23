@@ -28,7 +28,7 @@ providers for this, and never reads the Keychain.
   until it writes again.
 - **Nothing** when every login is fine, or when there is no file at all.
 
-With **Hide account email** on, email addresses in login names and reasons
+With **Hide account emails** on, email addresses in login names and reasons
 are masked, in the dropdown and in the tooltip.
 
 ## Gotchas

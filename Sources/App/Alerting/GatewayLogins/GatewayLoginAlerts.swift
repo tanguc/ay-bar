@@ -13,13 +13,18 @@ final class GatewayLoginAlerts {
 
     private var broken: [String: String] = [:]
     private let isOn: (NotificationChoices.Event) -> Bool
+    private let name: (String) -> String
     private let shown: (String) -> String
     private let send: (Message) -> Void
 
-    /// - Parameter shown: how a label is printed, masked when emails are hidden
-    init(isOn: @escaping (NotificationChoices.Event) -> Bool, shown: @escaping (String) -> String,
+    /// - Parameters:
+    ///   - name: what a login is called, never its whole email
+    ///   - shown: how other words are printed, masked when emails are hidden
+    init(isOn: @escaping (NotificationChoices.Event) -> Bool, name: @escaping (String) -> String,
+         shown: @escaping (String) -> String,
          send: @escaping (Message) -> Void) {
         self.isOn = isOn
+        self.name = name
         self.shown = shown
         self.send = send
     }
@@ -33,13 +38,13 @@ final class GatewayLoginAlerts {
             broken[item.id] = item.label
             guard isOn(.loginBroken) else { continue }
             let fix = item.hint.map { "To fix it: \($0)" }
-            send(Message(title: "\(shown(item.label)) login broken",
+            send(Message(title: "\(name(item.label)) login broken",
                          body: [shown(item.reason), fix].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: "\n")))
         }
         for (id, label) in broken where now[id] == nil {
             broken[id] = nil
             guard isOn(.loginWorksAgain) else { continue }
-            send(Message(title: "\(shown(label)) login works again", body: "ay-gateway can use it again."))
+            send(Message(title: "\(name(label)) login works again", body: "ay-gateway can use it again."))
         }
     }
 }

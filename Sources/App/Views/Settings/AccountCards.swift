@@ -66,14 +66,10 @@ private struct AccountSettingsCard: View {
     @State private var help: String?
 
     private var isPinned: Bool { settings.menuBarProviderIds.contains(account.id) }
-    private var shownName: String {
-        let accounts = provider.accounts
-        guard let place = accounts.firstIndex(where: { $0.id == account.id }) else { return settings.shortName(account.displayName) }
-        return settings.shortNames(accounts.map(\.displayName))[place]
-    }
+    private var shownName: String { settings.label(of: account, in: provider) }
 
     private var detail: String {
-        if let email = account.accountEmail, email != shownName { return settings.shown(email) }
+        if let email = account.accountEmail, email != shownName { return settings.shownEmail(email) }
         return account.isDefault ? text.defaultLoginDescription : ""
     }
 

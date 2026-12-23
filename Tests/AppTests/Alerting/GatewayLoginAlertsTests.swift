@@ -11,7 +11,8 @@ struct GatewayLoginAlertsTests {
     }
 
     private func alerts(_ told: Told) -> GatewayLoginAlerts {
-        GatewayLoginAlerts(isOn: { !told.off.contains($0) }, shown: AccountEmailMask.masked) { told.messages.append($0) }
+        GatewayLoginAlerts(isOn: { !told.off.contains($0) }, name: { AccountShortName.names([$0], hidden: nil)[0] },
+                           shown: AccountEmailMask.masked) { told.messages.append($0) }
     }
 
     private let client = GatewayLoginReport.Item(id: "a", label: "client@example.com", state: "broken", reason: "The gateway got a 401",
@@ -22,7 +23,7 @@ struct GatewayLoginAlertsTests {
         let alerts = alerts(told)
         alerts.review(.current(broken: [client]))
         alerts.review(.current(broken: [client]))
-        #expect(told.messages == [.init(title: "c***@e***.com login broken",
+        #expect(told.messages == [.init(title: "client login broken",
                                         body: "The gateway got a 401\nTo fix it: ay login claude client")])
     }
 
@@ -32,7 +33,7 @@ struct GatewayLoginAlertsTests {
         alerts.review(.current(broken: [client]))
         alerts.review(.current(broken: []))
         alerts.review(.current(broken: []))
-        #expect(told.messages.map(\.title) == ["c***@e***.com login broken", "c***@e***.com login works again"])
+        #expect(told.messages.map(\.title) == ["client login broken", "client login works again"])
     }
 
     @Test func `should say nothing about a login while the watcher is stopped`() {
@@ -51,6 +52,6 @@ struct GatewayLoginAlertsTests {
         alerts.review(.current(broken: [client]))
         #expect(told.messages.isEmpty)
         alerts.review(.current(broken: []))
-        #expect(told.messages.map(\.title) == ["c***@e***.com login works again"])
+        #expect(told.messages.map(\.title) == ["client login works again"])
     }
 }

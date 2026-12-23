@@ -13,7 +13,7 @@ It uses the gateway's management key, the one [gateway plugins](../gateway-plugi
 1. **Add Account** asks the gateway which login routes it has and shows the providers it can sign in to.
 2. Pick one. ay-bar asks the gateway for the sign-in page and opens it in your default browser.
 3. Sign in there. ay-bar checks with the gateway every 2 seconds. **Cancel** stops the login on the gateway too, and **Open Again** reopens the page if you closed it.
-4. On success the card says *Signed in as \<email\>* and the account list reloads. The email comes from the gateway's credential list, masked when *Hide account email* is on.
+4. On success the card says *Signed in as \<email\>* and the account list reloads. The email comes from the gateway's credential list, masked when *Hide account emails* is on.
 
 The gateway now serves the account. ay-bar does not set up the `ay` CLI's per-account pin key or its profile: if you use the CLI, `ay login` does that for a Claude account, and `ay-claude-<name>` starts Claude Code on it.
 

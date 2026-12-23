@@ -46,6 +46,9 @@ struct GeneralPane: View {
                                isOn: $settings.claudeMemEnabled)
                 SettingsChoice(.allPageStyle, subtitle: "How a provider reads on the All page.",
                                options: AllPageStyle.allCases, selection: $settings.allPageStyle) { $0.displayLabel }
+                SettingsToggle(.hideEmails,
+                               subtitle: "Also in lists and the menu bar: an account without a name becomes Claude 1, Claude 2.",
+                               isOn: $settings.hideAccountEmail)
             }
         }
         .onAppear { claudeMem.recheck() }
