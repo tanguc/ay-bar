@@ -1,4 +1,5 @@
 import SwiftUI
+import Domain
 
 // MARK: - Dark Theme
 
@@ -76,6 +77,10 @@ public struct DarkTheme: AppThemeProvider {
     public var statusWarning: Color { BaseTheme.defaultStatusWarning }
     public var statusCritical: Color { BaseTheme.defaultStatusCritical }
     public var statusDepleted: Color { BaseTheme.defaultStatusDepleted }
+    /// Lighter than the bars: both reds are too dark on the purple cards
+    public func statusWords(for status: QuotaStatus) -> Color {
+        status >= .critical ? Color(red: 1, green: 0.58, blue: 0.64) : statusColor(for: status)
+    }
 
     // MARK: - Accents
 

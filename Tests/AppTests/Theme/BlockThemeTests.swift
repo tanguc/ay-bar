@@ -43,12 +43,12 @@ struct BlockThemeTests {
         #expect(theme.modelColors == BlockTheme.ink.modelColors)
     }
 
-    @Test func `should write a low or empty quota in words that read on every theme's cards`() {
+    @Test func `should write every status in words that read on every theme's cards`() {
         let cards: [String: Color] = ["light": .white, "pop": .white, "platformer": .white, "dark": Color(hex: 0x3A2A55),
                                       "cli": Color(hex: 0x141414), "christmas": Color(hex: 0x33262A)]
         for (id, card) in cards {
             let theme = ThemeRegistry.shared.resolveTheme(for: id, systemColorScheme: .light)
-            for status in [QuotaStatus.warning, .critical] {
+            for status in [QuotaStatus.healthy, .warning, .critical, .depleted] {
                 #expect(contrast(theme.statusWords(for: status), card) >= 4.4, "\(id) \(status)")
             }
         }
