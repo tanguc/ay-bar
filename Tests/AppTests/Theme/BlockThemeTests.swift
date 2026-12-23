@@ -44,8 +44,7 @@ struct BlockThemeTests {
     }
 
     @Test func `should write every status in words that read on every theme's cards`() {
-        let cards: [String: Color] = ["light": .white, "pop": .white, "dark": Color(hex: 0x3A2A55),
-                                      "cli": Color(hex: 0x141414), "christmas": Color(hex: 0x33262A)]
+        let cards: [String: Color] = ["light": .white, "dark": Color(hex: 0x3A2A55), "cli": Color(hex: 0x141414)]
         for (id, card) in cards {
             let theme = ThemeRegistry.shared.resolveTheme(for: id, systemColorScheme: .light)
             for status in [QuotaStatus.healthy, .warning, .critical, .depleted] {

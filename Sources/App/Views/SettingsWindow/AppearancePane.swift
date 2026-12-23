@@ -152,8 +152,6 @@ private struct ThemePreview: View {
             .padding(6)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(RoundedRectangle(cornerRadius: 4).fill(choice.cardGradient))
-            .overlay(RoundedRectangle(cornerRadius: 4)
-                .strokeBorder(choice.isOutlined ? choice.glassBorder : .clear, lineWidth: min(choice.cardBorderWidth, 2)))
         }
         .padding(8)
         .background(choice.backgroundGradient)

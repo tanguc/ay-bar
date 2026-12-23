@@ -23,10 +23,10 @@ import Domain
 public protocol AppThemeProvider {
     // MARK: - Identity
 
-    /// Unique identifier for the theme (e.g., "dark", "light", "cli", "christmas")
+    /// Unique identifier for the theme (e.g., "dark", "light", "cli")
     var id: String { get }
 
-    /// Display name shown in settings (e.g., "Dark", "Light", "CLI", "Christmas")
+    /// Display name shown in settings (e.g., "Dark", "Light", "CLI")
     var displayName: String { get }
 
     /// SF Symbol icon name for the theme picker
@@ -45,9 +45,6 @@ public protocol AppThemeProvider {
 
     /// Whether to show animated background orbs
     var showBackgroundOrbs: Bool { get }
-
-    /// Optional overlay view (e.g., snowfall for Christmas theme)
-    @MainActor var overlayView: AnyView? { get }
 
     // MARK: - Cards & Glass
 
@@ -133,17 +130,6 @@ public protocol AppThemeProvider {
     var progressTrack: Color { get }
 
     // MARK: - Outlines, Shadows, Numbers
-
-    /// How thick a card's, pill's or button's outline is — 1 for the glass
-    /// themes, thicker for an outlined, printed look.
-    var cardBorderWidth: CGFloat { get }
-
-    /// A shadow under cards, pills and buttons — `nil` for none.
-    var cardShadow: ThemeShadow? { get }
-
-    /// The font for big numbers — percentages, totals, today's values;
-    /// `nil` is the system font, bold, in `fontDesign`.
-    var displayFontName: String? { get }
 
     /// Text drawn on a status colour (a badge), readable on all four.
     var textOnStatus: Color { get }
@@ -239,17 +225,7 @@ public extension AppThemeProvider {
     /// Default status bar icon is nil (uses status-based icons)
     var statusBarIconName: String? { nil }
 
-    /// Default overlay is nil
-    @MainActor var overlayView: AnyView? { nil }
-
-    var cardBorderWidth: CGFloat { 1 }
-    var cardShadow: ThemeShadow? { nil }
-
-    /// A printed, outlined theme (Pop): opaque paper instead of glass, ink
-    /// outlines, inked selections and switches.
-    var isOutlined: Bool { cardBorderWidth > 1 }
     var numberFontDesign: Font.Design { fontDesign }
-    var displayFontName: String? { nil }
     var textOnStatus: Color { .white }
     var tagline: String? { nil }
     var controlCornerRadius: CGFloat? { nil }
@@ -263,11 +239,9 @@ public extension AppThemeProvider {
         return AnyShape(RoundedRectangle(cornerRadius: controlCornerRadius))
     }
 
-    /// The font for a big number in this theme — the display font, else the
-    /// system font at `weight` in `fontDesign`.
+    /// The font for a big number in this theme
     func displayFont(size: CGFloat, weight: Font.Weight = .bold) -> Font {
-        if let displayFontName { return .custom(displayFontName, size: size) }
-        return .system(size: size, weight: weight, design: numberFontDesign)
+        .system(size: size, weight: weight, design: numberFontDesign)
     }
 
     /// Default status color mapping
@@ -309,20 +283,20 @@ public extension AppThemeProvider {
     var windowOutline: Color? { nil }
     var raised: Color { glassBackground }
     var well: Color { progressTrack.opacity(0.5) }
-    var sidebarBackground: Color { isOutlined ? progressTrack.opacity(0.45) : .black.opacity(0.15) }
+    var sidebarBackground: Color { .black.opacity(0.15) }
     var blockEmpty: Color { progressTrack }
     var selectedFill: Color { accentPrimary }
     var textOnSelected: Color { textOnAccent }
     var dotHealthy: Color { statusHealthy }
     var errorColor: Color { statusCritical }
     var hoverFill: Color { raised.mix(with: textPrimary, by: 0.08) }
-    func statusWords(for status: QuotaStatus) -> Color { isOutlined ? textPrimary : statusColor(for: status) }
+    func statusWords(for status: QuotaStatus) -> Color { statusColor(for: status) }
     var healthyBar: Color { statusHealthy }
     var modelColors: [Color] { ModelColors.palette }
-    var switchOn: Color { isOutlined ? statusHealthy : accentPrimary }
-    var switchOnKnob: Color { isOutlined ? glassBackground : .white }
+    var switchOn: Color { accentPrimary }
+    var switchOnKnob: Color { .white }
     var switchOff: Color { progressTrack }
-    var switchOffKnob: Color { isOutlined ? glassBackground : .white }
+    var switchOffKnob: Color { .white }
 }
 
 // MARK: - Theme Font Helper
@@ -356,34 +330,3 @@ public struct BaseTheme {
     public static let pinkHot = Color(red: 0.85, green: 0.35, blue: 0.65)
     public static let magentaSoft = Color(red: 0.78, green: 0.42, blue: 0.75)
 }
-
-// MARK: - Theme Shadow
-
-/// A shadow a theme puts under its cards: offset, colour, softness. A hard
-/// printed shadow is `radius: 0`.
-public struct ThemeShadow: Sendable, Equatable {
-    public let color: Color
-    public let radius: CGFloat
-    public let x: CGFloat
-    public let y: CGFloat
-
-    public init(color: Color, radius: CGFloat = 0, x: CGFloat, y: CGFloat) {
-        self.color = color
-        self.radius = radius
-        self.x = x
-        self.y = y
-    }
-}
-
-public extension View {
-    /// The theme's card shadow, when it has one.
-    @ViewBuilder
-    func themeShadow(_ theme: any AppThemeProvider, scale: CGFloat = 1) -> some View {
-        if let shadow = theme.cardShadow {
-            self.shadow(color: shadow.color, radius: shadow.radius, x: shadow.x * scale, y: shadow.y * scale)
-        } else {
-            self
-        }
-    }
-}
-

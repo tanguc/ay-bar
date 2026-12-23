@@ -14,7 +14,7 @@
 # Your real ~/.aybar, Keychain and CLIs are never touched.
 #
 # Usage: scripts/demo-screenshots.sh [path/to/ay-bar.app] [theme]
-#        theme: light (default), dark, cli, christmas, pop, system
+#        theme: light (default), dark, system, cli, ay, ink, graphite, mono
 #        DEMO_SCENE=in-use  Claude gets a second login, "work" (a folder), and
 #                           the plain one is named "personal" — In use's strip,
 #                           setup and Settings section show. The shell lines
@@ -185,7 +185,7 @@ if scene == "in-use":
         "probeConfig": {"configDirectory": f"{home}/.claude-work", "loginEmail": "work@example.com"}}]}
 settings = {"providers": providers, "app": {
     "themeMode": theme,
-    # Chosen, so the Christmas theme stays outside its season.
+    # Chosen, so System isn't taken for the old default.
     "userHasChosenTheme": True,
     # Every usage section, the year's two included, so screenshots show them all.
     "usageSections": {"today": True, "lastThirtyDays": True, "lastYear": True,

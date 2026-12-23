@@ -181,7 +181,6 @@ struct SettingsWindowView: View {
     private var background: some View {
         ZStack {
             Rectangle().fill(theme.backgroundGradient)
-            theme.overlayView
         }
     }
 }

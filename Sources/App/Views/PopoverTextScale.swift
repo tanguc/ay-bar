@@ -131,9 +131,7 @@ extension View {
     }
 
     /// The popover's display number — percentages, totals, today's value — at
-    /// `size` points, scaled by the user's Text Size setting. Keeps the
-    /// theme's display face (`displayFont`), so Pop's numerals
-    /// grow with the rest of the popover.
+    /// `size` points, scaled by the user's Text Size setting.
     func popoverDisplayFont(_ size: CGFloat) -> some View {
         modifier(PopoverDisplayFontModifier(size: size))
     }

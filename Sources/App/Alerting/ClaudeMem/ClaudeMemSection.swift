@@ -31,7 +31,7 @@ struct ClaudeMemRow: View {
                 }
                 .padding(.horizontal, AySize.cardPadding.width)
                 .padding(.vertical, AySize.cardPadding.height)
-                .ayCard(border: health.level == .ok || theme.isOutlined ? nil : theme.color(health.level).opacity(0.55), isRaised: isHovering)
+                .ayCard(border: health.level == .ok ? nil : theme.color(health.level).opacity(0.55), isRaised: isHovering)
                 .contentShape(.rect)
             }
             .ayButtonStyle(radius: AySize.cardRadius)

@@ -9,8 +9,6 @@ enum ThemeMode: String, CaseIterable {
     case dark
     case system
     case cli
-    case christmas
-    case pop
     case ay
 
     var displayName: String {
@@ -19,8 +17,6 @@ enum ThemeMode: String, CaseIterable {
         case .dark: "Dark"
         case .system: "System"
         case .cli: "CLI"
-        case .christmas: "Christmas"
-        case .pop: "Pop"
         case .ay: "Ay"
         }
     }
@@ -31,15 +27,8 @@ enum ThemeMode: String, CaseIterable {
         case .dark: "moon.stars.fill"
         case .system: "circle.lefthalf.filled"
         case .cli: "terminal.fill"
-        case .christmas: "snowflake"
-        case .pop: "paintpalette.fill"
         case .ay: "square.grid.2x2.fill"
         }
-    }
-
-    /// Whether this theme uses Christmas-specific colors
-    var isChristmas: Bool {
-        self == .christmas
     }
 
     /// Whether this theme uses CLI-specific colors
@@ -387,23 +376,6 @@ struct AdaptiveGlassCardStyle: ViewModifier {
     var padding: CGFloat = 12
 
     func body(content: Content) -> some View {
-        if theme.isOutlined {
-            // A printed theme has no glass: its paper card, outline and shadow.
-            content
-                .padding(padding)
-                .background(
-                    RoundedRectangle(cornerRadius: cornerRadius)
-                        .fill(theme.cardGradient)
-                        .themeShadow(theme)
-                        .overlay(RoundedRectangle(cornerRadius: cornerRadius)
-                            .stroke(theme.glassBorder, lineWidth: theme.cardBorderWidth))
-                )
-        } else {
-            glass(content)
-        }
-    }
-
-    private func glass(_ content: Content) -> some View {
         content
             .padding(padding)
             .background(
@@ -541,12 +513,8 @@ struct BadgeStyle: ViewModifier {
     @Environment(\.popoverTextSize) private var popoverTextSize
     let color: Color
 
-    /// An outlined theme draws badges as solid outlined chips, as round as
-    /// its pills: Pop's are capsules.
-    private var isOutlined: Bool { theme.cardBorderWidth > 1 }
-
     private var cornerRadius: CGFloat {
-        theme.badgeCornerRadius ?? (isOutlined ? theme.pillCornerRadius : 4)
+        theme.badgeCornerRadius ?? 4
     }
 
     func body(content: Content) -> some View {
@@ -557,16 +525,12 @@ struct BadgeStyle: ViewModifier {
             .padding(.vertical, 2)
             .background(
                 RoundedRectangle(cornerRadius: cornerRadius)
-                    .fill(isOutlined ? color : color.opacity(colorScheme == .dark ? 0.9 : 0.85))
+                    .fill(color.opacity(colorScheme == .dark ? 0.9 : 0.85))
                     .shadow(
-                        color: colorScheme == .light && !isOutlined ? color.opacity(0.3) : .clear,
+                        color: colorScheme == .light ? color.opacity(0.3) : .clear,
                         radius: 2,
                         y: 1
                     )
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: cornerRadius)
-                    .stroke(isOutlined ? theme.glassBorder : .clear, lineWidth: theme.cardBorderWidth * 0.6)
             )
             .fixedSize()
     }

@@ -58,10 +58,6 @@ A few built-in providers give a window a clearer name of their own (Antigravity 
 
 The colour follows each quota's status; the label as a whole takes the worse of its two windows.
 
-## Under the Pop theme
-
-With the [Pop theme](../themes/README.md), each provider's readout is drawn as a **candy chip**: a pill in its status colour (mint, butter, coral) with an ink outline and ink text, readable on a light or a dark menu bar. Chips stand on their own, so there's no `|` between providers. A stacked (two-line) readout has no room for a chip and stays as text.
-
 ## Native menu bar icons
 
 Settings → **Menu bar** → **Native menu bar icons** replaces colored provider tiles with monochrome marks for every account in the menu bar. It is off by default. The marks switch between dark and light ink using the menu bar's actual appearance, including when the wallpaper gives the bar a different appearance from the app's theme.

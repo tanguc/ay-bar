@@ -27,7 +27,7 @@ struct AppSettingsDefaultThemeTests {
         #expect(try settings(stored: #"{"app":{"themeMode":"christmas","userHasChosenTheme":false}}"#).themeMode == "ay")
     }
 
-    @Test(arguments: ["system", "light", "dark", "cli", "christmas", "pop"])
+    @Test(arguments: ["system", "light", "dark", "cli", "ay", "ink", "graphite", "mono"])
     func `should keep a theme the person picked`(id: String) throws {
         let kept = try settings(stored: #"{"app":{"themeMode":"\#(id)","userHasChosenTheme":true}}"#)
         #expect(kept.themeMode == id)
@@ -35,7 +35,7 @@ struct AppSettingsDefaultThemeTests {
 
     /// A picked theme that this version doesn't have, such as from an older
     /// ay-bar or a settings file copied from another Mac
-    @Test(arguments: ["platformer", "no-such-theme"])
+    @Test(arguments: ["platformer", "pop", "christmas", "no-such-theme"])
     func `should move a theme that is gone to Ay and store it`(id: String) throws {
         let dir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)

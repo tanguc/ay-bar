@@ -9,7 +9,7 @@ import Mockable
 /// Users select visual themes from Settings.
 ///
 /// Behaviors covered:
-/// - #49: User selects Dark/Light/CLI/Christmas theme → UI updates immediately
+/// - #49: User selects Dark/Light/CLI theme → UI updates immediately
 /// - #50: System theme follows macOS light/dark mode
 ///
 /// Note: Theme types (ThemeMode, ThemeRegistry) are in the App layer,

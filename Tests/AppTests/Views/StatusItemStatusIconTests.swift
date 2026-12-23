@@ -32,14 +32,6 @@ struct StatusItemStatusIconTests {
     }
 
     @Test
-    func `should keep a theme's own icon beside the session glyph`() {
-        let symbol = StatusItemLabelDriver.statusIconSymbol(
-            theme: ChristmasTheme(), status: .healthy, besideSessionGlyph: true
-        )
-        #expect(symbol == "snowflake")
-    }
-
-    @Test
     func `should keep the status shape beside the session glyph when the theme has no icon of its own`() {
         let symbol = StatusItemLabelDriver.statusIconSymbol(
             theme: DarkTheme(), status: .critical, besideSessionGlyph: true
@@ -73,14 +65,6 @@ struct StatusItemStatusIconTests {
             phase: .subagentsWorking, theme: CLITheme(), status: .critical, showsUsageText: true, darkMenuBar: true
         )
         #expect(color == ClaudeSession.Phase.subagentsWorking.color)
-    }
-
-    @Test
-    func `should show the session colour on the glyph beside a theme's own icon`() {
-        let color = StatusItemLabelDriver.sessionGlyphColor(
-            phase: .active, theme: ChristmasTheme(), status: .critical, showsUsageText: false, darkMenuBar: true
-        )
-        #expect(color == ClaudeSession.Phase.active.color)
     }
 
     @Test

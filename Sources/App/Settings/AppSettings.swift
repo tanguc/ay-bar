@@ -580,17 +580,16 @@ public final class AppSettings {
 
     // MARK: - Default Theme
 
-    /// Ay is for whoever never picked a theme. A stored `system` or
-    /// `christmas` without a pick was written by ay-bar itself, as the old
-    /// default or for the season; any other stored theme was a choice, even
-    /// one made before `userHasChosenTheme` was kept.
+    /// Ay is for whoever never picked a theme. A stored `system` without a
+    /// pick was the old default; any other stored theme was a choice, even one
+    /// made before `userHasChosenTheme` was kept.
     /// A theme this version doesn't have becomes Ay too; an imported one is
     /// left alone, as its file may only be missing for now.
     private func applyDefaultTheme() {
         if ThemeRegistry.shared.theme(for: themeMode) == nil, !themeMode.hasPrefix("imported-") {
             themeMode = ThemeRegistry.defaultThemeId
         }
-        guard !userHasChosenTheme, ["system", "christmas"].contains(themeMode) else { return }
+        guard !userHasChosenTheme, themeMode == "system" else { return }
         themeMode = ThemeRegistry.defaultThemeId
     }
 

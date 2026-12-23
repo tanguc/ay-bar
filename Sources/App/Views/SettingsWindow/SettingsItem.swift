@@ -185,7 +185,7 @@ enum SettingsItem: String, CaseIterable, Identifiable {
         case .hideEmails: ["privacy", "mask", "names", "screen share"]
         case .allPageStyle: ["overview", "accounts", "rings", "bars"]
         case .claudeMem: ["memory", "worker"]
-        case .theme: ["dark", "light", "system", "cli", "christmas", "pop", "ink", "graphite", "mono", "preset"]
+        case .theme: ["dark", "light", "system", "cli", "ink", "graphite", "mono", "preset"]
         case .importTheme: ["itermcolors", "iterm", "color scheme"]
         case .importedThemes: ["remove theme"]
         case .popoverTitle: ["name", "header"]

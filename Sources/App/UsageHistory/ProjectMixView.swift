@@ -30,9 +30,9 @@ struct ProjectMixView: View {
         .background(
             ZStack {
                 RoundedRectangle(cornerRadius: theme.cardCornerRadius)
-                    .fill(theme.cardGradient).themeShadow(theme)
+                    .fill(theme.cardGradient)
                 RoundedRectangle(cornerRadius: theme.cardCornerRadius)
-                    .stroke(theme.glassBorder, lineWidth: theme.cardBorderWidth)
+                    .stroke(theme.glassBorder, lineWidth: 1)
             }
         )
     }

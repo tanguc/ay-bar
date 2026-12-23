@@ -12,16 +12,15 @@
 - **Views ask the theme, never which theme.** A view reads
   `@Environment(\.appTheme)` and uses its properties — card backgrounds are
   `theme.cardGradient` and `theme.glassBorder`. A view that checks for the CLI
-  or Christmas theme is the old system and is replaced, not extended.
-- **A new property gets a default** in the protocol extension (`cardBorderWidth`
-  is `1`, `cardShadow` is none), so adding one never edits every theme.
+  theme is the old system and is replaced, not extended.
+- **A new property gets a default** in the protocol extension (`textOnStatus`
+  is white, `windowOutline` is none), so adding one never edits every theme.
 - **A block theme is a palette** (`BlockTheme+Presets.swift`): Ay, Ink, Graphite
   and Mono share one type and differ in colours only. A new one is one more
   `Palette` in `BlockTheme.all`.
 - **A status has a colour to fill and one to write.** `barColor(for:)` and
-  `statusColor(for:)` fill bars and dots; `statusWords(for:)` is for text. Light
-  and Christmas give their own, outlined themes write in ink, and a test keeps
-  each at 4.4 to 1 or more on its cards.
+  `statusColor(for:)` fill bars and dots; `statusWords(for:)` is for text. Light,
+  Dark and CLI give their own, and a test keeps each at 4.4 to 1 or more on its cards.
 - **Shared colours live in `BaseTheme`**; a theme takes them by name instead of
   repeating the values.
 - **What a theme says and draws is the theme's too**, never a branch on its id:
@@ -29,10 +28,6 @@
   `controlShape`), the text on an accent fill (`textOnAccent`) and a badge's
   corners (`badgeCornerRadius`). A wrapper such as `StatusColorOverridingTheme`
   forwards every one, or the person's own status colours would quietly drop them.
-- **An outlined theme** (`cardBorderWidth` above 1: Pop) prints
-  paper cards, inked pills and outlined big numbers — percentages and money
-  alike (#499), and badges as round as its pills (`pillCornerRadius`). A
-  bundled font is registered through `BundledFont`.
 - **Views set text through `theme.font(size:weight:)`**, never
   `.system(…, design: theme.fontDesign)`, so digits line up everywhere.
 - **A stored theme that is gone becomes Ay** at the next start
@@ -48,7 +43,7 @@ window's visibility. Closing a window with `orderOut` does not reliably call Swi
 `onDisappear`, so the ticker observes the actual window as well. Reopening
 starts the clock again with the current time.
 
-Snowfall, loading and sync indicators, shimmer and live time labels use this
+Loading and sync indicators, shimmer and live time labels use this
 clock. Sync indicators pause when syncing ends;
 the loading, pulse and shimmer animations also pause with
 Reduce Motion. No domain state or provider refresh depends on this clock.

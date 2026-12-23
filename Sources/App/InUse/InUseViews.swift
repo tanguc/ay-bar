@@ -87,7 +87,7 @@ struct InUseSetupCard: View {
             }
             .frame(maxHeight: 130)
             .background(RoundedRectangle(cornerRadius: 8).fill(theme.glassBackground))
-            .overlay(RoundedRectangle(cornerRadius: 8).stroke(theme.glassBorder, lineWidth: theme.cardBorderWidth))
+            .overlay(RoundedRectangle(cornerRadius: 8).stroke(theme.glassBorder, lineWidth: 1))
             HStack(spacing: 6) {
                 InUseButton(title: "Add to \(sessions.file.abbreviatingHome)", prominent: true) { sessions.setUp() }
                 InUseButton(title: "Copy, I'll Add It", prominent: false) {
@@ -104,7 +104,7 @@ struct InUseSetupCard: View {
         }
         .padding(12)
         .background(RoundedRectangle(cornerRadius: 12).fill(theme.cardGradient))
-        .overlay(RoundedRectangle(cornerRadius: 12).stroke(theme.glassBorder, lineWidth: theme.cardBorderWidth))
+        .overlay(RoundedRectangle(cornerRadius: 12).stroke(theme.glassBorder, lineWidth: 1))
     }
 }
 
@@ -188,7 +188,7 @@ struct InUseBadge: View {
 
     /// The gap from the chip's edge: the inset, from the inside of its outline,
     /// which is stroked across the edge — half of it falls inside.
-    static func gap(in theme: any AppThemeProvider) -> CGFloat { (inset + theme.cardBorderWidth / 2).rounded() }
+    static func gap(in theme: any AppThemeProvider) -> CGFloat { (inset + 0.5).rounded() }
 
     var body: some View {
         Text("IN USE")

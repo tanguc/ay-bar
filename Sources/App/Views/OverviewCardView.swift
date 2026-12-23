@@ -56,13 +56,12 @@ private struct OverviewCounts: View {
     private func count(_ text: String, _ color: Color) -> some View {
         Text(text)
             .popoverFont(10, weight: .semibold)
-            .foregroundStyle(theme.isOutlined ? theme.textOnStatus : theme.textPrimary)
+            .foregroundStyle(theme.textPrimary)
             .padding(.horizontal, 8)
             .padding(.vertical, 3)
             .background(
-                Capsule().fill(theme.isOutlined ? color : color.opacity(0.18))
-                    .overlay(Capsule().stroke(theme.isOutlined ? theme.glassBorder : color.opacity(0.5),
-                                              lineWidth: theme.isOutlined ? theme.cardBorderWidth * 0.8 : 1))
+                Capsule().fill(color.opacity(0.18))
+                    .overlay(Capsule().stroke(color.opacity(0.5), lineWidth: 1))
             )
     }
 }
@@ -118,9 +117,9 @@ struct OverviewBarRowView: View {
             .background(
                 ZStack {
                     RoundedRectangle(cornerRadius: theme.cardCornerRadius)
-                        .fill(theme.cardGradient).themeShadow(theme)
+                        .fill(theme.cardGradient)
                     RoundedRectangle(cornerRadius: theme.cardCornerRadius)
-                        .stroke(theme.glassBorder, lineWidth: theme.cardBorderWidth)
+                        .stroke(theme.glassBorder, lineWidth: 1)
                 }
             )
             .contentShape(.rect)
@@ -259,9 +258,9 @@ struct OverviewCardView: View {
             .background(
                 ZStack {
                     RoundedRectangle(cornerRadius: theme.cardCornerRadius)
-                        .fill(theme.cardGradient).themeShadow(theme)
+                        .fill(theme.cardGradient)
                     RoundedRectangle(cornerRadius: theme.cardCornerRadius)
-                        .stroke(theme.glassBorder, lineWidth: theme.cardBorderWidth)
+                        .stroke(theme.glassBorder, lineWidth: 1)
                 }
             )
             .contentShape(.rect)
@@ -280,8 +279,7 @@ struct OverviewCardView: View {
         let progress = quota.map { $0.displayProgressPercent(mode: settings.usageDisplayMode) / 100 } ?? 0
         return ZStack {
             Circle()
-                .stroke(theme.isOutlined ? theme.progressTrack : theme.textTertiary.opacity(0.3),
-                        lineWidth: theme.isOutlined ? 6 : 5)
+                .stroke(theme.textTertiary.opacity(0.3), lineWidth: 5)
             Circle()
                 .trim(from: 0, to: max(0, min(1, progress)))
                 .stroke(color, style: StrokeStyle(lineWidth: 5, lineCap: .round))

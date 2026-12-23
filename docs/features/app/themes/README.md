@@ -1,5 +1,5 @@
 ---
-description: Pick a built-in theme (Ay, Ink, Graphite, Mono, System, Light, Dark, CLI, Christmas, Pop) or import an iTerm2 .itermcolors scheme to match your terminal. Use when changing how the popover, menu bar and Settings look.
+description: Pick a built-in theme (Ay, Ink, Graphite, Mono, System, Light, Dark, CLI) or import an iTerm2 .itermcolors scheme to match your terminal. Use when changing how the popover, menu bar and Settings look.
 ---
 
 # Themes
@@ -22,10 +22,8 @@ Settings → **Appearance** → **Theme**, then click one. The change applies st
 | **Light** | Light variant of the glass look |
 | **Dark** | Purple-pink glassmorphism |
 | **CLI** | Monochrome terminal look with a monospaced font and green accents |
-| **Christmas** | Festive colors, snowfall, and a snowflake menu bar icon |
-| **Pop** | Cream dotted paper, thick ink outlines, hard shadows, candy-coloured status and chunky numbers |
 
-**Ay is the theme for everyone who never picked one.** A theme you chose stays; if ay-bar no longer has it, you get Ay. Christmas no longer turns itself on in December; pick it like any other.
+**Ay is the theme for everyone who never picked one.** A theme you chose stays; if ay-bar no longer has it, you get Ay.
 
 ## Import a terminal theme
 

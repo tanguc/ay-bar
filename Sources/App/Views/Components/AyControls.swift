@@ -100,10 +100,8 @@ struct AySwitch: View {
         Button { isOn.toggle() } label: {
             Capsule()
                 .fill(isOn ? theme.switchOn : theme.switchOff)
-                .overlay(Capsule().strokeBorder(theme.isOutlined ? theme.glassBorder : .clear, lineWidth: 1.5))
                 .overlay(alignment: isOn ? .trailing : .leading) {
                     Circle().fill(isOn ? theme.switchOnKnob : theme.switchOffKnob)
-                        .overlay(Circle().strokeBorder(theme.isOutlined ? theme.glassBorder : .clear, lineWidth: 1.5))
                         .padding(2)
                 }
                 .frame(width: AySize.switchSize.width, height: AySize.switchSize.height)
@@ -171,7 +169,7 @@ struct AyButton: View {
             .padding(.horizontal, kind == .action || kind == .plainAction ? 12 : 11)
             .frame(height: height)
             .background(shape.fill(fill))
-                        .overlay(shape.strokeBorder(line, lineWidth: 1))
+            .overlay(shape.strokeBorder(line, lineWidth: 1))
             .contentShape(.rect)
         }
         .ayButtonStyle()
@@ -206,8 +204,7 @@ struct AyButton: View {
     private var line: Color {
         switch kind {
         case .outlined, .action: theme.glassBorder
-        case .main, .normal, .destructive: theme.isOutlined ? theme.glassBorder : .clear
-        case .plain, .plainAction: .clear
+        case .main, .normal, .destructive, .plain, .plainAction: .clear
         }
     }
 }

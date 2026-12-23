@@ -69,10 +69,7 @@ struct MenuContentView: View {
     var body: some View {
         ZStack {
             theme.backgroundGradient.ignoresSafeArea()
-            if theme.showBackgroundOrbs {
-                if theme.id == "christmas" { ChristmasBackgroundOrbs() } else { backgroundOrbs }
-            }
-            theme.overlayView
+            if theme.showBackgroundOrbs { backgroundOrbs }
 
             VStack(spacing: 0) {
                 header
@@ -151,9 +148,6 @@ struct MenuContentView: View {
                             .ayFont(13, .semibold)
                             .lineLimit(1)
                             .foregroundStyle(theme.textPrimary)
-                        if theme.id == "christmas" {
-                            Image(systemName: "gift.fill").ayFont(11).foregroundStyle(theme.accentPrimary)
-                        }
                     }
                     Spacer(minLength: 0)
                     if !hasNoAccounts || view == .models {

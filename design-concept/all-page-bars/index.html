@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ay-bar · Bars on the All page</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
 /* Tokens and base pieces copied from ../all-providers/index.html so this page reads as the same theme. */
 :root{
@@ -19,7 +19,7 @@
 *{box-sizing:border-box;margin:0;padding:0}
 body{background:var(--cream);color:var(--ink);font-family:"Plus Jakarta Sans",system-ui,sans-serif;
   background-image:radial-gradient(#e9dccb 1.2px,transparent 1.2px);background-size:22px 22px;min-height:100vh}
-.display{font-family:"Lilita One",sans-serif;letter-spacing:.3px;font-weight:400}
+.display{font-family:system-ui,sans-serif;letter-spacing:.3px;font-weight:400}
 .wrap{max-width:1320px;margin:0 auto;padding:28px 16px 80px}
 code{font-family:ui-monospace,Menlo,monospace;font-size:12px;background:#F3EADD;border:1.5px solid var(--ink);border-radius:6px;padding:0 5px}
 
@@ -27,12 +27,12 @@ code{font-family:ui-monospace,Menlo,monospace;font-size:12px;background:#F3EADD;
 .hero{background:var(--sky);border:var(--b);border-radius:28px;box-shadow:8px 8px 0 var(--ink);padding:30px 34px}
 .badge{display:inline-flex;align-items:center;gap:8px;background:var(--ink);color:#fff;border-radius:999px;padding:7px 16px;font-weight:800;font-size:13px}
 .badge i{width:8px;height:8px;border-radius:50%;background:var(--mint)}
-.hero h1{font-family:"Lilita One";font-weight:400;font-size:clamp(32px,4.6vw,52px);line-height:1.05;margin-top:16px;color:#fff;
+.hero h1{font-family:system-ui;font-weight:400;font-size:clamp(32px,4.6vw,52px);line-height:1.05;margin-top:16px;color:#fff;
   -webkit-text-stroke:2.5px var(--ink);paint-order:stroke fill;text-shadow:3px 3px 0 var(--ink)}
 .hero h1 span{display:inline-block;background:var(--ink);color:#fff;-webkit-text-stroke:0;text-shadow:none;border-radius:14px;padding:2px 16px 6px;margin-top:6px}
 .hero p{max-width:760px;margin-top:14px;font-weight:600;color:#12324a;line-height:1.55}
 .tag{display:inline-block;background:var(--coral);border:2px dashed var(--ink);border-radius:8px;padding:5px 10px;font-weight:800;transform:rotate(-5deg);box-shadow:3px 3px 0 var(--ink);font-size:13px}
-.section-title{font-family:"Lilita One";font-weight:400;font-size:30px;margin:40px 0 4px}
+.section-title{font-family:system-ui;font-weight:400;font-size:30px;margin:40px 0 4px}
 .section-sub{color:var(--muted);font-weight:600;max-width:880px;line-height:1.5}
 .label{font-weight:800;background:var(--paper);border:var(--b);border-radius:999px;padding:5px 14px;box-shadow:3px 3px 0 var(--ink);font-size:13px;display:inline-block}
 
@@ -40,7 +40,7 @@ code{font-family:ui-monospace,Menlo,monospace;font-size:12px;background:#F3EADD;
 .moment{display:grid;grid-template-columns:1fr 1fr;gap:26px;margin-top:20px}
 .pane{background:var(--paper);border:var(--b);border-radius:22px;box-shadow:var(--sh);padding:14px}
 .pane > header{display:flex;align-items:baseline;gap:8px;margin-bottom:12px}
-.pane h3{font-family:"Lilita One";font-weight:400;font-size:20px;line-height:1.1}
+.pane h3{font-family:system-ui;font-weight:400;font-size:20px;line-height:1.1}
 .pane header em{font-style:normal;font-size:11px;font-weight:800;color:var(--muted);margin-left:auto}
 .pane.new{background:#F3FFF7;border-width:3px;box-shadow:6px 6px 0 var(--ink)}
 .pane.new header em{color:var(--mint-deep)}
@@ -86,7 +86,7 @@ code{font-family:ui-monospace,Menlo,monospace;font-size:12px;background:#F3EADD;
 .m-row b{display:flex;justify-content:space-between;color:var(--ink);font-size:10.5px;font-weight:800}
 .ring{width:56px;height:56px;flex:none;position:relative}
 .ring svg{width:100%;height:100%;transform:rotate(-90deg)}
-.ring b{position:absolute;inset:0;display:grid;place-items:center;font-family:"Lilita One";font-weight:400;font-size:15px}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font-family:system-ui;font-weight:400;font-size:15px}
 .m-foot{display:flex;justify-content:space-between;align-items:center;font-size:9.5px;font-weight:800;color:var(--muted);border-top:2px dashed var(--dash);padding-top:5px}
 
 /* ---- the new bars list ---- */
@@ -106,7 +106,7 @@ code{font-family:ui-monospace,Menlo,monospace;font-size:12px;background:#F3EADD;
 .track{height:11px;border:2px solid var(--ink);border-radius:999px;background:repeating-linear-gradient(135deg,#F6EEE3 0 4px,#EDE2D4 4px 6px);overflow:hidden;position:relative}
 .track i{display:block;height:100%;border-right:2px solid var(--ink);border-radius:999px 0 0 999px;background:var(--c,var(--mint))}
 .track .pace{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink);opacity:.55}
-.qpct{font-family:"Lilita One";font-size:14px;text-align:right;color:#fff;-webkit-text-stroke:1.8px var(--ink);paint-order:stroke fill}
+.qpct{font-family:system-ui;font-size:14px;text-align:right;color:#fff;-webkit-text-stroke:1.8px var(--ink);paint-order:stroke fill}
 .qpct.solid{color:var(--ink);-webkit-text-stroke:0}
 .pw-none{font-size:10px;font-weight:800;color:var(--muted);text-transform:capitalize;padding:2px 0 1px}
 .fade{opacity:.55}
@@ -115,7 +115,7 @@ code{font-family:ui-monospace,Menlo,monospace;font-size:12px;background:#F3EADD;
 .anat{display:grid;grid-template-columns:400px 1fr;gap:26px;margin-top:20px;align-items:start}
 .anat ol{display:flex;flex-direction:column;gap:9px;list-style:none;counter-reset:a}
 .anat li{counter-increment:a;background:var(--paper);border:var(--b);border-radius:14px;box-shadow:3px 3px 0 var(--ink);padding:9px 12px;font-size:12.5px;font-weight:600;line-height:1.45}
-.anat li::before{content:counter(a);display:inline-grid;place-items:center;width:20px;height:20px;border:2px solid var(--ink);border-radius:7px;background:var(--butter);font-family:"Lilita One";font-size:13px;margin-right:8px;vertical-align:-4px}
+.anat li::before{content:counter(a);display:inline-grid;place-items:center;width:20px;height:20px;border:2px solid var(--ink);border-radius:7px;background:var(--butter);font-family:system-ui;font-size:13px;margin-right:8px;vertical-align:-4px}
 .anat li b{font-weight:800}
 
 /* ---------- order variants ---------- */
@@ -123,7 +123,7 @@ code{font-family:ui-monospace,Menlo,monospace;font-size:12px;background:#F3EADD;
 .order-card{background:var(--paper);border:var(--b);border-radius:20px;box-shadow:var(--sh);padding:14px;display:flex;flex-direction:column;gap:10px}
 .order-card.pick{background:#F3FFF7;border-width:3px;box-shadow:6px 6px 0 var(--ink);padding-top:26px}
 .order-card .pick-tag{position:absolute;top:-13px;right:12px;font-size:10px;font-weight:800;padding:4px 10px;background:var(--mint);border:2px solid var(--ink);border-radius:999px}
-.order-card h4{font-family:"Lilita One";font-weight:400;font-size:18px;line-height:1.15}
+.order-card h4{font-family:system-ui;font-weight:400;font-size:18px;line-height:1.15}
 .order-card p{font-size:11.5px;font-weight:600;color:var(--muted);line-height:1.45}
 .order-card ul{list-style:none;display:flex;flex-direction:column;gap:4px;font-size:11.5px;font-weight:600;line-height:1.4}
 .order-card li::before{content:attr(data-m);font-weight:800;margin-right:5px}
@@ -146,12 +146,12 @@ code{font-family:ui-monospace,Menlo,monospace;font-size:12px;background:#F3EADD;
 /* ---------- storyboard ---------- */
 .journey{display:grid;grid-template-columns:repeat(5,1fr);gap:16px;margin-top:20px}
 .step{background:var(--paper);border:var(--b);border-radius:20px;box-shadow:var(--sh);padding:14px;display:flex;flex-direction:column;gap:10px;position:relative}
-.step .n{position:absolute;top:-14px;left:14px;width:30px;height:30px;border:var(--b);border-radius:10px;background:var(--butter);display:grid;place-items:center;font-family:"Lilita One";font-size:16px;box-shadow:2px 2px 0 var(--ink)}
-.step h3{font-family:"Lilita One";font-weight:400;font-size:18px;margin-top:8px;line-height:1.15}
+.step .n{position:absolute;top:-14px;left:14px;width:30px;height:30px;border:var(--b);border-radius:10px;background:var(--butter);display:grid;place-items:center;font-family:system-ui;font-size:16px;box-shadow:2px 2px 0 var(--ink)}
+.step h3{font-family:system-ui;font-weight:400;font-size:18px;margin-top:8px;line-height:1.15}
 .step p{font-size:12px;font-weight:600;color:var(--muted);line-height:1.45}
 .step .feel{font-size:11px;font-weight:800;border:2px dashed var(--ink);border-radius:10px;padding:5px 8px;background:var(--coral-soft);margin-top:auto}
 .step .feel.good{background:#DDF6E7}
-.step:not(:last-child)::after{content:"→";position:absolute;right:-15px;top:46%;font-family:"Lilita One";font-size:22px;z-index:2}
+.step:not(:last-child)::after{content:"→";position:absolute;right:-15px;top:46%;font-family:system-ui;font-size:22px;z-index:2}
 .thumb{border:2px solid var(--ink);border-radius:12px;background:var(--cream);padding:7px;display:flex;flex-direction:column;gap:5px;min-height:118px}
 .t-pills{display:flex;gap:3px}
 .t-pills b{height:10px;flex:1;border:1.5px solid var(--ink);border-radius:99px;background:var(--paper)}
@@ -170,7 +170,7 @@ code{font-family:ui-monospace,Menlo,monospace;font-size:12px;background:#F3EADD;
 /* ---------- notes ---------- */
 .notes{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:16px}
 .note{background:var(--paper);border:var(--b);border-radius:16px;box-shadow:var(--sh);padding:12px 14px;font-size:12.5px;font-weight:600;line-height:1.5}
-.note h4{font-family:"Lilita One";font-weight:400;font-size:17px;margin-bottom:3px}
+.note h4{font-family:system-ui;font-weight:400;font-size:17px;margin-bottom:3px}
 .note.alt{background:var(--purple-soft)}
 .note code{font-size:11px}
 .kbd{display:inline-block;border:2px solid var(--ink);border-bottom-width:3.5px;border-radius:6px;padding:0 5px;font:800 11px ui-monospace,Menlo,monospace;background:#fff}

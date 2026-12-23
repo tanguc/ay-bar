@@ -43,8 +43,6 @@ public final class ThemeRegistry {
         register(DarkTheme())
         register(SystemTheme())
         register(CLITheme())
-        register(ChristmasTheme())
-        register(PopTheme())
     }
 
     // MARK: - Public API

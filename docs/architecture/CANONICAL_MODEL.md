@@ -669,7 +669,7 @@ test first. Findings that need a decision first are in §9.
 | Activity | following Claude Code (hooks file, setting, event loop, sweep, notification text) in `HooksPane` and `AyBarApp` | an Activity root told `turnOn()` / `turnOff()`; the App constructs it |
 | Leaderboard | "upload now" after each command, the copied-key retry and the off-notice choice in `AppLeaderboard`; the privacy preview rebuilds the wire format; a member's mix counted in two views | the membership's commands; the encoder's preview; `Board.Member.mix` |
 | Leaderboard | its model holds `DailyUsageStat`; the providers with token logs are a sentence in two views | `TokenLogs` answers Leaderboard's own token counts; the names from the catalog |
-| App | `provider.id == "antigravity"` in the Touch Bar, `theme.id == "christmas"` / `"cli"` in the popover, eight provider ids as Settings search words | the lineup name; theme capabilities on `AppThemeProvider`; the catalog's names |
+| App | `provider.id == "antigravity"` in the Touch Bar, eight provider ids as Settings search words | the lineup name; theme capabilities on `AppThemeProvider`; the catalog's names |
 
 ## 9 · Open
 

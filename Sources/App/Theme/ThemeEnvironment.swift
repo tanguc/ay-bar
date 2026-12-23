@@ -59,8 +59,8 @@ public struct AppThemeProviderModifier: ViewModifier {
         if let appearance = ThemeRegistry.shared.theme(for: themeModeId)?.appearance { return appearance }
         let mode = ThemeMode(rawValue: themeModeId)
         switch mode {
-        case .light, .pop: return .light
-        case .dark, .cli, .christmas, .ay: return .dark
+        case .light: return .light
+        case .dark, .cli, .ay: return .dark
         case .system: return systemColorScheme
         case .none:
             // Imported theme — check dark preference
@@ -144,10 +144,10 @@ private struct ThemeCardModifier: ViewModifier {
         content
             .background(
                 RoundedRectangle(cornerRadius: theme.cardCornerRadius)
-                    .fill(theme.cardGradient).themeShadow(theme)
+                    .fill(theme.cardGradient)
                     .overlay(
                         RoundedRectangle(cornerRadius: theme.cardCornerRadius)
-                            .stroke(theme.glassBorder, lineWidth: theme.cardBorderWidth)
+                            .stroke(theme.glassBorder, lineWidth: 1)
                     )
             )
     }

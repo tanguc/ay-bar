@@ -25,7 +25,6 @@ struct StatusColorOverridingTheme: AppThemeProvider {
 
     var backgroundGradient: LinearGradient { base.backgroundGradient }
     var showBackgroundOrbs: Bool { base.showBackgroundOrbs }
-    @MainActor var overlayView: AnyView? { base.overlayView }
 
     // MARK: Cards & Glass
 
@@ -43,9 +42,6 @@ struct StatusColorOverridingTheme: AppThemeProvider {
     var textTertiary: Color { base.textTertiary }
     var fontDesign: Font.Design { base.fontDesign }
     var numberFontDesign: Font.Design { base.numberFontDesign }
-    var displayFontName: String? { base.displayFontName }
-    var cardBorderWidth: CGFloat { base.cardBorderWidth }
-    var cardShadow: ThemeShadow? { base.cardShadow }
     var textOnStatus: Color { base.textOnStatus }
     var tagline: String? { base.tagline }
     var controlCornerRadius: CGFloat? { base.controlCornerRadius }

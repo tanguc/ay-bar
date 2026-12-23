@@ -16,14 +16,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 - At its first launch AyBar moves `~/.tosun-bar` and `~/.config/tosun-bar` to the new folders and leaves a link at each old path. It never writes over a folder that's already there.
 - For this release only, AyBar still opens `tosun-bar://` links, hands extensions their settings under the `TOSUN_BAR_*` names as well, replaces a Claude Code hook or shell block installed under the old name, and reads the gateway logins from `tosun-auth-watch` while `ay-watch` hasn't written its file yet.
 - macOS sees a new app: allow its notifications and terminal automation again, and turn on launch at login again.
-- Ay is the default theme for everyone who never picked one. A theme you chose stays, and Christmas no longer turns itself on. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/features/app/themes/README.md)
+- Ay is the default theme for everyone who never picked one. A theme you chose stays. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/features/app/themes/README.md)
 - A quota is low under 25% left and almost empty under 10%, no longer 50% and 20%. Change both in Settings, Notify. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/features/quota/status-colors/README.md)
 - The popover has Quotas and Models. All lists every account under its provider; rings and bars stay as choices. Click an account for its detail. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/features/monitoring/all-providers/README.md)
 - Account emails are masked unless you turned that off. Accounts without a name show the part before the @. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/settings.md)
 - *Pause* is now *Pause updates*, in the right-click menu and the account's detail. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/features/providers/multi-account/README.md)
 - The 30-day chart and the year's cards moved from under the quotas to Models, Stats. Their switches in Settings stay. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/features/usage-history/models/README.md)
 - claude-mem is one line in Quotas now, and grows into a card when something is wrong. Click it for its page. It turns amber above 10% errors. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/features/alerting/claude-mem/README.md)
-- Low and critical text is readable in the Light, Pop and Christmas themes. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/features/app/themes/README.md)
+- Low and critical text is readable in the Light theme. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/features/app/themes/README.md)
 - A read that times out or loses its connection is asked once more before the provider shows *Couldn't connect*. A write is never sent twice.
 
 ### Fixed
@@ -58,5 +58,5 @@ First release of TosunBar, a macOS menu bar app for AI subscription usage and qu
 - **Alerts**: notifications at warning, critical and depleted levels, webhooks (Slack or your own URL), Claude Code session notifications through hooks, and status in the MacBook notch and Touch Bar.
 - **Local API**: quotas over HTTP on localhost and as an MCP server, and `~/.tosun-bar/status.json` for scripts.
 - **Your own providers**: add an API provider from Settings, or write an extension with a manifest and a script in `~/.tosun-bar/extensions/`.
-- **Themes**: Dark, Light, CLI, Christmas, Pop, or your terminal's `.itermcolors`.
+- **Themes**: Dark, Light, CLI, or your terminal's `.itermcolors`.
 - **Settings in files**: `~/.tosun-bar/settings.json` for settings, `~/.tosun-bar/credentials.json` (mode 0600) for keys you save in the app.

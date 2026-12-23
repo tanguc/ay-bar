@@ -659,13 +659,6 @@ struct StatusBarIcon: View {
                 .font(.caption)
                 .foregroundStyle(CLITheme().accentPrimary)
         }
-        VStack {
-            StatusBarIcon(status: .healthy)
-                .appThemeProvider(themeModeId: "christmas")
-            Text("CHRISTMAS")
-                .font(.caption)
-                .foregroundStyle(ChristmasTheme().accentPrimary)
-        }
     }
     .padding(40)
     .background(Color.black)
