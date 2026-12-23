@@ -66,12 +66,14 @@ struct CodexUsageHistoryTests {
         try write(Self.turn(input: 1000, cached: 0, output: 50, totalInput: 1000, totalOutput: 50))
         let codexHome = home.appendingPathComponent(".codex").path
         let codex = try ProviderFactory.make("codex", settings: InMemoryProviderSettings(),
-                                             environment: { $0 == "CODEX_HOME" ? codexHome : nil })
+                                             environment: { $0 == "CODEX_HOME" ? codexHome : nil },
+                                             keptUsage: home.appendingPathComponent("kept"))
 
         let history = try #require(codex.defaultAccount.usageHistory)
         await history.read()
 
         #expect(history.report?.today.totalTokens == 1050)
+        #expect(FileManager.default.fileExists(atPath: home.appendingPathComponent("kept/codex.json").path))
     }
 
     @Test func `should count a turn once when Codex writes it twice`() async throws {

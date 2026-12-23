@@ -82,7 +82,7 @@ public protocol LedgerStore: Sendable {
 struct FileLedgerStore: LedgerStore {
     let directory: URL
 
-    init(directory: URL = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(".aybar/usage-history")) {
+    init(directory: URL) {
         self.directory = directory
     }
 
