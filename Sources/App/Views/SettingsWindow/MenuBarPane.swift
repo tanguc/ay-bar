@@ -7,6 +7,9 @@ struct MenuBarPane: View {
     let monitor: QuotaMonitor
 
     @Environment(\.appTheme) private var theme
+    @Environment(\.colorScheme) private var colorScheme
+    @Environment(RestWhenEmpty.self) private var restWhenEmpty
+    @Environment(GatewayLogins.self) private var gatewayLogins
     @State private var settings = AppSettings.shared
 
     private var chosen: [Account] { settings.menuBarProviderIds.compactMap { monitor.login(id: $0) } }
@@ -14,11 +17,13 @@ struct MenuBarPane: View {
 
     var body: some View {
         SettingsPane(title: "Menu bar", subtitle: "What the menu bar item shows at a glance.") {
+            preview
+
             VStack(alignment: .leading, spacing: 8) {
                 SettingsGroupTitle(title: SettingsItem.menuBarStyle.title)
                 HStack(alignment: .top, spacing: 10) {
                     ForEach(MenuBarStyle.allCases, id: \.self) { style in
-                        StyleCard(style: style, levels: settings.statusLevels, isSelected: settings.menuBarStyle == style) {
+                        StyleCard(style: style, isSelected: settings.menuBarStyle == style) {
                             settings.menuBarStyle = style
                         }
                     }
@@ -66,10 +71,35 @@ struct MenuBarPane: View {
             SettingsGroup("Alerts") {
                 SettingsToggle(.brokenLoginPlug, subtitle: "An orange plug sits next to the item until the login works again.",
                                isOn: $settings.menuBarShowsBrokenLogin)
-                SettingsToggle(.dimOldNumbers, subtitle: "Dims the item when the last refresh is older than 10 min.",
+                SettingsToggle(.dimOldNumbers, subtitle: "Dims the item when the last refresh is older than \(oldAfterMinutes) min.",
                                isOn: $settings.menuBarDimsOldNumbers)
             }
         }
+    }
+
+    /// The item as it is right now, on a strip of menu bar.
+    private var preview: some View {
+        HStack(spacing: 14) {
+            Text("Preview").ayFont(11.5).foregroundStyle(theme.textTertiary)
+            Spacer(minLength: 0)
+            MenuBarItemPreview(content: MenuBarItemReader(monitor: monitor, settings: settings, restWhenEmpty: restWhenEmpty,
+                                                          gatewayLogins: gatewayLogins)
+                .read(isDark: colorScheme == .dark, at: .now).0)
+                .padding(.horizontal, 9)
+                .frame(minHeight: 22)
+                .background(RoundedRectangle(cornerRadius: 5).fill(theme.raised))
+            Text(Date.now, format: .dateTime.weekday().day().month().hour().minute())
+                .ayFont(12.5)
+                .foregroundStyle(theme.textPrimary)
+                .accessibilityHidden(true)
+        }
+        .padding(.horizontal, 12)
+    }
+
+    /// When the item's numbers count as old: `MenuBarItemReader` waits one and
+    /// a half refreshes for someone who refreshes less often.
+    private var oldAfterMinutes: Int {
+        max(Int(MenuBarItemReader.oldAfter), settings.refreshInterval.seconds.map { $0 * 3 / 2 } ?? 0) / 60
     }
 
     private var accounts: some View {
@@ -98,12 +128,18 @@ struct MenuBarPane: View {
 /// One look of the item, drawn on a menu bar, with what it does.
 private struct StyleCard: View {
     let style: MenuBarStyle
-    let levels: StatusLevels
     let isSelected: Bool
     let action: () -> Void
 
     @Environment(\.appTheme) private var theme
+    @Environment(\.colorScheme) private var colorScheme
     @State private var isHovering = false
+
+    private var sample: StatusItemLabelDriver.LabelContent {
+        var content = StatusItemLabelDriver.LabelContent.sample(style, themeModeId: AppSettings.shared.themeMode)
+        content.isDarkAppearance = colorScheme == .dark
+        return content
+    }
 
     private var title: String {
         switch style {
@@ -127,7 +163,7 @@ private struct StyleCard: View {
                 RoundedRectangle(cornerRadius: 5)
                     .fill(theme.well)
                     .frame(height: 26)
-                    .overlay { MenuBarStyleSample(style: style) }
+                    .overlay { MenuBarItemPreview(content: sample).accessibilityHidden(true) }
                 Text(title).ayFont(13, .semibold).foregroundStyle(theme.textPrimary)
                 Text(about)
                     .ayFont(11.5)
@@ -212,43 +248,6 @@ private struct MenuBarAccountCard: View {
                             .fixedSize()
                     }
                 }
-            }
-        }
-    }
-}
-
-/// A look of the item with example numbers.
-private struct MenuBarStyleSample: View {
-    let style: MenuBarStyle
-    @Environment(\.appTheme) private var theme
-
-    var body: some View {
-        switch style {
-        case .blocks:
-            VStack(spacing: 2) {
-                blocks(filled: 4)
-                blocks(filled: 3)
-            }
-            .accessibilityHidden(true)
-        case .numbers:
-            HStack(spacing: 6) {
-                Text("5% · 16h").foregroundStyle(theme.textPrimary)
-                Text("88% · 4d").foregroundStyle(theme.textTertiary)
-            }
-            .ayNumber(11.5)
-            .accessibilityHidden(true)
-        case .icon:
-            Image("AppLogo").resizable().interpolation(.high).scaledToFit()
-                .frame(width: 18, height: 18)
-                .clipShape(RoundedRectangle(cornerRadius: 4))
-                .accessibilityHidden(true)
-        }
-    }
-
-    private func blocks(filled: Int) -> some View {
-        HStack(spacing: 1) {
-            ForEach(0..<5, id: \.self) { index in
-                RoundedRectangle(cornerRadius: 1).fill(index < filled ? theme.textPrimary : theme.blockEmpty).frame(width: 4.5, height: 4.5)
             }
         }
     }

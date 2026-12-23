@@ -24,11 +24,9 @@ struct LocalAPIPane: View {
             SettingsGroup("HTTP") {
                 SettingsToggle(.apiServer, subtitle: "Listens on this Mac only, and only answers questions: it can't change anything.",
                                isOn: Binding(get: { isOn }, set: apply))
-                if isOn {
-                    SettingsRow(.apiAddress) {
-                        Text("127.0.0.1:\(String(port))").ayNumber(12).foregroundStyle(theme.textSecondary).textSelection(.enabled)
-                        SettingsCopyButton(label: "Copy the address") { baseURL }
-                    }
+                SettingsRow(.apiAddress, subtitle: isOn ? nil : "Answers once the server is on.") {
+                    Text("127.0.0.1:\(String(port))").ayNumber(12).foregroundStyle(theme.textSecondary).textSelection(.enabled)
+                    SettingsCopyButton(label: "Copy the address") { baseURL }
                 }
             }
 

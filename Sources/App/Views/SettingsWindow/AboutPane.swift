@@ -25,7 +25,6 @@ struct AboutPane: View {
                     .interpolation(.high)
                     .scaledToFit()
                     .frame(width: 56, height: 56)
-                    .clipShape(RoundedRectangle(cornerRadius: 12))
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
                     Text("ay-bar").ayFont(17, .semibold).foregroundStyle(theme.textPrimary)

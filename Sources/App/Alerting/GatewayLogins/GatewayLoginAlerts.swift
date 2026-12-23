@@ -27,7 +27,7 @@ final class GatewayLoginAlerts {
     /// A watcher that is missing or stopped says nothing about any login, so
     /// what was told stands until it reports again.
     func review(_ state: GatewayLoginsState) {
-        guard case let .current(items) = state else { return }
+        guard case let .current(broken: items) = state else { return }
         let now = Dictionary(items.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         for item in items where broken[item.id] == nil {
             broken[item.id] = item.label

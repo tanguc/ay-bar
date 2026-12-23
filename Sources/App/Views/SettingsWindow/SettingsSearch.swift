@@ -28,11 +28,12 @@ enum SettingsSearchResult: Hashable, Identifiable {
     }
 
     /// Providers named like the search come first, then the settings.
-    static func matching(_ filter: String, providers: [(id: String, name: String)]) -> [SettingsSearchResult] {
+    static func matching(_ filter: String, providers: [(id: String, name: String)],
+                         isShown: (SettingsItem) -> Bool = { _ in true }) -> [SettingsSearchResult] {
         let query = filter.trimmingCharacters(in: .whitespaces).lowercased()
         guard !query.isEmpty else { return [] }
         let named = providers.filter { $0.name.lowercased().contains(query) || $0.id.contains(query) }
-        return named.map { .provider(id: $0.id, name: $0.name) } + SettingsItem.matching(filter).map { .setting($0) }
+        return named.map { .provider(id: $0.id, name: $0.name) } + SettingsItem.matching(filter).filter(isShown).map { .setting($0) }
     }
 }
 
@@ -134,10 +135,11 @@ struct SettingsSearchField: View {
                 .ayFont(11, .medium)
                 .foregroundStyle(theme.textTertiary)
                 .accessibilityHidden(true)
-            TextField("", text: $text, prompt: Text("Search settings").foregroundStyle(theme.textTertiary))
+            TextField("", text: $text)
                 .textFieldStyle(.plain)
                 .ayFont(12)
                 .foregroundStyle(theme.textPrimary)
+                .background(alignment: .leading) { SettingsPlaceholder(text: "Search settings", isShown: text.isEmpty).ayFont(12) }
                 .focused($isFocused)
                 .accessibilityLabel("Search settings")
                 .onSubmit(submit)

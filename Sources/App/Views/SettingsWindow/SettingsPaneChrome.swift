@@ -333,6 +333,26 @@ struct SettingsFieldLabel: View {
     }
 }
 
+/// What an empty field shows. AppKit draws a field's own prompt in the color of
+/// typed text, which made an example look like a value.
+struct SettingsPlaceholder: View {
+    let text: String
+    let isShown: Bool
+
+    @Environment(\.appTheme) private var theme
+
+    var body: some View {
+        if isShown {
+            Text(text)
+                .foregroundStyle(theme.textTertiary)
+                .lineLimit(1)
+                .truncationMode(.tail)
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
+        }
+    }
+}
+
 /// A text field: 28 high in a form, 24 at the end of a row.
 struct SettingsTextField: View {
     let placeholder: String
@@ -349,23 +369,23 @@ struct SettingsTextField: View {
     var body: some View {
         Group {
             if isSecret {
-                SecureField("", text: $text, prompt: prompt)
+                SecureField("", text: $text)
             } else {
-                TextField("", text: $text, prompt: prompt)
+                TextField("", text: $text)
             }
         }
         .textFieldStyle(.plain)
         .modifier(FieldFont(isMono: isMono))
         .foregroundStyle(theme.textPrimary)
+        .background(alignment: .leading) { SettingsPlaceholder(text: placeholder, isShown: text.isEmpty).modifier(FieldFont(isMono: isMono)) }
         .focused($isFocused)
         .padding(.horizontal, 9)
         .frame(height: height)
         .background(RoundedRectangle(cornerRadius: 6).fill(theme.well))
         .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(isFocused ? theme.accentPrimary : theme.glassBorder, lineWidth: 1))
         .accessibilityLabel(label ?? placeholder)
+        .accessibilityHint(text.isEmpty && label != nil ? placeholder : "")
     }
-
-    private var prompt: Text { Text(placeholder).foregroundStyle(theme.textTertiary) }
 
     private struct FieldFont: ViewModifier {
         let isMono: Bool
@@ -406,7 +426,9 @@ struct SettingsPills<Option: Hashable>: View {
     var body: some View {
         SettingsFlow(spacing: 6) {
             ForEach(options, id: \.self) { option in
-                Pill(title: label(option), isSelected: isSelected(option)) { choose(option) }
+                Pill(title: label(option), isSelected: isSelected(option), isDimmed: !isEnabled(option) && !isSelected(option)) {
+                    choose(option)
+                }
                     .disabled(!isEnabled(option))
             }
         }
@@ -415,10 +437,11 @@ struct SettingsPills<Option: Hashable>: View {
     private struct Pill: View {
         let title: String
         let isSelected: Bool
+        /// Only for a pill that is off by itself: a whole row that is off dims itself
+        let isDimmed: Bool
         let action: () -> Void
 
         @Environment(\.appTheme) private var theme
-        @Environment(\.isEnabled) private var isEnabled
         @State private var isHovering = false
 
         var body: some View {
@@ -436,7 +459,7 @@ struct SettingsPills<Option: Hashable>: View {
                     .contentShape(.rect)
             }
             .buttonStyle(.plain)
-            .opacity(isEnabled || isSelected ? 1 : 0.45)
+            .opacity(isDimmed ? 0.45 : 1)
             .onHover { isHovering = $0 }
             .accessibilityAddTraits(isSelected ? .isSelected : [])
         }

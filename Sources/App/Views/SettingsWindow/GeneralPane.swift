@@ -21,13 +21,14 @@ struct GeneralPane: View {
                                subtitle: "Waits half as long while a quota is being used, down to a minute.",
                                isOn: $settings.adaptiveRefreshEnabled)
                     .disabled(!settings.refreshInterval.isEnabled)
+                    .opacity(settings.refreshInterval.isEnabled ? 1 : 0.5)
                 SettingsToggle(.notch, subtitle: "Show Claude Code sessions and low quotas in the notch.", isOn: $settings.notchEnabled)
-                if settings.notchEnabled {
-                    SettingsChoice(.notchWhenIdle, subtitle: "Keep the quota in the notch, or hide it until something happens.",
-                                   options: NotchWhenIdle.allCases, selection: $settings.notchWhenIdle) {
-                        $0 == .hide ? "Hide" : "Show the quota"
-                    }
+                SettingsChoice(.notchWhenIdle, subtitle: "Keep the quota in the notch, or hide it until something happens.",
+                               options: NotchWhenIdle.allCases, selection: $settings.notchWhenIdle) {
+                    $0 == .hide ? "Hide" : "Show the quota"
                 }
+                .disabled(!settings.notchEnabled)
+                .opacity(settings.notchEnabled ? 1 : 0.5)
                 SettingsToggle(.touchBar, subtitle: "Show the tightest quota on the Touch Bar.", isOn: $settings.touchBarEnabled)
             }
 

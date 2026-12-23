@@ -38,7 +38,27 @@ struct SettingsWindowView: View {
     }
 
     private var results: [SettingsSearchResult] {
-        SettingsSearchResult.matching(searchText, providers: monitor.productTabs.map { ($0.id, $0.name) })
+        let tabs = monitor.productTabs
+        return SettingsSearchResult.matching(searchText, providers: tabs.map { ($0.id, $0.name) }, isShown: { item in
+            if item.section == .providers { return tabs.contains { ProviderOffers.has(item, $0) } }
+            return SettingsWindowView.isShown(item, theme: ThemeRegistry.shared.theme(for: AppSettings.shared.themeMode))
+        })
+    }
+
+    /// Whether a setting has a row right now. The theme decides about its text
+    /// and its runner, and a build without an updater has nothing to set there.
+    static func isShown(_ item: SettingsItem, theme: (any AppThemeProvider)?) -> Bool {
+        switch item {
+        case .textStyle: return theme?.textStyleName != nil
+        case .runner: return theme?.runner != nil
+        case .updateChannel, .checkAutomatically, .installAutomatically:
+            #if ENABLE_SPARKLE
+            return true
+            #else
+            return false
+            #endif
+        default: return true
+        }
     }
 
     private var isShowingResults: Bool { !searchText.trimmingCharacters(in: .whitespaces).isEmpty }
@@ -76,7 +96,7 @@ struct SettingsWindowView: View {
         .onChange(of: searchText) { marked = nil }
         .onAppear { followRoute() }
         .onChange(of: SettingsRoute.shared.requested) { followRoute() }
-        .frame(minWidth: 760, minHeight: 480)
+        .frame(minWidth: 800, minHeight: 480)
         .background {
             // ⌘F goes to the search, as in any window with one
             Button("Search settings") { isSearching = true }

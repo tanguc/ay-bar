@@ -230,20 +230,19 @@ private struct ProviderRow: View {
             HStack(spacing: 8) {
                 Text(AppSettings.shared.shown(tab.name))
                     .ayFont(13, isSelected ? .semibold : .medium)
-                    .foregroundStyle(isSelected ? theme.textOnSelected : tab.isEnabled ? theme.textPrimary : theme.textTertiary)
+                    .foregroundStyle(isSelected || tab.isEnabled ? theme.textPrimary : theme.textTertiary)
                     .lineLimit(1)
                     .truncationMode(.tail)
                 Spacer(minLength: 0)
                 Text(note)
                     .ayFont(11.5)
-                    .foregroundStyle(tab.isEnabled && isBroken ? theme.errorColor
-                                     : isSelected ? theme.textOnSelected.opacity(0.75) : theme.textTertiary)
+                    .foregroundStyle(tab.isEnabled && isBroken ? theme.errorColor : theme.textTertiary)
                     .fixedSize()
             }
             .padding(.horizontal, 10)
             .frame(height: 34)
             .background(RoundedRectangle(cornerRadius: 7)
-                .fill(isSelected ? AnyShapeStyle(theme.selectedFill) : AnyShapeStyle(isHovering ? theme.hoverOverlay : .clear)))
+                .fill(isSelected ? theme.accentPrimary.opacity(0.18) : (isHovering ? theme.raised : .clear)))
             .contentShape(.rect)
         }
         .buttonStyle(.plain)

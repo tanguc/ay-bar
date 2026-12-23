@@ -53,7 +53,7 @@ struct DataSourceSection: View {
                 kind = picked
                 pick(picked)
             }
-            if let summary = text.choices.first(where: { $0.kind == kind })?.summary { SettingsNote(summary) }
+            if let summary = text.choices.first(where: { $0.kind == kind })?.summary { SettingsNote(summary.replacingOccurrences(of: "`", with: "")) }
             if let note = text.note(for: kind) { SettingsNote(note) }
             if let cacheNote = text.cacheNote(for: kind) { SettingsNote(cacheNote) }
         }

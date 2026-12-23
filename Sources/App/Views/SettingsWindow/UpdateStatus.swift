@@ -26,13 +26,7 @@ struct UpdateStatus: Equatable {
         return canCheck ? ", up to date" : ""
     }
 
-    /// The title of the card that checks or installs.
-    var actionTitle: String {
-        guard let availableVersion else { return "Check for updates" }
-        return "Version \(availableVersion) is available"
-    }
-
-    /// Its button.
+    /// The button that checks or installs.
     var buttonTitle: String { availableVersion == nil ? "Check now" : "Install update" }
 }
 

@@ -58,8 +58,8 @@ struct WebhooksCard: View {
     }
 
     private var table: some View {
-        SettingsTable(columns: [.init(title: "Where", share: 0.26), .init(title: "Events", share: 0.29),
-                                .init(title: "Last delivery", share: 0.17), .init(title: "", share: 0.28)],
+        SettingsTable(columns: [.init(title: "Where", share: 0.25), .init(title: "Events", share: 0.24),
+                                .init(title: "Last delivery", share: 0.19), .init(title: "", share: 0.32)],
                       rows: webhooks.list, hasControls: true) { webhook, column in
             Group {
                 switch column {
@@ -81,7 +81,6 @@ struct WebhooksCard: View {
                     }
                 default:
                     HStack(spacing: 6) {
-                        Spacer(minLength: 0)
                         AyButton(WebhookWords.sendTest, height: 22, isBusy: webhook.delivery == .sending) {
                             Task { await webhooks.sendTest(webhook.id) }
                         }
@@ -90,6 +89,7 @@ struct WebhooksCard: View {
                             .accessibilityLabel("Edit \(webhook.name)")
                         AySwitch(webhook.name, isOn: Binding(get: { webhook.isOn }, set: { webhooks.turn(webhook.id, on: $0) }))
                     }
+                    .frame(maxWidth: .infinity, alignment: .trailing)
                 }
             }
             .opacity(webhook.isOn || column == 3 ? 1 : 0.55)
