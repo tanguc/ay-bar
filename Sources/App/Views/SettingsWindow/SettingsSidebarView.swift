@@ -11,7 +11,7 @@ struct SettingsSidebarView: View {
     var visible: Set<SettingsSection>?
 
     @Environment(\.appTheme) private var theme
-    @FocusState private var isFocused: Bool
+    @FocusState private var focus: AyListFocus?
     #if ENABLE_SPARKLE
     @Environment(\.sparkleUpdater) private var sparkleUpdater
     #endif
@@ -62,10 +62,11 @@ struct SettingsSidebarView: View {
                                 .padding(EdgeInsets(top: 12, leading: 10, bottom: 4, trailing: 10))
                                 .accessibilityAddTraits(.isHeader)
                             ForEach(sections) { section in
-                                Item(section: section, isSelected: selection == section, isListFocused: isFocused,
+                                Item(section: section, isSelected: selection == section, isListFocused: focus == .list,
                                      count: section == .providers ? enabledProviders : nil) {
                                     selection = section
                                 }
+                                .focused($focus, equals: .button(section.rawValue))
                             }
                         }
                     }
@@ -76,7 +77,7 @@ struct SettingsSidebarView: View {
             .ayEdgeFade()
             .padding(.horizontal, -4)
             .focusable()
-            .focused($isFocused)
+            .focused($focus, equals: .list)
             .focusEffectDisabled()
             .onMoveCommand(perform: move)
 

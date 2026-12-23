@@ -3,17 +3,30 @@ import SwiftUI
 /// Every button that draws itself: `.buttonStyle(.plain)` with ay-bar's
 /// focus ring instead of the system's.
 private struct AyPlainStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View { configuration.label }
+}
+
+/// Asks the button itself for its focus: `\.isFocused` is true in every button
+/// of a list that has the focus.
+private struct AyPlainButton: ViewModifier {
     let radius: CGFloat
+    @FocusState private var isFocused: Bool
 
-    func makeBody(configuration: Configuration) -> some View { Face(label: configuration.label, radius: radius) }
-
-    private struct Face<Label: View>: View {
-        let label: Label
-        let radius: CGFloat
-        @Environment(\.isFocused) private var isFocused
-
-        var body: some View { label.ayFocusRing(radius: radius, isFocused: isFocused) }
+    func body(content: Content) -> some View {
+        content
+            .buttonStyle(AyPlainStyle())
+            .focused($isFocused)
+            .focusEffectDisabled()
+            .ayFocusRing(radius: radius, isFocused: isFocused)
     }
+}
+
+/// What has the focus in a list the arrow keys move through. The list has it
+/// for a button inside as well, so that button names itself and the selected
+/// row leaves the ring to it.
+enum AyListFocus: Hashable {
+    case list
+    case button(String)
 }
 
 private struct AyFocusRing: ViewModifier {
@@ -85,7 +98,7 @@ extension View {
     /// Use in place of `.buttonStyle(.plain)`. `radius` is the button's own
     /// corner; the ring sits 2 points outside it.
     func ayButtonStyle(radius: CGFloat = 6) -> some View {
-        buttonStyle(AyPlainStyle(radius: radius)).focusEffectDisabled()
+        modifier(AyPlainButton(radius: radius))
     }
 
     /// The ring alone, for a control that is not a button, such as a text

@@ -20,7 +20,7 @@ struct ProvidersPane: View {
     @State private var importError: String?
     /// The list's order, taken when it appears: enabled providers first (#141).
     @State private var listOrder: [String] = []
-    @FocusState private var isListFocused: Bool
+    @FocusState private var focus: AyListFocus?
 
     init(monitor: QuotaMonitor, selection: Binding<String?>, addingAccount: Bool = false) {
         self.monitor = monitor
@@ -100,9 +100,9 @@ struct ProvidersPane: View {
             ScrollView(.vertical) {
                 VStack(alignment: .leading, spacing: 2) {
                     ForEach(listedProducts) { tab in
-                        ProviderRow(tab: tab, isSelected: tab.id == chosen?.id, isListFocused: isListFocused) {
+                        ProviderRow(tab: tab, isSelected: tab.id == chosen?.id, isListFocused: focus == .list) {
                             selection = tab.id
-                            isListFocused = true
+                            focus = .list
                         }
                         .contextMenu {
                             Button(tab.isEnabled ? "Turn off" : "Turn on") { monitor.setProductEnabled(tab, enabled: !tab.isEnabled) }
@@ -110,6 +110,7 @@ struct ProvidersPane: View {
                             Button("Move down") { move(tab, by: 1) }.disabled(tab.id == listedProducts.last?.id)
                         }
                         .id(tab.id)
+                        .focused($focus, equals: .button(tab.id))
                     }
                     VStack(alignment: .leading, spacing: 6) {
                         AyButton("Add provider", height: 24) { addingProvider = true }
@@ -119,6 +120,7 @@ struct ProvidersPane: View {
                         if let importError { SettingsNote(importError, tone: .error) }
                     }
                     .padding(.top, 14)
+                    .focused($focus, equals: .button("add"))
                 }
                 .padding(.vertical, 16)
                 .padding(.horizontal, 4)
@@ -128,7 +130,7 @@ struct ProvidersPane: View {
             .ayEdgeFade()
             .padding(.horizontal, -4)
             .focusable()
-            .focused($isListFocused)
+            .focused($focus, equals: .list)
             .focusEffectDisabled()
             .onMoveCommand(perform: step)
             .onAppear { proxy.scrollTo(chosen?.id) }

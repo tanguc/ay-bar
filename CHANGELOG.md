@@ -29,6 +29,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 - A read that times out or loses its connection is asked once more before the provider shows *Couldn't connect*. A write is never sent twice.
 
 ### Fixed
+- Opening Settings with Command-comma puts the focus ring on the selected page only, no longer on every page in the sidebar. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/settings.md)
 - Signing in with `ay login` is enough: ay-bar finds the Claude accounts ay-gateway holds and shows each one's limits, with nothing to set up. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/providers/claude/README.md#through-the-gateway)
 - Claude Code 2.1.357's *Estimated cost* screen no longer ends in an error: ay-bar says how to sign in. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/providers/claude/README.md#gotchas)
 - An account the gateway no longer has says *Signed out*, not *HTTP error: 404*. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/providers/claude/README.md#gotchas)
