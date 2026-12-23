@@ -106,7 +106,7 @@ and 16 more, with alerts before you run out.      ← 2-line pitch
 ![screenshot]                                      ← one image or GIF
 
 ## Install                                         ← ~10 lines
-brew install --cask ay-bar
+curl -fsSL https://ay.sergentanguc.com/download | bash -s -- --components ay-bar
 Or download the DMG · Build from source → CONTRIBUTING.md
 
 ## Providers                                       ← one row per provider, each → its doc

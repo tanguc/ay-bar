@@ -9,11 +9,11 @@ It is for people who run into session or weekly limits, or pay for more than one
 On macOS 15 or later:
 
 ```bash
-curl -fsSL https://ay.sergentanguc.com/download | bash -s -- --components aybar
+curl -fsSL https://ay.sergentanguc.com/download | bash -s -- --components ay-bar
 open -a ay-bar
 ```
 
-Leave out `-s -- --components aybar` to install all of [AyStack](#aystack). ay-bar has no Dock icon: click it in the menu bar, pick a provider and follow its card. If you already use `claude` or `codex` in a terminal, those accounts show up by themselves.
+Leave out `-s -- --components ay-bar` to install all of [AyStack](#aystack). ay-bar has no Dock icon: click it in the menu bar, pick a provider and follow its card. If you already use `claude` or `codex` in a terminal, those accounts show up by themselves.
 
 macOS may ask to use a key in your keychain, because ay-bar reads the login another tool stored. Choose Always Allow. The app is not notarized; if macOS refuses to open it, see [Troubleshooting](#troubleshooting).
 
