@@ -30,6 +30,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ### Fixed
 - While ay-gateway doesn't answer, accounts keep their last color, dimmed, and only the banner is red. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/troubleshooting.md)
+- Opening ay-bar the first time shows your numbers at once. macOS asks about notifications when there is one to show. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/install.md#permissions)
+- A provider that isn't set up says what it takes, Claude Code without a login says *Not signed in*, and an account whose login is gone says *Signed out*. None loads forever. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/troubleshooting.md)
+- What is low already when ay-bar starts is no longer notified. After that an account gets one notification per event, under the short name the popover shows. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/features/alerting/status-alerts/README.md)
+- Bars on the All page show every account, not only the healthiest. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/features/monitoring/all-providers/README.md)
+- A refresh that comes too soon says when the next read is possible. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/providers/claude/README.md)
+- Percentages or reset times you had in the menu bar stay after the update, as the Numbers style. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/features/app/menu-bar/README.md)
 - Account names in a light menu bar are dark while the app is in dark mode. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/features/app/menu-bar/README.md)
 - Turning on *Last year* or *Model mix* no longer empties the days whose logs a tool has deleted since. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/features/usage-history/daily-usage/README.md)
 

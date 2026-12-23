@@ -18,7 +18,7 @@ Keys are written with dots in code (`app.themeMode`), and each dot is one level 
 
 ```json
 {
-  "app": { "themeMode": "system" },
+  "app": { "themeMode": "ay" },
   "providers": { "claude": { "isEnabled": true } }
 }
 ```
