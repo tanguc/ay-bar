@@ -118,7 +118,7 @@ final class PopoverFixture {
                                                receivedAt: Date().addingTimeInterval(-end * 60),
                                                message: last == .preToolUse ? "Which one?" : nil))
         }
-        start("1", "code/aybar", minutesAgo: 3.1, then: .preToolUse, at: 1)
+        start("1", "code/ay-bar", minutesAgo: 3.1, then: .preToolUse, at: 1)
         start("2", "code/ay-gateway", minutesAgo: 12.1, then: .userPromptSubmit, at: 2)
         start("3", "code/ay-logbook", minutesAgo: 60, then: .stop, at: 41.1)
     }
