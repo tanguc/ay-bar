@@ -97,6 +97,7 @@ public struct BlockTheme: AppThemeProvider, Sendable {
     public var textOnStatus: Color { palette.ink }
     public var dotHealthy: Color { Self.green }
     public var errorColor: Color { Self.red }
+    public var hoverFill: Color { palette.border }
     public var healthyBar: Color { palette.healthyBar }
     public var modelColors: [Color] { palette.models }
 
