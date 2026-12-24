@@ -21,6 +21,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 - Rings on All shows the whole time until a reset, such as *2h 15m*, and no longer cuts it off. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/features/monitoring/all-providers/README.md)
 - An account without numbers says why in the words of its own page in Bars and Rings too, such as *Not signed in* for Codex, no longer *Not set up*. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/features/monitoring/all-providers/README.md)
 
+---
+
 ## [0.5.2] - 2026-12-24
 
 ### Fixed
@@ -32,6 +34,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 - Tab in Settings scrolls to the switch, button or field it moves to, so you always see what Space changes. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/settings.md)
 - The color fields in Settings, Appearance show the focus ring when you move to them with Tab. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/settings.md)
 - Settings, Updates says how new versions arrive, and lists what changed in the version you have. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/settings.md)
+
+---
 
 ## [0.5.1] - 2026-12-23
 
@@ -87,21 +91,6 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 - **Gateway logins**: a red dot in the menu bar and a red card at the top of the dropdown when an ay-gateway login is broken, with the reason and the command that fixes it, read from the login watcher's status file. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/features/alerting/gateway-logins/README.md)
 - **claude-mem**: a dropdown card with claude-mem's model usage, queue, Chroma link and latencies, and its share of the gateway's requests, turning amber or red when the worker drifts, read from its local worker once a minute. It shows only when `~/.claude-mem/settings.json` exists, there is a switch in Settings, General, and with the switch off the worker is not read. Without claude-mem, AyBar looks for the file every ten minutes and contacts nothing. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/features/alerting/claude-mem/README.md)
 
-## [0.1.0] - 2026-12-05
+## Older releases
 
-First release of TosunBar, a macOS menu bar app for AI subscription usage and quotas.
-
-### Added
-- **33 built-in providers**: Claude, Codex, Gemini, Antigravity, Z.ai, Copilot, AWS Bedrock, Amp, Kimi, Kiro, Cursor, MiniMax, DeepSeek, OpenRouter, NanoGPT, Vercel Gateway, Alibaba, Mistral, OpenCode Go, Oh My Pi, Grok, Command Code, Cline, Warp, Devin, Windsurf, JetBrains AI, OpenAI API, Claude API credits, Cloudflare AI, Runcrate, UberLLM and Muse Code.
-- **Quotas and resets**: each provider's windows (session, weekly, monthly, credits or balance) with the time left until they reset, and a forecast of whether a window lasts at its current pace.
-- **Several logins per provider**: Claude and Codex can watch more than one login, each in its own folder, signed in from the app or picked from disk. DeepSeek and any API provider you add yourself hold one key per account. Each account refreshes, pauses and alerts on its own.
-- **Data sources**: provider APIs, the provider's own CLI (run in a dedicated folder), local files and databases the tools write, and the usage file written for requests that go through tosun-gateway.
-- **tosun-gateway**: a Claude login can show its plan's monthly API credit, read from the gateway's `/v1/claude/credits`. Claude, Copilot and NanoGPT can show daily usage and cost from the gateway's usage file, per gateway account.
-- **Daily usage**: today's tokens and cost next to yesterday's, a 30-day chart, and a weekly recap.
-- **All providers page**: the tightest quota of every provider on one page.
-- **Menu bar**: up to three providers or accounts as a percentage and a reset countdown, or a status icon.
-- **Alerts**: notifications at warning, critical and depleted levels, webhooks (Slack or your own URL), Claude Code session notifications through hooks, and status in the MacBook notch and Touch Bar.
-- **Local API**: quotas over HTTP on localhost and as an MCP server, and `~/.tosun-bar/status.json` for scripts.
-- **Your own providers**: add an API provider from Settings, or write an extension with a manifest and a script in `~/.tosun-bar/extensions/`.
-- **Themes**: Dark, Light, CLI, or your terminal's `.itermcolors`.
-- **Settings in files**: `~/.tosun-bar/settings.json` for settings, `~/.tosun-bar/credentials.json` (mode 0600) for keys you save in the app.
+[0.1](docs/changelog/0.1.md)
