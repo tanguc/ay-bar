@@ -46,7 +46,9 @@ struct ReleaseNotesTests {
         #expect(ReleaseNotes.of("9.9.9", in: changelog(unreleased: "")) == nil)
     }
 
-    @Test func `should carry the changelog in the app`() {
-        #expect(ReleaseNotes.bundled(for: UpdateStatus.installedVersion) != nil)
+    @Test func `should carry the changelog in the app`() throws {
+        let file = try #require(Bundle.main.url(forResource: "CHANGELOG", withExtension: "md"))
+        let newest = try #require(try String(contentsOf: file, encoding: .utf8).firstMatch(of: /## \[(\d[^\]]*)\]/)).1
+        #expect(ReleaseNotes.bundled(for: String(newest)) != nil)
     }
 }
