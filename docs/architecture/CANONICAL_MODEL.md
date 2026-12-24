@@ -633,7 +633,7 @@ is built is not listed — the code is its record. What isn't yet:
 
 ### Found by checking each context (October 2026)
 
-Each context was checked with [the six questions](../../.claude/skills/implement-feature/references/domain-shape.md#check-by-context).
+Each context was checked with the same six questions.
 These are the findings a law above already answers; each is its own change,
 test first. Findings that need a decision first are in §9.
 

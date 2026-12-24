@@ -55,7 +55,7 @@ The installer sends install statistics that are stored with your IP address; add
 | [MiniMax](docs/providers/minimax/README.md) | Coding Plan requests per model | API |
 | [DeepSeek](docs/providers/deepseek/README.md) | Balance, paid and granted | API |
 | [OpenRouter](docs/providers/openrouter/README.md) | Credit balance | API |
-| NanoGPT | Subscription input-token and image quotas, balance | API |
+| [NanoGPT](docs/providers/nanogpt/README.md) | Subscription input-token and image quotas, balance | API |
 | [OpenUncensored](docs/providers/openuncensored/README.md) | Prepaid credit left, balance, pending usage | API |
 | [Vercel Gateway](docs/providers/vercel-gateway/README.md) | AI Gateway credit balance | API |
 | [Alibaba](docs/providers/alibaba/README.md) | Coding Plan 5-hour, weekly and monthly quota | API, or a browser cookie |
