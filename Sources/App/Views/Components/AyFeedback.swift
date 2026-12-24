@@ -78,14 +78,17 @@ private struct AyScrollsHere: NSViewRepresentable {
     func updateNSView(_ view: NSView, context: Context) {}
 }
 
-/// For a control that keeps the system's focus ring
-private struct AyKeepsInView: ViewModifier {
+/// A system control such as a color well shows no focus ring in Settings, so it
+/// gets ay-bar's
+private struct AySystemControl: ViewModifier {
+    let radius: CGFloat
     @FocusState private var isFocused: Bool
 
     func body(content: Content) -> some View {
         content
             .focused($isFocused)
-            .background { if isFocused, NSApp.currentEvent?.type == .keyDown { AyScrollsHere() } }
+            .focusEffectDisabled()
+            .ayFocusRing(radius: radius, isFocused: isFocused)
     }
 }
 
@@ -147,9 +150,8 @@ extension View {
         modifier(AyFocusRing(radius: radius, isFocused: isFocused))
     }
 
-    /// Scrolls to a system control, such as a color well, that the keyboard
-    /// moved to. The app's own buttons and fields do it with their ring.
-    func ayKeepsInView() -> some View { modifier(AyKeepsInView()) }
+    /// The ring, and scrolling to it, for a system control such as a color well
+    func aySystemControl(radius: CGFloat = 6) -> some View { modifier(AySystemControl(radius: radius)) }
 
     /// On a scroll view: the end that has more fades out, both ends when it
     /// scrolls sideways

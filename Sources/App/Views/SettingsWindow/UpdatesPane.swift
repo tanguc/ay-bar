@@ -3,7 +3,7 @@ import SwiftUI
 import Infrastructure
 
 /// Updates: the version, how new ones are found, and what changed. A build
-/// without Sparkle never looks for updates, and says so.
+/// without Sparkle is updated from outside, by AyStack.
 struct UpdatesPane: View {
     private static let changelog = URL(string: "https://github.com/tanguc/ay-bar/blob/main/CHANGELOG.md")!
     private static let releases = URL(string: "https://github.com/tanguc/ay-bar/releases")!
@@ -56,7 +56,7 @@ struct UpdatesPane: View {
 
     private var installedOnly: some View {
         SettingsGroup {
-            SettingsRow(title: "ay-bar \(UpdateStatus.installedVersion)", subtitle: "This build doesn't look for updates. New versions are on GitHub.") {
+            SettingsRow(title: "ay-bar \(UpdateStatus.installedVersion)", subtitle: "AyStack updates it: by itself, or when you run ay upgrade.") {
                 AyButton("Open releases", height: 24) { NSWorkspace.shared.open(Self.releases) }
             }
             .settingsItem(.checkNow)

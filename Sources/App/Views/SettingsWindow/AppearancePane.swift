@@ -195,7 +195,7 @@ private struct StatusColorRow: View {
                 }
                 ColorPicker("", selection: picked, supportsOpacity: false)
                     .labelsHidden()
-                    .ayKeepsInView()
+                    .aySystemControl()
                     .accessibilityLabel("\(name) color")
             }
         }

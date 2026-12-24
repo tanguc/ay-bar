@@ -6,6 +6,20 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+## [0.5.2] - 2026-12-24
+
+### Fixed
+- With Bars or Rings on All, the only account of a provider shows the name you gave it in ay-gateway, as on its own page. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/features/monitoring/all-providers/README.md)
+- An account without numbers says why in the same words on All and on its provider's page, also while ay-bar tries again. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/features/monitoring/all-providers/README.md)
+- After an update from 0.4.1, the menu bar keeps showing the 5-hour limit when you never chose an account. A new Mac still shows the tightest limit. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/settings.md)
+- A provider you never set up says *Not set up* in Settings, Providers, as it does in the popover, no longer *Login broken* in red. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/settings.md)
+- Tab goes through Settings in the order you see: the list of pages or providers is one stop, where the arrow keys choose, and a provider's details follow from top to bottom. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/settings.md)
+- Tab in Settings scrolls to the switch, button or field it moves to, so you always see what Space changes. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/settings.md)
+- The color fields in Settings, Appearance show the focus ring when you move to them with Tab. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/settings.md)
+- Settings, Updates says how new versions arrive, and lists what changed in the version you have. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/settings.md)
+
+## [0.5.1] - 2026-12-23
+
 ### Changed
 - Settings has a sidebar with one page per subject and a search that finds every setting. Everything you set before is kept. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/settings.md)
 - Providers has the list on the left and the accounts on the right. A new account is added in place. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/features/providers/multi-account/README.md)
@@ -29,12 +43,6 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 - A read that times out or loses its connection is asked once more before the provider shows *Couldn't connect*. A write is never sent twice.
 
 ### Fixed
-- With Bars or Rings on All, the only account of a provider shows the name you gave it in ay-gateway, as on its own page. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/features/monitoring/all-providers/README.md)
-- An account without numbers says why in the same words on All and on its provider's page, also while ay-bar tries again. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/features/monitoring/all-providers/README.md)
-- After an update from 0.4.1, the menu bar keeps showing the 5-hour limit when you never chose an account. A new Mac still shows the tightest limit. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/settings.md)
-- A provider you never set up says *Not set up* in Settings, Providers, as it does in the popover, no longer *Login broken* in red. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/settings.md)
-- Tab goes through Settings in the order you see: the list of pages or providers is one stop, where the arrow keys choose, and a provider's details follow from top to bottom. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/settings.md)
-- Tab in Settings scrolls to the switch, button or field it moves to, so you always see what Space changes. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/settings.md)
 - Opening Settings with Command-comma puts the focus ring on the selected page only, no longer on every page in the sidebar. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/settings.md)
 - Signing in with `ay login` is enough: ay-bar finds the Claude accounts ay-gateway holds and shows each one's limits, with nothing to set up. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/providers/claude/README.md#through-the-gateway)
 - Claude Code 2.1.357's *Estimated cost* screen no longer ends in an error: ay-bar says how to sign in. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/providers/claude/README.md#gotchas)
