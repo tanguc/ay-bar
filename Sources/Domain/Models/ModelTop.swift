@@ -15,9 +15,17 @@ public enum ModelTop {
     /// How many of `total` models get a row of their own
     public static func shown(of total: Int) -> Int { total <= count + 1 ? total : count }
 
+    /// The largest first, by `amount`; *Other* closes the list whatever its size.
+    public static func ranked(_ lines: [ModelUsageLine], by amount: (Spend) -> Double) -> [ModelUsageLine] {
+        lines.sorted {
+            if ($0.model == other) != ($1.model == other) { return $1.model == other }
+            return (amount($1.spend), $0.model) < (amount($0.spend), $1.model)
+        }
+    }
+
     /// The models past the first four of `lines`, by `amount`.
     public static func rest(of lines: [ModelUsageLine], by amount: (Spend) -> Double) -> Set<String> {
-        Set(lines.sorted { (amount($1.spend), $0.model) < (amount($0.spend), $1.model) }.dropFirst(shown(of: lines.count)).map(\.model))
+        Set(ranked(lines, by: amount).dropFirst(shown(of: lines.count)).map(\.model))
     }
 
     /// `lines` with every model in `rest` added up as *Other*.

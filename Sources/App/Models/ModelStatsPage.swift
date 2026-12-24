@@ -113,9 +113,9 @@ struct ModelStatsView: View {
         let every = ModelUsageLine.summed(self.bars.flatMap(\.lines))
         let rest = showsAll ? [] : ModelTop.rest(of: every) { $0.amount(in: stats.unit) }
         let bars = self.bars.map { UsageSpan(interval: $0.interval, lines: ModelTop.folded($0.lines, rest: rest)) }
-        let lines = ModelTop.folded(every, rest: rest)
+        let lines = ModelTop.ranked(ModelTop.folded(every, rest: rest)) { $0.amount(in: stats.unit) }
         let total = lines.reduce(Spend.none) { $0 + $1.spend }
-        let colors = ModelColorKey(ModelName.named(month.stats.flatMap(\.lines)).map(\.model))
+        let colors = stats.colors(in: month, onShow: every)
         VStack(spacing: 0) {
             VStack(alignment: .leading, spacing: 0) {
                 HStack(spacing: 8) {
@@ -128,15 +128,12 @@ struct ModelStatsView: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 .padding(.bottom, showsChart ? 12 : 0)
-                if showsChart { chart(bars, total: total, colors: colors) }
+                if showsChart { chart(bars, order: lines.map(\.model), total: total, colors: colors) }
             }
             .padding(.horizontal, AySize.sectionPadding.width)
             .padding(.vertical, AySize.sectionPadding.height)
             if !lines.isEmpty {
-                table(lines.sorted {
-                    ($0.model != ModelTop.other ? 1 : 0, $0.spend.amount(in: stats.unit))
-                        > ($1.model != ModelTop.other ? 1 : 0, $1.spend.amount(in: stats.unit))
-                }, rest: rest, models: every.count, total: total, colors: colors)
+                table(lines, rest: rest, models: every.count, total: total, colors: colors)
                 facts(every)
             }
         }
@@ -177,7 +174,7 @@ struct ModelStatsView: View {
     // MARK: - Chart
 
     @ViewBuilder
-    private func chart(_ bars: [UsageSpan], total: Spend, colors: ModelColorKey) -> some View {
+    private func chart(_ bars: [UsageSpan], order: [String], total: Spend, colors: ModelColorKey) -> some View {
         let one = bars.first { $0.interval.start == hovered }
         let spend = one?.spend ?? total
         HStack(spacing: 8) {
@@ -206,7 +203,9 @@ struct ModelStatsView: View {
         if stats.level != .days, stats.detail == nil {
             ModelsNote("Reading the usage logs").frame(height: 129, alignment: .center)
         } else {
-            UsageBars(bars: bars, unit: stats.unit, colors: colors, name: name, axis: axis, hovered: $hovered,
+            UsageBars(bars: bars, order: order, unit: stats.unit, colors: colors, name: name,
+                      axis: ModelStatsWords.axis(bars.map(\.interval.start), level: stats.level, range: stats.range, calendar: calendar),
+                      hovered: $hovered,
                       open: opens ? { hovered = nil; stats.open($0) } : nil)
         }
         if let hint { ModelsNote(hint).padding(.top, 6) }
@@ -233,19 +232,6 @@ struct ModelStatsView: View {
         case .days: ModelStatsWords.day(bar.interval.start)
         case .day: ModelStatsWords.hour(bar.interval.start)
         case .hour: ModelStatsWords.minute(bar.interval.start)
-        }
-    }
-
-    /// The bars that carry a date or time under them.
-    private func axis(_ bar: UsageSpan) -> String? {
-        let start = bar.interval.start
-        let parts = calendar.dateComponents([.weekday, .hour, .minute], from: start)
-        switch stats.level {
-        case .days:
-            if stats.range == .week { return ModelStatsWords.weekday(start) }
-            return parts.weekday == 2 ? ModelStatsWords.shortDay(start) : nil
-        case .day: return (parts.hour ?? 0) % 6 == 0 ? ModelStatsWords.minute(start) : nil
-        case .hour: return (parts.minute ?? 0) % 15 == 0 ? ModelStatsWords.minute(start) : nil
         }
     }
 
@@ -359,10 +345,13 @@ struct ModelStatsView: View {
 /// The stacked bars: hovering one dims the others at once, a click opens it.
 private struct UsageBars: View {
     let bars: [UsageSpan]
+    /// The table's models, the largest at the bottom of every bar
+    let order: [String]
     let unit: Days.Unit
     let colors: ModelColorKey
     let name: (UsageSpan) -> String
-    let axis: (UsageSpan) -> String?
+    /// What stands under each bar
+    let axis: [String?]
     @Binding var hovered: Date?
     /// `nil` where there is nothing finer to open
     let open: ((UsageSpan) -> Void)?
@@ -381,7 +370,7 @@ private struct UsageBars: View {
                     Button { open?(bar) } label: {
                         VStack(spacing: 0) {
                             Spacer(minLength: 0)
-                            ForEach(bar.lines.sorted { colors.order($1.model, $0.model) }, id: \.model) { line in
+                            ForEach(ModelStats.stacked(bar.lines, in: order), id: \.model) { line in
                                 Rectangle().fill(colors.color(of: line.model, in: theme))
                                     .frame(height: Self.height * line.spend.amount(in: unit) / top)
                             }
@@ -407,7 +396,7 @@ private struct UsageBars: View {
                 ForEach(Array(bars.enumerated()), id: \.element.id) { index, bar in
                     Color.clear.frame(maxWidth: .infinity).frame(height: 14)
                         .overlay(alignment: index < 2 ? .leading : index > bars.count - 3 ? .trailing : .center) {
-                            if let label = axis(bar) {
+                            if axis.indices.contains(index), let label = axis[index] {
                                 Text(label).ayFont(10.5).foregroundStyle(theme.textTertiary).fixedSize()
                             }
                         }
@@ -426,6 +415,24 @@ enum ModelStatsWords {
     static func weekday(_ date: Date) -> String { date.formatted(.dateTime.weekday(.abbreviated)) }
     static func minute(_ date: Date) -> String { date.formatted(.dateTime.hour().minute()) }
     static func hour(_ date: Date) -> String { "\(minute(date)) to \(minute(date.addingTimeInterval(3600)))" }
+
+    /// The date or time under each bar, `nil` for one that carries none. A
+    /// month names its first bar and its Mondays, but for one whose date
+    /// would run into the first.
+    static func axis(_ starts: [Date], level: ModelStats.Level, range: ModelStats.Range, calendar: Calendar) -> [String?] {
+        starts.enumerated().map { index, start in
+            let parts = calendar.dateComponents([.weekday, .hour, .minute], from: start)
+            switch level {
+            case .days:
+                if range == .week { return weekday(start) }
+                if index == 0 { return shortDay(start) }
+                // a date is as wide as four of a month's thirty bars
+                return parts.weekday == 2 && index * 30 >= starts.count * 5 ? shortDay(start) : nil
+            case .day: return (parts.hour ?? 0) % 6 == 0 ? minute(start) : nil
+            case .hour: return (parts.minute ?? 0) % 15 == 0 ? minute(start) : nil
+            }
+        }
+    }
 
     static func count(_ spend: Spend, in unit: Days.Unit) -> String {
         UsageFormat.count(unit == .cache ? spend.cacheCreationTokens + spend.cacheReadTokens : spend.tokensWithCache)

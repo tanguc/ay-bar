@@ -109,6 +109,19 @@ final class ModelStats {
         })
     }
 
+    /// The colours of the range on show, whichever of its days or hours is
+    /// open. A model that only the open day names comes after the range's.
+    func colors(in month: Days, onShow lines: [ModelUsageLine]) -> ModelColorKey {
+        let whole = ModelName.named(month.stats.suffix(range.days).flatMap(\.lines))
+        let ranked = [whole, lines].flatMap { ModelTop.ranked($0) { $0.amount(in: unit) } }
+        return ModelColorKey(ranked.map(\.model))
+    }
+
+    /// One bar's models from the top down, in the table's `order` read upwards.
+    static func stacked(_ lines: [ModelUsageLine], in order: [String]) -> [ModelUsageLine] {
+        order.reversed().compactMap { model in lines.first { $0.model == model } }
+    }
+
     private static func named(_ spans: [UsageSpan]) -> [UsageSpan] {
         spans.map { UsageSpan(interval: $0.interval, lines: ModelName.named($0.lines)) }
     }

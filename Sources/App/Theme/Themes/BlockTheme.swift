@@ -153,7 +153,7 @@ public extension BlockTheme {
                          raised: Color(hex: 0x2E221D), border: Color(hex: 0x3A2C26), switchOff: Color(hex: 0x4A3A33),
                          text: Color(hex: 0xF7EFEB), text2: Color(hex: 0xC7B8B1), text3: Color(hex: 0xA99A92),
                          accent: orange, ink: Color(hex: 0x17120F), critical: orange, pausedDot: Color(hex: 0x85786F),
-                         models: [0xF7EFEB, 0xB9927F, 0x7A5546, 0xFF6A45, 0xE3C9A8, 0x9C8E88, 0xFFB39E, 0x5E4A6B].map(Color.init(hex:))))
+                         models: [0xF7EFEB, 0xB9927F, 0x7A5546, 0xFF6A45, 0xE3C9A8, 0x6F8A8C, 0xFFB39E, 0x5E4A6B].map(Color.init(hex:))))
 }
 
 public extension Color {
