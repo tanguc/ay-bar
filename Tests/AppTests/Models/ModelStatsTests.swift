@@ -85,24 +85,103 @@ struct ModelStatsTests {
 @Suite
 struct ModelColorKeyTests {
     private let theme = BlockTheme.ay
+    private let start = Date(timeIntervalSince1970: 1_797_400_000)
 
-    @Test func `should give Claude's families the design's colours whatever else was used`() {
-        let key = ModelColorKey(["Haiku 5.5", "Fable 5.2", "Opus 5", "Opus 5.5", "Sonnet 5.5", "gpt-6-luna"])
-        #expect(key.color(of: "Opus 5.5", in: theme) == Color(hex: 0xF7EFEB))
-        #expect(key.color(of: "Sonnet 5.5", in: theme) == Color(hex: 0xB9927F))
-        #expect(key.color(of: "Haiku 5.5", in: theme) == Color(hex: 0x7A5546))
-        #expect(key.color(of: "Fable 5.2", in: theme) == Color(hex: 0xFF6A45))
-        #expect(key.color(of: "Opus 5", in: theme) == theme.modelColors[4])
-        #expect(key.color(of: "", in: theme) == theme.textTertiary)
+    private func line(_ model: String, _ tokens: Int, cost: Decimal = 0) -> ModelUsageLine {
+        ModelUsageLine(model: model, spend: Spend(totalTokens: tokens, cost: cost))
     }
 
-    @Test func `should start the list again past its last colour, in every theme`() {
+    /// One day per list, the last one today
+    private func usage(_ days: [[ModelUsageLine]]) -> Days {
+        Days(days.enumerated().map { index, lines in
+            DailyUsageStat(date: start.addingTimeInterval(Double(index - days.count) * 86_400), totalCost: 0,
+                           totalTokens: lines.reduce(0) { $0 + $1.spend.totalTokens }, workingTime: 0, sessionCount: 1, lines: lines)
+        }, knowsCost: true)
+    }
+
+    @Test func `should give the largest model the first colour, whatever it is called`() {
+        let key = ModelColorKey(["Fable 5.2", "Opus 5.5", "gpt-6-luna", "Haiku 5.5"])
+        #expect(["Fable 5.2", "Opus 5.5", "gpt-6-luna", "Haiku 5.5"].map { key.color(of: $0, in: theme) }
+            == [0xF7EFEB, 0xB9927F, 0x7A5546, 0xFF6A45].map(Color.init(hex:)))
+        #expect(key.color(of: ModelTop.other, in: theme) == Color(hex: 0xA99A92))
+        #expect(key.color(of: "", in: theme) == Color(hex: 0xA99A92))
+    }
+
+    @Test(arguments: BlockTheme.all)
+    func `should never give two models the same bright colour`(theme: BlockTheme) {
         let names = (0..<20).map { "model-\($0)" }
-        for theme in ThemeRegistry.shared.allThemes {
-            let key = ModelColorKey(names)
-            #expect(key.color(of: "model-0", in: theme) == theme.modelColors[0])
-            #expect(key.color(of: "model-\(theme.modelColors.count)", in: theme) == theme.modelColors[0])
-        }
+        let key = ModelColorKey(names)
+        #expect(names.prefix(theme.modelColors.count).map { key.color(of: $0, in: theme) } == theme.modelColors)
+        #expect(Set(theme.modelColors).count == theme.modelColors.count)
+        #expect(names.dropFirst(theme.modelColors.count).allSatisfy { key.color(of: $0, in: theme) == theme.textTertiary })
+    }
+
+    @Test func `should keep a model's colour from the range to a day where another is the largest`() {
+        let stats = ModelStats()
+        let month = usage([[line("Opus 5.5", 900), line("Haiku 5.5", 100)], [line("Opus 5.5", 10), line("Haiku 5.5", 80)]])
+        let whole = stats.colors(in: month, onShow: [])
+        #expect(whole.color(of: "Opus 5.5", in: theme) == theme.modelColors[0])
+
+        let day = [line("Haiku 5.5", 80), line("Opus 5.5", 10), line("New 1", 5)]
+        stats.open(UsageSpan(interval: DateInterval(start: start, duration: 86_400), lines: day))
+        let open = stats.colors(in: month, onShow: day)
+        #expect(["Opus 5.5", "Haiku 5.5", "New 1"].map { open.color(of: $0, in: theme) } == Array(theme.modelColors.prefix(3)))
+        #expect(open.color(of: "Haiku 5.5", in: theme) == whole.color(of: "Haiku 5.5", in: theme))
+    }
+
+    @Test func `should rank by what is on show: the range and the unit`() {
+        let stats = ModelStats()
+        let old = [line("Opus 5.5", 900, cost: 1)], recent = [line("Haiku 5.5", 100, cost: 9)]
+        let month = usage([old] + Array(repeating: [], count: 7) + [recent])
+        #expect(stats.colors(in: month, onShow: []).color(of: "Opus 5.5", in: theme) == theme.modelColors[0])
+        stats.unit = .cost
+        #expect(stats.colors(in: month, onShow: []).color(of: "Haiku 5.5", in: theme) == theme.modelColors[0])
+        stats.unit = .tokens
+        stats.choose(.week, today: start)
+        #expect(stats.colors(in: month, onShow: []).color(of: "Haiku 5.5", in: theme) == theme.modelColors[0])
+    }
+
+    @Test func `should stack every bar in the table's order, the largest at the bottom and Other on top`() {
+        let bar = [line("a", 1), line(ModelTop.other, 50), line("c", 9)]
+        #expect(ModelStats.stacked(bar, in: ["c", "b", "a", ModelTop.other]).map(\.model) == [ModelTop.other, "a", "c"])
+    }
+}
+
+/// What stands under the bars of *Stats*.
+@Suite
+struct ModelStatsAxisTests {
+    private let calendar = {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = .gmt
+        return calendar
+    }()
+
+    /// `count` days from 2026-11-24, a Tuesday, plus `offset`
+    private func days(_ count: Int, from offset: Int) -> [Date] {
+        let first = calendar.date(from: DateComponents(year: 2026, month: 11, day: 24 + offset))!
+        return (0..<count).map { calendar.date(byAdding: .day, value: $0, to: first)! }
+    }
+
+    private func labelled(_ starts: [Date], _ level: ModelStats.Level, _ range: ModelStats.Range) -> [Int] {
+        ModelStatsWords.axis(starts, level: level, range: range, calendar: calendar).enumerated().compactMap { $1 == nil ? nil : $0 }
+    }
+
+    @Test func `should date the first bar of a month and its Mondays`() {
+        let starts = days(30, from: 0)
+        #expect(labelled(starts, .days, .month) == [0, 6, 13, 20, 27])
+        #expect(ModelStatsWords.axis(starts, level: .days, range: .month, calendar: calendar)[0] == ModelStatsWords.shortDay(starts[0]))
+    }
+
+    @Test func `should leave out a Monday whose date would run into the first`() {
+        #expect(labelled(days(30, from: 3), .days, .month) == [0, 10, 17, 24])
+        #expect(labelled(days(30, from: 1), .days, .month) == [0, 5, 12, 19, 26])
+    }
+
+    @Test func `should name every day of a week, and every sixth hour of a day from its first`() {
+        #expect(labelled(days(7, from: 0), .days, .week) == Array(0..<7))
+        let day = days(1, from: 0)[0]
+        #expect(labelled((0..<24).map { day.addingTimeInterval(Double($0) * 3600) }, .day(day), .month) == [0, 6, 12, 18])
+        #expect(labelled((0..<60).map { day.addingTimeInterval(Double($0) * 60) }, .hour(day, of: day), .month) == [0, 15, 30, 45])
     }
 }
 

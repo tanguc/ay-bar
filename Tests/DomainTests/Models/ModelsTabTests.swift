@@ -184,6 +184,12 @@ struct ModelTopTests {
         #expect(folded.reduce(0) { $0 + $1.spend.totalTokens } == 2100)
     }
 
+    @Test func `should list the largest first and Other last, whatever its size`() {
+        let listed = ModelTop.ranked([Sample.line(ModelTop.other, tokens: 900, requests: 1), Sample.line("b", tokens: 5, requests: 1),
+                                      Sample.line("a", tokens: 5, requests: 1)] + lines) { Double($0.totalTokens) }
+        #expect(listed.map(\.model) == ["m6", "m5", "m4", "m3", "m2", "m1", "a", "b", ModelTop.other])
+    }
+
     @Test func `should have no Other for four models or five`() {
         let four = Array(lines.prefix(4))
         #expect(ModelTop.folded(four, rest: ModelTop.rest(of: four) { Double($0.totalTokens) }) == four)
