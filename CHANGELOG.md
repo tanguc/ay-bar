@@ -14,6 +14,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 - One slow account no longer holds back today's usage and the weekly recap. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/features/monitoring/all-providers/README.md)
 - The refresh button turns while ay-bar reads, or says *Loading* with Reduce motion on, and accounts on All show empty blocks until their first numbers. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/features/monitoring/all-providers/README.md)
 - A busy ay-gateway gets 30 seconds, no longer 8, to say which accounts it has. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/features/monitoring/all-providers/README.md)
+- Codex without a sign-in says *Not signed in* and has a *Sign in* button, which opens its sign-in in Settings. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/providers/codex/README.md)
+- In Models, Stats, the largest model has the brightest color and is at the bottom of every bar. A model keeps its color from days to hours, and the first bar of 30 days has a date. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/features/usage-history/models/README.md)
+- With numbers in the menu bar, a low quota is amber as in the popover. Orange now means almost empty. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/features/quota/status-colors/README.md)
+- Bars on All has pace marks in one quiet color, resets such as *2h 00m*, and *Running low* or *Almost empty* in place of words in capitals. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/features/monitoring/all-providers/README.md)
 
 ## [0.5.2] - 2026-12-24
 

@@ -15,6 +15,8 @@ Every quota window has a status, and the status picks its color in the menu bar,
 | Critical | above 0%, under 10% | "quota is critically low" |
 | Depleted | 0% | "quota is depleted" |
 
+In the Ay theme a warning is amber and critical orange, in the popover and in the menu bar's numbers. The menu bar's blocks are orange for both.
+
 Change the first two in Settings → **Notify**. They apply everywhere at once.
 
 **Notifications** fire when a provider's overall status gets worse, for example healthy → warning, or warning → critical. Nothing fires when it recovers. macOS asks for notification permission the first time.

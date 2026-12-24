@@ -20,6 +20,8 @@ The popover's **Models** tab answers two questions: what is running now, and whe
 
 Pick **Today**, **7 days** or **30 days**, then **Tokens**, **Cost** or **Cache**. Hover a bar for its numbers. Click a day for its hours, an hour for its minutes, and **Back** to return.
 
+The largest model of the range has the theme's first color, the next one the second, and it keeps that color in the range's days and hours. Every bar is stacked in the table's order, the largest at the bottom.
+
 The table has each model's share, tokens, cost and cost per request for what the chart shows. **What this tells you** adds a sentence when the numbers support one:
 
 - one model costs at least 1.5 times as much per request as your most used one (both with 20 requests or more)
