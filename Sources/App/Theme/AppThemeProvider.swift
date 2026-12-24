@@ -157,6 +157,9 @@ public protocol AppThemeProvider {
     /// strip, which the theme doesn't paint. Defaults to `statusColor(for:)`.
     func menuBarStatusColor(for status: QuotaStatus, darkMenuBar: Bool) -> Color
 
+    /// The same for a row of the menu bar's blocks. Defaults to the text's.
+    func menuBarBlockColor(for status: QuotaStatus, darkMenuBar: Bool) -> Color
+
     /// The fill of a quota's bar for its status
     func progressGradient(for status: QuotaStatus) -> LinearGradient
 
@@ -258,6 +261,10 @@ public extension AppThemeProvider {
 
     func menuBarStatusColor(for status: QuotaStatus, darkMenuBar: Bool) -> Color {
         statusColor(for: status)
+    }
+
+    func menuBarBlockColor(for status: QuotaStatus, darkMenuBar: Bool) -> Color {
+        menuBarStatusColor(for: status, darkMenuBar: darkMenuBar)
     }
 
     /// The default bar: a blend that ends in the status colour

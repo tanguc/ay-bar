@@ -84,6 +84,10 @@ struct StatusColorOverridingTheme: AppThemeProvider {
         resolved(status) ?? base.menuBarStatusColor(for: status, darkMenuBar: darkMenuBar)
     }
 
+    func menuBarBlockColor(for status: QuotaStatus, darkMenuBar: Bool) -> Color {
+        resolved(status) ?? base.menuBarBlockColor(for: status, darkMenuBar: darkMenuBar)
+    }
+
     private func resolved(_ status: QuotaStatus) -> Color? {
         policy.color(for: status, appearance: palette).map { Color($0) }
     }

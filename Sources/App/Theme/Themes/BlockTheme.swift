@@ -29,12 +29,15 @@ public struct BlockTheme: AppThemeProvider, Sendable {
         public let healthyBar: Color
         /// The dot of an account nobody reads; the quiet text colour unless set
         public let pausedDot: Color
-        /// The usage charts' colours, one a model
+        /// Whether a low quota's number is amber in the menu bar as it is in
+        /// the popover; orange unless set
+        public let hasAmberNumbers: Bool
+        /// The usage charts' colours, the largest model's first
         public let models: [Color]
 
         public init(window: Color, sidebar: Color, card: Color, raised: Color, border: Color, switchOff: Color,
                     text: Color, text2: Color, text3: Color, accent: Color, ink: Color, critical: Color,
-                    healthyBar: Color? = nil, pausedDot: Color? = nil, models: [Color]) {
+                    healthyBar: Color? = nil, pausedDot: Color? = nil, hasAmberNumbers: Bool = false, models: [Color]) {
             self.window = window
             self.sidebar = sidebar
             self.card = card
@@ -49,6 +52,7 @@ public struct BlockTheme: AppThemeProvider, Sendable {
             self.critical = critical
             self.healthyBar = healthyBar ?? text
             self.pausedDot = pausedDot ?? text3
+            self.hasAmberNumbers = hasAmberNumbers
             self.models = models
         }
     }
@@ -57,6 +61,8 @@ public struct BlockTheme: AppThemeProvider, Sendable {
     /// Orange on a light menu bar, where the brand orange is too pale to read
     public static let orangeOnLight = Color(hex: 0xC93C14)
     public static let amber = Color(hex: 0xF3BB62)
+    /// Amber on a light menu bar, where the popover's is too pale to read
+    public static let amberOnLight = Color(hex: 0x8A5A00)
     public static let red = Color(hex: 0xFF7A8A)
     public static let green = Color(hex: 0x8AD9AE)
 
@@ -111,6 +117,11 @@ public struct BlockTheme: AppThemeProvider, Sendable {
     public func progressGradient(for status: QuotaStatus) -> LinearGradient { flat(barColor(for: status)) }
 
     public func menuBarStatusColor(for status: QuotaStatus, darkMenuBar: Bool) -> Color {
+        if status == .warning, palette.hasAmberNumbers { return darkMenuBar ? Self.amber : Self.amberOnLight }
+        return menuBarBlockColor(for: status, darkMenuBar: darkMenuBar)
+    }
+
+    public func menuBarBlockColor(for status: QuotaStatus, darkMenuBar: Bool) -> Color {
         switch status {
         case .healthy: darkMenuBar ? .white : Color(hex: 0x17120F)
         case .warning, .critical, .depleted: darkMenuBar ? Self.orange : Self.orangeOnLight
@@ -152,7 +163,7 @@ public extension BlockTheme {
         palette: Palette(window: Color(hex: 0x0C0908), sidebar: Color(hex: 0x120D0B), card: Color(hex: 0x1A1310),
                          raised: Color(hex: 0x2E221D), border: Color(hex: 0x3A2C26), switchOff: Color(hex: 0x4A3A33),
                          text: Color(hex: 0xF7EFEB), text2: Color(hex: 0xC7B8B1), text3: Color(hex: 0xA99A92),
-                         accent: orange, ink: Color(hex: 0x17120F), critical: orange, pausedDot: Color(hex: 0x85786F),
+                         accent: orange, ink: Color(hex: 0x17120F), critical: orange, pausedDot: Color(hex: 0x85786F), hasAmberNumbers: true,
                          models: [0xF7EFEB, 0xB9927F, 0x7A5546, 0xFF6A45, 0xE3C9A8, 0x6F8A8C, 0xFFB39E, 0x5E4A6B].map(Color.init(hex:))))
 }
 

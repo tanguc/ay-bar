@@ -27,7 +27,7 @@ enum MenuBarBlocks {
         let rows = tops.indices.map { index -> [NSColor] in
             guard index < bars.count else { return colors(filled: 0, fill: ink, ink: ink) }
             let bar = bars[index]
-            let tone = NSColor(theme.menuBarStatusColor(for: bar.status, darkMenuBar: dark))
+            let tone = NSColor(theme.menuBarBlockColor(for: bar.status, darkMenuBar: dark))
             if bar.status == .depleted, bar.fraction == 0 {
                 return Array(repeating: tone.withAlphaComponent(depletedAlpha), count: count)
             }
