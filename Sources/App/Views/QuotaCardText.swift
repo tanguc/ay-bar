@@ -110,6 +110,9 @@ enum QuotaLineText {
         return text
     }
 
+    /// The whole sentence behind it, for the help and VoiceOver
+    static func fullReset(_ quota: UsageQuota) -> String? { quota.resetDescriptionWithClock ?? quota.resetText }
+
     private static func countdown(_ left: TimeInterval) -> String {
         let minutes = Int(max(0, left) / 60)
         let hours = minutes / 60

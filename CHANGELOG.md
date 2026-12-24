@@ -18,6 +18,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 - In Models, Stats, the largest model has the brightest color and is at the bottom of every bar. A model keeps its color from days to hours, and the first bar of 30 days has a date. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/features/usage-history/models/README.md)
 - With numbers in the menu bar, a low quota is amber as in the popover. Orange now means almost empty. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/features/quota/status-colors/README.md)
 - Bars on All has pace marks in one quiet color, resets such as *2h 00m*, and *Running low* or *Almost empty* in place of words in capitals. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/features/monitoring/all-providers/README.md)
+- Rings on All shows the whole time until a reset, such as *2h 15m*, and no longer cuts it off. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/features/monitoring/all-providers/README.md)
 
 ## [0.5.2] - 2026-12-24
 

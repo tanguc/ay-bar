@@ -227,7 +227,7 @@ private struct OverviewQuotaLineView: View {
             .minimumScaleFactor(0.7)
     }
 
-    private var fullReset: String? { quota.resetDescriptionWithClock ?? quota.resetText }
+    private var fullReset: String? { QuotaLineText.fullReset(quota) }
 
     private var text: String { QuotaLineText.value(quota, mode: settings.usageDisplayMode) }
 
@@ -331,13 +331,16 @@ struct OverviewCardView: View {
             }
             .popoverFont(10, weight: .semibold)
             .foregroundStyle(theme.textPrimary)
-            if let reset = quota.resetTimestampWithClock ?? quota.resetText {
+            if let reset = QuotaLineText.shortReset(quota) {
                 Text(reset)
                     .popoverFont(9, weight: .medium)
                     .foregroundStyle(theme.textTertiary)
                     .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+                    .accessibilityLabel(QuotaLineText.fullReset(quota) ?? reset)
             }
         }
+        .help([title(quota, login: login), QuotaLineText.fullReset(quota)].compactMap(\.self).joined(separator: "\n"))
     }
 
     private func title(_ quota: UsageQuota, login: String?) -> String {

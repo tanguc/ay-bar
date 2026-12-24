@@ -21,8 +21,8 @@ The **All** pill, first in the popover's pill row, shows every provider you use 
 | Part | Shows |
 |---|---|
 | Ring | the quota with the least left, coloured by its status |
-| Rows | that quota and the next lowest, with when they reset |
-| Badge | the provider's status. A provider with no numbers says *Unavailable*, *Not set up* or *Syncing*, so it never disappears |
+| Rows | that quota and the next lowest, with the time until they reset (*2h 15m*) |
+| Badge | the provider's status. A provider with no numbers says why beside its ring, in the words of its own page (*Not signed in*, *Not set up*, *Couldn't connect*), so it never disappears |
 | *N accounts* | with several accounts, the ring is the account that runs out first, named in its row |
 
 The counts above the cards (*1 almost empty · 1 running low · 3 enough left*) and the header's badge cover every provider. Cards keep your order from **Settings → Providers**.
