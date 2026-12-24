@@ -96,7 +96,7 @@ public protocol AppSettingsRepository: Sendable {
 
     // MARK: - claude-mem
 
-    /// Whether the claude-mem card may show when claude-mem is installed
+    /// Whether claude-mem may show on the Apps tab when claude-mem is installed
     /// (default: true). Off, the worker is not read at all.
     func claudeMemEnabled() -> Bool
     func setClaudeMemEnabled(_ enabled: Bool)

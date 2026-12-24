@@ -3,7 +3,7 @@ import Foundation
 import Domain
 @testable import AyBar
 
-/// *claude-mem*: its worker's usage and metrics read into one card, green,
+/// *claude-mem*: its worker's usage and metrics read into one page, green,
 /// amber or red by the thresholds, plus its part of the gateway's requests.
 @Suite @MainActor
 struct ClaudeMemTests {
@@ -244,6 +244,16 @@ struct ClaudeMemTests {
         #expect(watch.state.health?.reasons == [.queueDeep(250)])
     }
 
+    @Test func `should read at once when asked, and tell when the worker last answered`() async throws {
+        let home = try folder()
+        defer { try? FileManager.default.removeItem(at: home) }
+        let watch = ClaudeMemWatch(folder: home, fetch: Self.worker(["/api/llm-usage?1h": Self.usage1h()]), ledger: nil)
+        #expect(watch.lastRead == nil)
+        await watch.readNow()
+        #expect(watch.lastRead != nil)
+        #expect(!watch.isReading)
+    }
+
     @Test func `should never poll faster than once a minute`() {
         #expect(ClaudeMemWatch.minimumInterval == .seconds(60))
     }
@@ -286,7 +296,7 @@ struct ClaudeMemTests {
         #expect(await asked.urls.isEmpty)
     }
 
-    @Test func `should show the card again when the switch comes back on`() async throws {
+    @Test func `should show it again when the switch comes back on`() async throws {
         let home = try folder()
         defer { try? FileManager.default.removeItem(at: home) }
         let flag = Switch()
@@ -301,7 +311,7 @@ struct ClaudeMemTests {
         #expect(watch.state.health?.level == .ok)
     }
 
-    @Test func `should hide the card when the switch goes off while the worker answers`() async throws {
+    @Test func `should hide it when the switch goes off while the worker answers`() async throws {
         let home = try folder()
         defer { try? FileManager.default.removeItem(at: home) }
         let flag = Switch()
@@ -315,7 +325,7 @@ struct ClaudeMemTests {
         #expect(watch.state == .absent)
     }
 
-    @Test func `should hide the card again when claude-mem's settings file goes away`() async throws {
+    @Test func `should hide it again when claude-mem's settings file goes away`() async throws {
         let home = try folder()
         defer { try? FileManager.default.removeItem(at: home) }
         let watch = ClaudeMemWatch(folder: home, fetch: Self.worker(["/api/llm-usage?1h": Self.usage1h()]), ledger: nil)

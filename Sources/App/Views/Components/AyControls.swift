@@ -21,13 +21,15 @@ struct AySegmentedControl<Option: Hashable>: View {
     /// Behind the segments: the card colour on the window, the well on a card
     var isOnCard = false
     var fontSize: CGFloat = 11.5
+    /// A dot on an option that needs a look, and the words for it
+    var badge: (Option) -> (color: Color, words: String)? = { _ in nil }
 
     @Environment(\.appTheme) private var theme
 
     var body: some View {
         HStack(spacing: 0) {
             ForEach(options, id: \.self) { option in
-                Segment(title: label(option), isSelected: option == selection, emphasis: emphasis, height: height,
+                Segment(title: label(option), badge: badge(option), isSelected: option == selection, emphasis: emphasis, height: height,
                         fillsWidth: fillsWidth, fontSize: fontSize) {
                     if option != selection { selection = option }
                 }
@@ -41,6 +43,7 @@ struct AySegmentedControl<Option: Hashable>: View {
 
     private struct Segment: View {
         let title: String
+        let badge: (color: Color, words: String)?
         let isSelected: Bool
         let emphasis: Emphasis
         let height: CGFloat
@@ -69,10 +72,14 @@ struct AySegmentedControl<Option: Hashable>: View {
                             RoundedRectangle(cornerRadius: 5).fill(theme.raised.opacity(0.6))
                         }
                     }
+                    .overlay(alignment: .topTrailing) {
+                        if let badge { AyDot(color: badge.color, size: 6).offset(x: -3, y: 3) }
+                    }
                     .contentShape(.rect)
             }
             .ayButtonStyle(radius: 5)
             .onHover { isHovering = $0 }
+            .accessibilityLabel(badge.map { "\(title), \($0.words)" } ?? title)
             .accessibilityAddTraits(isSelected ? .isSelected : [])
         }
 

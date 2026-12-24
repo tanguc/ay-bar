@@ -1,30 +1,13 @@
 import SwiftUI
 import Domain
 
-/// fork: claude-mem's page, opened from its line in Quotas
-struct ClaudeMemDetail: View {
-    let back: () -> Void
-    @Environment(ClaudeMemWatch.self) private var watch
-
-    var body: some View {
-        ClaudeMemPage(state: watch.state, back: back)
-    }
-}
-
+/// fork: claude-mem on the Apps tab
 struct ClaudeMemPage: View {
     let state: ClaudeMemState
-    let back: () -> Void
     @Environment(\.appTheme) private var theme
 
     var body: some View {
         VStack(spacing: 0) {
-            HStack(spacing: 10) {
-                AyButton("Quotas", icon: "chevron.left", kind: .outlined, action: back)
-                Spacer(minLength: 0)
-                Text("App using Claude accounts").ayFont(11).foregroundStyle(theme.textTertiary)
-            }
-            .padding(.horizontal, AySize.sectionPadding.width)
-            .padding(.vertical, 10)
             switch state {
             case .absent:
                 section { ModelsNote("claude-mem is not installed on this Mac, or its switch is off in Settings.") }

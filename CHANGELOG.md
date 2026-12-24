@@ -6,6 +6,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+### Changed
+- claude-mem has moved from Quotas to a tab of its own, Apps, which is there when claude-mem is installed and its switch is on. A dot on Apps tells you from every tab that something is wrong. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/features/alerting/claude-mem/README.md)
+
 ### Fixed
 - After a start you see the numbers each account had last, dimmed and with their time, until the new ones arrive. Before, it stayed empty until ay-gateway answered. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/features/monitoring/all-providers/README.md)
 - One slow account no longer holds back today's usage and the weekly recap. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/features/monitoring/all-providers/README.md)

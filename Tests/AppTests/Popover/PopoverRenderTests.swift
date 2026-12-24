@@ -175,6 +175,26 @@ struct PopoverRenderTests {
         try await drawSettled(button.environment(\._accessibilityReduceMotion, true).padding(12).appThemeProvider(themeModeId: "ay"), "refreshing-reduce-motion")
     }
 
+    @Test func `should draw the Apps tab, and its dot on Quotas`() async throws {
+        let fixture = await everyone()
+        let day = ClaudeMemTests.usage24h
+        let fine = ["/api/llm-usage?1h": ClaudeMemTests.usage1h(requests: 120, errors: 1, endpoints: #"{"key":"primary","requests":120}"#),
+                    "/api/llm-usage?24h": day, "/api/metrics?1h": ClaudeMemTests.metrics()]
+        let failing = ["/api/llm-usage?1h": ClaudeMemTests.usage1h(requests: 40, errors: 12, endpoints: #"{"key":"primary","requests":22},{"key":"backup","requests":18}"#),
+                       "/api/llm-usage?24h": day, "/api/metrics?1h": ClaudeMemTests.metrics(queued: 250)]
+        let (ok, broken, silent) = (try await fixture.claudeMem(fine), try await fixture.claudeMem(failing), try await fixture.claudeMem(nil))
+        try draw(fixture.popover(view: .apps, claudeMem: ok), "apps-ok")
+        try draw(fixture.popover(view: .apps, claudeMem: broken), "apps-problem")
+        try draw(fixture.popover(view: .apps, claudeMem: silent), "apps-not-answering")
+        try draw(fixture.popover(view: .apps, textSize: .large, claudeMem: broken), "apps-large-text")
+        try draw(fixture.popover(claudeMem: ok), "apps-quotas-ok")
+        try draw(fixture.popover(claudeMem: broken), "apps-quotas-problem")
+        try draw(fixture.popover(page: .all, claudeMem: broken), "apps-all-problem")
+        for theme in ThemeRegistry.shared.allThemes {
+            try draw(fixture.popover(view: .apps, theme: theme.id, claudeMem: broken), "apps-theme-\(theme.id)", dark: theme.appearance != .light && theme.id != "light")
+        }
+    }
+
     @Test func `should draw no accounts`() throws {
         let nobody = PopoverFixture.Person(name: "", quotas: [], error: UsageError.cliNotFound("claude"), hasNumbers: false)
         try draw(PopoverFixture(ProviderFactory.builtInDefinitions.keys.sorted().map { ($0, [nobody]) }, history: false).popover(), "state-05-no-accounts")

@@ -1,13 +1,14 @@
 import SwiftUI
 
-/// The popover's two halves
+/// The popover's views. *Apps* is there once an app is, see `ClaudeMemWatch`
 enum PopoverView: Hashable, CaseIterable {
-    case quotas, models
+    case quotas, models, apps
 
     var title: String {
         switch self {
         case .quotas: "Quotas"
         case .models: "Models"
+        case .apps: "Apps"
         }
     }
 }
@@ -15,7 +16,6 @@ enum PopoverView: Hashable, CaseIterable {
 /// A page that takes the place of the tabs, with a way back
 enum PopoverDetail: Equatable {
     case account(String)
-    case claudeMem
 }
 
 /// One tab under the header

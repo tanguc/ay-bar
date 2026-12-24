@@ -242,7 +242,7 @@ public final class AppSettings {
 
     // MARK: - claude-mem Settings
 
-    /// Whether the claude-mem card may show when claude-mem is installed
+    /// Whether claude-mem may show on the Apps tab when claude-mem is installed
     /// (default: true). Off, its worker is not read at all.
     public var claudeMemEnabled: Bool {
         didSet {

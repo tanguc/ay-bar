@@ -39,8 +39,8 @@ struct GeneralPane: View {
                 }
                 SettingsToggle(.claudeMem,
                                subtitle: claudeMem.installed
-                                   ? "Usage and health of its worker, read once a minute. Off, it is not read at all."
-                                   : "Not found on this Mac. Its section appears once it is installed.",
+                                   ? "Usage and health of its worker on the Apps tab, read once a minute. Off, it is not read at all."
+                                   : "Not found on this Mac. The Apps tab appears once it is installed.",
                                isOn: $settings.claudeMemEnabled)
                 SettingsChoice(.allPageStyle, subtitle: "How a provider reads on the All page.",
                                options: AllPageStyle.allCases, selection: $settings.allPageStyle) { $0.displayLabel }

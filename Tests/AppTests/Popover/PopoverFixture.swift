@@ -74,6 +74,22 @@ final class PopoverFixture {
         if person.isPaused { login.isPaused = true }
     }
 
+    // MARK: - claude-mem
+
+    /// Its worker's answers by path and window; `nil` is a worker that doesn't answer
+    func claudeMem(_ answers: [String: String]?) async throws -> ClaudeMemWatch {
+        let home = folder.appending(path: "claude-mem-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: home, withIntermediateDirectories: true)
+        try Data("{}".utf8).write(to: home.appending(path: "settings.json"))
+        let watch = ClaudeMemWatch(folder: home, fetch: { url in
+            guard let answers else { throw URLError(.cannotConnectToHost) }
+            let window = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems?.first?.value ?? ""
+            return answers["\(url.path)?\(window)"].map { (Data($0.utf8), 200) } ?? (Data(), 404)
+        }, ledger: nil)
+        await watch.refresh()
+        return watch
+    }
+
     // MARK: - Usage logs
 
     private static let models: [(String, Int, Double)] = [("claude-opus-5-5", 9, 0.0061), ("claude-sonnet-5-5", 6, 0.0040), ("claude-haiku-5-5", 3, 0.0020)]
@@ -127,7 +143,7 @@ final class PopoverFixture {
 
     func popover(page: PopoverPage = .provider, view: PopoverView = .quotas, detail: PopoverDetail? = nil,
                  theme: String = "ay", reach: GatewayReach = GatewayReach(address: { "http://127.0.0.1:8317" }, answers: { _ in true }),
-                 textSize: PopoverTextSize = .default) -> some View {
+                 textSize: PopoverTextSize = .default, claudeMem: ClaudeMemWatch? = nil) -> some View {
         MenuContentView(monitor: monitor, sessionMonitor: sessions, sessionFocus: SessionFocus(terminals: NoTerminal()),
                         recaps: Recaps(monitor: monitor, calendar: DataSources.calendar()),
                         refreshesOnOpen: false, page: page, view: view, detail: detail, reach: reach)
@@ -137,7 +153,7 @@ final class PopoverFixture {
             .environment(RestWhenEmpty(repository: repository, announcer: Silent()))
             .environment(QuotaAlerts(settings: repository, destination: AlertDestinations([])))
             .environment(GatewayLogins(file: folder.appending(path: "logins.json"), legacyFile: nil))
-            .environment(ClaudeMemWatch(folder: folder.appending(path: "no-claude-mem"), ledger: nil))
+            .environment(claudeMem ?? ClaudeMemWatch(folder: folder.appending(path: "no-claude-mem"), ledger: nil))
             .environment(\.isPopoverShown, true)
             .noMotion()
     }

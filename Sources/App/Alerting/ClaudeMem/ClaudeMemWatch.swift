@@ -42,9 +42,9 @@ struct ClaudeMemWorker: Equatable {
     }
 }
 
-/// fork: what the claude-mem card shows
+/// fork: what the claude-mem page shows
 enum ClaudeMemState: Equatable {
-    /// claude-mem is not installed on this Mac, or its switch is off: no card
+    /// claude-mem is not installed on this Mac, or its switch is off: no Apps tab
     case absent
     /// the worker did not answer its usage endpoint
     case unreachable(since: Date)
@@ -126,6 +126,12 @@ final class ClaudeMemWatch {
     /// switch aside. Settings words its row by it
     private(set) var installed = false
 
+    /// When the worker last answered
+    private(set) var lastRead: Date?
+
+    /// Somebody asked for new numbers, and they are on their way
+    private(set) var isReading = false
+
     /// The worker's answer: its body and HTTP status
     typealias Fetch = @Sendable (URL) async throws -> (Data, Int)
 
@@ -188,6 +194,14 @@ final class ClaudeMemWatch {
         if state == .absent { restart() }
     }
 
+    /// For the refresh button
+    func readNow() async {
+        guard !isReading else { return }
+        isReading = true
+        defer { isReading = false }
+        await refresh()
+    }
+
     func stop() {
         poll?.cancel()
         poll = nil
@@ -219,6 +233,7 @@ final class ClaudeMemWatch {
         if reading.health.level != state.health?.level {
             AppLog.monitor.info("claude-mem health: \(String(describing: reading.health.level))")
         }
+        lastRead = now
         assign(.answering(reading))
     }
 

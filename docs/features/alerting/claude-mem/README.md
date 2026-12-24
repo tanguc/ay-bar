@@ -1,5 +1,5 @@
 ---
-description: The claude-mem line in Quotas and its page: its model usage and worker health, green, amber or red. Shown when claude-mem is installed and its switch is on. Use when the line is red or amber, never shows, or a number is missing.
+description: claude-mem on the popover's Apps tab: its model usage and worker health, green, amber or red. Shown when claude-mem is installed and its switch is on. Use when Apps has a dot or never shows, or a number is missing.
 ---
 
 # claude-mem
@@ -7,11 +7,11 @@ description: The claude-mem line in Quotas and its page: its model usage and wor
 [claude-mem](https://github.com/thedotmack/claude-mem) runs a local worker
 that calls a model for every observation it saves. When that worker stops,
 falls back to a slower endpoint or builds up a queue, nothing else on the Mac
-says so. This line does.
+says so. The **Apps** tab does.
 
-The card is for people who run claude-mem. ay-bar looks for
+It is for people who run claude-mem. ay-bar looks for
 `~/.claude-mem/settings.json`, the file the worker's address is read from.
-Without it there is no line and nothing else happens: no request, not even to
+Without it there is no Apps tab and nothing else happens: no request, not even to
 localhost. It looks again every ten minutes and when Settings, General opens.
 
 With the file, and the claude-mem switch in Settings, General on (the
@@ -31,10 +31,8 @@ otherwise. Nothing else in that file is read. No Keychain, no credential.
 
 ## What you see
 
-In **Quotas**, under the accounts, one line: *Working*, the last hour's
-requests and errors. When something is over its threshold the line becomes a
-card with errors, fallback, average time and requests, and the reason in words.
-Click it for the page:
+The popover has a third tab beside Quotas and Models, **Apps**. It says
+*Working*, or what is wrong in words, and shows:
 
 - **Errors, Fallback, Average time, Held** over the last hour, with the 24-hour
   value below. *Held* is what the queue still keeps.
@@ -45,7 +43,11 @@ Click it for the page:
 The worker doesn't say which account a request ran on, so the page has no
 accounts. A number the worker doesn't send is left out.
 
-Nothing shows when `~/.claude-mem/settings.json` does not exist, or when the
+When something is over its threshold, a dot in the colour of the problem sits
+on **Apps**, so you see it from Quotas and Models too. The footer says when the
+worker last answered, and the refresh button (⌘R) asks it again at once.
+
+There is no Apps tab when `~/.claude-mem/settings.json` does not exist, or when the
 claude-mem switch in Settings, General is off. Off, the worker is not read at
 all.
 
@@ -60,11 +62,10 @@ The thresholds live in one place, `ClaudeMemThresholds`.
 
 ## Gotchas
 
-- **No line, claude-mem installed**: check that `~/.claude-mem/settings.json`
+- **No Apps tab, claude-mem installed**: check that `~/.claude-mem/settings.json`
   exists and that the switch in Settings, General is on. Opening Settings
   looks again at once; otherwise the next look is within ten minutes.
-
-- **Red after a restart**: the line says *Not answering* until the
+- **Red after a restart**: the page says *Not answering* until the
   worker is back, then turns at the next minute.
 - **No gateway line**: the gateway writes the `client` field only after it
   restarts on a plugin that knows it; older lines are not counted.

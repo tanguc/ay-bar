@@ -24,6 +24,7 @@ struct MenuContentView: View {
     @Environment(\.appTheme) private var theme
     @Environment(\.colorScheme) private var colorScheme
     @Environment(RestWhenEmpty.self) private var restWhenEmpty
+    @Environment(ClaudeMemWatch.self) private var claudeMem
     /// The popover's fonts and its width both resolve against this value, so
     /// they can never disagree about how big the popover is.
     @Environment(\.popoverTextSize) private var popoverTextSize
@@ -35,7 +36,7 @@ struct MenuContentView: View {
     @State private var settings = AppSettings.shared
     @State var page: PopoverPage = .provider
     @State var view: PopoverView = .quotas
-    /// A page over the tabs' own: an account, or claude-mem
+    /// A page over the tabs' own: an account
     @State var detail: PopoverDetail?
     @State private var showSharePass = false
     /// How many times the popover has opened. The window keeps this view alive
@@ -60,6 +61,9 @@ struct MenuContentView: View {
               let account = tab.logins.first(where: { $0.id == id }) else { return nil }
         return (account, tab)
     }
+
+    /// An app that uses these accounts is installed, and its switch is on
+    private var hasApps: Bool { claudeMem.state != .absent }
 
     /// Nothing on this Mac to read a limit with yet
     private var hasNoAccounts: Bool {
@@ -148,8 +152,9 @@ struct MenuContentView: View {
                             .foregroundStyle(theme.textPrimary)
                     }
                     Spacer(minLength: 0)
-                    if !hasNoAccounts || view == .models {
-                        AySegmentedControl(options: PopoverView.allCases, label: \.title, selection: $view)
+                    if !hasNoAccounts || hasApps || view != .quotas {
+                        AySegmentedControl(options: PopoverView.allCases.filter { $0 != .apps || hasApps }, label: \.title, selection: $view,
+                                           badge: badge)
                             .fixedSize()
                             .accessibilityLabel("View")
                     }
@@ -159,15 +164,14 @@ struct MenuContentView: View {
             }
             .padding(EdgeInsets(top: 12, leading: 14, bottom: 10, trailing: 14))
             .onChange(of: view) { detail = nil }
+            // it went, or its switch did
+            .onChange(of: hasApps) { if !hasApps, view == .apps { view = .quotas } }
             .onChange(of: shownAccounts.map(\.id)) { askedTooSoon = nil }
 
             if let open = openAccount {
                 PopoverBackBar(title: "\(settings.shown(open.tab.name)) accounts", note: position(of: open.account, in: open.tab)) { detail = nil }
                     .padding(EdgeInsets(top: 0, leading: 14, bottom: 10, trailing: 14))
-            } else if detail == .claudeMem {
-                PopoverBackBar(title: "Quotas") { detail = nil }
-                    .padding(EdgeInsets(top: 0, leading: 14, bottom: 10, trailing: 14))
-            } else if !hasNoAccounts, tabs.count > 1 {
+            } else if !hasNoAccounts, tabs.count > 1, view != .apps {
                 PopoverTabs(tabs: tabs, select: select)
                     .padding(EdgeInsets(top: 0, leading: 14, bottom: 12, trailing: 14))
             }
@@ -178,6 +182,12 @@ struct MenuContentView: View {
         let listed = tab.listed
         guard listed.count > 1, let index = listed.firstIndex(where: { $0.id == account.id }) else { return nil }
         return "\(index + 1) of \(listed.count)"
+    }
+
+    /// An app with a problem shows on every view
+    private func badge(_ view: PopoverView) -> (color: Color, words: String)? {
+        guard view == .apps, let health = claudeMem.state.health, health.level != .ok else { return nil }
+        return (theme.color(health.level), "claude-mem: \(ClaudeMemWords.level(health))")
     }
 
     private var refreshButton: some View {
@@ -255,8 +265,8 @@ struct MenuContentView: View {
                               sharePass: passes(of: open.account) == nil ? nil : { sharePass() },
                               isFetchingPass: open.account.guestPasses?.isFetching == true,
                               gatewayIsSilent: reach.silentSince != nil)
-        } else if detail == .claudeMem {
-            ClaudeMemDetail { detail = nil }
+        } else if view == .apps {
+            ClaudeMemPage(state: claudeMem.state)
         } else if view == .models {
             ModelsPage(monitor: monitor, sessionMonitor: sessionMonitor, tab: showsAll ? nil : monitor.selectedTab)
         } else {
@@ -285,7 +295,6 @@ struct MenuContentView: View {
         case .rings: OverviewPageView(overview: overview, open: openCard).popoverSection()
         case .bars: OverviewBarsPageView(overview: overview, open: openCard).popoverSection()
         }
-        ClaudeMemSection { detail = .claudeMem }
         // the one read that adds every login up, on the one page about them all
         if settings.isShown(.weeklyRecap), recaps.recaps.values.contains(where: { !$0.isEmpty }) {
             RecapCardView(recaps: recaps.recaps) { monitor.providers.provider(id: $0)?.name ?? $0 }.popoverSection()
@@ -298,7 +307,6 @@ struct MenuContentView: View {
         if tab.unpaused.count == 1, let usage = tab.unpaused.first.flatMap(monitor.usage(of:)) {
             AccountExtras(usage: usage)
         }
-        ClaudeMemSection { detail = .claudeMem }
         if settings.isShown(.today) {
             TodaySection(title: "Today", today: TodayUsage(of: tab.unpaused))
         }
@@ -341,7 +349,7 @@ struct MenuContentView: View {
     }
 
     private var dashboard: URL? {
-        if hasNoAccounts { return nil }
+        if hasNoAccounts || view == .apps { return nil }
         return (openAccount?.account ?? selectedLogin).flatMap(monitor.dashboardURL(of:))
     }
 
@@ -352,6 +360,7 @@ struct MenuContentView: View {
     }
 
     private var updated: String {
+        if view == .apps { return claudeMem.lastRead.map { "Updated \(QuotaTime.briefly($0))" } ?? "Not updated yet" }
         if hasNoAccounts { return isLookingForAccounts ? "Looking for accounts" : "No accounts yet" }
         return Freshness.line(shownAccounts, nextRead: askedTooSoon.flatMap { $0 > Date() ? $0 : nil })
     }
@@ -368,13 +377,20 @@ struct MenuContentView: View {
         page = .provider
     }
 
-    private var isRefreshing: Bool { shownAccounts.contains(where: \.isSyncing) || isLookingForAccounts }
+    private var isRefreshing: Bool {
+        if view == .apps { return claudeMem.isReading }
+        return shownAccounts.contains(where: \.isSyncing) || isLookingForAccounts
+    }
 
     /// Nothing to show yet, and ay-gateway is asked what it has
     private var isLookingForAccounts: Bool { hasNoAccounts && GatewayAccountFinder.shared?.isLooking == true }
 
     private func refreshNow() {
         guard !isRefreshing else { return }
+        if view == .apps {
+            Task { await claudeMem.readNow() }
+            return
+        }
         askedTooSoon = Freshness.nextRead(shownAccounts) { monitor.product(of: $0)?.nextRead(of: $0) }
         // Someone who installed a CLI a moment ago expects it to be picked
         // up now, not when the cached lookups lapse.
@@ -434,13 +450,13 @@ struct MenuContentView: View {
         ZStack {
             Button("Close", action: handleEscape).keyboardShortcut(.cancelAction)
             Button("All providers") {
-                detail = nil
+                showQuotas()
                 page = .all
             }
             .keyboardShortcut("0")
             ForEach(1...9, id: \.self) { position in
                 Button("Select provider \(position)") {
-                    detail = nil
+                    showQuotas()
                     page = .provider
                     monitor.selectProvider(atPosition: position)
                 }
@@ -454,6 +470,12 @@ struct MenuContentView: View {
         .opacity(0)
         .frame(width: 0, height: 0)
         .accessibilityHidden(true)
+    }
+
+    /// The provider tabs are on Quotas and Models, not on Apps
+    private func showQuotas() {
+        detail = nil
+        if view == .apps { view = .quotas }
     }
 
     /// Escape backs out one level: an overlay, then a page, then the popover.
