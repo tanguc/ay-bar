@@ -63,13 +63,8 @@ public struct Overview: Sendable {
     /// The quota that runs out first across every card.
     public var tightest: UsageQuota? { tightestCard?.tightest }
 
-    private var statuses: [QuotaStatus] { cards.flatMap(\.logins).compactMap(\.status) }
-    /// Accounts that are critical or out — of those with numbers.
-    public var critical: Int { statuses.count { $0 >= .critical } }
-    /// Accounts running low.
-    public var warning: Int { statuses.count { $0 == .warning } }
-    /// Accounts with numbers and room to spare.
-    public var healthy: Int { statuses.count { $0 == .healthy } }
+    /// How many accounts are at `status`, of those with numbers.
+    public func count(at status: QuotaStatus) -> Int { cards.flatMap(\.logins).count { $0.status == status } }
 }
 
 /// One product on *All*: its word, its tightest quota and the next — or, in

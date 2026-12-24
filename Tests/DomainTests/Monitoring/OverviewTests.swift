@@ -136,9 +136,7 @@ struct OverviewTests {
             card("kimi", login("kimi", nil, failed: true)),
         ])
 
-        #expect(overview.critical == 2)
-        #expect(overview.warning == 1)
-        #expect(overview.healthy == 1)
+        #expect([.healthy, .warning, .critical, .depleted].map(overview.count(at:)) == [1, 1, 1, 1])
     }
 
     @Test

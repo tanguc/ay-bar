@@ -211,7 +211,11 @@ public protocol AppThemeProvider {
     /// another colour than healthy text
     var healthyBar: Color { get }
 
-    /// The usage charts' colours, one a model, cycled past the last
+    /// The mark under a quota's bar that says how far its window is; `nil`
+    /// draws it in the pace's own colour
+    var paceMark: Color? { get }
+
+    /// The usage charts' colours, the largest model's first
     var modelColors: [Color] { get }
 
     /// A switch: its track and knob, on and off
@@ -302,6 +306,7 @@ public extension AppThemeProvider {
     var hoverFill: Color { raised.mix(with: textPrimary, by: 0.08) }
     func statusWords(for status: QuotaStatus) -> Color { statusColor(for: status) }
     var healthyBar: Color { statusHealthy }
+    var paceMark: Color? { nil }
     var modelColors: [Color] { ModelColors.palette }
     var switchOn: Color { accentPrimary }
     var switchOnKnob: Color { .white }

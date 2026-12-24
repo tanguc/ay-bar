@@ -91,8 +91,6 @@ struct OverviewCardLinesTests {
         let logins = [59.0, 19, 3, 91, 0].enumerated().map { login("\($0)", snapshot(quota($1, .session, windowHours: 5))) }
         let overview = Overview(cards: [OverviewCard(id: "claude", name: "Claude", logins: logins)])
 
-        #expect(overview.healthy == 2)
-        #expect(overview.warning == 1)
-        #expect(overview.critical == 2)
+        #expect([.healthy, .warning, .critical, .depleted].map(overview.count(at:)) == [2, 1, 1, 1])
     }
 }

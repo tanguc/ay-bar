@@ -43,7 +43,7 @@ struct QuotaCardBar: View {
                         path.addLine(to: CGPoint(x: tickX, y: 0))
                         path.closeSubpath()
                     }
-                    .fill(quota.paceLevel?.displayColor ?? theme.textTertiary)
+                    .fill(theme.paceMark ?? quota.paceLevel?.displayColor ?? theme.textTertiary)
                     .opacity(animate ? 1 : 0)
                     .animation(.easeIn(duration: 0.3).delay(delay + 0.5), value: animate)
                 }

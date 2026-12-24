@@ -38,7 +38,7 @@ struct OverviewBarsPageView: View {
     }
 }
 
-/// The critical / warning / healthy capsules both styles show above the page.
+/// How many accounts are at each level: capsules both styles show above the page.
 private struct OverviewCounts: View {
     let overview: Overview
 
@@ -46,9 +46,10 @@ private struct OverviewCounts: View {
 
     var body: some View {
         HStack(spacing: 6) {
-            if overview.critical > 0 { count("\(overview.critical) critical", theme.statusCritical) }
-            if overview.warning > 0 { count("\(overview.warning) warning", theme.statusWarning) }
-            if overview.healthy > 0 { count("\(overview.healthy) healthy", theme.statusHealthy) }
+            ForEach([QuotaStatus.depleted, .critical, .warning, .healthy], id: \.self) { status in
+                let accounts = overview.count(at: status)
+                if accounts > 0 { count("\(accounts) \(status.spoken)", theme.statusColor(for: status)) }
+            }
             Spacer(minLength: 0)
         }
     }
@@ -137,7 +138,7 @@ extension OverviewBarRowView {
                 .padding(.top, 3)
             }
             if lines.isEmpty {
-                Text(badge.badgeText.capitalized)
+                Text(badge.badgeText)
                     .popoverFont(10, weight: .semibold)
                     .foregroundStyle(theme.textSecondary)
             } else {
@@ -190,7 +191,7 @@ private struct OverviewQuotaLineView: View {
                 .popoverFont(10, weight: .semibold)
                 .foregroundStyle(theme.textPrimary)
                 .lineLimit(1)
-            // "in 2d 1h" fits the held column; the full sentence is in the help
+            // "2d 1h" fits the held column; the full sentence is in the help
             if let reset = QuotaLineText.shortReset(quota) {
                 Text(reset)
                     .popoverFont(9, weight: .medium)
@@ -258,7 +259,7 @@ struct OverviewCardView: View {
                             row(tightest, login: card.tightestLogin)
                             if let next = card.next { row(next, login: nil) }
                         } else {
-                            Text(card.badge.badgeText.capitalized)
+                            Text(card.badge.badgeText)
                                 .popoverFont(10, weight: .semibold)
                                 .foregroundStyle(theme.textSecondary)
                         }

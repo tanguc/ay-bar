@@ -65,6 +65,7 @@ struct StatusColorOverridingTheme: AppThemeProvider {
     var hoverFill: Color { base.hoverFill }
     func statusWords(for status: QuotaStatus) -> Color { resolved(status) ?? base.statusWords(for: status) }
     var healthyBar: Color { resolved(.healthy) ?? base.healthyBar }
+    var paceMark: Color? { base.paceMark }
     var modelColors: [Color] { base.modelColors }
     var switchOn: Color { base.switchOn }
     var switchOnKnob: Color { base.switchOnKnob }

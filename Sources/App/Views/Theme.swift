@@ -607,14 +607,8 @@ extension QuotaStatus {
         }
     }
 
-    var badgeText: String {
-        switch self {
-        case .healthy: "HEALTHY"
-        case .warning: "WARNING"
-        case .critical: "CRITICAL"
-        case .depleted: "EMPTY"
-        }
-    }
+    /// "Running low": the popover's words, as they start a line
+    var badgeText: String { spoken.prefix(1).uppercased() + spoken.dropFirst() }
 
     /// Simple display color for status indicators (moved from Domain to keep Domain SwiftUI-free)
     var displayColor: Color {
@@ -630,15 +624,15 @@ extension QuotaStatus {
 
 extension ProviderBadgeState {
     /// Text for the header pill. States without data say so rather than
-    /// borrowing "HEALTHY" from a snapshot that does not exist (#259).
+    /// borrowing "Enough left" from a snapshot that does not exist (#259).
     var badgeText: String {
         switch self {
         case .syncing: "Syncing..."
-        case .unavailable: "UNAVAILABLE"
-        case .notSetUp: "NOT SET UP"
+        case .unavailable: "Unavailable"
+        case .notSetUp: "Not set up"
         case .usageOnly: ""
-        case .awaitingData: "NO DATA"
-        case .paused: "PAUSED"
+        case .awaitingData: "No data"
+        case .paused: "Paused"
         case .quota(let status): status.badgeText
         }
     }
