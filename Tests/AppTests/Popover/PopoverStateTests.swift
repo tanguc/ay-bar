@@ -168,6 +168,28 @@ struct PopoverStateTests {
         #expect(AccountState.of(noTool.products[0].accounts.last!) == .notSetUp)
     }
 
+    @Test func `should say on a card without numbers what the account's own page says`() {
+        let nobody = person(DataSourceError(.fetch, .authenticationRequired), hasNumbers: false)
+        let monitor = PopoverFixture([("codex", [nobody])], history: false).monitor!
+        let card = Overview(monitor).cards[0]
+        #expect(card.badge == .notSetUp)
+        #expect(card.missing { monitor.login(id: $0.id).map(AccountState.of) ?? .loading }.words == "Not signed in")
+    }
+
+    @Test(arguments: [
+        ([AccountState.notSetUp, .notSignedIn], "Not signed in"),
+        ([.notSetUp, .failed(reason: "Couldn't connect", detail: "")], "Couldn't connect"),
+        ([.signedOut(lastNumbers: nil), .loading], "Getting the numbers"),
+        ([.notSetUp, .notSetUp], "Not set up"),
+        ([.numbers], nil),
+    ] as [([AccountState], String?)])
+    func `should give a card of several accounts one reason`(states: [AccountState], words: String?) {
+        let card = OverviewCard(id: "codex", name: "Codex", logins: states.indices.map {
+            .init(id: "\($0)", name: "\($0)", snapshot: nil, status: nil, state: .init())
+        })
+        #expect(card.missing { states[Int($0.id)!] }.words == words)
+    }
+
     @Test func `should leave signing in to Claude to the gateway`() {
         #expect(fixture([person()]).products[0].accounts.last!.signInCommand == nil)
     }

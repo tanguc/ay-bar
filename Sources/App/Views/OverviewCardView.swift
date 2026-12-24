@@ -5,6 +5,8 @@ import Domain
 /// counts above it (docs/features/monitoring/all-providers/design.md).
 struct OverviewPageView: View {
     let overview: Overview
+    /// What the account's own page says about it
+    let state: (OverviewCard.Login) -> AccountState
     let open: (OverviewCard) -> Void
 
     var body: some View {
@@ -12,7 +14,7 @@ struct OverviewPageView: View {
             OverviewCounts(overview: overview)
             LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
                 ForEach(overview.cards) { card in
-                    OverviewCardView(card: card) { open(card) }
+                    OverviewCardView(card: card, state: state) { open(card) }
                 }
             }
         }
@@ -24,6 +26,8 @@ struct OverviewPageView: View {
 /// read against each other down the column (docs/features/monitoring/all-providers/design.md).
 struct OverviewBarsPageView: View {
     let overview: Overview
+    /// What the account's own page says about it
+    let state: (OverviewCard.Login) -> AccountState
     let open: (OverviewCard) -> Void
 
     var body: some View {
@@ -31,7 +35,7 @@ struct OverviewBarsPageView: View {
             OverviewCounts(overview: overview)
             VStack(spacing: 8) {
                 ForEach(overview.cards) { card in
-                    OverviewBarRowView(card: card) { open(card) }
+                    OverviewBarRowView(card: card, state: state) { open(card) }
                 }
             }
         }
@@ -74,6 +78,7 @@ private struct OverviewCounts: View {
 /// A tap opens the provider's page, as a card does.
 struct OverviewBarRowView: View {
     let card: OverviewCard
+    let state: (OverviewCard.Login) -> AccountState
     let open: () -> Void
 
     @Environment(\.appTheme) private var theme
@@ -90,7 +95,7 @@ struct OverviewBarRowView: View {
                         .foregroundStyle(theme.textPrimary)
                         .lineLimit(1)
                     Spacer(minLength: 0)
-                    if !card.namesLogins, card.badge.showsBadge {
+                    if !card.namesLogins, card.status != nil {
                         Text(card.badge.badgeText)
                             .popoverFont(9, weight: .semibold)
                             .foregroundStyle(card.badge.badgeColor(theme))
@@ -132,7 +137,7 @@ extension OverviewBarRowView {
                         .foregroundStyle(theme.textSecondary)
                         .lineLimit(1).truncationMode(.middle)
                     Spacer(minLength: 0)
-                    if badge.showsBadge {
+                    if login.status != nil {
                         Text(badge.badgeText)
                             .popoverFont(9, weight: .semibold)
                             .foregroundStyle(badge.badgeColor(theme))
@@ -141,9 +146,7 @@ extension OverviewBarRowView {
                 .padding(.top, 3)
             }
             if lines.isEmpty {
-                Text(badge.badgeText)
-                    .popoverFont(10, weight: .semibold)
-                    .foregroundStyle(theme.textSecondary)
+                MissingNumbers(state: state(login), badge: badge)
             } else {
                 // Keyed by the quota, not the row's offset: a refresh can
                 // reorder lines, and identity by position would hand one
@@ -234,10 +237,27 @@ private struct OverviewQuotaLineView: View {
     private var title: String { QuotaLineText.title(quota) }
 }
 
+/// Why there is nothing to draw, in the words of the account's own page
+private struct MissingNumbers: View {
+    let state: AccountState
+    /// For numbers with no limit in them
+    let badge: ProviderBadgeState
+
+    @Environment(\.appTheme) private var theme
+
+    var body: some View {
+        Text(state.words ?? badge.badgeText)
+            .popoverFont(10, weight: .semibold)
+            .foregroundStyle(theme.textSecondary)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+}
+
 /// One provider on *All*: its badge, its tightest quota as a ring, the next
 /// quota under it. A tap opens the provider's page.
 struct OverviewCardView: View {
     let card: OverviewCard
+    let state: (OverviewCard.Login) -> AccountState
     let open: () -> Void
 
     @Environment(\.appTheme) private var theme
@@ -262,9 +282,7 @@ struct OverviewCardView: View {
                             row(tightest, login: card.tightestLogin)
                             if let next = card.next { row(next, login: nil) }
                         } else {
-                            Text(card.badge.badgeText)
-                                .popoverFont(10, weight: .semibold)
-                                .foregroundStyle(theme.textSecondary)
+                            MissingNumbers(state: card.missing(state), badge: card.badge)
                         }
                     }
                     Spacer(minLength: 0)
@@ -273,7 +291,7 @@ struct OverviewCardView: View {
                     Text(card.loginCount > 1 ? "\(card.loginCount) accounts" : card.namesLogins ? card.logins[0].name : " ")
                         .lineLimit(1).truncationMode(.middle)
                     Spacer()
-                    if card.badge.showsBadge {
+                    if card.status != nil {
                         Text(card.badge.badgeText)
                             .foregroundStyle(card.badge.badgeColor(theme))
                     }

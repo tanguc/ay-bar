@@ -68,7 +68,7 @@ In **Bars** each row is a provider, in your pill order, and each line is one quo
 - Every bar starts and ends in the same place on the page, so two percentages can be compared directly.
 - A line shows the quota's name, its reset countdown, its percentage in your **Quota Display** mode, and a pace tick where that applies.
 - Only the quotas you watch appear — hide one in **Settings → Providers** and it disappears here too.
-- A provider with no numbers keeps its row and its word (*Unavailable*, *Not set up*, *Syncing*). A prepaid balance has no ceiling, so it shows its amount, not a bar.
+- A provider with no numbers keeps its row and says why, in the words of its own page. A prepaid balance has no ceiling, so it shows its amount, not a bar.
 - Clicking a row opens that provider's page, exactly as a card does.
 
 It's stored as `app.allPageStyle` in `~/.aybar/settings.json` ([settings](../../../settings.md)).

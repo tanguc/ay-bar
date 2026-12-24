@@ -87,7 +87,7 @@ today). The divider shows when either of them does.
 | All is offered only with two or more products in the lineup; with fewer, the page falls back to the provider | `Overview.isOffered` |
 | cards follow the pill order; they never re-sort as quotas change | `Overview.cards` |
 | a card's ring is its tightest quota, the one that sets its status under the person's policy, so the ring's colour is the card's; with several logins, the healthiest login's, named — a product's logins are interchangeable ([CANONICAL §5](../../../architecture/CANONICAL_MODEL.md#5--the-laws-on-the-node-that-owns-them)) | `OverviewCard` |
-| a product with no numbers still gets a card, saying *Unavailable*, *Not set up* or *Syncing* like the header (#259) | `OverviewCard.badge` |
+| a product with no numbers still gets a card, saying why in the words of the account's own page (#259); with several logins, one still being read comes first, then a fault, then *Not signed in* | `AccountState.words`, `OverviewCard.missing(_:)` |
 | the header's badge on All is the worst card's; the counts are of cards with numbers | `Overview` |
 | tapping a card opens that product on its first login | `MenuContentView` → `PopoverPage.provider` |
 | each open lands where *Open on* says; *Where I left it* keeps the page, as the popover does today | `PopoverOpensOn` |
@@ -98,7 +98,7 @@ today). The divider shows when either of them does.
 | unset means Rings, so nobody's All page changes after updating | `JSONSettingsRepository` |
 | in **Bars**, each row prints the card it sits under: the row sits where the pill order put the card (`Overview.cards`), and it prints every unpaused login, never only the healthiest | `OverviewCard.lines(of:)` |
 | lines are ordered by their **stated** window, shortest first, so like sits beside like across rows; a quota whose window the provider never stated sorts last, tightest first. Never a window guessed from a name ([CANONICAL §5](../../../architecture/CANONICAL_MODEL.md#5--the-laws-on-the-node-that-owns-them)) | `OverviewCard.lines(of:)` |
-| a provider with no numbers still gets a row, saying *Unavailable*, *Not set up* or *Syncing*, and still opens its page | `OverviewCard.badge` |
+| a provider with no numbers still gets a row, each login saying why in the words of its own page, and still opens its page | `AccountState.words` |
 | a tap opens that provider's page in either style; **Bars** never replaces the ring cards, it is one more way to ask | `MenuContentView` → `PopoverPage.provider` |
 
 ## What goes

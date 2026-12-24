@@ -287,13 +287,17 @@ struct MenuContentView: View {
         }
     }
 
+    private func state(_ login: OverviewCard.Login) -> AccountState {
+        monitor.login(id: login.id).map(AccountState.of) ?? .loading
+    }
+
     @ViewBuilder
     private var allPage: some View {
         switch settings.allPageStyle {
         case .accounts: AllAccountsPage(overview: overview, gatewayIsSilent: reach.silentSince != nil,
-                            state: { monitor.login(id: $0.id).map(AccountState.of) ?? .loading }, open: openCard)
-        case .rings: OverviewPageView(overview: overview, open: openCard).popoverSection()
-        case .bars: OverviewBarsPageView(overview: overview, open: openCard).popoverSection()
+                            state: state, open: openCard)
+        case .rings: OverviewPageView(overview: overview, state: state, open: openCard).popoverSection()
+        case .bars: OverviewBarsPageView(overview: overview, state: state, open: openCard).popoverSection()
         }
         // the one read that adds every login up, on the one page about them all
         if settings.isShown(.weeklyRecap), recaps.recaps.values.contains(where: { !$0.isEmpty }) {

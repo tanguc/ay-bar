@@ -101,6 +101,17 @@ enum AccountState: Equatable {
     }
 }
 
+extension OverviewCard {
+    /// Why a card with no numbers has none, over all its accounts: one still
+    /// being read may bring some, a fault comes before one never set up, and
+    /// *Not signed in* before *Not set up*, since a sign-in is all it takes.
+    func missing(_ state: (Login) -> AccountState) -> AccountState {
+        let states = logins.map(state).filter { $0.words != nil }
+        return states.first { $0 == .loading } ?? states.first(where: \.isBroken)
+            ?? states.first { $0 == .notSignedIn } ?? states.first ?? .numbers
+    }
+}
+
 private extension UsageError {
     var meansSignedOut: Bool {
         switch self {

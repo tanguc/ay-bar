@@ -19,6 +19,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 - With numbers in the menu bar, a low quota is amber as in the popover. Orange now means almost empty. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/features/quota/status-colors/README.md)
 - Bars on All has pace marks in one quiet color, resets such as *2h 00m*, and *Running low* or *Almost empty* in place of words in capitals. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/features/monitoring/all-providers/README.md)
 - Rings on All shows the whole time until a reset, such as *2h 15m*, and no longer cuts it off. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/features/monitoring/all-providers/README.md)
+- An account without numbers says why in the words of its own page in Bars and Rings too, such as *Not signed in* for Codex, no longer *Not set up*. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/features/monitoring/all-providers/README.md)
 
 ## [0.5.2] - 2026-12-24
 
