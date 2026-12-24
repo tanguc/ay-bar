@@ -76,6 +76,7 @@ These are the messages a provider card shows. The cause depends on the provider,
 | `No usage data available` | The provider answered but had nothing to report yet |
 | `Failed to parse output: …` | The CLI or API changed its output. Report it with the log |
 | `Couldn't refresh. Numbers from 13:02.` | Two refreshes in a row failed; the card keeps the last numbers. One failure says nothing |
+| `From 13:02`, dimmed numbers | ay-bar has started and waits for the first answer; these are the numbers from before. If they stay, the provider or ay-gateway is slow to answer |
 | `Request timed out` | The CLI or server didn't answer in time. Usually transient |
 | `Rate limited. Retrying in …` | The provider's API returned HTTP 429. ay-bar stops calling it until then, and the next refresh after that works again |
 

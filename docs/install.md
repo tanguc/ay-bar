@@ -107,6 +107,7 @@ To keep one identity across versions, re-sign the installed copy with a code-sig
 | `~/.aybar/accounts/` | Folders of logins added from the app |
 | `~/.aybar/providers/`, `~/.aybar/extensions/`, `~/.aybar/themes/` | API providers you added, extensions, imported themes |
 | `~/.aybar/usage-history/`, `~/.aybar/in-use/` | Cached daily usage, and which login each CLI uses (see In use below) |
+| `~/.aybar/last-numbers.json` | The limits each account last showed, with its email and plan, for the moment after a start. Mode 0600; safe to delete |
 | `~/.aybar/status.json`, `~/.aybar/api-port` | Current quotas for scripts and Touch Bar tools; the port the local API listens on |
 | `~/.config/aybar/gateway.json` | The ay-gateway client key, at `$.api_key` |
 | `~/.config/aybar/nanogpt.json`, `openuncensored.json` | The NanoGPT and OpenUncensored keys, at `$.api_key` |

@@ -25,7 +25,8 @@ final class GatewayAccountFinder {
             self.pins = pins
         }
 
-        init(_ client: GatewayManagementClient = GatewayManagementClient()) {
+        /// Nobody waits for this answer, and a busy gateway can take long
+        init(_ client: GatewayManagementClient = GatewayManagementClient(timeout: 30)) {
             self.init(accounts: { try await client.accounts($0) }, pins: { try await client.accountPins($0) })
         }
     }
@@ -36,6 +37,8 @@ final class GatewayAccountFinder {
 
     /// The gateway is set up here, but not the key its account list needs
     private(set) var needsManagementKey = false
+    /// The gateway was asked and hasn't answered yet
+    private(set) var isLooking = false
 
     @ObservationIgnored private let provider: Provider
     @ObservationIgnored private let monitor: QuotaMonitor
@@ -104,6 +107,8 @@ final class GatewayAccountFinder {
             needsManagementKey = error == .noKey || error == .rejectedKey
             return false
         }
+        isLooking = true
+        defer { isLooking = false }
         do {
             let held = try await gateway.accounts(connection).filter { Self.canRead($0) }
             let pins = try await gateway.pins(connection)

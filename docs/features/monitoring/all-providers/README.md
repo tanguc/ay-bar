@@ -29,6 +29,14 @@ The counts above the cards (*1 critical · 1 warning · 3 healthy*) and the head
 
 Cost, today's usage and the 30-day chart stay on each provider's page.
 
+## While numbers are on their way
+
+Every account is read at the same time, so a slow one doesn't hold back the others.
+
+- After a start each account shows the numbers it had when ay-bar quit, dimmed. Its provider's page says since when (*From 11:05*). They turn bright one by one as the new ones arrive.
+- An account that never had numbers shows empty blocks.
+- The refresh button turns while ay-bar reads. With **Reduce motion** on in macOS it says *Loading* instead.
+
 ## Open on All every time
 
 **Settings → General → Open On**:

@@ -170,6 +170,8 @@ struct AyBarApp: App {
             statusPolicy: { AppSettings.shared.statusPolicy }
         )
         self.monitor = monitor
+        // What every account last showed, there before anything answers
+        LastNumbers(file: LastNumbers.defaultFile).follow(monitor)
         // *In use*: every product whose definition declares it — chosen by the
         // definition, never by a provider's name (CANONICAL §2.1).
         let products = providers

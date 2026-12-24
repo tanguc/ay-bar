@@ -81,6 +81,19 @@ public final class Account: Identifiable {
     /// The kind of the data source that produced `snapshot` — *via RPC*.
     public internal(set) var answeredBy: String?
 
+    @ObservationIgnored private var isFromBefore = false
+    /// The numbers on show are from before this start: nothing answered since.
+    public var showsKeptNumbers: Bool { snapshot != nil && isFromBefore }
+
+    /// Shows what the login last showed before ay-bar quit, until a read
+    /// answers. Never over numbers that were read.
+    public func show(kept usage: UsageSnapshot, from kind: String?) {
+        guard snapshot == nil else { return }
+        isFromBefore = true
+        snapshot = usage
+        answeredBy = kind
+    }
+
     /// What Settings calls that data source — *RPC*, *API*, *Terminal*.
     public var answeredByLabel: String? {
         answeredBy.map { definition.dataSource($0)?.label ?? $0 }
@@ -119,7 +132,8 @@ public final class Account: Identifiable {
 
     /// Failing, as a person should hear about it: one failed refresh is often
     /// a passing hiccup, so numbers only count as old after two in a row.
-    public var isFailing: Bool { lastError != nil && (snapshot == nil || failuresInARow > 1) }
+    /// Numbers from before this start are old already.
+    public var isFailing: Bool { lastError != nil && (snapshot == nil || showsKeptNumbers || failuresInARow > 1) }
 
     public var readsUsage: Bool { usageHistory?.hasUsage == true }
 
@@ -174,6 +188,7 @@ public final class Account: Identifiable {
     /// (CANONICAL §5).
     func succeed(_ usage: UsageSnapshot, from kind: String) -> UsageSnapshot? {
         guard !isPaused else { return nil }
+        isFromBefore = false
         snapshot = usage
         lastError = nil
         failuresInARow = 0

@@ -39,7 +39,7 @@ struct ProviderPage: View {
         if isOld, let last = tab.unpaused.compactMap(\.snapshot?.capturedAt).max() {
             return "Old numbers, from \(QuotaTime.clock(last))"
         }
-        if tab.unpaused.allSatisfy({ AccountState.of($0) == .loading }), !tab.unpaused.isEmpty { return "Getting your numbers" }
+        if !tab.unpaused.isEmpty, tab.unpaused.allSatisfy({ AccountState.of($0).awaitsNumbers }) { return "Getting your numbers" }
         switch settings.usageDisplayMode {
         case .used: return "What is used"
         case .remaining: return "What is left"

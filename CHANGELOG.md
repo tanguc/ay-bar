@@ -6,6 +6,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+### Fixed
+- After a start you see the numbers each account had last, dimmed and with their time, until the new ones arrive. Before, it stayed empty until ay-gateway answered. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/features/monitoring/all-providers/README.md)
+- One slow account no longer holds back today's usage and the weekly recap. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/features/monitoring/all-providers/README.md)
+- The refresh button turns while ay-bar reads, or says *Loading* with Reduce motion on, and accounts on All show empty blocks until their first numbers. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/features/monitoring/all-providers/README.md)
+- A busy ay-gateway gets 30 seconds, no longer 8, to say which accounts it has. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/features/monitoring/all-providers/README.md)
+
 ## [0.5.2] - 2026-12-24
 
 ### Fixed

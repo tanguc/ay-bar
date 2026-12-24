@@ -216,17 +216,22 @@ struct AyIconButton: View {
     let label: String
     var size: CGFloat = 28
     var iconSize: CGFloat = 13
+    /// What it started still runs: a spinner in place of the icon, or
+    /// *Loading* for somebody who reduces motion
+    var isBusy = false
     let action: () -> Void
 
     @Environment(\.appTheme) private var theme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var isHovering = false
+    @State private var showsBusy = false
 
     var body: some View {
         Button(action: action) {
-            Image(systemName: icon)
-                .ayFont(iconSize, .semibold)
+            face
                 .foregroundStyle(theme.textSecondary)
-                .frame(width: size, height: size)
+                .frame(minWidth: size)
+                .frame(height: size)
                 .background(RoundedRectangle(cornerRadius: 6).fill(isHovering ? AnyShapeStyle(theme.raised) : AnyShapeStyle(theme.cardGradient)))
                 .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(theme.glassBorder, lineWidth: 1))
                 .contentShape(.rect)
@@ -235,6 +240,39 @@ struct AyIconButton: View {
         .onHover { isHovering = $0 }
         .help(label)
         .accessibilityLabel(label)
+        .task(id: isBusy) {
+            // an answer kept in memory is there at once, which would only flash
+            if isBusy { try? await Task.sleep(for: .milliseconds(150)) }
+            if !Task.isCancelled { showsBusy = isBusy }
+        }
+    }
+
+    @ViewBuilder
+    private var face: some View {
+        if !showsBusy {
+            Image(systemName: icon).ayFont(iconSize, .semibold)
+        } else if reduceMotion {
+            Text("Loading").ayFont(11).lineLimit(1).fixedSize().padding(.horizontal, 8)
+        } else {
+            AySpinner(size: iconSize)
+        }
+    }
+}
+
+/// Something is on its way. The one thing in the app that moves, and only
+/// while its window is open.
+struct AySpinner: View {
+    var size: CGFloat = 13
+    @Environment(\.appTheme) private var theme
+
+    var body: some View {
+        WindowFrameTicker(interval: 1.0 / 24) { now in
+            Circle().trim(from: 0, to: 0.7)
+                .stroke(theme.textPrimary, style: StrokeStyle(lineWidth: 1.8, lineCap: .round))
+                .frame(width: size, height: size)
+                .rotationEffect(.degrees(now.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 0.9) / 0.9 * 360))
+        }
+        .accessibilityHidden(true)
     }
 }
 

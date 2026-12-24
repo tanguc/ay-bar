@@ -6,6 +6,8 @@ import SwiftUI
 /// What an account's card has to say: its numbers, or why there are none.
 enum AccountState: Equatable {
     case numbers
+    /// From before ay-bar started; the first read isn't back yet
+    case kept(since: Date)
     /// Refreshes keep failing; the numbers are from before
     case old(since: Date, reason: String)
     /// The person stopped reading it
@@ -32,7 +34,9 @@ enum AccountState: Equatable {
             return .signedOut(lastNumbers: account.snapshot?.capturedAt)
         }
         if let usage = account.snapshot {
-            guard account.isFailing, let failure else { return .numbers }
+            guard account.isFailing, let failure else {
+                return account.showsKeptNumbers ? .kept(since: usage.capturedAt) : .numbers
+            }
             return .old(since: usage.capturedAt, reason: failure.sentence)
         }
         // it stays said while the next try runs
@@ -45,7 +49,15 @@ enum AccountState: Equatable {
     /// Numbers on show that are not from now
     var hasOldNumbers: Bool {
         switch self {
-        case .old, .paused: true
+        case .kept, .old, .paused: true
+        default: false
+        }
+    }
+
+    /// Nothing was read since ay-bar started
+    var awaitsNumbers: Bool {
+        switch self {
+        case .loading, .kept: true
         default: false
         }
     }
@@ -54,7 +66,7 @@ enum AccountState: Equatable {
     /// while there are some or the person paused it
     var words: String? {
         switch self {
-        case .numbers, .old, .paused: nil
+        case .numbers, .kept, .old, .paused: nil
         case .signedOut: "Signed out"
         case .notSetUp: "Not set up"
         case .notSignedIn: "Not signed in"

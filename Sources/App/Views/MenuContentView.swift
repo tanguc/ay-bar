@@ -114,7 +114,7 @@ struct MenuContentView: View {
             Task { await GatewayAccountFinder.shared?.look() }
             await refresh(kind: .passive)
             // nothing to show here: look whether there is anything elsewhere
-            if monitor.lineup.allSatisfy({ $0.snapshot == nil }) { await monitor.refreshUnread() }
+            if monitor.lineup.allSatisfy({ $0.snapshot == nil || $0.showsKeptNumbers }) { await monitor.refreshUnread() }
 
             #if ENABLE_SPARKLE
             if sparkleUpdater?.automaticallyChecksForUpdates == true {
@@ -181,8 +181,7 @@ struct MenuContentView: View {
     }
 
     private var refreshButton: some View {
-        AyIconButton(icon: "arrow.clockwise", label: isRefreshing ? "Refreshing" : "Refresh (⌘R)", action: refreshNow)
-            .opacity(isRefreshing ? 0.45 : 1)
+        AyIconButton(icon: "arrow.clockwise", label: isRefreshing ? "Refreshing" : "Refresh (⌘R)", isBusy: isRefreshing, action: refreshNow)
             .keyboardShortcut("r")
     }
 
@@ -353,7 +352,7 @@ struct MenuContentView: View {
     }
 
     private var updated: String {
-        if hasNoAccounts { return "No accounts yet" }
+        if hasNoAccounts { return isLookingForAccounts ? "Looking for accounts" : "No accounts yet" }
         return Freshness.line(shownAccounts, nextRead: askedTooSoon.flatMap { $0 > Date() ? $0 : nil })
     }
 
@@ -369,7 +368,10 @@ struct MenuContentView: View {
         page = .provider
     }
 
-    private var isRefreshing: Bool { shownAccounts.contains(where: \.isSyncing) }
+    private var isRefreshing: Bool { shownAccounts.contains(where: \.isSyncing) || isLookingForAccounts }
+
+    /// Nothing to show yet, and ay-gateway is asked what it has
+    private var isLookingForAccounts: Bool { hasNoAccounts && GatewayAccountFinder.shared?.isLooking == true }
 
     private func refreshNow() {
         guard !isRefreshing else { return }
@@ -381,11 +383,13 @@ struct MenuContentView: View {
     }
 
     /// Reads what is on screen again: All is every account, a tab its own.
+    /// This Mac's logs are read beside it, not after the slowest account.
     private func refresh(kind: RefreshKind = .interactive) async {
         if showsAll {
-            await monitor.refreshAll(kind: kind)
-            await monitor.readToday()
+            async let numbers: Void = monitor.refreshAll(kind: kind)
+            async let today: Void = monitor.readToday()
             if settings.isShown(.weeklyRecap) { await recaps.readIfStale() }
+            _ = await (numbers, today)
         } else if let tab = monitor.selectedTab {
             await monitor.refresh(tab, kind: kind)
         }

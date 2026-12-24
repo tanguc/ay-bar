@@ -49,7 +49,7 @@ struct AccountCard: View {
 
     var body: some View {
         switch state {
-        case .numbers, .old, .paused:
+        case .numbers, .kept, .old, .paused:
             Button(action: open) { numbers.contentShape(.rect) }
                 .ayButtonStyle(radius: AySize.cardRadius)
                 .overlay(alignment: .topTrailing) { useButton }
@@ -73,7 +73,7 @@ struct AccountCard: View {
     private var numbers: some View {
         VStack(alignment: .leading, spacing: 10) {
             header(showsChevron: true)
-            if !isOld { AccountStateLine(state: state) }
+            if !isOld, !isKept { AccountStateLine(state: state) }
             if columns.isEmpty {
                 Text("No usage data").ayFont(11).foregroundStyle(theme.textTertiary)
             } else {
@@ -95,6 +95,10 @@ struct AccountCard: View {
     private var keepsColor: Bool {
         if case .signedOut = state { return false }
         return isOld
+    }
+
+    private var isKept: Bool {
+        if case .kept = state { true } else { false }
     }
 
     private var isDimmed: Bool { state.hasOldNumbers }
@@ -121,6 +125,10 @@ struct AccountCard: View {
                     .help("New terminal sessions start on this account")
             }
             Spacer(minLength: 0)
+            // here and not on a line of its own, so nothing moves when the new ones land
+            if case .kept(let since) = state {
+                Text("From \(QuotaTime.briefly(since))").ayFont(10.5).foregroundStyle(theme.textTertiary).lineLimit(1).fixedSize()
+            }
             if showsChevron {
                 Image(systemName: "chevron.right").ayFont(9, .bold).foregroundStyle(theme.textTertiary)
                     .accessibilityHidden(true)
@@ -221,6 +229,10 @@ struct AccountStateLine: View {
 
     var body: some View {
         switch state {
+        case .kept(let since):
+            line(Text("Numbers from \(QuotaTime.briefly(since))."))
+        case .loading:
+            line(Text("Getting the numbers."))
         case let .old(since, reason):
             line(Text("Couldn't refresh.").fontWeight(.semibold).foregroundStyle(isQuiet ? theme.textSecondary : theme.errorColor)
                 + Text(" Numbers from \(QuotaTime.briefly(since)).")).help(reason)
@@ -251,10 +263,10 @@ struct AccountCardSkeleton: View {
                 ForEach(0..<columns, id: \.self) { _ in
                     GeometryReader { space in
                         VStack(alignment: .leading, spacing: 7) {
-                            piece(space.size.width * 0.7, 8)
-                            piece(space.size.width * 0.5, 11)
+                            SkeletonPiece(width: space.size.width * 0.7)
+                            SkeletonPiece(width: space.size.width * 0.5, height: 11)
                             AyBlockBar(percent: nil, fill: .clear)
-                            piece(space.size.width * 0.8, 8)
+                            SkeletonPiece(width: space.size.width * 0.8)
                         }
                     }
                     .frame(height: 54)
@@ -267,8 +279,15 @@ struct AccountCardSkeleton: View {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(name): getting the numbers")
     }
+}
 
-    private func piece(_ width: CGFloat, _ height: CGFloat) -> some View {
+/// Where words or a number will be
+struct SkeletonPiece: View {
+    let width: CGFloat
+    var height: CGFloat = 8
+    @Environment(\.appTheme) private var theme
+
+    var body: some View {
         RoundedRectangle(cornerRadius: 3).fill(theme.raised).frame(width: width, height: height)
     }
 }

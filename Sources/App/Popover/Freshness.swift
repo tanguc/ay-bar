@@ -16,7 +16,7 @@ enum Freshness {
         if waits.count == read.count, let next = waits.min(), next > Date() {
             return "Updated \(QuotaTime.briefly(last)), next read at \(QuotaTime.briefly(next))"
         }
-        if read.allSatisfy({ $0.lastError != nil }) { return "Last updated \(QuotaTime.briefly(last))" }
+        if read.allSatisfy({ $0.lastError != nil || $0.showsKeptNumbers }) { return "Last updated \(QuotaTime.briefly(last))" }
         let sources = Set(read.map { $0.readsThroughGateway ? "ay-gateway" : $0.answeredByLabel ?? "" })
         guard sources.count == 1, let source = sources.first, !source.isEmpty else { return "Updated \(QuotaTime.briefly(last))" }
         return "Updated \(QuotaTime.briefly(last)) via \(source)"

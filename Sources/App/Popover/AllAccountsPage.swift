@@ -18,13 +18,21 @@ struct AllAccountsPage: View {
         let columns = RowColumns(names: names, font: textSize.scaled(11.5), room: textSize.scaled(64), values: overview.cards.flatMap(\.logins).map {
             AccountRow.reading($0, mode: settings.usageDisplayMode)?.value ?? ""
         })
-        AySection(title: "Every account", note: "Limit that runs out first") {
+        AySection(title: "Every account", note: isGettingAll ? "Getting your numbers" : "Limit that runs out first") {
             VStack(spacing: AySize.cardSpacing) {
                 ForEach(overview.cards) { card in
                     ProviderCard(card: card, columns: columns, settings: settings, gatewayIsSilent: gatewayIsSilent, state: state) { open(card) }
                 }
             }
         }
+    }
+}
+
+private extension AllAccountsPage {
+    /// Nobody has new numbers yet
+    var isGettingAll: Bool {
+        let states = overview.cards.flatMap(\.logins).map(state)
+        return states.contains(where: \.awaitsNumbers) && states.allSatisfy { $0.awaitsNumbers || $0 == .notSetUp }
     }
 }
 
@@ -113,7 +121,12 @@ private struct AccountRow: View {
                         .minimumScaleFactor(0.8)
                         .frame(width: textSize.scaled(92), alignment: .trailing)
                 }
-                .opacity(login.state.failed ? 0.55 : 1)
+                .opacity(login.state.failed || state.hasOldNumbers ? 0.55 : 1)
+            } else if state == .loading {
+                AyBlockBar(percent: nil, fill: .clear)
+                SkeletonPiece(width: textSize.scaled(columns.value) * 0.8, height: 10)
+                    .frame(width: textSize.scaled(columns.value), alignment: .trailing)
+                SkeletonPiece(width: textSize.scaled(64)).frame(width: textSize.scaled(92), alignment: .trailing)
             } else {
                 Spacer(minLength: 0)
                 Text(missing).ayFont(10.5)

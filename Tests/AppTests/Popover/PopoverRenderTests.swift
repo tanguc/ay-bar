@@ -140,6 +140,41 @@ struct PopoverRenderTests {
         try draw(with(claude: people).popover(), "state-04-loading")
     }
 
+    @Test func `should draw All with the first numbers on their way, in each style`() throws {
+        let blank = PopoverFixture.everyone.map { id, people in
+            (id: id, people: people.map { PopoverFixture.Person(name: $0.name, quotas: [], hasNumbers: false) })
+        }
+        let fixture = PopoverFixture(blank, history: false)
+        defer { AppSettings.shared.allPageStyle = .accounts }
+        for style in AllPageStyle.allCases {
+            AppSettings.shared.allPageStyle = style
+            try draw(fixture.popover(page: .all), "loading-all-\(style.rawValue)")
+        }
+        try draw(fixture.popover(detail: .account("claude")), "loading-detail")
+    }
+
+    /// The last numbers over a restart, while new ones are read
+    @Test func `should draw a refresh that runs`() async throws {
+        let blank = PopoverFixture.everyone.map { id, people in
+            (id: id, people: people.map { PopoverFixture.Person(name: $0.name, quotas: [], hasNumbers: false) })
+        }
+        let (read, kept) = (PopoverFixture(PopoverFixture.everyone), PopoverFixture(blank))
+        for (old, new) in zip(read.monitor.lineup, kept.monitor.lineup) {
+            var usage = try #require(old.snapshot)
+            usage = UsageSnapshot(providerId: usage.providerId, quotas: usage.quotas, capturedAt: usage.capturedAt.addingTimeInterval(-40 * 60),
+                                  accountEmail: usage.accountEmail, accountTier: usage.accountTier, costUsage: usage.costUsage, extraUsageIsOff: usage.extraUsageIsOff)
+            new.show(kept: usage, from: "gateway")
+        }
+        await kept.monitor.readToday()
+        for fixture in [read, kept] { for account in fixture.monitor.lineup { account.isSyncing = true } }
+        try await drawSettled(read.popover().environment(\._accessibilityReduceMotion, false), "refreshing")
+        try await drawSettled(kept.popover().environment(\._accessibilityReduceMotion, false), "refreshing-kept-numbers")
+        try await drawSettled(kept.popover(page: .all).environment(\._accessibilityReduceMotion, false), "refreshing-kept-numbers-all")
+        try await drawSettled(kept.popover(detail: .account("claude")).environment(\._accessibilityReduceMotion, false), "refreshing-kept-numbers-detail")
+        let button = AyIconButton(icon: "arrow.clockwise", label: "Refreshing", isBusy: true) {}
+        try await drawSettled(button.environment(\._accessibilityReduceMotion, true).padding(12).appThemeProvider(themeModeId: "ay"), "refreshing-reduce-motion")
+    }
+
     @Test func `should draw no accounts`() throws {
         let nobody = PopoverFixture.Person(name: "", quotas: [], error: UsageError.cliNotFound("claude"), hasNumbers: false)
         try draw(PopoverFixture(ProviderFactory.builtInDefinitions.keys.sorted().map { ($0, [nobody]) }, history: false).popover(), "state-05-no-accounts")

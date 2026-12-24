@@ -503,7 +503,7 @@ private extension Accounts {
 
     /// Nobody signed in to the plain login, and nothing about it was set by hand.
     var isPlainUnused: Bool {
-        !configuration.isPicked && plain.snapshot == nil && gatewayAccount(of: plain) == nil && whoIsSignedIn(to: plain) == nil
+        !configuration.isPicked && (plain.snapshot == nil || plain.showsKeptNumbers) && gatewayAccount(of: plain) == nil && whoIsSignedIn(to: plain) == nil
     }
 
     /// Who a login's own files say is signed in. Asked of a data source that

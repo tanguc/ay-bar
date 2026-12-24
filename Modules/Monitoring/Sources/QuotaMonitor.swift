@@ -168,16 +168,24 @@ public final class QuotaMonitor {
 
     /// The popover's page: every login it watches is refreshed, and today's
     /// usage is read with it — the moment the page is on screen (CANONICAL §1).
+    /// The logs are on this Mac, so they don't wait for a slow provider.
     /// Who is fetched is decided here, so a page draws and calls.
     public func refresh(_ tab: ProductTab, kind: RefreshKind = .interactive) async {
-        await refresh(tab.unpaused, kind: kind) { await Self.read($0.usageHistory) }
+        let logins = tab.unpaused
+        async let numbers: Void = refresh(logins, kind: kind)
+        async let today: Void = readToday(of: logins)
+        _ = await (numbers, today)
     }
 
     /// *TODAY'S USAGE* for every unpaused login — what the *All* page and the
     /// notch read, and when they read it: with a page, never in the background.
     public func readToday() async {
+        await readToday(of: lineup)
+    }
+
+    private func readToday(of logins: [Account]) async {
         await withTaskGroup(of: Void.self) { group in
-            for login in lineup {
+            for login in logins {
                 group.addTask { await Self.read(login.usageHistory) }
             }
         }
@@ -191,17 +199,10 @@ public final class QuotaMonitor {
 
     /// The logins, refreshed together — one place, whether it is the whole
     /// watch list or one product's page.
-    private func refresh(
-        _ logins: [Account],
-        kind: RefreshKind,
-        also: (@Sendable (Account) async -> Void)? = nil
-    ) async {
+    private func refresh(_ logins: [Account], kind: RefreshKind) async {
         await withTaskGroup(of: Void.self) { group in
             for login in logins {
-                group.addTask {
-                    await self.refreshProvider(login, kind: kind)
-                    await also?(login)
-                }
+                group.addTask { await self.refreshProvider(login, kind: kind) }
             }
         }
     }
@@ -299,10 +300,10 @@ public final class QuotaMonitor {
         }
     }
 
-    /// Reads the logins that were never read, so a first look can tell a Mac
+    /// Reads the logins that weren't read since the start, so a first look can tell a Mac
     /// with nothing set up from one whose other accounts weren't asked yet.
     public func refreshUnread() async {
-        await refresh(lineup.filter { $0.snapshot == nil && $0.lastError == nil && !$0.isSyncing }, kind: .passive)
+        await refresh(lineup.filter { ($0.snapshot == nil || $0.showsKeptNumbers) && $0.lastError == nil && !$0.isSyncing }, kind: .passive)
     }
 
     /// Refreshes all enabled providers except the specified one.

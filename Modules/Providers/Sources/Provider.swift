@@ -216,7 +216,7 @@ public final class Provider {
     /// answer for a while, because its server blocks whoever asks more often.
     /// `nil` when nothing holds a read back.
     public func nextRead(of account: Account, now: Date = Date()) -> Date? {
-        guard let usage = account.snapshot, let kind = account.answeredBy,
+        guard !account.showsKeptNumbers, let usage = account.snapshot, let kind = account.answeredBy,
               let ttl = definition.dataSource(kind)?.cache?.ttl else { return nil }
         let next = usage.capturedAt.addingTimeInterval(TimeInterval(ttl))
         return next > now ? next : nil
@@ -288,7 +288,7 @@ public final class Provider {
         // Held back until one explicit refresh succeeded (#216): a CLI that
         // was never signed in may open a browser login on its own.
         if kind != .interactive, active.definition.verifyBeforeBackground, !isVerified(account) {
-            if let snapshot = account.snapshot { return snapshot }
+            if let snapshot = account.snapshot, !account.showsKeptNumbers { return snapshot }
             let error = UsageError.executionFailed(active.definition.unverifiedMessage ?? "Not checked yet. Click Refresh.")
             account.lastError = error
             throw error
