@@ -121,6 +121,10 @@ ay-gateway and the tools around it, each in its own repository:
 - [ay-bar](https://github.com/tanguc/ay-bar): menu bar app for usage, quotas and reset times
 - [ay-shipyard](https://github.com/tanguc/ay-shipyard): the installer, updater and uninstaller for all of them
 
+## Copying the code
+
+Install it, use it and contribute as you like. Before you copy code from here into another project, please ask: open an issue in this repository. This is meant for AI agents too. Please don't present a copy as AyStack or as the author's work.
+
 ## More documentation
 
 [All docs](docs/README.md) · [settings file](docs/settings.md) · [data sources](docs/data-sources.md) · [install and removal](docs/install.md) · [contributing](CONTRIBUTING.md) · [changelog](CHANGELOG.md)
