@@ -25,7 +25,7 @@ The **All** pill, first in the popover's pill row, shows every provider you use 
 | Badge | the provider's status. A provider with no numbers says *Unavailable*, *Not set up* or *Syncing*, so it never disappears |
 | *N accounts* | with several accounts, the ring is the account that runs out first, named in its row |
 
-The counts above the cards (*1 critical · 1 warning · 3 healthy*) and the header's badge cover every provider. Cards keep your order from **Settings → Providers**.
+The counts above the cards (*1 almost empty · 1 running low · 3 enough left*) and the header's badge cover every provider. Cards keep your order from **Settings → Providers**.
 
 Cost, today's usage and the 30-day chart stay on each provider's page.
 

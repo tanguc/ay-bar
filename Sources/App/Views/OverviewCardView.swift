@@ -58,6 +58,9 @@ private struct OverviewCounts: View {
         Text(text)
             .popoverFont(10, weight: .semibold)
             .foregroundStyle(theme.textPrimary)
+            // all four fit the row only when a little smaller
+            .lineLimit(1)
+            .minimumScaleFactor(0.8)
             .padding(.horizontal, 8)
             .padding(.vertical, 3)
             .background(
