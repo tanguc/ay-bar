@@ -78,8 +78,9 @@ struct ProviderPage: View {
                     isOld: isOld && account.lastError != nil,
                     isInUse: tab.logins.count > 1 && tab.provider.inUse?.isInUse(account) == true,
                     setup: monitor.shownSetup(of: account),
+                    signInCommand: account.signInCommand ?? AccountCard.gatewaySignIn,
                     onUse: canUse(account) ? { newSessions.use(account) } : nil,
-                    signIn: actions.addAccount,
+                    signIn: { actions.signIn(account) },
                     open: { actions.open(account) }
                 )
                 .contextMenu { AccountMenu(account: account, tab: tab, actions: actions) }
@@ -108,7 +109,8 @@ extension ProductTab {
 struct AccountActions {
     let monitor: QuotaMonitor
     let open: (Account) -> Void
-    let addAccount: () -> Void
+    /// Starts the sign-in the account's numbers come from
+    let signIn: (Account) -> Void
     private var settings: AppSettings { .shared }
 
     func readings(_ usage: UsageSnapshot) -> [QuotaReading] {

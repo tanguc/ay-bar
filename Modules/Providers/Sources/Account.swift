@@ -170,6 +170,14 @@ public final class Account: Identifiable {
     /// Its product's face — symbol, colours — as the definition gives it.
     public var look: ProviderLook { definition.profile.look }
     public var cliCommand: String { definition.cli ?? "" }
+    /// What signs its tool in, such as `codex login`, when ay-bar can run that
+    /// itself and read the login after; `nil` for a provider without one, and
+    /// for one whose accounts come from ay-gateway's sign-in.
+    public var signInCommand: String? {
+        guard let cli = definition.cli, let signIn = definition.accounts?.signIn,
+              definition.dataSource(ProviderDefinition.Accounts.gatewayDataSource) == nil else { return nil }
+        return ([cli] + signIn.args).joined(separator: " ")
+    }
     public var statusPageURL: URL? { definition.profile.links.status }
     /// *Share Claude Code* — read with the plain login's CLI, so only it has them.
     public let guestPasses: GuestPasses?

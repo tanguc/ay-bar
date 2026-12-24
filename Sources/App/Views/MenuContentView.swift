@@ -316,12 +316,18 @@ struct MenuContentView: View {
     @ViewBuilder
     private var setupHint: some View {
         if monitor.lineup.count == 1, let account = monitor.lineup.first {
-            let setup = monitor.shownSetup(of: account)
-            PopoverNotice(icon: "wrench.and.screwdriver", title: setup.title, detail: setup.text,
-                          button: setup.url == nil ? nil : setup.button) {
-                if let url = setup.url { NSWorkspace.shared.open(url) }
+            if let command = account.signInCommand, AccountState.of(account) == .notSignedIn {
+                PopoverNotice(icon: "person.crop.circle", title: "Not signed in to \(settings.shown(account.displayName))",
+                              detail: "Sign in here, or run \(command) in a terminal.", button: "Sign in") { signIn(account) }
+                    .popoverSection()
+            } else {
+                let setup = monitor.shownSetup(of: account)
+                PopoverNotice(icon: "wrench.and.screwdriver", title: setup.title, detail: setup.text,
+                              button: setup.url == nil ? nil : setup.button) {
+                    if let url = setup.url { NSWorkspace.shared.open(url) }
+                }
+                .popoverSection()
             }
-            .popoverSection()
         }
     }
 
@@ -368,7 +374,7 @@ struct MenuContentView: View {
     // MARK: - Actions
 
     private var actions: AccountActions {
-        AccountActions(monitor: monitor, open: { detail = .account($0.id) }, addAccount: addAccount)
+        AccountActions(monitor: monitor, open: { detail = .account($0.id) }, signIn: signIn)
     }
 
     /// A provider on the All page opens on its first account.
@@ -417,6 +423,14 @@ struct MenuContentView: View {
         SettingsRoute.shared.open(.gateway)
         openSettings()
         Task { await GatewayAccountsModel.shared.showProviders() }
+    }
+
+    /// A tool ay-bar can sign in itself is signed in on its provider's page in
+    /// Settings, the others through the gateway
+    private func signIn(_ account: Account) {
+        guard account.signInCommand != nil else { return addAccount() }
+        SettingsRoute.shared.open(.providers, provider: account.providerId, addsAccount: account.isDefault)
+        openSettings()
     }
 
     /// Settings are a window of their own. The app has no Dock icon, so it is

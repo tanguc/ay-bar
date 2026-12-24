@@ -157,6 +157,32 @@ struct PopoverStateTests {
         #expect(!AccountState.notSignedIn.isBroken && AccountState.notSignedIn.isIdle)
     }
 
+    @Test(arguments: [DataSourceError.Step.lookup, .fetch])
+    func `should offer Codex's own sign-in when nobody signed in to it, whichever way it is read`(step: DataSourceError.Step) {
+        let nobody = person(DataSourceError(step, .authenticationRequired), hasNumbers: false)
+        let codex = PopoverFixture([("codex", [nobody])], history: false).products[0].accounts.last!
+        #expect(AccountState.of(codex) == .notSignedIn)
+        #expect(codex.signInCommand == "codex login")
+        // without the tool there is nothing to sign in with
+        let noTool = PopoverFixture([("codex", [person(UsageError.cliNotFound("codex"), hasNumbers: false)])], history: false)
+        #expect(AccountState.of(noTool.products[0].accounts.last!) == .notSetUp)
+    }
+
+    @Test func `should leave signing in to Claude to the gateway`() {
+        #expect(fixture([person()]).products[0].accounts.last!.signInCommand == nil)
+    }
+
+    @Test func `should ask once for the card that adds an account`() {
+        let route = SettingsRoute()
+        route.open(.providers, provider: "codex", addsAccount: true)
+        #expect(route.take() == .providers)
+        #expect(route.takeProvider() == "codex")
+        #expect(route.takeAddsAccount())
+        #expect(!route.takeAddsAccount())
+        route.open(.gateway)
+        #expect(!route.takeAddsAccount())
+    }
+
     @Test func `should keep saying what failed while it tries again`() {
         let failed = DataSourceError(.mapping, .parseFailed("x"))
         let account = fixture([person(failed, hasNumbers: false)]).products[0].accounts.last!

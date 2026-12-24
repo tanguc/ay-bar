@@ -23,6 +23,10 @@ struct SettingsWindowView: View {
     @State private var searchText: String
     @State private var target: SettingsItem?
     @State private var provider: String?
+    /// The Providers pane opens with its new account card
+    @State private var addsAccount = false
+    /// Grows with each such request, so an open pane starts over with the card
+    @State private var addAccountRequests = 0
     @State private var marked: SettingsSearchResult?
     @FocusState private var isSearching: Bool
     #if ENABLE_SPARKLE
@@ -128,6 +132,7 @@ struct SettingsWindowView: View {
             guard let section else { return }
             searchText = ""
             target = nil
+            addsAccount = false
             selection = section
         })
     }
@@ -145,6 +150,7 @@ struct SettingsWindowView: View {
 
     private func open(_ result: SettingsSearchResult) {
         searchText = ""
+        addsAccount = false
         selection = result.section
         switch result {
         case .setting(let item): target = item.hiddenBy(.shared, isPhoneLinked: isPhoneLinked, checksForUpdates: checksForUpdates) ?? item
@@ -173,6 +179,8 @@ struct SettingsWindowView: View {
         searchText = ""
         target = nil
         if let asked = SettingsRoute.shared.takeProvider() { provider = asked }
+        addsAccount = SettingsRoute.shared.takeAddsAccount()
+        if addsAccount { addAccountRequests += 1 }
         selection = section
     }
 
@@ -182,7 +190,7 @@ struct SettingsWindowView: View {
         case .general: GeneralPane()
         case .appearance: AppearancePane()
         case .menuBar: MenuBarPane(monitor: monitor)
-        case .providers: ProvidersPane(monitor: monitor, selection: $provider)
+        case .providers: ProvidersPane(monitor: monitor, selection: $provider, addingAccount: addsAccount).id(addAccountRequests)
         case .notify: NotifyPane()
         case .syncAlerts: SyncAlertsPane(monitor: monitor, notifyDriver: notifyDriver)
         case .hooks: HooksPane()

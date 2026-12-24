@@ -9,9 +9,12 @@ final class SettingsRoute {
     private(set) var requested: SettingsSection?
     /// The provider the Providers pane should show, when one was asked for
     private(set) var provider: String?
+    /// The Providers pane should open with the card that adds an account
+    private(set) var addsAccount = false
 
-    func open(_ section: SettingsSection, provider: String? = nil) {
+    func open(_ section: SettingsSection, provider: String? = nil, addsAccount: Bool = false) {
         self.provider = provider
+        self.addsAccount = addsAccount
         requested = section
     }
 
@@ -24,5 +27,10 @@ final class SettingsRoute {
     func takeProvider() -> String? {
         defer { provider = nil }
         return provider
+    }
+
+    func takeAddsAccount() -> Bool {
+        defer { addsAccount = false }
+        return addsAccount
     }
 }

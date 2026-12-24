@@ -29,8 +29,10 @@ enum AccountState: Equatable {
         let failure = RefreshReport.of(account).failure
         // the plain login has never signed in here; an added one had to
         if account.needsSetup, account.isDefault || (account.lastError as? UsageError)?.meansSignedOut != true {
-            guard let step = account.lastFailedStep, step != .lookup,
-                  (account.lastError as? UsageError)?.meansSignedOut == true else { return .notSetUp }
+            guard (account.lastError as? UsageError)?.meansSignedOut == true else { return .notSetUp }
+            // with a sign-in of its own, that is all it takes
+            if account.signInCommand != nil { return .notSignedIn }
+            guard let step = account.lastFailedStep, step != .lookup else { return .notSetUp }
             return .notSignedIn
         }
         if let error = account.lastError as? UsageError, error.meansSignedOut {

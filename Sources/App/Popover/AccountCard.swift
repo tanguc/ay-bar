@@ -43,9 +43,13 @@ struct AccountCard: View {
     var isInUse = false
     /// What a provider says it takes to set it up
     var setup: ProviderDefinition.Setup? = nil
+    /// The command that signs in, for somebody who'd rather type it
+    var signInCommand = AccountCard.gatewaySignIn
     var onUse: (() -> Void)? = nil
     let signIn: () -> Void
     let open: () -> Void
+
+    static let gatewaySignIn = "ay login"
 
     @Environment(\.appTheme) private var theme
     @State private var isHovering = false
@@ -179,7 +183,7 @@ struct AccountCard: View {
             HStack(spacing: 12) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(state.words ?? "").ayFont(12, .semibold).foregroundStyle(theme.textPrimary)
-                    (Text("Sign in here, or run ") + Text("ay login").monospaced() + Text(" in a terminal."))
+                    (Text("Sign in here, or run ") + Text(signInCommand).monospaced() + Text(" in a terminal."))
                         .ayFont(11).foregroundStyle(theme.textTertiary).fixedSize(horizontal: false, vertical: true)
                 }
                 Spacer(minLength: 0)
