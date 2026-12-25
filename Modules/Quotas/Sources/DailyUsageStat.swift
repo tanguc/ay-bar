@@ -118,7 +118,8 @@ public struct DailyUsageStat: Sendable, Equatable, Codable {
     /// What the whole day spent — its tokens by kind and its cost.
     public var spend: Spend {
         Spend(inputTokens: inputTokens, outputTokens: outputTokens, cacheCreationTokens: cacheCreationTokens,
-              cacheReadTokens: cacheReadTokens, totalTokens: totalTokens, cost: totalCost, requests: requests)
+              cacheReadTokens: cacheReadTokens, totalTokens: totalTokens, cost: totalCost, requests: requests,
+              unpriced: unpriced)
     }
 
     /// How many model calls the day took, `nil` when its lines don't know.
@@ -126,6 +127,9 @@ public struct DailyUsageStat: Sendable, Equatable, Codable {
         guard !lines.isEmpty else { return isEmpty ? 0 : nil }
         return lines.reduce(Spend.none) { $0 + $1.spend }.requests
     }
+
+    /// How many of the day's calls have no known price, `nil` for none.
+    public var unpriced: Int? { lines.reduce(Spend.none) { $0 + $1.spend }.unpriced }
 
     /// The day split by project: its named lines and, when they leave some
     /// of the day, the remainder — the unnamed part, the day less its named
@@ -163,9 +167,9 @@ public struct DailyUsageStat: Sendable, Equatable, Codable {
 
     // MARK: - Formatting
 
-    /// Formatted cost string (e.g., "$14.26")
+    /// Formatted cost string (e.g., "$14.26"), a dash when no price is known
     public var formattedCost: String {
-        MoneyFormat.string(totalCost)
+        spend.isCostUnknown ? "-" : MoneyFormat.string(totalCost)
     }
 
     /// Formatted token count (e.g., "19.5M", "1.2K", "500")

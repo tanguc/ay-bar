@@ -64,4 +64,32 @@ struct SpendRequestsTests {
         #expect(UsageSpan.hours(of: spring, calendar: calendar).count == 23)
         #expect(UsageSpan.hours(of: autumn, calendar: calendar).count == 25)
     }
+
+    @Test func `should tell a cost nobody knows from no cost`() {
+        let free = Spend(totalTokens: 10, requests: 3)
+        let unknown = Spend(totalTokens: 10, requests: 2, unpriced: 2)
+        let priced = Spend(totalTokens: 10, cost: 6, requests: 3)
+        #expect(!free.isCostUnknown)
+        #expect(unknown.isCostUnknown)
+        #expect(unknown.costPerRequest == nil)
+        #expect(!(unknown + priced).isCostUnknown)
+        #expect((unknown + priced).unpriced == 2)
+        // the average is over the calls that have a price
+        #expect((unknown + priced).costPerRequest == 2)
+        #expect((unknown + priced - unknown).unpriced == nil)
+    }
+
+    @Test func `should write a day without unpriced calls as before`() throws {
+        #expect(Spend(requests: 1, unpriced: 0) == Spend(requests: 1))
+        let written = try JSONEncoder().encode(ModelUsageLine(model: "m", spend: Spend(requests: 1)))
+        #expect(!String(decoding: written, as: UTF8.self).contains("unpriced"))
+    }
+
+    @Test func `should show a dash for a day whose cost nobody knows`() {
+        let line = ModelUsageLine(model: "m", spend: Spend(totalTokens: 10, requests: 2, unpriced: 2))
+        let day = DailyUsageStat(date: .now, totalCost: 0, totalTokens: 10, workingTime: 0, sessionCount: 0, lines: [line])
+        #expect(day.formattedCost == "-")
+        #expect(day.unpriced == 2)
+        #expect(DailyUsageStat.empty(for: .now).formattedCost == "$0.00")
+    }
 }

@@ -18,9 +18,13 @@ public struct Spend: Sendable, Equatable, Codable {
     /// How many model calls it took. `nil` when that isn't known: a log that
     /// keeps one record a session, or a day kept before calls were counted.
     public let requests: Int?
+    /// How many of them have no known price, so their cost is missing in
+    /// `cost`. `nil` when there are none, and then never written down.
+    public let unpriced: Int?
 
     public init(inputTokens: Int = 0, outputTokens: Int = 0, cacheCreationTokens: Int = 0,
-                cacheReadTokens: Int = 0, totalTokens: Int = 0, cost: Decimal = 0, requests: Int? = nil) {
+                cacheReadTokens: Int = 0, totalTokens: Int = 0, cost: Decimal = 0, requests: Int? = nil,
+                unpriced: Int? = nil) {
         self.inputTokens = inputTokens
         self.outputTokens = outputTokens
         self.cacheCreationTokens = cacheCreationTokens
@@ -28,15 +32,21 @@ public struct Spend: Sendable, Equatable, Codable {
         self.totalTokens = totalTokens
         self.cost = cost
         self.requests = requests
+        self.unpriced = unpriced.flatMap { $0 > 0 ? $0 : nil }
     }
+
+    /// Everything that cost something here has no known price, which is not
+    /// the same as free.
+    public var isCostUnknown: Bool { cost == 0 && unpriced != nil }
 
     /// Every token, cache writes and reads included: what the cards call tokens.
     public var tokensWithCache: Int { totalTokens + cacheCreationTokens + cacheReadTokens }
 
-    /// What one call cost on average, `nil` when the calls aren't known.
+    /// What one call with a known price cost on average, `nil` when the
+    /// calls aren't known.
     public var costPerRequest: Decimal? {
-        guard let requests, requests > 0 else { return nil }
-        return cost / Decimal(requests)
+        guard let requests, requests > unpriced ?? 0 else { return nil }
+        return cost / Decimal(requests - (unpriced ?? 0))
     }
 
     /// Nothing spent — what a sum starts from.
@@ -50,7 +60,7 @@ public struct Spend: Sendable, Equatable, Codable {
 
     var withoutRequests: Spend {
         Spend(inputTokens: inputTokens, outputTokens: outputTokens, cacheCreationTokens: cacheCreationTokens,
-              cacheReadTokens: cacheReadTokens, totalTokens: totalTokens, cost: cost)
+              cacheReadTokens: cacheReadTokens, totalTokens: totalTokens, cost: cost, unpriced: unpriced)
     }
 
     /// Two spends as one: every count and the cost added, so a sum over
@@ -62,7 +72,8 @@ public struct Spend: Sendable, Equatable, Codable {
               cacheReadTokens: lhs.cacheReadTokens + rhs.cacheReadTokens,
               totalTokens: lhs.totalTokens + rhs.totalTokens,
               cost: lhs.cost + rhs.cost,
-              requests: both(lhs.requests, rhs.requests, +))
+              requests: both(lhs.requests, rhs.requests, +),
+              unpriced: (lhs.unpriced ?? 0) + (rhs.unpriced ?? 0))
     }
 
     /// What remains of a whole once a part is taken: every count and the
@@ -74,7 +85,8 @@ public struct Spend: Sendable, Equatable, Codable {
               cacheReadTokens: whole.cacheReadTokens - part.cacheReadTokens,
               totalTokens: whole.totalTokens - part.totalTokens,
               cost: whole.cost - part.cost,
-              requests: both(whole.requests, part.requests, -))
+              requests: both(whole.requests, part.requests, -),
+              unpriced: (whole.unpriced ?? 0) - (part.unpriced ?? 0))
     }
 
     /// A count is known only when both sides know theirs.
