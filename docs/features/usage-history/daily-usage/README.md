@@ -39,6 +39,13 @@ The logs are only read; nothing in them is sent anywhere.
 
 ay-gateway counts each request, prices it and works out the working time. ay-bar asks for the numbers and shows them. It keeps no copy, no price list and no rules for a day of its own.
 
+Two things have to be right at the gateway:
+
+1. It is ay-gateway 0.9 or newer.
+2. ay-bar's client key has usage access `all`, or ay-bar sees only what that key itself used. With the key's name in the gateway: `ay-gateway usage access NAME all`. A key without a name is given by its fingerprint, see `ay-gateway usage --help`.
+
+Days from before the gateway counted are empty. `ay-gateway usage import --fill-cost FILES` adds them from ay-logbook's usage files.
+
 - **Address and key** are the `gatewayURL` and `gatewayKeyFile` settings of the provider. Copilot, NanoGPT and OpenUncensored use the ones on Claude's page unless you give them their own, for accounts on a second gateway. The two go together: with an address of its own, a provider needs a key file of its own too, and ay-bar never sends Claude's key there. With only a key file of its own, the address is `http://127.0.0.1:8317`.
 - **Today is live.** While the popover is open, or the notch panel, one stream per gateway brings each request a moment after it ends. With nothing open there is no stream. When you open the popover, the numbers from last time are dimmed until the first answer. A gateway that goes silent is noticed after 40 seconds.
 - **Several accounts** are added up by the gateway in one answer. ay-bar adds only what comes from two places, such as the gateway and Codex's logs. The Models tab says which places are in its numbers.
@@ -50,11 +57,11 @@ When the numbers can't be read, the last ones stay, dimmed, with the time they a
 |---|---|
 | *ay-gateway doesn't answer* | Start the gateway, or check the address in Settings. ay-bar tries again by itself, with longer waits each time, and at once when the Mac wakes or changes network |
 | *ay-gateway refused the key* | Check the key in the gateway key file |
-| *This ay-gateway is too old to count usage* | Update ay-gateway |
-| *This gateway key sees only its own usage* | An owner or admin of the gateway gives the key usage access `all`. A key without a name in the gateway needs one first |
+| *This ay-gateway is too old to count usage* | Update ay-gateway to 0.9 or newer |
+| *This gateway key sees only its own usage* | Give the key usage access `all`, as above. It takes the gateway's management key |
 | *ay-gateway doesn't count usage now* | Turn on the gateway's `account-scope` plugin. Requests made without it are not counted later |
 | *ay-gateway has no live connection left* | Close other programs that follow the gateway's usage. A key can have 10 connections. ay-bar tries again by itself |
-| *No gateway key to ask for usage with* | Set the gateway key file in Settings |
+| *No gateway key to ask for usage with* | Set the gateway key file on the provider's page in Settings, or on Claude's page if the provider has no gateway of its own |
 
 ## How the numbers are worked out
 

@@ -7,17 +7,17 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 ## [Unreleased]
 
 ### Removed
-- ay-bar's own price list and the reading of ay-logbook's usage files, with `LLM_ARCHIVE_USAGE`. ay-gateway counts and prices. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/features/usage-history/daily-usage/README.md#usage-from-the-gateway)
+- ay-bar's own price list and the reading of ay-logbook's usage files, with `LLM_ARCHIVE_USAGE`. To keep the days from before, add the files to the gateway once: `ay-gateway usage import --fill-cost FILES`. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/features/usage-history/daily-usage/README.md#usage-from-the-gateway)
 
 ### Changed
-- Claude, Copilot, NanoGPT and OpenUncensored show the usage ay-gateway counted, with its costs. This needs an ay-gateway with `/v1/usage/stats`; an older one shows no usage, and ay-bar says so. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/features/usage-history/daily-usage/README.md#usage-from-the-gateway)
+- **Update ay-gateway to 0.9 or newer first**: Claude, Copilot, NanoGPT and OpenUncensored now show the usage and costs it counted. With an older one they show no usage, and ay-bar says so. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/features/usage-history/daily-usage/README.md#usage-from-the-gateway)
+- **Give ay-bar's gateway key usage access `all`** to see every account's usage: `ay-gateway usage access NAME all`, where NAME is the key's name in the gateway. Without it ay-bar sees only what that key itself used, and says so. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/features/usage-history/daily-usage/README.md#usage-from-the-gateway)
 - A total over several accounts is added up by ay-gateway, and Models says whether its numbers come from the gateway, the tools' own logs or both. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/features/usage-history/models/README.md)
-- Copilot, NanoGPT and OpenUncensored with a gateway address of their own need a key file of their own too: a key is only sent to the address it was set for. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/features/usage-history/daily-usage/README.md#usage-from-the-gateway)
-- A provider whose usage can't be read is named on the recap, which shows the others. A webhook gets the weekly recap only once every provider is in it. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/features/usage-history/recap/README.md#how-the-numbers-are-worked-out)
-- claude-mem's share of the gateway's requests comes from ay-gateway and needs a key with usage access `all`. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/features/alerting/claude-mem/README.md)
+- Copilot, NanoGPT and OpenUncensored with a gateway address of their own need a key file of their own too, set on the provider's page in Settings. A key is only sent to the address it was set for. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/features/usage-history/daily-usage/README.md#usage-from-the-gateway)
+- A provider whose usage can't be read is named on the recap, which shows the others. A webhook gets the weekly recap only once every provider is in it; until then Settings says which one it waits for. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/features/usage-history/recap/README.md#how-the-numbers-are-worked-out)
+- claude-mem's share of the gateway's requests comes from ay-gateway, and needs usage access `all` too. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/features/alerting/claude-mem/README.md)
 
 ### Fixed
-- Opening ay-bar after midnight no longer makes it quit when several accounts count their usage and some were last read the day before. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/features/monitoring/all-providers/README.md)
 - Codex's daily usage leaves out requests that went to a model provider other than OpenAI, so those ay-gateway counts aren't counted twice. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/providers/codex/README.md#daily-usage)
 - With the popover closed, no usage log is read any more, except once a week for a recap that a webhook wants. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/features/alerting/recap-alerts/README.md)
 - Opening the popover, and new numbers in it, take less work: only the part that changed is drawn again. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/features/usage-history/daily-usage/README.md)
@@ -27,6 +27,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 - Today's numbers and Right now in Models move a moment after a request ends, over one connection that is open only while they are on screen. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/features/usage-history/daily-usage/README.md#usage-from-the-gateway)
 - When ay-gateway doesn't answer, refuses the key or is too old, the last numbers stay, dimmed, with their time and the reason. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/features/usage-history/daily-usage/README.md#usage-from-the-gateway)
 - A cost without a known price is a dash instead of `$0.00`, and Today and Models say how many requests a total leaves out. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/features/usage-history/daily-usage/README.md#how-the-numbers-are-worked-out)
+
+---
+
+## [0.6.2] - 2026-12-25
+
+### Fixed
+- Opening ay-bar after midnight no longer makes it quit when several accounts count their usage and some were last read the day before. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/features/monitoring/all-providers/README.md)
 
 ---
 
