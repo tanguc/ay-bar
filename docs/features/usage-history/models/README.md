@@ -52,7 +52,7 @@ It's a fixed rule on your limits, not a judgement of the models:
 - **Right now says the log can't be read live**: the tool keeps its usage in a database or behind a command. Stats still work.
 - **No "Which model to use now"**: it covers Claude models only, and needs an account with limits.
 - **Where the numbers come from** is written under the chart: *From ay-gateway*, *From the tools' own logs*, or both. Claude, Copilot, NanoGPT and OpenUncensored come from ay-gateway.
-- **An older day has no hours, an older hour no minutes**: the gateway keeps hours for 8 days and minutes for 3 hours.
+- **An older day has no hours, an older hour no minutes**: the gateway keeps hours for 8 days and minutes for 3 hours. After a restart it has no minutes from before.
 - **Dimmed numbers** are the last ones ay-bar got. The line below says why ([what to do](../daily-usage/README.md#usage-from-the-gateway)).
 - **Other apps** such as Claude Desktop show in Live under their own name and aren't added to Stats.
 

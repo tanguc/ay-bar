@@ -79,13 +79,15 @@ struct WireCount: Decodable {
     }
 }
 
-/// `"1.234567"`. A string, so no cent is lost on the way.
+/// `"1.234567"`, or the bare number a series has. Never by way of a `Double`,
+/// so no cent is lost.
 struct WireMoney: Decodable {
     let value: Decimal
 
     init(from decoder: Decoder) throws {
         let container = try decoder.singleValueContainer()
-        guard let value = Decimal(string: try container.decode(String.self), locale: Locale(identifier: "en_US_POSIX")),
+        let text = try? container.decode(String.self)
+        guard let value = try text.map({ Decimal(string: $0, locale: Locale(identifier: "en_US_POSIX")) }) ?? container.decode(Decimal.self),
               value.isFinite else {
             throw DecodingError.dataCorruptedError(in: container, debugDescription: "not a decimal")
         }

@@ -84,6 +84,24 @@ import Testing
         #expect(throws: UsageProblem.unreadable) { try refused.spans(of: 60) }
     }
 
+    @Test func `leaves out the minutes and hours from before the gateway has any`() throws {
+        func read(_ since: String) throws -> UsageAnswer {
+            let text = Wire.answer(["2026-01-02T10:00:00Z", "2026-01-02T10:01:00Z"], ["m": [0, 3]])
+            return try JSONDecoder().decode(UsageAnswer.self, from: Data((#"{"minutes_since":"\#(since)","# + text.dropFirst()).utf8))
+        }
+        #expect(try read("2026-01-02T09:00:00Z").spans(of: 60).count == 2)
+        #expect(try read("2026-01-02T10:01:30Z").spans(of: 60).map(\.isEmpty) == [false])
+        let later = try read("2026-01-02T10:02:00Z")
+        #expect(throws: UsageProblem.minutesGone) { try later.spans(of: 60) }
+    }
+
+    @Test(arguments: [#""0.1""#, "0.1", #""1234567.890123""#, "1234567.890123", "12"])
+    func `reads money to the last digit as text or as a number`(_ text: String) throws {
+        struct Field: Decodable { let cost_usd: WireMoney }
+        let read = try JSONDecoder().decode(Field.self, from: Data(#"{"cost_usd":\#(text)}"#.utf8)).cost_usd.value
+        #expect("\(read)" == text.replacingOccurrences(of: "\"", with: ""))
+    }
+
     @Test func `sends one request when several screens ask the same`() async throws {
         let key = try KeyFile()
         let gateway = try await StubGateway(wait: 0.05) { [answer] _ in .json(answer) }
@@ -132,6 +150,8 @@ import Testing
         (400, #"{"error":"hours_gone"}"#, .hoursGone),
         (400, #"{"error":"minutes_gone"}"#, .minutesGone),
         (400, #"{"error":"answer_too_large"}"#, .tooMuch),
+        (403, #"{"error":"client_key_paused"}"#, .keyRefused),
+        (429, #"{"error":"too_many_streams"}"#, .tooManyStreams),
         (502, "bad gateway", .notReachable),
         (500, "", .failed(status: 500)),
         (200, "<html>", .unreadable),

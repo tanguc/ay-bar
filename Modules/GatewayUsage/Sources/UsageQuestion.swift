@@ -114,6 +114,13 @@ public struct UsageAnswer: Decodable, Sendable {
 
     /// The zone its days are in: the gateway's own for days older than its hours
     public let timeZone: String
+    /// `+01:00`: the zone's name can be `CET`, which is Europe/Paris too
+    private let offset: String?
+    /// Whether the gateway counts at all: only with its account plugin on
+    public let isCounting: Bool
+    /// Hours and minutes from before these are missing, not empty
+    private let hoursSince: String?
+    private let minutesSince: String?
     /// Missing on an answer that doesn't say
     public let access: Access?
     public let totals: UsageCounts
@@ -122,17 +129,31 @@ public struct UsageAnswer: Decodable, Sendable {
     let series: UsageSeries?
     let rest: Group?
 
-    private enum CodingKeys: String, CodingKey { case timeZone = "timezone", access, totals, groups, buckets, series, rest }
+    private enum CodingKeys: String, CodingKey { case timeZone = "timezone", offset = "utc_offset", isCounting = "recording", hoursSince = "hours_since"
+        case minutesSince = "minutes_since", access, totals, groups, buckets, series, rest
+    }
 
     public init(from decoder: Decoder) throws {
         let fields = try decoder.container(keyedBy: CodingKeys.self)
         timeZone = try fields.decodeIfPresent(String.self, forKey: .timeZone) ?? ""
+        offset = try fields.decodeIfPresent(String.self, forKey: .offset)
+        isCounting = try fields.decodeIfPresent(Bool.self, forKey: .isCounting) ?? true
+        hoursSince = try fields.decodeIfPresent(String.self, forKey: .hoursSince)
+        minutesSince = try fields.decodeIfPresent(String.self, forKey: .minutesSince)
         access = try fields.decodeIfPresent(Access.self, forKey: .access)
         totals = try fields.decode(UsageCounts.self, forKey: .totals)
         groups = try fields.decodeIfPresent([Group].self, forKey: .groups) ?? []
         buckets = try fields.decodeIfPresent([String].self, forKey: .buckets) ?? []
         series = try fields.decodeIfPresent(UsageSeries.self, forKey: .series)
         rest = try fields.decodeIfPresent(Group.self, forKey: .rest)
+    }
+
+    /// The zone its days are in, when that isn't `calendar`'s.
+    func otherZone(than calendar: Calendar, at now: Date) -> String? {
+        guard !timeZone.isEmpty, timeZone != calendar.timeZone.identifier else { return nil }
+        let minutes = calendar.timeZone.secondsFromGMT(for: now) / 60
+        let mine = String(format: "%@%02d:%02d", minutes < 0 ? "-" : "+", abs(minutes) / 60, abs(minutes) % 60)
+        return offset == mine ? nil : timeZone
     }
 
     public var knowsCost: Bool { totals.cost != nil }
@@ -155,14 +176,17 @@ public struct UsageAnswer: Decodable, Sendable {
         return Days(stats, knowsCost: knowsCost)
     }
 
-    /// The hours or minutes it holds, in order.
+    /// The hours or minutes it holds, in order, from when the gateway has them.
     public func spans(of length: TimeInterval) throws(UsageProblem) -> [UsageSpan] {
         let lines = try linesByBucket()
+        let since = (length < 3600 ? minutesSince : hoursSince).flatMap { try? Date($0, strategy: .iso8601) } ?? .distantPast
         var spans: [UsageSpan] = []
         for (index, bucket) in buckets.enumerated() {
             guard let start = try? Date(bucket, strategy: .iso8601) else { throw .unreadable }
-            spans.append(UsageSpan(interval: DateInterval(start: start, duration: length), lines: lines[index]))
+            let interval = DateInterval(start: start, duration: length)
+            if interval.end > since { spans.append(UsageSpan(interval: interval, lines: lines[index])) }
         }
+        guard !spans.isEmpty else { throw length < 3600 ? .minutesGone : .hoursGone }
         return spans
     }
 

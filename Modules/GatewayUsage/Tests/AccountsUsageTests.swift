@@ -133,6 +133,20 @@ import Testing
         #expect(usage.otherZone == "UTC")
     }
 
+    @Test(arguments: [("CET", "+01:00", nil as String?), ("CET", "+00:00", "CET"), ("UTC", "+00:00", "UTC")])
+    func `knows its own zone by the offset when the gateway's has another name`(_ zone: String, _ offset: String, _ other: String?) async throws {
+        let key = try KeyFile()
+        let gateway = try await StubGateway { url in
+            guard case .json(let body, _) = Self.days(url, 7, zone: zone) else { return .hangUp }
+            return .json(#"{"utc_offset":"\#(offset)","recording":false,"# + body.dropFirst())
+        }
+        let usage = gateways().usage(of: [member("a", .ref("aa"), gateway, key)])
+        await usage.readMonth()
+        #expect(usage.month != nil)
+        #expect(usage.otherZone == other)
+        #expect(usage.isNotCounted)
+    }
+
     @Test func `today follows the stream, against a yesterday that is always the day before`() async throws {
         let key = try KeyFile()
         let gateway = try await StubGateway { url in
@@ -157,6 +171,23 @@ import Testing
         await usage.readWeek()
         #expect(usage.report?.previous.totalTokens == 7)
         #expect(usage.report?.today.inputTokens == 1)
+    }
+
+    @Test func `says at once when the key may see only its own usage`() async throws {
+        let key = try KeyFile()
+        let gateway = try await StubGateway { url in
+            url.path == "/v1/usage/live" ? .stream([Wire.event(accounts: [Wire.account("aa", 20)])]) : Self.days(url, 7)
+        }
+        let usage = gateways().usage(of: [member("a", .ref("aa"), gateway, key)])
+        let holds = usage.hold()
+        defer { holds.forEach { $0.release() } }
+        await usage.readWeek()
+        #expect(await eventually { usage.day != nil })
+        #expect(!usage.isOwnOnly)
+        gateway.send(Wire.event(access: "own"))
+        #expect(await eventually { usage.isOwnOnly })
+        gateway.send(Wire.event(accounts: [Wire.account("aa", 20)]))
+        #expect(await eventually { !usage.isOwnOnly })
     }
 
     @Test func `the same accounts are one object, and their set is on the stream`() async throws {

@@ -159,9 +159,17 @@ public final class AccountsUsage {
     /// Attempts of the month the gateway has no price for
     public private(set) var unpriced = 0
     /// The key sees its own requests only
-    public private(set) var isOwnOnly = false
+    public var isOwnOnly: Bool {
+        // the stream says so at once when the key's access changes
+        let live = places.compactMap(\.stream.status.access)
+        return live.isEmpty ? askedOwnOnly : live.contains(.own)
+    }
+
+    /// A gateway of these accounts counts nothing now: its account plugin is off
+    public private(set) var isNotCounted = false
 
     private var places: [Place] = []
+    private var askedOwnOnly = false
     private var asked: UsageProblem?
     private var answeredAt: Date?
     private var wasAnswered = false
@@ -187,6 +195,9 @@ public final class AccountsUsage {
             places.compactMap(\.meter.day).filter { $0.date == newest.date }.reduce(.empty(for: newest.date), +)
         }
     }
+
+    /// Whether it has any numbers at all. Doesn't change with them.
+    public var hasNumbers: Bool { week != nil || month != nil || places.contains(where: \.meter.hasSpoken) }
 
     public var knowsCost: Bool { (month ?? week)?.knowsCost ?? false }
 
@@ -342,10 +353,13 @@ public final class AccountsUsage {
 
     private func note(_ replies: [UsageAsker.Reply], _ calendar: Calendar, describing: Bool) {
         if !wasAnswered, !replies.isEmpty { wasAnswered = true }
+        let stands = replies.contains { !$0.answer.isCounting }
+        if stands != isNotCounted { isNotCounted = stands }
         let own = replies.contains { $0.answer.access == .own }
-        if own != isOwnOnly { isOwnOnly = own }
+        if own != askedOwnOnly { askedOwnOnly = own }
         guard describing else { return }
-        let zone = replies.lazy.map(\.answer.timeZone).first { !$0.isEmpty && $0 != calendar.timeZone.identifier }
+        let now = gateways.now()
+        let zone = replies.lazy.compactMap { $0.answer.otherZone(than: calendar, at: now) }.first
         if zone != otherZone { otherZone = zone }
         let unpriced = replies.reduce(0) { $0 + $1.answer.totals.unpriced }
         if unpriced != self.unpriced { self.unpriced = unpriced }
@@ -364,7 +378,7 @@ public final class AccountsUsage {
             let reply = try await gateways.asker.ask(question, at: gateway, age: Self.settledAge)
             // such a key gets no hosts, so which accounts these are stays unknown
             if reply.answer.access == .own {
-                if !isOwnOnly { isOwnOnly = true }
+                if !askedOwnOnly { askedOwnOnly = true }
                 throw UsageProblem.notAllowed
             }
             gateways.stream(of: gateway).learn(reply.answer.groups)

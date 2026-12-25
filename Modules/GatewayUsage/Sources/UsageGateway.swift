@@ -51,6 +51,8 @@ public enum UsageProblem: Error, Equatable, Sendable {
     case minutesGone
     /// More than one answer can hold
     case tooMuch
+    /// Every live connection the gateway has is taken
+    case tooManyStreams
     /// An answer that can't be read, or that leaves out days it was asked for
     case unreadable
     case failed(status: Int)
@@ -62,6 +64,7 @@ public enum UsageProblem: Error, Equatable, Sendable {
         case "hours_gone": return .hoursGone
         case "minutes_gone": return .minutesGone
         case "answer_too_large": return .tooMuch
+        case "too_many_streams": return .tooManyStreams
         default: break
         }
         switch status {

@@ -37,6 +37,8 @@ struct UsageNoticeTests {
 
     @Test func `should say nothing when all is well`() {
         #expect(UsageNotice(problem: nil, readAt: now, hasNumbers: true, isOwnOnly: false, now: now) == nil)
+        let notCounted = UsageNotice(problem: nil, readAt: now, hasNumbers: true, isOwnOnly: true, isNotCounted: true, now: now)
+        #expect(notCounted == UsageNotice(text: UsageWords.notCounted, isOld: false))
     }
 
     @Test func `should say which places a total holds`() {

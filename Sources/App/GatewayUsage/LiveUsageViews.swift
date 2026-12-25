@@ -74,14 +74,17 @@ struct UsageNotice: Equatable {
     @MainActor
     init?(_ usage: AccountsUsage?) {
         guard let usage, usage.isAtGateway else { return nil }
-        self.init(problem: usage.problem, readAt: usage.readAt, hasNumbers: usage.report != nil || usage.month != nil,
-                  isOwnOnly: usage.isOwnOnly)
+        let problem = usage.problem
+        self.init(problem: problem, readAt: problem == nil ? nil : usage.readAt, hasNumbers: usage.hasNumbers,
+                  isOwnOnly: usage.isOwnOnly, isNotCounted: usage.isNotCounted)
     }
 
-    init?(problem: UsageProblem?, readAt: Date?, hasNumbers: Bool, isOwnOnly: Bool, now: Date = .now) {
+    init?(problem: UsageProblem?, readAt: Date?, hasNumbers: Bool, isOwnOnly: Bool, isNotCounted: Bool = false, now: Date = .now) {
         if let problem {
             let from = hasNumbers ? readAt.map { " These numbers are from \(QuotaTime.briefly($0, now: now))." } ?? "" : ""
             self.init(text: UsageWords.problem(problem) + from, isOld: hasNumbers)
+        } else if isNotCounted {
+            self.init(text: UsageWords.notCounted, isOld: false)
         } else if isOwnOnly {
             self.init(text: UsageWords.ownOnly, isOld: false)
         } else {
@@ -94,6 +97,8 @@ struct UsageNotice: Equatable {
 enum UsageWords {
     static let ownOnly = "This gateway key sees only its own usage. Give it usage access \"all\" in ay-gateway to see every account's."
 
+    static let notCounted = "ay-gateway doesn't count usage now. It needs its account-scope plugin for that."
+
     static func problem(_ problem: UsageProblem) -> String {
         switch problem {
         case .noKey: "No gateway key to ask for usage with. Set the key file in Settings."
@@ -102,9 +107,10 @@ enum UsageWords {
         case .keyRefused: "ay-gateway refused the key."
         case .tooOld: "This ay-gateway is too old to count usage. Update it."
         case .notAllowed: ownOnly
-        case .hoursGone: "ay-gateway keeps the hours of the last 8 days."
-        case .minutesGone: "ay-gateway keeps the minutes of the last 3 hours."
+        case .hoursGone: "ay-gateway keeps the hours of the last 8 days, and has none here."
+        case .minutesGone: "ay-gateway keeps the minutes of the last 3 hours, and none from before it last started."
         case .tooMuch: "That is more than ay-gateway gives in one answer."
+        case .tooManyStreams: "ay-gateway has no live connection left. ay-bar tries again."
         case .unreadable: "ay-gateway answered something ay-bar can't read."
         case .failed(let status): "ay-gateway answered with an error (\(status))."
         }

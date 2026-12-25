@@ -34,6 +34,8 @@ public final class UsageMeter {
 
     /// `nil` until the stream has said something
     public private(set) var today: Today?
+    /// Whether the stream ever said something about it
+    public private(set) var hasSpoken = false
     /// The day before, as the stream left it at midnight
     public private(set) var before: DailyUsageStat?
     /// When the stream last said something about it
@@ -62,6 +64,7 @@ public final class UsageMeter {
     /// - Parameter whole: whether `part` is everything, so what it leaves out is zero.
     func take(_ part: LiveEvent.Part?, on date: Date, whole: Bool, at now: Date) {
         at = now
+        if !hasSpoken { hasSpoken = true }
         if let today, today.date < date { before = day }
         let counts = part?.today ?? (whole || today?.date != date ? UsageCounts() : today?.counts ?? UsageCounts())
         let next = Today(date: date, counts: counts)

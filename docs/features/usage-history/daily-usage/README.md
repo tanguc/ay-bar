@@ -51,7 +51,9 @@ When the numbers can't be read, the last ones stay, dimmed, with the time they a
 | *ay-gateway doesn't answer* | Start the gateway, or check the address in Settings. ay-bar tries again by itself, with longer waits each time, and at once when the Mac wakes or changes network |
 | *ay-gateway refused the key* | Check the key in the gateway key file |
 | *This ay-gateway is too old to count usage* | Update ay-gateway |
-| *This gateway key sees only its own usage* | An owner or admin of the gateway gives the key usage access `all` |
+| *This gateway key sees only its own usage* | An owner or admin of the gateway gives the key usage access `all`. A key without a name in the gateway needs one first |
+| *ay-gateway doesn't count usage now* | Turn on the gateway's `account-scope` plugin. Requests made without it are not counted later |
+| *ay-gateway has no live connection left* | Close other programs that follow the gateway's usage. A key can have 10 connections. ay-bar tries again by itself |
 | *No gateway key to ask for usage with* | Set the gateway key file in Settings |
 
 ## How the numbers are worked out
