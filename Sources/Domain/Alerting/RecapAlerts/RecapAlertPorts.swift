@@ -6,6 +6,8 @@ import Mockable
 /// conformer when it comes, and this port never moves.
 @Mockable
 public protocol RecapDestination: Sendable {
+    /// Whether anyone would hear a recap now, so none is read for nobody.
+    func wantsRecaps() async -> Bool
     func announce(_ recap: RecapAlert) async
 }
 

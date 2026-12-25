@@ -117,7 +117,7 @@ public struct Webhook: Sendable, Equatable, Identifiable {
     /// Whether it sends the week's recap: it is on and sends recaps. Scope is
     /// never judged — the recap is one read across every provider, so no
     /// login and no provider is in or out of it.
-    public func wants(_ recap: RecapAlert) -> Bool {
-        isOn && sends.recap
-    }
+    public func wants(_ recap: RecapAlert) -> Bool { wantsRecaps }
+
+    var wantsRecaps: Bool { isOn && sends.recap }
 }

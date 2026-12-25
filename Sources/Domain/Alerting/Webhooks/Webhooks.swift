@@ -117,6 +117,8 @@ public final class Webhooks: AlertDestination, RecapDestination {
         await deliver(.alert(alert), to: list.filter { $0.wants(alert) })
     }
 
+    public func wantsRecaps() -> Bool { list.contains(where: \.wantsRecaps) }
+
     /// Sends the week's recap to every webhook that wants recaps, all at
     /// once. Scope is never judged — the recap is one read across every
     /// provider.

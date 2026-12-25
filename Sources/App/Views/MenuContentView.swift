@@ -28,6 +28,7 @@ struct MenuContentView: View {
     /// The popover's fonts and its width both resolve against this value, so
     /// they can never disagree about how big the popover is.
     @Environment(\.popoverTextSize) private var popoverTextSize
+    @Environment(\.isPopoverShown) private var isShown
     #if ENABLE_SPARKLE
     @Environment(\.sparkleUpdater) private var sparkleUpdater
     #endif
@@ -135,8 +136,9 @@ struct MenuContentView: View {
         .onChange(of: monitor.lineup.map(\.id), initial: true) { prepareUsage() }
         .onChange(of: monitor.selectedProviderId) {
             // Another product was picked while the popover is open. Background
-            // refresh is the app's own loop.
+            // refresh is the app's own loop, and an open reads for itself.
             if openAccount == nil { detail = nil }
+            guard isShown else { return }
             Task { await GatewayAccountFinder.shared?.look() }
         Task { await refresh() }
         }

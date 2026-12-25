@@ -43,10 +43,10 @@ public struct UsageLog: Sendable {
     public func days(in range: DateRange) async -> [DailyUsageStat] {
         let raw = await reader.records(since: range.first)
         if let scan = await reader.scan {
-            AppLog.probes.info("Usage history: scanned the log's recent files (\(scan.reused) unchanged, \(scan.extended) appended, \(scan.reparsed) read in full)")
+            AppLog.probes.debug("Usage history: scanned the log's recent files (\(scan.reused) unchanged, \(scan.extended) appended, \(scan.reparsed) read in full)")
         }
         let records = LogRecord.deduplicated(raw)
-        AppLog.probes.info("Usage history: \(raw.count) raw records, \(records.count) after dedup")
+        AppLog.probes.debug("Usage history: \(raw.count) raw records, \(records.count) after dedup")
 
         return DayAggregator.days(records, in: range, calendar: calendar, sessionGap: definition.sessionGap,
                                   countsRequests: countsRequests)

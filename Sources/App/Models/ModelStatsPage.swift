@@ -12,6 +12,7 @@ struct ModelStatsPage: View {
     let everyone: String?
 
     @State private var stats = ModelStats()
+    @Environment(\.isPopoverShown) private var isShown
 
     var body: some View {
         let histories = accounts.compactMap(\.history)
@@ -36,8 +37,8 @@ struct ModelStatsPage: View {
             year(total.year)
         }
         .background { UsageRefresher(usage: total.gateway) }
-        .task(id: YearKey(accounts: accounts.map(\.id), wanted: settings.readsTheYear)) {
-            guard settings.readsTheYear else { return }
+        .task(id: YearKey(accounts: accounts.map(\.id), wanted: settings.readsTheYear && isShown)) {
+            guard settings.readsTheYear, isShown else { return }
             await UsageTotal(accounts.compactMap(\.history)).readYear()
         }
     }

@@ -19,6 +19,10 @@ public final class RecapAlerts {
     /// One review at a time, as `Recaps` reads one at a time: the read
     /// suspends, and refreshes keep arriving meanwhile.
     private var underWay = false
+    /// When a read last gave no recap. The days a gateway doesn't give are
+    /// asked for again, but not at every refresh: each try reads the logs too.
+    private var failedAt: Date?
+    static let retryAfter: TimeInterval = 15 * 60
 
     /// - Parameters:
     ///   - destination: who hears the recap — the webhooks, today.
@@ -51,8 +55,8 @@ public final class RecapAlerts {
 
     /// The once-per-week moment: the week turned, the closed week hasn't gone
     /// out, and it added up to something. The week is marked sent once its
-    /// recap has been read — whether or not a webhook wanted it, and whether
-    /// or not a POST arrives — so the next week is the next recap.
+    /// recap has been read — or at once when nobody wants it — and whether
+    /// or not a POST arrives, so the next week is the next recap.
     public func review() async {
         guard !underWay else { return }
         underWay = true
@@ -60,10 +64,16 @@ public final class RecapAlerts {
 
         let date = now()
         guard let due = RecapDue.week(containing: date, lastSentAt: memory.lastSent(), calendar: calendar) else { return }
+        guard await destination.wantsRecaps() else { return memory.setLastSent(date) }
+        if let failedAt, abs(date.timeIntervalSince(failedAt)) < Self.retryAfter { return }
         await recaps.readIfStale()
         // A read that didn't finish leaves the previous read standing, which
         // holds no recap of the closed week. Wait for a refresh whose read completes.
-        guard let recap = recaps.recap(of: due.week) else { return }
+        guard let recap = recaps.recap(of: due.week) else {
+            if !Task.isCancelled { failedAt = date }
+            return
+        }
+        failedAt = nil
         memory.setLastSent(date)
         // A week that added up to nothing says nothing: silence, not zeros.
         guard !recap.isEmpty else { return }

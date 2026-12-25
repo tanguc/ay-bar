@@ -4,7 +4,9 @@ import Foundation
 /// A recap destination that keeps what it was told, so a test asserts state.
 final class RecordingRecapDestination: RecapDestination, @unchecked Sendable {
     private(set) var recaps: [RecapAlert] = []
+    var wants = true
 
+    func wantsRecaps() async -> Bool { wants }
     func announce(_ recap: RecapAlert) async { recaps.append(recap) }
 }
 

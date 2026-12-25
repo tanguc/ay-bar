@@ -105,6 +105,44 @@ struct RecapAlertsTests {
         #expect(memory.sentAt == date(22))
     }
 
+    @Test func `should read nothing when nobody wants a recap`() async {
+        var reads = 0
+        let counted = RecapPart(providerId: "a", lastRead: { nil }) { _ in
+            reads += 1
+            return Days([], knowsCost: true)
+        }
+        told.wants = false
+        let decider = alerts([counted], now: { self.date(22) })
+
+        await decider.review()
+
+        #expect(reads == 0)
+        #expect(told.recaps.isEmpty)
+        #expect(memory.sentAt == date(22))
+    }
+
+    @Test func `should ask a place that gives no answer only now and then`() async {
+        struct NoAnswer: Error {}
+        var reads = 0
+        var now = date(22)
+        let silent = RecapPart(providerId: "a", lastRead: { nil }) { _ in
+            reads += 1
+            throw NoAnswer()
+        }
+        let decider = alerts([silent], now: { now })
+
+        for _ in 0..<14 {
+            await decider.review()
+            now += 60
+        }
+        #expect(reads == 1)
+
+        now += 60
+        await decider.review()
+        #expect(reads == 2)
+        #expect(memory.sentAt == nil)
+    }
+
     @Test func `should name each provider as the lineup names it`() async throws {
         let decider = alerts([login("a", Log([day(14, cost: 10)]))], now: { self.date(22) })
 

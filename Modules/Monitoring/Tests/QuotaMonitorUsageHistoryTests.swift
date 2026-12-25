@@ -64,6 +64,19 @@ struct QuotaMonitorUsageHistoryTests {
     }
 
     @Test
+    func `should read no logs for a refresh in the background`() async throws {
+        let history = try history()
+        let monitor = monitor(with: history)
+        defer { try? FileManager.default.removeItem(at: home) }
+
+        await monitor.refreshAll(kind: .background)
+        await monitor.refresh(providerIds: monitor.lineup.map(\.id), kind: .background)
+
+        #expect(history.report == nil)
+        #expect(history.lastThirtyDays == nil)
+    }
+
+    @Test
     func `should hold the year once a year section asks for it`() async throws {
         let history = try history()
         let monitor = monitor(with: history)
