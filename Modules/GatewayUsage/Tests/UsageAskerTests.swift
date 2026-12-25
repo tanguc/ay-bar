@@ -70,10 +70,22 @@ import Testing
 
     @Test func `numbers that make no sense don't trap`() throws {
         let counts = try JSONDecoder().decode(UsageCounts.self, from: Data(#"{"input_tokens":1e300,"output_tokens":-5,"requests":1.5,"cost_usd":"0.1"}"#.utf8))
-        #expect(counts.input == 1_000_000_000_000_000)
+        #expect(counts.input == 10_000_000_000_000)
         #expect(counts.output == 0)
         #expect((0..<400).reduce(Spend.none) { sum, _ in sum + counts.spend }.totalTokens > 0)
         #expect(throws: (any Error).self) { try JSONDecoder().decode(UsageCounts.self, from: Data(#"{"cost_usd":"NaN"}"#.utf8)) }
+    }
+
+    @Test(arguments: ["12abc", "", " 1", "1.", "0x10", "1,5", "1 000"])
+    func `text that isn't an amount is no money`(_ text: String) {
+        #expect(throws: (any Error).self) { try JSONDecoder().decode(UsageCounts.self, from: Data(#"{"cost_usd":"\#(text)"}"#.utf8)) }
+    }
+
+    @Test func `the largest numbers of a whole answer still add up`() throws {
+        let counts = try JSONDecoder().decode(UsageCounts.self, from: Data(
+            #"{"input_tokens":1e300,"output_tokens":1e300,"cache_read_tokens":1e300,"cache_write_tokens":1e300,"other_tokens":1e300}"#.utf8))
+        let whole = (0..<UsageQuestion.points).reduce(0) { sum, _ in sum.addingReportingOverflow(counts.spend.tokensWithCache).partialValue }
+        #expect(Double(whole) == Double(counts.spend.tokensWithCache) * Double(UsageQuestion.points))
     }
 
     @Test func `reads hours and minutes as the stretches the gateway names`() throws {

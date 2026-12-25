@@ -305,7 +305,8 @@ public struct LoginDaySeries: Codable, Equatable, Sendable {
 
 /// One day — what the popover's chart row holds, as data. `cost` is present
 /// only when the login's log price their records; a log that writes zero
-/// everywhere has nothing to say in dollars.
+/// everywhere has nothing to say in dollars, nor has a day whose models have
+/// no known price.
 public struct DayUsage: Codable, Equatable, Sendable {
     public let date: String
     public let cost: Double?
@@ -321,7 +322,7 @@ public struct DayUsage: Codable, Equatable, Sendable {
     public init(stat: DailyUsageStat, knowsCost: Bool, calendar: Calendar) {
         let day = calendar.dateComponents([.year, .month, .day], from: stat.date)
         self.date = String(format: "%04d-%02d-%02d", day.year ?? 0, day.month ?? 0, day.day ?? 0)
-        self.cost = knowsCost ? NSDecimalNumber(decimal: stat.totalCost).doubleValue : nil
+        self.cost = knowsCost && !stat.spend.isCostUnknown ? NSDecimalNumber(decimal: stat.totalCost).doubleValue : nil
         self.tokens = stat.totalTokens
         self.inputTokens = stat.inputTokens
         self.outputTokens = stat.outputTokens

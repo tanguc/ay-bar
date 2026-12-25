@@ -39,8 +39,8 @@ The logs are only read; nothing in them is sent anywhere.
 
 ay-gateway counts each request, prices it and works out the working time. ay-bar asks for the numbers and shows them. It keeps no copy, no price list and no rules for a day of its own.
 
-- **Address and key** are the `gatewayURL` and `gatewayKeyFile` settings of the provider. Copilot, NanoGPT and OpenUncensored use the ones on Claude's page unless you give them their own, for accounts on a second gateway.
-- **Today is live.** While the popover is open, or the notch panel, one stream per gateway brings each request a moment after it ends. With nothing open there is no stream.
+- **Address and key** are the `gatewayURL` and `gatewayKeyFile` settings of the provider. Copilot, NanoGPT and OpenUncensored use the ones on Claude's page unless you give them their own, for accounts on a second gateway. The two go together: with an address of its own, a provider needs a key file of its own too, and ay-bar never sends Claude's key there. With only a key file of its own, the address is `http://127.0.0.1:8317`.
+- **Today is live.** While the popover is open, or the notch panel, one stream per gateway brings each request a moment after it ends. With nothing open there is no stream. When you open the popover, the numbers from last time are dimmed until the first answer. A gateway that goes silent is noticed after 40 seconds.
 - **Several accounts** are added up by the gateway in one answer. ay-bar adds only what comes from two places, such as the gateway and Codex's logs. The Models tab says which places are in its numbers.
 - **The account named in ay-bar** is sent as a hash, never as its file name.
 
@@ -59,7 +59,8 @@ When the numbers can't be read, the last ones stay, dimmed, with the time they a
 ## How the numbers are worked out
 
 - **Days** are calendar days in your time zone. The gateway keeps hours for 8 days; for a range that goes further back, it may answer in its own time zone, and the Models tab says so.
-- **Cost from the gateway** is what the API would charge at list prices, fixed when the request was counted. It isn't your subscription bill, which is flat. A model without a known price has no cost, and the Models tab says how many requests that leaves out.
+- **Cost from the gateway** is what the API would charge at list prices, fixed when the request was counted. It isn't your subscription bill, which is flat. A model without a known price shows `-`, never `$0.00`. A total that such requests are missing from is shown with how many there are, in Today and on the Models tab.
+- **Hours** of the gateway begin on the hour in UTC. In a zone that is half an hour off, such as India's, a day's first bar begins at 23:30 the evening before, and its last ends at 23:30. The tools' logs are read by the same hours there.
 - **Days from a tool's logs** are summed once, an hour after they end, and kept in `~/.aybar/usage-history/`; after that only today's logs are read, and of those only what was added since the last read, even after a relaunch. Tools delete their old logs, so for older days that folder is the only record: a new read never replaces a kept day with a smaller one, and deleting the folder loses those days.
 - **Oh My Pi** cost is what omp recorded for each model call; its tokens are omp's own counts per call.
 - **Mistral** cost and tokens are the totals Vibe itself records for each session.

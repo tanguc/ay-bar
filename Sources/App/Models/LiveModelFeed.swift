@@ -65,11 +65,15 @@ final class LiveModelFeed {
     /// read again whenever one of them changed.
     func follow(_ counted: Counted?, hasLogs: Bool, usedToday: @escaping @MainActor () -> Set<String>,
                 limits: @escaping @MainActor () -> [AccountLimits]) async {
+        // without a stream yet, the rows are from whenever this was last open
+        if let counted, counted.total.recent(until: .now) == nil { clear() }
         let sync = ObservationRenderSync<LiveModels?>(read: { [weak self] in
             guard let self else { return nil }
             let now = Date.now
             let recent = counted?.total.recent(until: now)
             guard recent != nil || (hasLogs && followed != nil) else { return nil }
+            // a stream that is back in a second takes no rows away
+            if let counted, recent == nil, hasRead, counted.total.problem == nil { return nil }
             let accounts = counted?.accounts.flatMap { account in
                 (account.usage.recent(until: now) ?? []).map { (account: account.name, span: $0) }
             } ?? []
@@ -99,6 +103,13 @@ final class LiveModelFeed {
         // the window moves with every round, which is no news
         if spans.map(\.account) != logs.map(\.account) || spans.map(\.span.lines) != logs.map(\.span.lines) { logs = spans }
         if followed != spans.count { followed = spans.count }
+    }
+
+    private func clear() {
+        lines = []
+        other = nil
+        isActive = false
+        hasRead = false
     }
 
     func show(_ live: LiveModels) {

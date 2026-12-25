@@ -133,7 +133,11 @@ struct MenuContentView: View {
             }
             #endif
         }
-        .onChange(of: monitor.lineup.map(\.id), initial: true) { prepareUsage() }
+        .onChange(of: CountedLogins(monitor.lineup), initial: true) { old, new in
+            prepareUsage()
+            // a login that was linked to another account has nothing to show yet
+            if isShown, old != new { Task { await monitor.readToday() } }
+        }
         .onChange(of: monitor.selectedProviderId) {
             // Another product was picked while the popover is open. Background
             // refresh is the app's own loop, and an open reads for itself.

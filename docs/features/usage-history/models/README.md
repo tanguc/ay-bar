@@ -53,7 +53,8 @@ It's a fixed rule on your limits, not a judgement of the models:
 - **No "Which model to use now"**: it covers Claude models only, and needs an account with limits.
 - **Where the numbers come from** is written under the chart: *From ay-gateway*, *From the tools' own logs*, or both. Claude, Copilot, NanoGPT and OpenUncensored come from ay-gateway.
 - **An older day has no hours, an older hour no minutes**: the gateway keeps hours for 8 days and minutes for 3 hours. After a restart it has no minutes from before.
-- **Dimmed numbers** are the last ones ay-bar got. The line below says why ([what to do](../daily-usage/README.md#usage-from-the-gateway)).
+- **Dimmed numbers** are the last ones ay-bar got. The line below says why, also when only the hours or minutes on show couldn't be read again ([what to do](../daily-usage/README.md#usage-from-the-gateway)).
+- **A `-` for a cost** means ay-gateway knows no price for the model. The line under the chart says how many requests the total leaves out.
 - **Other apps** such as Claude Desktop show in Live under their own name and aren't added to Stats.
 
 ## See also

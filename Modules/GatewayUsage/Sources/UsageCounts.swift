@@ -28,7 +28,8 @@ public struct UsageCounts: Equatable, Sendable {
 
     public var spend: Spend {
         Spend(inputTokens: input, outputTokens: output, cacheCreationTokens: cacheWrite, cacheReadTokens: cacheRead,
-              totalTokens: input + output + other, cost: cost ?? 0, requests: requests)
+              totalTokens: input + output + other, cost: cost ?? 0, requests: requests,
+              unpriced: unpriced)
     }
 
     /// Nothing but failures or refusals counts as nothing.
@@ -69,29 +70,37 @@ extension UsageCounts: Decodable {
     }
 }
 
-/// A count from outside. Held to a range whose sums can't overflow an `Int`.
+/// A count from outside. Held to a range whose sums can't overflow an `Int`:
+/// one answer has 10,000 of them at most, of five kinds of tokens.
 struct WireCount: Decodable {
     let value: Int
 
     init(from decoder: Decoder) throws {
         let number = try decoder.singleValueContainer().decode(Double.self)
-        value = number.isFinite ? Int(min(max(number, 0), 1e15)) : 0
+        value = number.isFinite ? Int(min(max(number, 0), 1e13)) : 0
     }
 }
 
 /// `"1.234567"`, or the bare number a series has. Never by way of a `Double`,
-/// so no cent is lost.
+/// so no cent is lost. `Decimal` would read `12abc` as 12.
 struct WireMoney: Decodable {
     let value: Decimal
 
     init(from decoder: Decoder) throws {
         let container = try decoder.singleValueContainer()
         let text = try? container.decode(String.self)
-        guard let value = try text.map({ Decimal(string: $0, locale: Locale(identifier: "en_US_POSIX")) }) ?? container.decode(Decimal.self),
+        guard text.map(Self.isAmount) ?? true,
+              let value = try text.map({ Decimal(string: $0, locale: Locale(identifier: "en_US_POSIX")) }) ?? container.decode(Decimal.self),
               value.isFinite else {
             throw DecodingError.dataCorruptedError(in: container, debugDescription: "not a decimal")
         }
         self.value = value
+    }
+
+    /// `-12.5`: digits, and more of them after a point
+    private static func isAmount(_ text: String) -> Bool {
+        let parts = (text.first == "-" ? text.dropFirst() : text[...]).utf8.split(separator: UInt8(ascii: "."), omittingEmptySubsequences: false)
+        return parts.count <= 2 && parts.allSatisfy { !$0.isEmpty && $0.allSatisfy { (48...57).contains($0) } }
     }
 }
 

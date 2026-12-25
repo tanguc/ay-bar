@@ -66,6 +66,19 @@ struct ModelStatsTests {
         #expect(stats.detail == nil)
     }
 
+    @Test func `should say why the hours on screen are old`() async {
+        let stats = ModelStats()
+        stats.choose(.today, today: today)
+        await stats.read([{ _ in throw UsageProblem.notReachable }], calendar: calendar)
+        #expect(stats.problem == .notReachable)
+        #expect(stats.detailProblem == nil)
+        await stats.read([{ _ in [self.span(self.today)] }], calendar: calendar)
+        #expect(stats.detailProblem == nil)
+        await stats.read([{ _ in throw UsageProblem.notReachable }], calendar: calendar)
+        #expect(stats.detail?.count == 1)
+        #expect(stats.detailProblem == .notReachable)
+    }
+
     @Test func `should count cache in tokens, as the Tokens card does`() {
         let spend = Spend(cacheCreationTokens: 3, cacheReadTokens: 4, totalTokens: 10, cost: 2)
         #expect(spend.amount(in: .tokens) == 17)

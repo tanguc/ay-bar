@@ -98,6 +98,8 @@ public final class LiveUsage {
         /// When the last event came before it was lost
         public internal(set) var lostAt: Date?
         public internal(set) var access: UsageAnswer.Access?
+        /// When it was last opened for a screen, or again after the Mac slept
+        public internal(set) var openedAt: Date?
         /// The viewer's day. A new one means yesterday has to be asked again.
         public internal(set) var day: Date?
     }
@@ -109,6 +111,8 @@ public final class LiveUsage {
         /// How long the stream stays open after the last screen went
         var linger: Duration = .seconds(5)
         var silence: TimeInterval = LiveConnection.silence
+        /// A stream that lasted this long was a good one, so the waits start over
+        var steady: Duration = .seconds(30)
 
         public init() {}
 
@@ -147,8 +151,10 @@ public final class LiveUsage {
     private var resting: Task<Void, Never>?
     private var hosts: [String: Set<String>] = [:]
     private var lastEvent: Date?
-    /// Counts connections, for tests
+    /// Counts the tries to connect, which tells one connection from the next
     private(set) var opened = 0
+    /// Called when a connection gave its first event
+    var onConnect: () -> Void = {}
 
     public init(gateway: UsageGateway, calendar: @escaping @Sendable () -> Calendar = { .current }, pace: Pace = Pace(),
                 now: @escaping @Sendable () -> Date = { Date() }) {
@@ -189,7 +195,12 @@ public final class LiveUsage {
         holds += 1
         closing?.cancel()
         closing = nil
-        if running == nil { restart() } else { hurry() }
+        if running == nil {
+            status.openedAt = now()
+            restart()
+        } else {
+            hurry()
+        }
         return Hold(self)
     }
 
@@ -205,7 +216,11 @@ public final class LiveUsage {
 
     /// The Mac woke up or changed networks: the connection may be dead without knowing.
     public func reconnect() {
-        if running != nil { restart() }
+        guard running != nil else { return }
+        if status.isConnected { status.lostAt = lastEvent }
+        status.isConnected = false
+        status.openedAt = now()
+        restart()
     }
 
     /// Ends the wait between two tries.
@@ -225,8 +240,10 @@ public final class LiveUsage {
     private func run() async {
         var failures = 0
         while !Task.isCancelled {
-            let ending = await follow { failures = 0 }
+            var answeredAt: ContinuousClock.Instant?
+            let ending = await follow { if answeredAt == nil { answeredAt = .now } }
             guard !Task.isCancelled else { return }
+            if let answeredAt, .now - answeredAt >= pace.steady { failures = 0 }
             failures += 1
             lost(ending)
             let wait = pace.wait(after: failures)
@@ -264,12 +281,14 @@ public final class LiveUsage {
 
     private func lost(_ ending: LiveConnection.Ending) {
         let problem: UsageProblem = if case .problem(let problem) = ending { problem } else { .notReachable }
-        // a single drop is mended before anybody could read about it
-        if status.isConnected, problem == .notReachable {
+        // a single drop is mended before anybody could read about it, but
+        // a silence was long enough already
+        if status.isConnected, problem == .notReachable, ending != .silent {
             status.isConnected = false
             status.lostAt = lastEvent
             return
         }
+        if status.isConnected { status.lostAt = lastEvent }
         status.isConnected = false
         if status.problem != problem { status.problem = problem }
     }
@@ -294,10 +313,12 @@ public final class LiveUsage {
         }
         lastEvent = now
         if status.day != date { status.day = date }
-        if !status.isConnected { status.isConnected = true }
+        let isNew = !status.isConnected
+        if isNew { status.isConnected = true }
         if status.problem != nil { status.problem = nil }
         if status.lostAt != nil { status.lostAt = nil }
         if status.access != event.access { status.access = event.access }
+        if isNew { onConnect() }
         return true
     }
 }

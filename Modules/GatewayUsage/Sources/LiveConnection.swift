@@ -10,13 +10,16 @@ import FoundationNetworking
 /// session's queue. Events nobody took yet are put together into one, so a
 /// busy main thread is never behind by more than the newest state.
 final class LiveConnection: NoRedirects, URLSessionDataDelegate, @unchecked Sendable {
-    /// The gateway sends a comment every 15 seconds. This long without a byte is a dead connection.
-    static let silence: TimeInterval = 45
+    /// The gateway sends a comment every 15 seconds. This long without a byte,
+    /// two of them missed, is a dead connection.
+    static let silence: TimeInterval = 40
 
     enum Ending: Error, Equatable {
         case problem(UsageProblem)
         /// The gateway closed it, or the network did
         case closed
+        /// Nothing came for too long
+        case silent
     }
 
     private let lock = NSLock()
@@ -110,7 +113,7 @@ final class LiveConnection: NoRedirects, URLSessionDataDelegate, @unchecked Send
 
     func urlSession(_ session: URLSession, task: URLSessionTask, didCompleteWithError error: (any Error)?) {
         if error == nil, status != 200 { return finish(.problem(.from(status: status, body: refusal))) }
-        finish(.closed)
+        finish((error as? URLError)?.code == .timedOut ? .silent : .closed)
     }
 
     private func put(_ event: LiveEvent) {

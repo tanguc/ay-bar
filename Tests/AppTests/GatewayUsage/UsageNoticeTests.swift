@@ -3,6 +3,7 @@
 
 import Domain
 import Foundation
+import Infrastructure
 import Testing
 @testable import AyBar
 
@@ -48,9 +49,53 @@ struct UsageNoticeTests {
     }
 
     @Test func `should say when a month has another time zone or requests without a price`() {
-        #expect(UsageWords.month(otherZone: nil, unpriced: 0) == nil)
-        #expect(UsageWords.month(otherZone: "UTC", unpriced: 0)?.contains("in UTC") == true)
-        #expect(UsageWords.month(otherZone: nil, unpriced: 1) == "1 request has no known price and is not in the cost.")
-        #expect(UsageWords.month(otherZone: nil, unpriced: 3) == "3 requests have no known price and are not in the cost.")
+        #expect(UsageWords.otherZone("UTC").contains("in UTC"))
+        #expect(UsageWords.unpriced(nil) == nil)
+        #expect(UsageWords.unpriced(0) == nil)
+        #expect(UsageWords.unpriced(1) == "1 request has no known price and is not in the cost.")
+        #expect(UsageWords.unpriced(3) == "3 requests have no known price and are not in the cost.")
+    }
+
+    private func day(_ date: Date, cost: Decimal, unpriced: Int?) -> DailyUsageStat {
+        DailyUsageStat(date: date, totalCost: cost, totalTokens: 100, workingTime: 0, sessionCount: 0,
+                       lines: [ModelUsageLine(model: "acme-large", spend: Spend(totalTokens: 100, cost: cost, requests: 4, unpriced: unpriced))])
+    }
+
+    @Test func `should show a dash for a cost nobody knows, and count what a cost leaves out`() throws {
+        let yesterday = day(now.addingTimeInterval(-86_400), cost: 8, unpriced: nil)
+        let unknown = TodayUsage(report: DailyUsageReport(today: day(now, cost: 0, unpriced: 4), previous: yesterday), hasCost: true, apps: [])
+        let tile = try #require(unknown.tiles.first { $0.label == "Cost" })
+        #expect(tile.value == "-")
+        #expect(tile.caption == "no known price")
+        #expect(tile.blocks == 0)
+        #expect(unknown.unpriced == 4)
+
+        let partial = TodayUsage(report: DailyUsageReport(today: day(now, cost: 2, unpriced: 1), previous: yesterday), hasCost: true, apps: [])
+        #expect(partial.tiles.first?.value == "$2.00")
+        #expect(partial.tiles.first?.caption == "25% of yesterday")
+        #expect(partial.unpriced == 1)
+
+        let first = TodayUsage(report: DailyUsageReport(today: day(now, cost: 2, unpriced: nil), previous: day(now.addingTimeInterval(-86_400), cost: 0, unpriced: 4)),
+                               hasCost: true, apps: [])
+        #expect(first.tiles.first?.caption == "no known price yesterday")
+        #expect(first.unpriced == nil)
+        #expect(UsageFormat.cost(Spend(requests: 4, unpriced: 4)) == "-")
+        #expect(UsageFormat.value(of: Spend(totalTokens: 1200, requests: 4, unpriced: 4), in: .tokens) == "1.2K")
+    }
+
+    /// The popover tells the streams what to add up when this changes.
+    @Test func `should see that a login moved to another account`() throws {
+        let folder = FileManager.default.temporaryDirectory.appending(path: "ay-moved-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let settings = JSONSettingsRepository(store: JSONSettingsStore(fileURL: folder.appending(path: "settings.json")))
+        let gateways = UsageGateways(send: { _ in throw URLError(.cannotConnectToHost) })
+        func logins(_ file: String) throws -> [Account] {
+            settings.setValue(file, "gatewayAuth", forProvider: "copilot")
+            return Array(try ProviderFactory.make("copilot", settings: settings, environment: { _ in nil }, gateways: gateways, keptUsage: folder).accounts)
+        }
+        let (one, same, other) = (try logins("copilot-1.json"), try logins("copilot-1.json"), try logins("copilot-2.json"))
+        #expect(one.map(\.id) == other.map(\.id))
+        #expect(CountedLogins(one) == CountedLogins(same))
+        #expect(CountedLogins(one) != CountedLogins(other))
     }
 }

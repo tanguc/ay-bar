@@ -93,7 +93,7 @@ struct ProjectMixView: View {
                         .lineLimit(1)
                         .truncationMode(.tail)
                     Spacer(minLength: 4)
-                    Text(UsageFormat.value(part.value, in: unit))
+                    Text(UsageFormat.value(of: part.line.spend, in: unit))
                         .font(theme.font(size: 9, weight: .semibold))
                         .foregroundStyle(theme.textPrimary)
                     Text(UsageFormat.share(part.share))

@@ -15,10 +15,18 @@ enum UsageFormat {
         }
     }
 
+    /// What a part spent in `unit`, a dash for a cost nobody knows.
+    static func value(of spend: Spend, in unit: Days.Unit) -> String {
+        unit == .cost ? cost(spend) : value(spend.value(in: unit), in: unit)
+    }
+
     /// "$14.26", or "$1,234" when `whole`.
     static func money(_ amount: Decimal, whole: Bool = false) -> String {
         MoneyFormat.string(amount, whole: whole)
     }
+
+    /// What it cost, a dash when nothing of it has a known price.
+    static func cost(_ spend: Spend) -> String { spend.isCostUnknown ? "-" : money(spend.cost) }
 
     /// "19.5M", "1.2K", "500".
     static func count(_ tokens: Int) -> String { UsageNumberFormat.count(tokens) }

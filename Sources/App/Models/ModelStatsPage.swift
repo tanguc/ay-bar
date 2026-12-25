@@ -28,16 +28,16 @@ struct ModelStatsPage: View {
             } else {
                 ModelStatsView(stats: stats, month: month, week: total.week, source: UsageWords.places(total.places), calendar: total.calendar,
                                showsChart: settings.isShown(.lastThirtyDays), low: low, everyone: everyone, shown: settings.shown,
-                               note: notice?.text ?? UsageWords.month(otherZone: total.gateway?.otherZone, unpriced: total.gateway?.unpriced ?? 0))
+                               note: notice?.text ?? total.gateway?.otherZone.map(UsageWords.otherZone))
                     .opacity(notice?.isOld == true ? 0.55 : 1)
-                    .task(id: DetailKey(accounts: accounts.map(\.id), level: stats.level, used: month.stats.last?.spend)) {
+                    .task(id: DetailKey(accounts: accounts.map(\.id), usage: total.gateway.map { ObjectIdentifier($0) }, level: stats.level, used: month.stats.last?.spend)) {
                         await stats.read([{ _ in try await spans(total) }], calendar: total.calendar)
                     }
             }
             year(total.year)
         }
         .background { UsageRefresher(usage: total.gateway) }
-        .task(id: YearKey(accounts: accounts.map(\.id), wanted: settings.readsTheYear && isShown)) {
+        .task(id: YearKey(accounts: accounts.map(\.id), usage: total.gateway.map { ObjectIdentifier($0) }, wanted: settings.readsTheYear && isShown)) {
             guard settings.readsTheYear, isShown else { return }
             await UsageTotal(accounts.compactMap(\.history)).readYear()
         }
@@ -45,12 +45,14 @@ struct ModelStatsPage: View {
 
     private struct DetailKey: Equatable {
         let accounts: [String]
+        let usage: ObjectIdentifier?
         let level: ModelStats.Level
         let used: Spend?
     }
 
     private struct YearKey: Equatable {
         let accounts: [String]
+        let usage: ObjectIdentifier?
         let wanted: Bool
     }
 
@@ -205,7 +207,7 @@ struct ModelStatsView: View {
             Spacer(minLength: 0)
             Text(ModelStatsWords.tokens(spend, in: stats.unit)).ayNumber(12, .semibold).foregroundStyle(theme.textPrimary)
             if month.hasCost {
-                Text(UsageFormat.money(spend.cost)).ayNumber(12).foregroundStyle(theme.textSecondary)
+                Text(UsageFormat.cost(spend)).ayNumber(12).foregroundStyle(theme.textSecondary)
             }
         }
         .padding(.bottom, 6)
@@ -217,9 +219,13 @@ struct ModelStatsView: View {
                       axis: ModelStatsWords.axis(bars.map(\.interval.start), level: stats.level, range: stats.range, calendar: calendar),
                       hovered: $hovered,
                       open: opens ? { hovered = nil; stats.open($0) } : nil)
+            if let problem = stats.detailProblem.map(UsageWords.problem), note?.hasPrefix(problem) != true {
+                ModelsNote("\(problem) These bars are from before.").padding(.top, 6)
+            }
         }
         if let hint { ModelsNote(hint).padding(.top, 6) }
         if let note { ModelsNote(note).padding(.top, 6) }
+        if month.hasCost, let left = UsageWords.unpriced(total.unpriced) { ModelsNote(left).padding(.top, 6) }
     }
 
     private var units: [Days.Unit] { [.tokens] + month.units.filter { $0 != .tokens } }
@@ -291,7 +297,7 @@ struct ModelStatsView: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                         number(ModelWords.share(part(line)), spoken: "share")
                         number(ModelStatsWords.count(line.spend, in: stats.unit), spoken: "tokens")
-                        if month.hasCost { number(UsageFormat.money(line.spend.cost), spoken: "") }
+                        if month.hasCost { number(UsageFormat.cost(line.spend), spoken: "") }
                         if knowsRequests { number(line.spend.costPerRequest.map(ModelWords.perRequest) ?? "-", spoken: "per request") }
                     }
                     .foregroundStyle(theme.textPrimary)
@@ -303,7 +309,7 @@ struct ModelStatsView: View {
                         Text("Total").ayFont(11.5, .semibold).frame(maxWidth: .infinity, alignment: .leading)
                         Text("")
                         number(ModelStatsWords.count(total, in: stats.unit), .semibold, spoken: "tokens")
-                        if month.hasCost { number(UsageFormat.money(total.cost), .semibold, spoken: "") }
+                        if month.hasCost { number(UsageFormat.cost(total), .semibold, spoken: "") }
                         if knowsRequests { Text("") }
                     }
                     .foregroundStyle(theme.textPrimary)

@@ -17,6 +17,7 @@ struct LiveModelsPage: View {
 
     private struct Key: Equatable {
         let accounts: [String]
+        let usage: ObjectIdentifier?
         let isShown: Bool
     }
 
@@ -31,7 +32,7 @@ struct LiveModelsPage: View {
                 LiveSessionsSection(sessions: sessions)
             }
         }
-        .task(id: Key(accounts: accounts.map(\.id), isShown: isShown)) {
+        .task(id: Key(accounts: accounts.map(\.id), usage: total.gateway.map { ObjectIdentifier($0) }, isShown: isShown)) {
             guard isShown else { return }
             let accounts = accounts
             await feed.follow(total.gateway.map { gateway in

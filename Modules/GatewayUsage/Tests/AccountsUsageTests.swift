@@ -203,6 +203,192 @@ import Testing
         #expect(gateway.requests("/v1/usage/live")[0].filter { $0.name == "set" }.count == 1)
     }
 
+    @Test func `a login that moved to another account starts with that account's numbers`() async throws {
+        let key = try KeyFile()
+        let gateway = try await StubGateway { url in
+            Self.days(url, url.queryItems?.contains { $0.value == "sha256:bb" } == true ? 5 : 7)
+        }
+        let gateways = gateways()
+        let other = gateways.usage(of: [member("codex", .ref("cc"), gateway, key)])
+        let before = gateways.usage(of: [member("claude", .ref("aa"), gateway, key)])
+        let sum = before.with([other])
+        await before.readWeek()
+        await sum.readWeek()
+        let after = gateways.usage(of: [member("claude", .ref("bb"), gateway, key)])
+        #expect(after !== before)
+        #expect(after.report == nil)
+        #expect(after.with([other]) !== sum)
+        await after.readWeek()
+        #expect(after.report?.today.totalTokens == 5)
+        #expect(gateway.requests("/v1/usage/stats").last?.first { $0.name == "account" }?.value == "sha256:bb")
+    }
+
+    @Test func `the stream asks for the sum of the new account once a login moved`() async throws {
+        let key = try KeyFile()
+        let gateway = try await StubGateway { _ in .stream([Wire.event()]) }
+        let gateways = gateways()
+        let b = member("b", .ref("bb"), gateway, key)
+        for ref in ["aa", "cc"] {
+            let holds = gateways.usage(of: [member("a", .ref(ref), gateway, key), b]).hold()
+            defer { holds.forEach { $0.release() } }
+            #expect(await eventually {
+                gateway.requests("/v1/usage/live").last?.contains { $0.name == "set" && $0.value == "\(UsageSet([ref, "bb"]).name):\(UsageSet([ref, "bb"]).refs.joined(separator: ","))" } == true
+            })
+        }
+    }
+
+    @Test func `asks once more for what failed when the stream is there`() async throws {
+        let key = try KeyFile()
+        final class Down: @unchecked Sendable { var isDown = true }
+        let down = Down()
+        let gateway = try await StubGateway { url in
+            if url.path == "/v1/usage/live" { return .stream([Wire.event(accounts: [Wire.account("aa", 20)])]) }
+            return down.isDown ? .hangUp : Self.days(url, 7)
+        }
+        let usage = gateways().usage(of: [member("a", .ref("aa"), gateway, key)])
+        await usage.read()
+        #expect(usage.problem == .notReachable)
+        let asked = gateway.requests("/v1/usage/stats").count
+        down.isDown = false
+        let holds = usage.hold()
+        defer { holds.forEach { $0.release() } }
+        #expect(await eventually { usage.problem == nil && usage.week != nil && usage.month != nil })
+        #expect(gateway.requests("/v1/usage/stats").count == asked + 2)
+    }
+
+    @Test func `a question that fails while the stream is there is asked once more, not for ever`() async throws {
+        let key = try KeyFile()
+        let gateway = try await StubGateway { url in
+            url.path == "/v1/usage/live" ? .stream([Wire.event(accounts: [Wire.account("aa", 20)])]) : .json("{}", status: 503)
+        }
+        let usage = gateways().usage(of: [member("a", .ref("aa"), gateway, key)])
+        let holds = usage.hold()
+        defer { holds.forEach { $0.release() } }
+        #expect(await eventually { usage.day != nil })
+        await usage.readWeek()
+        #expect(await eventually { gateway.requests("/v1/usage/stats").count == 2 })
+        try await Task.sleep(for: .milliseconds(200))
+        #expect(gateway.requests("/v1/usage/stats").count == 2)
+        #expect(usage.problem != nil)
+    }
+
+    @Test func `the last minutes are only there while the stream is`() async throws {
+        let key = try KeyFile()
+        let gateway = try await StubGateway { _ in .stream([Wire.event(accounts: [Wire.account("aa", 20, recent: 4)])]) }
+        let usage = gateways().usage(of: [member("a", .ref("aa"), gateway, key)])
+        let holds = usage.hold()
+        #expect(await eventually { usage.recent(until: .now)?.first?.isEmpty == false })
+        holds.forEach { $0.release() }
+        #expect(await eventually { gateway.openStreams == 0 })
+        #expect(await eventually { usage.recent(until: .now) == nil })
+    }
+
+    @Test func `today is the newer day of the stream and the answer`() async throws {
+        let key = try KeyFile()
+        let gateway = try await StubGateway { url in
+            url.path == "/v1/usage/live" ? .stream([Wire.event(day: "2026-01-05", accounts: [Wire.account("aa", 20)])]) : Self.days(url, 7)
+        }
+        let usage = gateways().usage(of: [member("a", .ref("aa"), gateway, key)])
+        await usage.readWeek()
+        #expect(usage.today?.totalTokens == 7)
+        // three days later the notch opens, which asks for no past days
+        clock.now = day("2026-01-05").addingTimeInterval(3600)
+        #expect(usage.today == nil)
+        let holds = usage.hold()
+        defer { holds.forEach { $0.release() } }
+        #expect(await eventually { usage.day == day("2026-01-05") })
+        #expect(usage.today?.date == day("2026-01-05"))
+        #expect(usage.today?.inputTokens == 20)
+    }
+
+    @Test func `an answer from before the gateway went silent neither clears that nor counts as new`() async throws {
+        let key = try KeyFile()
+        final class Down: @unchecked Sendable { var isDown = false }
+        let down = Down()
+        let gateway = try await StubGateway { down.isDown ? .hangUp : Self.days($0, 7) }
+        let usage = gateways().usage(of: [member("a", .ref("aa"), gateway, key)])
+        await usage.readWeek()
+        await usage.readYear()
+        let read = clock.now
+        down.isDown = true
+        clock.now += 60
+        await usage.readWeek()
+        await usage.readYear()
+        #expect(usage.problem == .notReachable)
+        #expect(usage.readAt == read)
+    }
+
+    @Test(arguments: [Calendar.Identifier.buddhist, .japanese, .islamicUmmAlQura])
+    func `asks for and reads the same days with any calendar`(_ identifier: Calendar.Identifier) async throws {
+        var calendar = Calendar(identifier: identifier)
+        calendar.timeZone = paris.timeZone
+        #expect(UsageQuestion.day(day("2026-01-02"), calendar) == "2026-01-02")
+        #expect(UsageQuestion.date(ofDay: "2026-01-02", calendar) == day("2026-01-02"))
+        let key = try KeyFile()
+        let gateway = try await StubGateway { Self.days($0, 7) }
+        let gateways = UsageGateways(calendar: { [calendar] in calendar }, now: { [clock] in clock.now })
+        let usage = gateways.usage(of: [member("a", .ref("aa"), gateway, key)])
+        await usage.read()
+        #expect(usage.problem == nil)
+        #expect(usage.month?.stats.map(\.date) == DateRange.last(30, endingOn: clock.now, calendar: paris).days(in: paris))
+        #expect(gateway.requests("/v1/usage/stats").allSatisfy { $0.contains(URLQueryItem(name: "to", value: "2026-01-02")) })
+    }
+
+    @Test func `numbers from before the screen opened are old until the first answer`() async throws {
+        let key = try KeyFile()
+        final class Quiet: @unchecked Sendable { var isQuiet = false }
+        let quiet = Quiet()
+        let gateway = try await StubGateway { url in
+            url.path == "/v1/usage/live" ? .stream(quiet.isQuiet ? [": hello\n\n"] : [Wire.event(accounts: [Wire.account("aa", 20)])]) : Self.days(url, 7)
+        }
+        let usage = gateways().usage(of: [member("a", .ref("aa"), gateway, key)])
+        let first = usage.hold()
+        // nothing on show yet, so nothing is old
+        #expect(!usage.isBehind)
+        #expect(await eventually { usage.day != nil })
+        first.forEach { $0.release() }
+        #expect(await eventually { gateway.openStreams == 0 })
+        #expect(!usage.isBehind)
+
+        quiet.isQuiet = true
+        clock.now += 3600
+        let second = usage.hold()
+        defer { second.forEach { $0.release() } }
+        #expect(usage.isBehind)
+        #expect(await eventually { gateway.openStreams == 1 })
+        #expect(usage.isBehind)
+        gateway.send(Wire.event(accounts: [Wire.account("aa", 21)]))
+        #expect(await eventually { !usage.isBehind })
+    }
+
+    @Test func `the answer of the week makes numbers new too`() async throws {
+        let key = try KeyFile()
+        let gateway = try await StubGateway { url in url.path == "/v1/usage/live" ? .stream([": hello\n\n"]) : Self.days(url, 7) }
+        let usage = gateways().usage(of: [member("a", .ref("aa"), gateway, key)])
+        await usage.readWeek()
+        clock.now += 3600
+        let holds = usage.hold()
+        defer { holds.forEach { $0.release() } }
+        #expect(usage.isBehind)
+        await usage.readWeek()
+        #expect(!usage.isBehind)
+    }
+
+    @Test func `counts what has no known price with the day and its models`() async throws {
+        let key = try KeyFile()
+        let gateway = try await StubGateway { url in
+            guard case .json(let body, _) = Self.days(url, 7) else { return .hangUp }
+            let zeros = "[0,0,0,0,0,0,0]", ones = "[1,1,1,1,1,1,1]"
+            return .json(body.replacingOccurrences(of: #""unpriced_requests":\#(zeros.replacingOccurrences(of: ",", with: ", "))"#, with: #""unpriced_requests":\#(ones)"#)
+                .replacingOccurrences(of: "\"7.100000\"", with: "\"0.000000\""))
+        }
+        let usage = gateways().usage(of: [member("a", .ref("aa"), gateway, key)])
+        await usage.readWeek()
+        #expect(usage.report?.today.unpriced == 1)
+        #expect(usage.report?.today.spend.isCostUnknown == true)
+        #expect(usage.report?.today.lines.first?.spend.isCostUnknown == true)
+    }
+
     /// The popover as it opens: the stream, and the days of 20 accounts and
     /// their sum, over loopback with 20 ms added for the way home and back.
     @Test func `fresh numbers after a click`() async throws {

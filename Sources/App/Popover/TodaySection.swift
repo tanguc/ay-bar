@@ -15,7 +15,7 @@ struct TodaySection: View {
 
     var body: some View {
         let numbers = kept.numbers(of: accounts)
-        let (lines, notice) = (numbers.lines, numbers.notice)
+        let (lines, notice, left) = (numbers.lines, numbers.notice, numbers.unpriced)
         VStack(spacing: 0) {
             LiveUsageHold(usage: UsageTotal(accounts.compactMap(\.usageHistory)).gateway)
             if !lines.isEmpty || notice != nil {
@@ -25,9 +25,10 @@ struct TodaySection: View {
                             QuotaGrid(count: lines.count, columns: 2, spacing: 8) { index in
                                 TodayLine(line: lines[index])
                             }
-                            .opacity(notice?.isOld == true ? 0.55 : 1)
+                            .opacity(numbers.isOld ? 0.55 : 1)
                         }
                         if let notice { ModelsNote(notice.text) }
+                        if let left { ModelsNote(left) }
                     }
                 }
             }
@@ -68,16 +69,23 @@ final class TodayNumbers {
     /// Changes when a tile comes or goes.
     private(set) var lines: [Line] = []
     private(set) var notice: UsageNotice?
+    /// The numbers are from before, and newer ones are asked for
+    private(set) var isOld = false
+    /// What today's cost leaves out, `nil` for nothing
+    private(set) var unpriced: String?
     @ObservationIgnored private var sync: ObservationRenderSync<Read>?
 
     private struct Read: Equatable {
         let today: TodayUsage
         let notice: UsageNotice?
+        let isOld: Bool
     }
 
     init(_ accounts: [Account]) {
         let sync = ObservationRenderSync<Read>(read: {
-            Read(today: TodayUsage(of: accounts), notice: UsageNotice(UsageTotal(accounts.compactMap(\.usageHistory)).gateway))
+            let gateway = UsageTotal(accounts.compactMap(\.usageHistory)).gateway
+            let notice = UsageNotice(gateway)
+            return Read(today: TodayUsage(of: accounts), notice: notice, isOld: notice?.isOld == true || gateway?.isBehind == true)
         }, render: { [weak self] in self?.show($0) })
         self.sync = sync
         sync.start()
@@ -91,6 +99,9 @@ final class TodayNumbers {
             for (line, tile) in zip(lines, tiles) where line.tile != tile { line.tile = tile }
         }
         if read.notice != notice { notice = read.notice }
+        if read.isOld != isOld { isOld = read.isOld }
+        let left = UsageWords.unpriced(read.today.unpriced)
+        if left != unpriced { unpriced = left }
     }
 }
 
@@ -106,6 +117,8 @@ struct TodayUsage: Equatable {
         /// Today as a share of yesterday, 0 and up
         let share: Double?
         let detail: String?
+        /// Said instead of the comparison, when a price is missing for it
+        var missing: String?
         var id: String { label }
 
         /// One block for every tenth of yesterday: at least one once there is
@@ -119,12 +132,15 @@ struct TodayUsage: Equatable {
         var isAhead: Bool { share.map { ($0 * 100).rounded() > 100 } ?? false }
 
         var caption: String {
+            if let missing { return missing }
             guard let share else { return "nothing yesterday" }
             return isUnused ? "not used yet today" : "\(Int((share * 100).rounded()))% of yesterday"
         }
     }
 
     let tiles: [Tile]
+    /// Requests of today that the cost on show leaves out
+    let unpriced: Int?
     var isEmpty: Bool { tiles.isEmpty }
 
     init(report: DailyUsageReport?, hasCost: Bool, apps: [(label: String, report: DailyUsageReport)]) {
@@ -132,10 +148,12 @@ struct TodayUsage: Equatable {
         if let report {
             let (now, before) = (report.today, report.previous)
             if hasCost {
+                let isKnown = !now.spend.isCostUnknown && !before.spend.isCostUnknown
                 let saved = now.cachedSavings > 0 ? "Caching saved \(now.formattedSavings)" : nil
                 tiles.append(Tile(label: "Cost", value: now.formattedCost, was: before.totalCost > 0 ? before.formattedCost : nil,
                                   isUnused: now.isEmpty,
-                                  share: Self.share(now.totalCost, of: before.totalCost), detail: saved))
+                                  share: isKnown ? Self.share(now.totalCost, of: before.totalCost) : nil, detail: saved,
+                                  missing: isKnown ? nil : now.spend.isCostUnknown ? "no known price" : "no known price yesterday"))
             }
             tiles.append(Self.tokens("Tokens", report))
             if report.hasWorkingTime {
@@ -146,6 +164,7 @@ struct TodayUsage: Equatable {
         }
         tiles += apps.map { Self.tokens("\($0.label) tokens", $0.report) }
         self.tiles = tiles
+        unpriced = hasCost ? report?.today.unpriced : nil
     }
 
     /// The gateway adds up its accounts; a tool's own log is added to that.

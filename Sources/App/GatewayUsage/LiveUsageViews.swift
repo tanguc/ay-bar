@@ -31,6 +31,19 @@ struct LiveUsageHold: View {
     }
 }
 
+/// Which accounts the gateways count for these logins. A login linked to
+/// another account has the same id and other numbers.
+struct CountedLogins: Equatable {
+    private let ids: [String]
+    private let usage: [ObjectIdentifier?]
+
+    @MainActor
+    init(_ logins: [Account]) {
+        ids = logins.map(\.id)
+        usage = logins.map { $0.usageHistory?.gateway.map { ObjectIdentifier($0) } }
+    }
+}
+
 /// Asks for a range again while it is on screen and more was used. A range
 /// is one answer of the gateway, so the stream's numbers never go into it.
 struct UsageRefresher: View {
@@ -122,12 +135,13 @@ enum UsageWords {
         return places.contains(.gateway) ? "From ay-gateway" : "From the tools' own logs"
     }
 
-    /// What is different about a month's numbers, `nil` for nothing.
-    static func month(otherZone: String?, unpriced: Int) -> String? {
-        let words = [
-            otherZone.map { "Days older than a week begin at midnight in \($0), as ay-gateway keeps them." },
-            unpriced > 0 ? "\(UsageFormat.whole(unpriced)) \(unpriced == 1 ? "request has" : "requests have") no known price and \(unpriced == 1 ? "is" : "are") not in the cost." : nil,
-        ].compactMap(\.self)
-        return words.isEmpty ? nil : words.joined(separator: " ")
+    static func otherZone(_ zone: String) -> String {
+        "Days older than a week begin at midnight in \(zone), as ay-gateway keeps them."
+    }
+
+    /// What a cost leaves out, `nil` for nothing.
+    static func unpriced(_ requests: Int?) -> String? {
+        guard let requests, requests > 0 else { return nil }
+        return "\(UsageFormat.whole(requests)) \(requests == 1 ? "request has" : "requests have") no known price and \(requests == 1 ? "is" : "are") not in the cost."
     }
 }

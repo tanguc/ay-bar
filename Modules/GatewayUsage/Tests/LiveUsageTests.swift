@@ -185,7 +185,56 @@ import Testing
         #expect((1...8).map { pace.wait(after: $0, chance: 1) } == [1, 2, 4, 8, 16, 32, 60, 60].map(Duration.seconds))
         #expect(pace.wait(after: 1, chance: 0) == .milliseconds(500))
         #expect(pace.wait(after: 10_000, chance: 1) == .seconds(60))
-        #expect(LiveConnection.silence == 45)
+        #expect(LiveConnection.silence == 40)
+    }
+
+    @Test func `isn't connected after waking up until the gateway spoke again`() async throws {
+        let key = try KeyFile()
+        final class Quiet: @unchecked Sendable { var isQuiet = false }
+        let quiet = Quiet()
+        let gateway = try await StubGateway { _ in .stream(quiet.isQuiet ? [": hello\n\n"] : [Wire.event()]) }
+        let live = live(gateway, key)
+        let hold = live.hold()
+        defer { hold.release() }
+        #expect(await eventually { live.status.isConnected })
+        quiet.isQuiet = true
+        live.reconnect()
+        #expect(!live.status.isConnected && live.status.lostAt != nil)
+        #expect(await eventually { gateway.requests("/v1/usage/live").count == 2 })
+        gateway.send(Wire.event())
+        #expect(await eventually { live.status.isConnected && live.status.lostAt == nil })
+    }
+
+    @Test func `a stream that keeps ending at once is asked for less and less often`() async throws {
+        let key = try KeyFile()
+        let gateway = try await StubGateway { _ in .stream([Wire.event(), "event: end\ndata: {\"reason\":\"restart\"}\n\n"]) }
+        var pace = Self.quick
+        pace.longest = .seconds(60)
+        let live = live(gateway, key, pace: pace)
+        let hold = live.hold()
+        defer { hold.release() }
+        // waits of at least 10, 20, 40, 80, 160, 320 ms: five fit into 500 ms
+        try await Task.sleep(for: .milliseconds(500))
+        #expect((3...6).contains(gateway.requests("/v1/usage/live").count))
+    }
+
+    @Test func `says after one silence that the gateway is gone`() async throws {
+        let key = try KeyFile()
+        let gateway = try await StubGateway { _ in .stream([Wire.event()]) }
+        var pace = Self.quick
+        pace.silence = 0.6
+        pace.first = .seconds(60)
+        pace.longest = .seconds(60)
+        let live = live(gateway, key, pace: pace)
+        let hold = live.hold()
+        defer { hold.release() }
+        #expect(await eventually { live.status.isConnected })
+        let start = ContinuousClock.now
+        #expect(await eventually { live.status.problem == .notReachable })
+        let took = ContinuousClock.now - start
+        print("MEASURE silence of 0.6 s noticed after", took)
+        #expect(took < .seconds(3))
+        #expect(!live.status.isConnected && live.status.lostAt != nil)
     }
 
     @Test func `connects at once after waking up, without waiting out a long pause`() async throws {

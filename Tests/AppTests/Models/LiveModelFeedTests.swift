@@ -90,6 +90,17 @@ struct LiveModelFeedTests {
         #expect(feed.followed == 0)
     }
 
+    @Test func `should show no rows from before when it is opened again without a stream`() async {
+        let gateways = UsageGateways(send: { _ in throw URLError(.cannotConnectToHost) })
+        let total = gateways.usage(of: [UsageMember(id: "claude", account: .ref("aa")) { nil }])
+        let feed = LiveModelFeed()
+        feed.show(LiveModels([("Work", row("claude-opus-5-6", 5000))], usedToday: [], limits: [], at: .now))
+        let task = following(feed, LiveModelFeed.Counted(total: total, accounts: [("Work", total)]))
+        defer { task.cancel() }
+        #expect(await eventually { feed.lines.isEmpty })
+        #expect(!feed.hasRead && !feed.isActive)
+    }
+
     private func row(_ model: String, _ tokens: Double, on accounts: [String] = ["Work"]) -> UsageSpan {
         UsageSpan(interval: DateInterval(start: .now, duration: 300),
                   lines: [ModelUsageLine(model: model, spend: Spend(inputTokens: Int(tokens), totalTokens: Int(tokens), requests: 1))])

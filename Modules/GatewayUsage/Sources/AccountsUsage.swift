@@ -13,7 +13,7 @@ public final class UsageGateways {
     let now: @Sendable () -> Date
     private let pace: LiveUsage.Pace
     private var streams: [UsageGateway: LiveUsage] = [:]
-    private var sums: [[UsageMember.ID]: AccountsUsage] = [:]
+    private var sums: [[UsageMember.Key]: AccountsUsage] = [:]
     private var views: [[UsageMember]] = []
 
     public init(send: @escaping UsageAsker.Send = UsageAsker.overHTTP, calendar: @escaping @Sendable () -> Calendar = { .current },
@@ -27,14 +27,16 @@ public final class UsageGateways {
     public func stream(of gateway: UsageGateway) -> LiveUsage {
         if let stream = streams[gateway] { return stream }
         let stream = LiveUsage(gateway: gateway, calendar: calendar, pace: pace, now: now)
+        stream.onConnect = { [weak self] in self?.askAgain() }
         streams[gateway] = stream
         return stream
     }
 
     /// These accounts' usage. The same accounts are always the same object,
-    /// so every screen shows, and asks for, the same numbers.
+    /// so every screen shows, and asks for, the same numbers. A login that is
+    /// linked to another account is another object, with nothing of the old one.
     public func usage(of members: [UsageMember]) -> AccountsUsage {
-        let key = members.map(\.id).sorted()
+        let key = Self.key(of: members)
         if let usage = sums[key] { return usage }
         let usage = AccountsUsage(members, gateways: self)
         sums[key] = usage
@@ -48,10 +50,17 @@ public final class UsageGateways {
     }
 
     func include(_ group: [UsageMember]) {
-        let ids = group.map(\.id).sorted()
-        guard !views.contains(where: { $0.map(\.id).sorted() == ids }) else { return }
+        let key = Self.key(of: group)
+        guard !views.contains(where: { Self.key(of: $0) == key }) else { return }
         views.append(group)
         update()
+    }
+
+    private static func key(of members: [UsageMember]) -> [UsageMember.Key] { members.map(\.key).sorted() }
+
+    /// A stream is there, so what failed before has a chance now.
+    private func askAgain() {
+        for group in views { sums[Self.key(of: group)]?.askAgain() }
     }
 
     /// Hands every stream its sets, again when an account's ref becomes known.
@@ -89,6 +98,17 @@ public struct UsageMember: Identifiable {
         /// A provider key is known by the host its requests go to
         case host(String)
     }
+
+    /// The login and its account: one login can be linked to another account
+    struct Key: Hashable, Comparable {
+        let id: String
+        let account: Account
+
+        static func < (one: Key, other: Key) -> Bool {
+            (one.id, String(describing: one.account)) < (other.id, String(describing: other.account))
+        }
+    }
+    var key: Key { Key(id: id, account: account) }
 
     /// ay-bar's id for the login
     public let id: String
@@ -147,6 +167,20 @@ public final class AccountsUsage {
             }
             return previous.map { DailyUsageReport(today: live, previous: $0) } ?? old
         }
+
+        /// The newest day it knows, which has no yesterday after a long pause.
+        func today(_ calendar: Calendar) -> DailyUsageStat? {
+            [report(calendar)?.today, meter.day].compactMap(\.self).reduce(nil) { best, day in
+                best.map { $0.date >= day.date ? $0 : day } ?? day
+            }
+        }
+
+        /// The stream was opened again and nothing came since, so the numbers
+        /// are from whenever a screen was last open.
+        var isBehind: Bool {
+            guard !stream.status.isConnected, let openedAt = stream.status.openedAt else { return false }
+            return max(asked?.at ?? .distantPast, meter.at) < openedAt
+        }
     }
 
     public let members: [UsageMember]
@@ -156,8 +190,6 @@ public final class AccountsUsage {
     public private(set) var year: Days?
     /// The gateway's zone, when its days of the month are not this Mac's
     public private(set) var otherZone: String?
-    /// Attempts of the month the gateway has no price for
-    public private(set) var unpriced = 0
     /// The key sees its own requests only
     public var isOwnOnly: Bool {
         // the stream says so at once when the key's access changes
@@ -170,7 +202,8 @@ public final class AccountsUsage {
 
     private var places: [Place] = []
     private var askedOwnOnly = false
-    private var asked: UsageProblem?
+    /// Why the last question failed, and when
+    private var asked: (problem: UsageProblem, at: Date)?
     private var answeredAt: Date?
     private var wasAnswered = false
     @ObservationIgnored private var round = 0
@@ -190,11 +223,17 @@ public final class AccountsUsage {
     }
 
     /// Today alone, which the stream knows before yesterday was asked for.
+    /// `nil` while only a day that is over is known.
     public var today: DailyUsageStat? {
-        report?.today ?? places.compactMap(\.meter.day).max { $0.date < $1.date }.map { newest in
-            places.compactMap(\.meter.day).filter { $0.date == newest.date }.reduce(.empty(for: newest.date), +)
-        }
+        let calendar = gateways.calendar()
+        let days = places.compactMap { $0.today(calendar) }
+        guard let newest = days.map(\.date).max(), newest >= calendar.startOfDay(for: gateways.now()) else { return nil }
+        return days.filter { $0.date == newest }.reduce(.empty(for: newest), +)
     }
+
+    /// Whether the numbers are from before the screen was opened, and the
+    /// first answer since is still to come.
+    public var isBehind: Bool { hasNumbers && places.contains(where: \.isBehind) }
 
     /// Whether it has any numbers at all. Doesn't change with them.
     public var hasNumbers: Bool { week != nil || month != nil || places.contains(where: \.meter.hasSpoken) }
@@ -214,7 +253,7 @@ public final class AccountsUsage {
     public var calendar: Calendar { gateways.calendar() }
 
     /// Why the numbers are old or missing.
-    public var problem: UsageProblem? { asked ?? places.lazy.compactMap(\.stream.status.problem).first }
+    public var problem: UsageProblem? { asked?.problem ?? places.lazy.compactMap(\.stream.status.problem).first }
 
     /// When the numbers on show are from, for when they are old.
     public var readAt: Date? {
@@ -224,9 +263,10 @@ public final class AccountsUsage {
     /// The day the stream is in; another one means yesterday is another day too.
     public var day: Date? { places.compactMap(\.stream.status.day).max() }
 
-    /// The last minutes, one span per gateway. `nil` until a stream has spoken.
+    /// The last minutes, one span per gateway. `nil` without a stream, which
+    /// is when nobody knows them.
     public func recent(until now: Date) -> [UsageSpan]? {
-        let spans = places.filter { $0.meter.today != nil }.map { $0.meter.recentSpan(until: now) }
+        let spans = places.filter { $0.stream.status.isConnected && $0.meter.today != nil }.map { $0.meter.recentSpan(until: now) }
         return spans.isEmpty ? nil : spans
     }
 
@@ -235,7 +275,7 @@ public final class AccountsUsage {
     /// These accounts and `others`' as one group, with one answer for all.
     public func with(_ others: [AccountsUsage]) -> AccountsUsage {
         gateways.usage(of: others.reduce(into: members) { all, other in
-            all += other.members.filter { member in !all.contains { $0.id == member.id } }
+            all += other.members.filter { member in !all.contains { $0.key == member.key } }
         })
     }
 
@@ -257,23 +297,29 @@ public final class AccountsUsage {
     }
 
     public func readWeek() async {
-        await ask { [self] in
+        await ask(.week) { [self] in
             let (read, places) = try await days(.last(7, endingOn: gateways.now(), calendar: gateways.calendar()), age: UsageAsker.sameMoment)
             for (place, reply) in places where reply.1 >= place.asked?.at ?? .distantPast { place.asked = reply }
             if week != read { week = read }
+            return Self.oldest(places)
         }
     }
 
     public func readMonth() async {
-        await ask { [self] in
-            let read = try await days(.last(30, endingOn: gateways.now(), calendar: gateways.calendar()), age: UsageAsker.sameMoment,
-                                      describing: true).0
+        await ask(.month) { [self] in
+            let (read, places) = try await days(.last(30, endingOn: gateways.now(), calendar: gateways.calendar()),
+                                                age: UsageAsker.sameMoment, describing: true)
             if month != read { month = read }
+            return Self.oldest(places)
         }
     }
 
     public func readYear() async {
-        await ask { [self] in year = try await days(.last(365, endingOn: gateways.now(), calendar: gateways.calendar()), age: Self.settledAge).0 }
+        await ask(.year) { [self] in
+            let (read, places) = try await days(.last(365, endingOn: gateways.now(), calendar: gateways.calendar()), age: Self.settledAge)
+            if year != read { year = read }
+            return Self.oldest(places)
+        }
     }
 
     /// Any run of days. Throws a `UsageProblem`.
@@ -292,25 +338,50 @@ public final class AccountsUsage {
         try await spans(of: 60) { .minutes(of: hour, of: $0, calendar: $1) }
     }
 
-    /// Runs `read` and remembers how it went, unless a later one already has.
-    private func ask(_ read: () async throws -> Void) async {
+    private enum Part { case week, month, year }
+
+    /// When the oldest of these answers came, `nil` when nothing was asked.
+    private static func oldest(_ replies: [(Place, (Days, Date))]) -> Date? { replies.map(\.1.1).min() }
+
+    /// Runs `read`, which says when its answer came, and remembers how it
+    /// went, unless a later one already has.
+    private func ask(_ part: Part, _ read: () async throws -> Date?) async {
         round += 1
         let mine = round
-        var problem: UsageProblem?
         do {
-            try await read()
-            answeredAt = gateways.now()
-        } catch let error as UsageProblem {
-            problem = error
-        } catch {
-            return
-        }
-        if mine >= settled {
+            let at = try await read() ?? gateways.now()
+            missed.remove(part)
+            if at > answeredAt ?? .distantPast { answeredAt = at }
+            guard mine >= settled else { return }
             settled = mine
-            if asked != problem { asked = problem }
-        }
+            // an answer kept from before the failure says nothing about now
+            if let asked, at >= asked.at { self.asked = nil }
+        } catch let problem as UsageProblem {
+            missed.insert(part)
+            if mine >= settled {
+                settled = mine
+                asked = (problem, gateways.now())
+            }
+            askAgain()
+        } catch {}
     }
     @ObservationIgnored private var settled = 0
+    /// What the last question about it gave no answer to
+    @ObservationIgnored private var missed: Set<Part> = []
+    /// The connections it was asked again on
+    @ObservationIgnored private var askedAgain: [Part: [Int]] = [:]
+
+    /// Asks for what failed, once for each connection of the stream: the
+    /// gateway is there, but may still refuse.
+    func askAgain() {
+        guard asked != nil, places.contains(where: \.stream.status.isConnected) else { return }
+        let connections = places.map(\.stream.opened)
+        let parts = missed.filter { askedAgain[$0] != connections }
+        for part in parts { askedAgain[part] = connections }
+        if parts.contains(.week) { Task { await readWeek() } }
+        if parts.contains(.month) { Task { await readMonth() } }
+        if parts.contains(.year) { Task { await readYear() } }
+    }
 
     private func days(_ range: DateRange, age: TimeInterval, describing: Bool = false) async throws -> (Days, [(Place, (Days, Date))]) {
         let calendar = gateways.calendar()
@@ -361,8 +432,6 @@ public final class AccountsUsage {
         let now = gateways.now()
         let zone = replies.lazy.compactMap { $0.answer.otherZone(than: calendar, at: now) }.first
         if zone != otherZone { otherZone = zone }
-        let unpriced = replies.reduce(0) { $0 + $1.answer.totals.unpriced }
-        if unpriced != self.unpriced { self.unpriced = unpriced }
     }
 
     /// The places, asking first for the refs of accounts known by their host.

@@ -87,6 +87,9 @@ final class ModelStats {
         detailLevel = nil
     }
 
+    /// Why the bars on screen are old. Without bars the problem stands in their place.
+    var detailProblem: UsageProblem? { detail == nil ? nil : problem }
+
     /// Reads the open day or hour. Called again when the day's own numbers
     /// moved; what is on screen stays until the new read is in.
     func read(_ readers: [Reader], calendar: Calendar) async {

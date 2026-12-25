@@ -71,13 +71,22 @@ public struct UsageQuestion: Hashable, Sendable {
                       timeZone: calendar.timeZone.identifier)
     }
 
+    /// The gateway's days are Gregorian, whatever calendar the Mac is set to.
+    private static func gregorian(_ calendar: Calendar) -> Calendar {
+        if calendar.identifier == .gregorian { return calendar }
+        var gregorian = Calendar(identifier: .gregorian)
+        gregorian.timeZone = calendar.timeZone
+        return gregorian
+    }
+
     static func day(_ date: Date, _ calendar: Calendar) -> String {
-        let parts = calendar.dateComponents([.year, .month, .day], from: date)
+        let parts = gregorian(calendar).dateComponents([.year, .month, .day], from: date)
         return String(format: "%04d-%02d-%02d", parts.year ?? 0, parts.month ?? 0, parts.day ?? 0)
     }
 
     /// The start of the day the gateway writes as `2026-01-31`.
     static func date(ofDay text: String, _ calendar: Calendar) -> Date? {
+        let calendar = gregorian(calendar)
         let parts = text.split(separator: "-").compactMap { Int($0) }
         guard parts.count == 3, let date = calendar.date(from: DateComponents(year: parts[0], month: parts[1], day: parts[2])) else { return nil }
         let start = calendar.startOfDay(for: date)
