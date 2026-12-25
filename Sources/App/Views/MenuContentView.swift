@@ -49,8 +49,11 @@ struct MenuContentView: View {
 
     private var overview: Overview { Overview(monitor, name: monitor.label(of:)) }
 
+    /// `Overview.isOffered`, without a card per provider or a read of any number
+    private var offersAll: Bool { monitor.tabs.count { !$0.unpaused.isEmpty } >= 2 }
+
     /// All needs two providers; otherwise the provider.
-    private var showsAll: Bool { page.shown(allOffered: overview.isOffered, leaderboardOn: false) == .all }
+    private var showsAll: Bool { page.shown(allOffered: offersAll, leaderboardOn: false) == .all }
 
     private var selectedLogin: Account? { monitor.selectedLogin }
 
@@ -78,7 +81,9 @@ struct MenuContentView: View {
             VStack(spacing: 0) {
                 header
                 content
-                footer
+                // read here: a state only another view reads doesn't redraw it
+                let asked = askedTooSoon
+                RedrawsAlone { footer(asked) }
             }
 
             if showSharePass, let guestPass = guestPasses?.pass {
@@ -160,7 +165,7 @@ struct MenuContentView: View {
                             .fixedSize()
                             .accessibilityLabel("View")
                     }
-                    refreshButton
+                    RedrawsAlone { refreshButton }
                     settingsButton
                 }
             }
@@ -219,7 +224,7 @@ struct MenuContentView: View {
     // MARK: - Tabs
 
     private var tabs: [PopoverTab] {
-        let all = overview.isOffered ? [PopoverTab(id: PopoverTab.all, title: "All", help: "All providers (⌘0)", isSelected: showsAll)] : []
+        let all = offersAll ? [PopoverTab(id: PopoverTab.all, title: "All", help: "All providers (⌘0)", isSelected: showsAll)] : []
         return all + monitor.tabs.enumerated().map { index, tab in
             let name = settings.shown(tab.name)
             return PopoverTab(id: tab.id, title: name, help: index < 9 ? "\(name) (⌘\(index + 1))" : name,
@@ -281,7 +286,7 @@ struct MenuContentView: View {
                     GatewaySilentSection(host: reach.host, since: since, interval: settings.refreshInterval,
                                          isRefreshing: isRefreshing, tryAgain: refreshNow)
                 }
-                if showsAll { allPage } else if let tab = monitor.selectedTab { providerPage(tab) }
+                if showsAll { RedrawsAlone { allPage } } else if let tab = monitor.selectedTab { providerPage(tab) }
             }
             if sessionMonitor.hasActiveSession {
                 SessionsCardView(sessionMonitor: sessionMonitor, focus: sessionFocus, onBroughtForward: onClose)
@@ -303,16 +308,20 @@ struct MenuContentView: View {
         }
         // the one read that adds every login up, on the one page about them all
         if settings.isShown(.weeklyRecap), recaps.recaps.values.contains(where: { !$0.isEmpty }) {
-            let places = UsageTotal(monitor.lineup.compactMap(\.usageHistory)).places
-            RecapCardView(recaps: recaps.recaps, places: places.count > 1 ? UsageWords.places(places) : nil) { monitor.providers.provider(id: $0)?.name ?? $0 }.popoverSection()
+            RedrawsAlone {
+                let places = UsageTotal(monitor.lineup.compactMap(\.usageHistory)).places
+                RecapCardView(recaps: recaps.recaps, places: places.count > 1 ? UsageWords.places(places) : nil) { monitor.providers.provider(id: $0)?.name ?? $0 }.popoverSection()
+            }
         }
     }
 
     @ViewBuilder
     private func providerPage(_ tab: ProductTab) -> some View {
         ProviderPage(monitor: monitor, tab: tab, reach: reach, actions: actions)
-        if tab.unpaused.count == 1, let usage = tab.unpaused.first.flatMap(monitor.usage(of:)) {
-            AccountExtras(usage: usage)
+        RedrawsAlone {
+            if tab.unpaused.count == 1, let usage = tab.unpaused.first.flatMap(monitor.usage(of:)) {
+                AccountExtras(usage: usage)
+            }
         }
         if settings.isShown(.today) {
             TodaySection(title: "Today", accounts: tab.unpaused)
@@ -340,13 +349,14 @@ struct MenuContentView: View {
 
     // MARK: - Footer
 
-    private var footer: some View {
+    private func footer(_ askedTooSoon: Date?) -> some View {
         HStack(spacing: 8) {
             if let dashboard {
                 AyButton("Open dashboard", kind: .outlined) { NSWorkspace.shared.open(dashboard) }
                     .keyboardShortcut("d").help("Open dashboard (⌘D)")
                     .fixedSize()
             }
+            let updated = updated(askedTooSoon)
             Text(updated).ayFont(11).foregroundStyle(theme.textTertiary).lineLimit(1).minimumScaleFactor(0.8)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .help(updated)
@@ -372,7 +382,7 @@ struct MenuContentView: View {
         return showsAll ? monitor.lineup : monitor.selectedTab?.unpaused ?? []
     }
 
-    private var updated: String {
+    private func updated(_ askedTooSoon: Date?) -> String {
         if view == .apps { return claudeMem.lastRead.map { "Updated \(QuotaTime.briefly($0))" } ?? "Not updated yet" }
         if hasNoAccounts { return isLookingForAccounts ? "Looking for accounts" : "No accounts yet" }
         return Freshness.line(shownAccounts, nextRead: askedTooSoon.flatMap { $0 > Date() ? $0 : nil })
@@ -492,8 +502,10 @@ struct MenuContentView: View {
                 }
                 .keyboardShortcut(KeyEquivalent(Character(String(position))))
             }
-            if (openAccount?.account ?? selectedLogin).flatMap(passes(of:)) != nil {
-                Button("Share Claude Code", action: sharePass).keyboardShortcut("s")
+            RedrawsAlone {
+                if (openAccount?.account ?? selectedLogin).flatMap(passes(of:)) != nil {
+                    Button("Share Claude Code", action: sharePass).keyboardShortcut("s")
+                }
             }
         }
         .buttonStyle(.plain)
@@ -562,4 +574,12 @@ struct MenuContentView: View {
             }
         }
     }
+}
+
+/// A part of the popover that follows its own numbers: what `content` reads
+/// from an account or a usage history redraws this part, not the whole popover.
+/// A view's own `@State` must also be read outside of it.
+private struct RedrawsAlone<Content: View>: View {
+    @ViewBuilder let content: () -> Content
+    var body: some View { content() }
 }
