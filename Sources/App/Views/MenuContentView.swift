@@ -39,10 +39,10 @@ struct MenuContentView: View {
     /// A page over the tabs' own: an account
     @State var detail: PopoverDetail?
     @State private var showSharePass = false
-    /// How many times the popover has opened. The window keeps this view alive
+    /// How many times the popover has closed. The window keeps this view alive
     /// between opens, so folding this into the scroll view's identity starts
     /// every open at the top.
-    @State private var openCount = 0
+    @State private var closeCount = 0
     @State var reach = GatewayReach()
     /// The person asked for new numbers before their source gives any: when it will
     @State private var askedTooSoon: Date?
@@ -97,10 +97,11 @@ struct MenuContentView: View {
                     .allowsHitTesting(false)
             }
         }
-        .onAppear {
-            if openCount > 0 { detail = nil }
-            openCount += 1
-            page = settings.popoverOpensOn.page(onOpening: page)
+        .onAppear { page = settings.popoverOpensOn.page(onOpening: page) }
+        // the next open starts at the top: made ready now, not on that click
+        .onDisappear {
+            detail = nil
+            closeCount += 1
         }
         .background(TouchBarWindowAccessor())
         .background(keyboardShortcuts)
@@ -256,7 +257,7 @@ struct MenuContentView: View {
     }
 
     private var scrollIdentity: String {
-        "\(view)-\(showsAll ? "all" : monitor.selectedTab?.id ?? "")-\(detail.map { "\($0)" } ?? "")-\(openCount)"
+        "\(view)-\(showsAll ? "all" : monitor.selectedTab?.id ?? "")-\(detail.map { "\($0)" } ?? "")-\(closeCount)"
     }
 
     @ViewBuilder
