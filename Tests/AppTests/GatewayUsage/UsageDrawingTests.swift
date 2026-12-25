@@ -59,6 +59,32 @@ struct UsageDrawingTests {
         #expect(median < .milliseconds(500))
     }
 
+    @Test func `should change a tile's own number, and draw it at once`() async throws {
+        let folder = FileManager.default.temporaryDirectory.appending(path: "ay-draw-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let (provider, _) = try StubGateway.claude(["a"], at: "http://127.0.0.1:1", folder: folder)
+        let account = try #require(provider.accounts.first { $0.madeBy == .gateway })
+        await account.usageHistory?.read()
+        let window = window(TodaySection(title: "Today", accounts: [account]))
+        layOut(window)
+        var read: [Duration] = []
+        for _ in 0..<60 {
+            let file = try FileHandle(forWritingTo: folder.appending(path: "use.jsonl"))
+            try file.seekToEnd()
+            try file.write(contentsOf: Data("\n{\"at\":\"\(Date().formatted(.iso8601))\",\"in\":100000,\"out\":10}".utf8))
+            try file.close()
+            await account.usageHistory?.read()
+            let start = ContinuousClock.now
+            for _ in 0..<3 { await Task.yield() }
+            layOut(window)
+            read.append(ContinuousClock.now - start)
+        }
+        window.close()
+        read.sort()
+        print("MEASURE", "redraw today after a change", "median", read[30], "95th", read[57], "most", read[59])
+        #expect(read[30] < .milliseconds(200))
+    }
+
     @Test func `should redraw one model's numbers at once`() {
         let feed = LiveModelFeed()
         feed.show(live(30, busiest: 20_000))

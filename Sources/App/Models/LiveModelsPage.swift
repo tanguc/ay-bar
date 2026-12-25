@@ -26,8 +26,7 @@ struct LiveModelsPage: View {
             LiveUsageHold(usage: total.gateway)
             LiveModelsSection(feed: feed, usage: total.gateway, hasSources: !sources.isEmpty || total.gateway != nil, shown: shown)
                 .background { if !sources.isEmpty { LiveTicker { await feed.refresh(sources) }.id(accounts.map(\.id)) } }
-            ModelAdviceSection(advice: ModelAdvice(accounts.map(\.limits), levels: levels, at: .now),
-                               costs: costs, shown: shown)
+            LiveAdvice(accounts: accounts, levels: levels, shown: shown)
             if let sessions, !sessions.isEmpty {
                 LiveSessionsSection(sessions: sessions)
             }
@@ -56,6 +55,17 @@ struct LiveModelsPage: View {
                 return LiveModelFeed.Source(id: "\(account.id)/\(label)", name: label) { app.follower() }
             }
         }
+    }
+}
+
+/// The advice for these accounts, which moves with their limits and their month.
+private struct LiveAdvice: View {
+    let accounts: [ModelsAccount]
+    let levels: StatusLevels
+    let shown: (String) -> String
+
+    var body: some View {
+        ModelAdviceSection(advice: ModelAdvice(accounts.map(\.limits), levels: levels, at: .now), costs: costs, shown: shown)
     }
 
     /// What a request of each model cost over the last thirty days.

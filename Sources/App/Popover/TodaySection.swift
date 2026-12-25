@@ -6,23 +6,24 @@ import Providers
 import SwiftUI
 
 /// Today against yesterday: cost, tokens, working time, and the other apps
-/// that use the same accounts.
+/// that use the same accounts. Every tile reads its own number, so one that
+/// changed redraws alone.
 struct TodaySection: View {
     let title: String
     let accounts: [Account]
+    @State private var kept = Kept()
 
     var body: some View {
-        let total = UsageTotal(accounts.compactMap(\.usageHistory))
-        let today = TodayUsage(of: accounts)
-        let notice = UsageNotice(total.gateway)
+        let numbers = kept.numbers(of: accounts)
+        let (lines, notice) = (numbers.lines, numbers.notice)
         VStack(spacing: 0) {
-            LiveUsageHold(usage: total.gateway)
-            if !today.isEmpty || notice != nil {
-                AySection(title: title, note: today.isEmpty ? "" : "Against all of yesterday") {
+            LiveUsageHold(usage: UsageTotal(accounts.compactMap(\.usageHistory)).gateway)
+            if !lines.isEmpty || notice != nil {
+                AySection(title: title, note: lines.isEmpty ? "" : "Against all of yesterday") {
                     VStack(spacing: 8) {
-                        if !today.isEmpty {
-                            QuotaGrid(count: today.tiles.count, columns: 2, spacing: 8) { index in
-                                TodayTile(tile: today.tiles[index])
+                        if !lines.isEmpty {
+                            QuotaGrid(count: lines.count, columns: 2, spacing: 8) { index in
+                                TodayLine(line: lines[index])
                             }
                             .opacity(notice?.isOld == true ? 0.55 : 1)
                         }
@@ -31,6 +32,65 @@ struct TodaySection: View {
                 }
             }
         }
+    }
+
+    /// The numbers of the accounts on show, made once for them.
+    @MainActor
+    private final class Kept {
+        private var accounts: [Account] = []
+        private var made: TodayNumbers?
+
+        func numbers(of accounts: [Account]) -> TodayNumbers {
+            if let made, accounts.elementsEqual(self.accounts, by: ===) { return made }
+            let numbers = TodayNumbers(accounts)
+            (self.accounts, made) = (accounts, numbers)
+            return numbers
+        }
+    }
+}
+
+private struct TodayLine: View {
+    let line: TodayNumbers.Line
+    var body: some View { TodayTile(tile: line.tile) }
+}
+
+/// Today's tiles, each an object that changes with its own number only.
+@MainActor
+@Observable
+final class TodayNumbers {
+    @MainActor
+    @Observable
+    final class Line {
+        fileprivate(set) var tile: TodayUsage.Tile
+        init(_ tile: TodayUsage.Tile) { self.tile = tile }
+    }
+
+    /// Changes when a tile comes or goes.
+    private(set) var lines: [Line] = []
+    private(set) var notice: UsageNotice?
+    @ObservationIgnored private var sync: ObservationRenderSync<Read>?
+
+    private struct Read: Equatable {
+        let today: TodayUsage
+        let notice: UsageNotice?
+    }
+
+    init(_ accounts: [Account]) {
+        let sync = ObservationRenderSync<Read>(read: {
+            Read(today: TodayUsage(of: accounts), notice: UsageNotice(UsageTotal(accounts.compactMap(\.usageHistory)).gateway))
+        }, render: { [weak self] in self?.show($0) })
+        self.sync = sync
+        sync.start()
+    }
+
+    private func show(_ read: Read) {
+        let tiles = read.today.tiles
+        if tiles.map(\.label) != lines.map(\.tile.label) {
+            lines = tiles.map(Line.init)
+        } else {
+            for (line, tile) in zip(lines, tiles) where line.tile != tile { line.tile = tile }
+        }
+        if read.notice != notice { notice = read.notice }
     }
 }
 
