@@ -47,10 +47,11 @@ let package = Package(
     name: "AyBarKit",
     platforms: [.macOS(.v15)],
     products: [
-        .library(name: "AyBarKit", targets: ["Quotas", "Diagnostics", "DataSources", "Providers", "Monitoring", "AWSClients"]),
+        .library(name: "AyBarKit", targets: ["Quotas", "Diagnostics", "DataSources", "GatewayUsage", "Providers", "Monitoring", "AWSClients"]),
         .library(name: "Quotas", targets: ["Quotas"]),
         .library(name: "Diagnostics", targets: ["Diagnostics"]),
         .library(name: "DataSources", targets: ["DataSources"]),
+        .library(name: "GatewayUsage", targets: ["GatewayUsage"]),
         .library(name: "Providers", targets: ["Providers"]),
         .library(name: "Monitoring", targets: ["Monitoring"]),
         .library(name: "AWSClients", targets: ["AWSClients"]),
@@ -125,11 +126,16 @@ let package = Package(
             swiftSettings: mocking
         ),
 
+        // GatewayUsage: what went through ay-gateway, as the gateway counts and prices it, for past
+        // days and live. Knows no provider and no account of ay-bar, only their refs.
+        .target(name: "GatewayUsage", dependencies: ["Quotas"], path: "Modules/GatewayUsage/Sources"),
+        .testTarget(name: "GatewayUsageTests", dependencies: ["GatewayUsage", "Quotas"], path: "Modules/GatewayUsage/Tests"),
+
         // Providers — the one Provider lifecycle, ProviderDefinition and the catalog; the
         // built-in definitions ship in its Resources, flat in the bundle (ProviderFactory).
         .target(
             name: "Providers",
-            dependencies: ["Quotas", "DataSources", "Diagnostics", mockable, crypto],
+            dependencies: ["Quotas", "DataSources", "Diagnostics", "GatewayUsage", mockable, crypto],
             path: "Modules/Providers",
             exclude: ["Tests"],
             sources: ["Sources"],
@@ -138,7 +144,7 @@ let package = Package(
         ),
         .testTarget(
             name: "ProvidersTests",
-            dependencies: ["Providers", "DataSources", "Quotas", "CSQLite", mockable, crypto],
+            dependencies: ["Providers", "DataSources", "GatewayUsage", "Quotas", "CSQLite", mockable, crypto],
             path: "Modules/Providers/Tests",
             swiftSettings: mocking
         ),
@@ -167,10 +173,11 @@ let package = Package(
 let package = Package(
     name: "AyBarKit",
     products: [
-        .library(name: "AyBarKit", targets: ["Quotas", "Diagnostics", "DataSources", "Providers", "Monitoring"]),
+        .library(name: "AyBarKit", targets: ["Quotas", "Diagnostics", "DataSources", "GatewayUsage", "Providers", "Monitoring"]),
         .library(name: "Quotas", targets: ["Quotas"]),
         .library(name: "Diagnostics", targets: ["Diagnostics"]),
         .library(name: "DataSources", targets: ["DataSources"]),
+        .library(name: "GatewayUsage", targets: ["GatewayUsage"]),
         .library(name: "Providers", targets: ["Providers"]),
         .library(name: "Monitoring", targets: ["Monitoring"]),
     ],
@@ -211,9 +218,11 @@ let package = Package(
             path: "Modules/DataSources/Tests",
             swiftSettings: mocking
         ),
+        // its tests listen with Network.framework, so they run on the Mac only
+        .target(name: "GatewayUsage", dependencies: ["Quotas"], path: "Modules/GatewayUsage/Sources"),
         .target(
             name: "Providers",
-            dependencies: ["Quotas", "DataSources", "Diagnostics", mockable, crypto],
+            dependencies: ["Quotas", "DataSources", "Diagnostics", "GatewayUsage", mockable, crypto],
             path: "Modules/Providers",
             exclude: ["Tests"],
             sources: ["Sources"],
@@ -222,7 +231,7 @@ let package = Package(
         ),
         .testTarget(
             name: "ProvidersTests",
-            dependencies: ["Providers", "DataSources", "Quotas", "CSQLite", mockable, crypto],
+            dependencies: ["Providers", "DataSources", "GatewayUsage", "Quotas", "CSQLite", mockable, crypto],
             path: "Modules/Providers/Tests",
             swiftSettings: mocking
         ),

@@ -24,6 +24,7 @@ let appSchemes: [(name: String, builds: String, tests: String)] = [
 let modules: [(name: String, tests: String)] = [
     ("DataSources", "DataSourcesTests"),
     ("AWSClients", "AWSClientsTests"),
+    ("GatewayUsage", "GatewayUsageTests"),
     ("Providers", "ProvidersTests"),
     ("Quotas", "QuotasTests"),
     ("Diagnostics", "DiagnosticsTests"),
