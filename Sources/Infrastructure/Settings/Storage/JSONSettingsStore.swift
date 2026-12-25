@@ -12,6 +12,9 @@ public final class JSONSettingsStore: @unchecked Sendable {
 
     public let fileURL: URL
     private let lock = NSLock()
+    /// The file as last parsed, good while it is still that file: views and
+    /// start-up ask for one key at a time, and the file can be edited by hand
+    private var parsed: (stamp: FileStamp, settings: [String: Any])?
 
     /// Creates a store backed by a JSON file.
     /// - Parameter fileURL: Path to settings file. Defaults to `~/.aybar/settings.json`.
@@ -62,11 +65,37 @@ public final class JSONSettingsStore: @unchecked Sendable {
 
     /// Must be called while holding the lock.
     private func readFileUnsafe() -> [String: Any] {
-        guard let data = try? Data(contentsOf: fileURL),
-              let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else {
+        // taken before the read: a change in between shows as another stamp next time
+        guard let stamp = FileStamp(of: fileURL) else {
+            parsed = nil
             return [:]
         }
+        if let parsed, parsed.stamp == stamp { return parsed.settings }
+        guard let data = try? Data(contentsOf: fileURL),
+              let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else {
+            parsed = nil
+            return [:]
+        }
+        parsed = (stamp, json)
         return json
+    }
+
+    /// What changes when a file is written, in place or by replacing it
+    private struct FileStamp: Equatable {
+        let device: dev_t
+        let file: ino_t
+        let size: off_t
+        let written: [Int]
+        /// Moves with every write, also one that puts the old date back
+        let changed: [Int]
+
+        init?(of url: URL) {
+            var info = stat()
+            guard stat(url.path, &info) == 0 else { return nil }
+            (device, file, size) = (info.st_dev, info.st_ino, info.st_size)
+            written = [info.st_mtimespec.tv_sec, info.st_mtimespec.tv_nsec]
+            changed = [info.st_ctimespec.tv_sec, info.st_ctimespec.tv_nsec]
+        }
     }
 
     /// Must be called while holding the lock.
@@ -76,6 +105,7 @@ public final class JSONSettingsStore: @unchecked Sendable {
 
         if let data = try? JSONSerialization.data(withJSONObject: dict, options: [.prettyPrinted, .sortedKeys]) {
             try? data.write(to: fileURL, options: .atomic)
+            parsed = nil
         }
     }
 

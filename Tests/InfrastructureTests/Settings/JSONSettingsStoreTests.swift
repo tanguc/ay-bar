@@ -23,6 +23,48 @@ struct JSONSettingsStoreTests {
         try? FileManager.default.removeItem(at: dir)
     }
 
+    // MARK: - Changes from outside
+
+    @Test(arguments: [true, false])
+    func `should see an edit made outside the app`(replacesFile: Bool) throws {
+        let (store, dir) = try makeStore(initialJSON: #"{"mode": "dark"}"#)
+        defer { cleanup(dir) }
+        #expect(store.read(key: "mode") == "dark")
+
+        // as long as before: only the file itself or its time tells
+        try #"{"mode": "blue"}"#.write(to: store.fileURL, atomically: replacesFile, encoding: .utf8)
+        #expect(store.read(key: "mode") == "blue")
+
+        store.write(value: 1, key: "added")
+        #expect(store.read(key: "mode") == "blue")
+        #expect(store.read(key: "added") == 1)
+
+        try FileManager.default.removeItem(at: store.fileURL)
+        let gone: String? = store.read(key: "mode")
+        #expect(gone == nil)
+    }
+
+    @Test func `should see an edit that keeps the file's length and date`() throws {
+        let (store, dir) = try makeStore(initialJSON: #"{"mode": "dark"}"#)
+        defer { cleanup(dir) }
+        let path = store.fileURL.path
+        let date = try #require(FileManager.default.attributesOfItem(atPath: path)[.modificationDate] as? Date)
+        #expect(store.read(key: "mode") == "dark")
+
+        try #"{"mode": "blue"}"#.write(to: store.fileURL, atomically: false, encoding: .utf8)
+        try FileManager.default.setAttributes([.modificationDate: date], ofItemAtPath: path)
+        #expect(store.read(key: "mode") == "blue")
+    }
+
+    @Test func `should see every one of many quick edits of one length`() throws {
+        let (store, dir) = try makeStore(initialJSON: #"{"mode": "100"}"#)
+        defer { cleanup(dir) }
+        for round in 101..<400 {
+            try #"{"mode": "\#(round)"}"#.write(to: store.fileURL, atomically: false, encoding: .utf8)
+            #expect(store.read(key: "mode") == "\(round)")
+        }
+    }
+
     // MARK: - Flat Key Read/Write
 
     @Test
