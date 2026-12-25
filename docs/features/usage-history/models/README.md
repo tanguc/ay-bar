@@ -4,17 +4,17 @@ description: The Models tab shows what each model does right now and what it use
 
 # Models
 
-The popover's **Models** tab answers two questions: what is running now, and where did the tokens go. On **All** it adds up every account; on a provider's tab, that provider's.
+The popover's **Models** tab answers two questions: what is running now, and where did the tokens go. On **All** it shows every account together; on a provider's tab, that provider's.
 
 ## Live
 
 | Section | Shows | Read from |
 |---|---|---|
-| **Right now** | Requests and tokens a minute for each model over the last 5 minutes, its share of the tokens, and the accounts it ran on. A model you used today stays listed as *Idle*, and says when its own limit is empty | the end of each account's usage log |
+| **Right now** | Requests and tokens a minute for each model over the last 5 minutes, its share of the tokens, and the accounts it ran on. A model you used today stays listed as *Idle*, and says when its own limit is empty | ay-gateway's stream, and the end of the other tools' logs |
 | **Which model to use now** | One account and model for a hard problem, everyday coding and quick edits, and what to avoid | the limits already on the Quotas tab |
 | **Live sessions by model** | Each Claude Code session, its folder and the model that answered last. *Live sessions* while no model is known | the [session hooks](../../activity/session-hooks/README.md) and the session's transcript |
 
-*Right now* reads every 5 seconds, and only while the popover is open. A round reads the lines added since the last one.
+*Right now* moves a moment after a request ends, and only while the popover is open. Tools with their own logs are read every 5 seconds; a round reads the lines added since the last one.
 
 ## Stats
 
@@ -51,7 +51,9 @@ It's a fixed rule on your limits, not a judgement of the models:
 - **No request count**: the log doesn't say when one request ends, so the request numbers and the cost per request are left out.
 - **Right now says the log can't be read live**: the tool keeps its usage in a database or behind a command. Stats still work.
 - **No "Which model to use now"**: it covers Claude models only, and needs an account with limits.
-- **Without ay-gateway** the numbers come from each tool's own logs on this Mac. With ay-logbook on the gateway, Claude, Copilot, NanoGPT and OpenUncensored are read from its usage file.
+- **Where the numbers come from** is written under the chart: *From ay-gateway*, *From the tools' own logs*, or both. Claude, Copilot, NanoGPT and OpenUncensored come from ay-gateway.
+- **An older day has no hours, an older hour no minutes**: the gateway keeps hours for 8 days and minutes for 3 hours.
+- **Dimmed numbers** are the last ones ay-bar got. The line below says why ([what to do](../daily-usage/README.md#usage-from-the-gateway)).
 - **Other apps** such as Claude Desktop show in Live under their own name and aren't added to Stats.
 
 ## See also

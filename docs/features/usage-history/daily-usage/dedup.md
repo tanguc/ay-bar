@@ -11,10 +11,9 @@ The rules below hold unchanged; their homes moved:
 | Named below | Now |
 |---|---|
 | `SessionJSONLParser` + `SessionLogCache` | `JSONLinesReader` (`Modules/DataSources/Sources/Internal/Logs`) |
-| the dedup in `ClaudeDailyUsageAnalyzer` | `LogRecord.deduplicated`, keyed by `claude.json`'s `id` paths |
+| the dedup in `ClaudeDailyUsageAnalyzer` | `LogRecord.deduplicated`, keyed by the definition's `id` paths. Claude itself is counted by the gateway now |
 | `ClaudeDailyUsageAnalyzer.aggregate` | `DayAggregator` |
-| `ModelPricing` | `PriceList` + `claude-prices.json` |
-| `ClaudeLocalInferenceDetector` | `LocalEndpoint`, `claude.json`'s `freeWhen.localEndpoint` |
+| `ModelPricing`, `ClaudeLocalInferenceDetector` | gone: ay-gateway prices what it counts |
 
 ---
 

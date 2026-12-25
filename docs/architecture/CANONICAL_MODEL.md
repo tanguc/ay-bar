@@ -189,8 +189,6 @@ Monitor  ◆                                  THE ROOT — what the menu bar is 
 │       │       │   │   │   │               project — the field of the working directory), or its
 │       │       │   │   │   │               `shapes` when the log writes it more than one way,
 │       │       │   │   │   │               each read whole
-│       │       │   │   ├── prices: PriceList   WHAT A TOKEN COSTS — a price file beside the
-│       │       │   │   │                   definition, or a cloud's list through Bedrock's PriceCatalog
 │       │       │   │   └── sessionGap: seconds?   a pause longer than this starts a working session
 │       │       │   ├── otherApps: [UsageHistory]   OTHER APPS ON THIS MAC that use the same plan and keep
 │       │       │   │                       their own count — Claude Desktop's daily total. Each its own
@@ -519,7 +517,7 @@ definition.missingSettings           → [Setting]    Import: "Key needed"
 | an import says where a key will be sent, and shows any CLI command it will run, before it asks for a key or saves | `ProviderCatalog.import` |
 | an error names the step that failed — lookup, fetch or mapping — and never carries the secret or the response body | `DataSourceError` |
 | a usage says which data source produced it; a fallback is never silent | `Usage.source` |
-| a tool's usage history is DATA: where its logs are, how to read a record and what a token costs live in its definition; a new tool's logs, or a price change, never edit Swift | `UsageLog.Definition` |
+| a tool's usage history is DATA: where its logs are and how to read a record, or which gateway account counts it, live in its definition; a new tool's logs never edit Swift | `UsageLog.Definition` |
 | usage history is a SERIES OF DAYS; every view — today against yesterday, the last thirty days, a chart — is a range of it, chosen by the page | `UsageHistory.days(in:)` |
 | a day is the local calendar day; a record counts on the day its own timestamp falls in — a timestamp written in UTC (a file name) is converted, never read as local | `Day` |
 | a record written twice counts once — the last copy wins (a streamed message is logged as it grows) | `UsageLog.records` |
@@ -528,7 +526,7 @@ definition.missingSettings           → [Setting]    Import: "Key needed"
 | a reader is TOLD what to read, never asked what it holds: `records(since:)` is one method every reader answers, a file reader finding its own files and the command reader running its command, so no caller branches on which kind of log it has | `LogReader` |
 | the range asked for is cut by `days(in:)`, NEVER by the log: a log answers from `since` on, and a query that bounds itself below the range asked would have its older days read as empty and kept that way for good | `UsageLog.days(in:)` |
 | a day closes a fixed while after it ends; a closed day is summed once, kept, and never read from the logs again. Today, and the day before until it closes, are read every time | `DayLedger` |
-| a day is THE SUM OF ITS LINES: one line per model, a line holding what the day holds — the model's tokens by kind and its cost. The log's own cost wins; otherwise cost is ESTIMATED from the price catalog, and says so. A model served on this Mac costs nothing; an unknown model gets the catalog's fallback price, never zero by omission. Records with no model form one unnamed line, so the lines always add up to the day | `Day.lines` · `PriceList` |
+| a day is THE SUM OF ITS LINES: one line per model, a line holding what the day holds — the model's tokens by kind and its cost. The cost is the gateway's or the log's own; ay-bar prices nothing. A line without one has no cost. Records with no model form one unnamed line, so the lines always add up to the day | `Day.lines` |
 | a range of days answers the page's questions — which models, in order; a day's lines, largest first; each model's part of the range, largest first, and of one day in those same rows (nothing for a model the day didn't use), so a list that switches between them never moves; its total in a unit; which units it offers — so a view renders and tells. The unit is the view's choice (cost, tokens, cache), and COST is offered only when the log prices its records and a day holds a cost: a log that writes zero everywhere has nothing to say in dollars ; what caching saved over the range | `Days` |
 | what a part of a day spent — tokens by kind and their cost — adds up field by field, so a sum over days never drops a field, and reads itself in a unit | `Spend` |
 | a line of a day's split is its key and its spend — a model (`ModelUsageLine`) or a project (`ProjectUsageLine`); two lines of one key add up to one | `UsageLine` |
@@ -566,7 +564,7 @@ definition.missingSettings           → [Setting]    Import: "Key needed"
 | `QuotaType.duration` guessing 7 days for a model quota or 30 for "Monthly" | see the law on `Window` |
 | a ViewModel or AppState | unchanged: views read the tree |
 | Claude Code sessions in the Monitor | a different question with a different *Session* — Activity's |
-| a `XxxDailyUsageAnalyzer` per tool, a Swift price table | a tool's logs and prices are data in its definition; every reader yields one `LogRecord`; one reader per log FORMAT, one `PriceList`, one day aggregator |
+| a `XxxDailyUsageAnalyzer` per tool, a Swift price table | a tool's logs are data in its definition; every reader yields one `LogRecord`; one reader per log FORMAT, one day aggregator |
 | "today and yesterday" as a type | a view, not a fact: the page asks for a range of days |
 | `dailyUsageReport` on the usage | Usage History is another context's answer, read on its own (§9) |
 | a `canChooseInUse` flag, In use on `Provider` itself | a capability is a handle that is `nil` when not declared (§2.1); the product's lifecycle doesn't change for it |

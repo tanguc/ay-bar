@@ -111,10 +111,7 @@ The definition follows the same tree:
 ```jsonc
 // claude.json
 "usageHistory": {
-  "records":  { …Claude Code, unchanged… },
-  "prices":   { "file": "claude-prices.json" },
-  "freeWhen": { … },
-  "sessionGap": 1800,
+  "records":  { "gateway": { … } },
   "otherApps": [{
     "label": "Claude Desktop",
     "records": {

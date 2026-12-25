@@ -6,7 +6,7 @@ description: A Recap card on the popover's All page adds up the week or month ac
 
 Once a week — or a month — it is worth seeing **what all of it added up to**,
 not just today. The popover's **All** page shows a **RECAP** card that reads
-the same local logs as the daily usage cards, but as a whole range:
+the same usage as the daily usage cards, but as a whole range:
 
 | Line | Shows |
 |---|---|
@@ -50,11 +50,13 @@ background.
 ## How the numbers are worked out
 
 - **The days are the same days** the *TODAY'S USAGE* cards and the 30-day
-  chart read: your local calendar days, summed from each tool's own logs, with
-  duplicates removed. See [daily-usage](../daily-usage/README.md) for how a
-  day is built and which tools have logs.
-- **Every provider with logs is added up**, and the split says which ones. A
-  provider with no logs for the range simply isn't there.
+  chart read: your local calendar days, counted by ay-gateway or summed from each tool's
+  own logs. See [daily-usage](../daily-usage/README.md) for where
+  each provider's days come from.
+- **Every provider with usage is in it**, and the split says which ones. A
+  provider with no usage for the range simply isn't there.
+- **Two places in one total**: when some providers come from ay-gateway and
+  others from their own logs, the card says so.
 - **Cost is an estimate**, the API list-price value of your usage, not your
   subscription bill — as in the daily cards.
 - **One unit for the whole card.** The recap reads in dollars only when every

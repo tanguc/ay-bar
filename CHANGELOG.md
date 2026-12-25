@@ -6,8 +6,20 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+### Removed
+- ay-bar's own price list and the reading of ay-logbook's usage files, with `LLM_ARCHIVE_USAGE`. ay-gateway counts and prices. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/features/usage-history/daily-usage/README.md#usage-from-the-gateway)
+
+### Changed
+- Claude, Copilot, NanoGPT and OpenUncensored show the usage ay-gateway counted, with its costs. This needs an ay-gateway with `/v1/usage/stats`; an older one shows no usage, and ay-bar says so. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/features/usage-history/daily-usage/README.md#usage-from-the-gateway)
+- A total over several accounts is added up by ay-gateway, and Models says whether its numbers come from the gateway, the tools' own logs or both. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/features/usage-history/models/README.md)
+- claude-mem's share of the gateway's requests comes from ay-gateway and needs a key with usage access `all`. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/features/alerting/claude-mem/README.md)
+
 ### Fixed
 - Opening ay-bar after midnight no longer makes it quit when several accounts count their usage and some were last read the day before. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/features/monitoring/all-providers/README.md)
+
+### Added
+- Today's numbers and Right now in Models move a moment after a request ends, over one connection that is open only while they are on screen. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/features/usage-history/daily-usage/README.md#usage-from-the-gateway)
+- When ay-gateway doesn't answer, refuses the key or is too old, the last numbers stay, dimmed, with their time and the reason. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/features/usage-history/daily-usage/README.md#usage-from-the-gateway)
 
 ---
 

@@ -1,5 +1,5 @@
 ---
-description: Daily usage cards in the popover show today's estimated cost, tokens and working time against yesterday, read from local Claude Code (and Mistral Vibe, Oh My Pi or OpenCode) session logs. Use when the cards are missing or the numbers look off.
+description: Daily usage cards in the popover show today's cost, tokens and working time against yesterday, counted by ay-gateway or read from a tool's own logs. Use when the cards are missing, dimmed, or the numbers look off.
 ---
 
 # Daily Usage
@@ -20,39 +20,59 @@ The last 30 days, by day, hour and model, are on the [Models](../models/README.m
 
 The cards and the chart are **on by default**. Turn each off or on in Settings → **General** → **In the popover**: **Today** is the cards, **Last 30 days** the chart on the Models tab.
 
-They appear for providers that keep local session logs:
+They appear for accounts whose requests ay-gateway counts, and for tools that keep their own logs:
 
 | Provider | Reads |
 |---|---|
-| Claude | Claude Code transcripts in `~/.claude/projects/**/*.jsonl`; an added account, its own folder's `projects/`. Your usual login also gets a **Claude Desktop · Token Usage** card from `Claude/buddy-tokens.json` under app-data (`~/Library/Application Support` on Mac, `%APPDATA%` on Windows), with tokens only and no cost |
+| Claude | ay-gateway, for the login's gateway account. Your usual login also gets a **Claude Desktop · Token Usage** card from `Claude/buddy-tokens.json` under app-data (`~/Library/Application Support` on Mac, `%APPDATA%` on Windows), with tokens only and no cost |
+| Copilot | ay-gateway, for the login's gateway account |
+| NanoGPT, OpenUncensored | ay-gateway, for the requests it sent to the provider's host, whatever key served them |
+| Codex | Codex's session logs in `~/.codex/sessions/`, with tokens only and no cost |
 | Mistral | Vibe session metadata in `~/.vibe/logs/session/` |
 | Oh My Pi | omp's session logs in `~/.omp/agent/sessions/**/*.jsonl` (or `$PI_CODING_AGENT_DIR/sessions`), subagents included; every account omp drives adds up under Oh My Pi. See [Oh My Pi](../../../providers/omp/README.md#daily-usage) |
 | OpenCode | opencode's own database (`~/.local/share/opencode/opencode.db`), read directly: every assistant message of the last 30 days, whatever provider opencode drove, as one total. OpenCode 1 and 2 both work. See [OpenCode Go](../../../providers/opencode-go/README.md#daily-usage) |
 | Extensions | Whatever the extension's `dailyUsage` section returns; see [extensions](../../providers/extensions/README.md) |
 
-The cards and the chart only read these files; nothing is sent anywhere.
+The logs are only read; nothing in them is sent anywhere.
+
+## Usage from the gateway
+
+ay-gateway counts each request, prices it and works out the working time. ay-bar asks for the numbers and shows them. It keeps no copy, no price list and no rules for a day of its own.
+
+- **Address and key** are the `gatewayURL` and `gatewayKeyFile` settings of the provider. Copilot, NanoGPT and OpenUncensored use the ones on Claude's page unless you give them their own, for accounts on a second gateway.
+- **Today is live.** While the popover is open, or the notch panel, one stream per gateway brings each request a moment after it ends. With nothing open there is no stream.
+- **Several accounts** are added up by the gateway in one answer. ay-bar adds only what comes from two places, such as the gateway and Codex's logs. The Models tab says which places are in its numbers.
+- **The account named in ay-bar** is sent as a hash, never as its file name.
+
+When the numbers can't be read, the last ones stay, dimmed, with the time they are from:
+
+| It says | What to do |
+|---|---|
+| *ay-gateway doesn't answer* | Start the gateway, or check the address in Settings. ay-bar tries again by itself, with longer waits each time, and at once when the Mac wakes or changes network |
+| *ay-gateway refused the key* | Check the key in the gateway key file |
+| *This ay-gateway is too old to count usage* | Update ay-gateway |
+| *This gateway key sees only its own usage* | An owner or admin of the gateway gives the key usage access `all` |
+| *No gateway key to ask for usage with* | Set the gateway key file in Settings |
 
 ## How the numbers are worked out
 
-- **Days** are calendar days in your time zone. A day is summed once, an hour after it ends, and kept in `~/.aybar/usage-history/`; after that only today's logs are read, and of those only what was added since the last read, even after a relaunch. Tools delete their old logs (Claude Code after 30 days, unless you change it), so for older days that folder is the only record: a new read never replaces a kept day with a smaller one, and deleting the folder loses those days.
+- **Days** are calendar days in your time zone. The gateway keeps hours for 8 days; for a range that goes further back, it may answer in its own time zone, and the Models tab says so.
+- **Cost from the gateway** is what the API would charge at list prices, fixed when the request was counted. It isn't your subscription bill, which is flat. A model without a known price has no cost, and the Models tab says how many requests that leaves out.
+- **Days from a tool's logs** are summed once, an hour after they end, and kept in `~/.aybar/usage-history/`; after that only today's logs are read, and of those only what was added since the last read, even after a relaunch. Tools delete their old logs, so for older days that folder is the only record: a new read never replaces a kept day with a smaller one, and deleting the folder loses those days.
 - **Oh My Pi** cost is what omp recorded for each model call; its tokens are omp's own counts per call.
-- **Mistral** cost and tokens are the totals Vibe itself records for each session. The rest of this section is about Claude.
-- **Cost** is an estimate: each message's tokens times the model's list price per million tokens (input, output, cache write, cache read). A cache write Claude Code keeps for an hour costs the higher 1-hour price; Claude Code writes most of its cache that way. A Claude Haiku 5.5 message whose prompt is over 100,000 tokens, cache reads and writes included, costs Anthropic's higher long-prompt prices; each message is priced on its own. Unknown Anthropic models are priced as the newest of their family (Opus 5.5, Sonnet 5.5, Haiku 5.5), and anything else at Sonnet 4.6 rates. It won't match your subscription bill, which is flat; it shows what the same work would cost on the API.
-- **Local models cost nothing.** A model ay-bar recognises as an open-weight one (Qwen, Llama, Gemma, Mistral, …), or any model at all when Claude Code is pointed at a loopback `ANTHROPIC_BASE_URL` (ollama, LM Studio, llama.cpp), is billed at $0. Its tokens are still counted. A hosted open-weight endpoint counts too — a `qwen3-max` or `*/llama-*` model served from someone else's cloud also shows $0, so don't read a zero here as proof nobody charged you upstream.
-- **Duplicates are removed.** Claude Code writes the same usage several times while streaming, in parallel tool calls, and in resumed or branched sessions. ay-bar keeps one entry per message and request, so the totals line up with `claude /cost`. [design.md](design.md) has the details.
-- **Working time** adds up the stretches between your first and last message, and starts a new stretch after a gap of more than 30 minutes.
+- **Mistral** cost and tokens are the totals Vibe itself records for each session.
+- **Duplicates in logs are removed.** ay-bar keeps one entry per message where the log names it. [design.md](design.md) has the details.
+- **Working time** adds up the stretches between your first and last message, and starts a new stretch after a gap of more than 30 minutes. The gateway counts two accounts at work at the same time once.
 
 ## Gotchas
 
-- **Claude's cards update when you open the popover**, not in the background, because scanning the logs costs more than a quota check. The menu bar never shows them.
-- **No cards at all**: there were no sessions today or yesterday, the toggle is off, or the provider doesn't keep local logs (Codex, Gemini, Copilot and the others).
+- **A long answer shows up at its end.** Tokens and cost are known when a request finishes.
+- **Cards from logs update when you open the popover**, not in the background, because scanning logs costs more than a quota check.
+- **No cards at all**: nothing was used today or yesterday, the toggle is off, or nothing counts that provider's usage (Gemini and others). A Claude login that isn't on a gateway has no cards.
 - **Cost looks high on a subscription**: that's expected. It's the API list-price value of your usage, not what you paid.
-- **Cost is $0 while you're on a local model**: also expected. Nothing bills you per token for inference on your own machine, so ay-bar reports $0 rather than inventing a Sonnet-rate figure. Token Usage keeps counting.
-- **Cost is $0 but an invoice still arrived**: ay-bar only sees the model name and the endpoint's host, so a hosted open-weight model and a local proxy in front of a paid API both read as free. When the two disagree, the invoice wins.
 - **No Cost card, and the chart opens on Tokens**: that login's log prices nothing — a free plan (OpenCode Go), or a log that records a cost of zero for every message. Rather than a `$0.00` that means nothing, the Cost card is left out and the chart counts tokens; Cache is still offered.
-- **Usage on another machine** isn't counted. Only this Mac's logs are read.
-- **New models**: until a model is added to ay-bar's price list (`claude-prices.json`), it's priced by the fallback rules above — unless its name is one of the open-weight families, or it was served locally. Either way, free.
-- **The chart's first appearance takes a moment**: the first time, thirty days of logs are read; after that the closed days are kept and only today is read.
+- **Requests that don't go through the gateway** aren't in the gateway's numbers, and requests of other machines that do are. A tool's own logs hold only this Mac.
+- **The first chart of a tool with logs takes a moment**: the first time, thirty days of logs are read; after that the closed days are kept and only today is read.
 
 ## See also
 

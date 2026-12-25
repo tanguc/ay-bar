@@ -15,19 +15,22 @@ Without it there is no Apps tab and nothing else happens: no request, not even t
 localhost. It looks again every ten minutes and when Settings, General opens.
 
 With the file, and the claude-mem switch in Settings, General on (the
-default), ay-bar reads, once a minute and only on this Mac:
+default), ay-bar reads, once a minute:
 
 - the worker's `/api/llm-usage?window=1h` and `?window=24h`: requests,
   errors, latency, tokens, by model, purpose and endpoint
 - the worker's `/api/metrics?window=1h`: uptime, queue, Chroma and the p95 of
   each kind of operation. A worker without that endpoint answers 404, and the
   page leaves those lines out
-- the gateway's usage file (`~/.local/share/llm-archive/usage/*.jsonl`, or
-  `$LLM_ARCHIVE_USAGE`) for claude-mem's share of today's gateway requests
+
+Every five minutes it also asks ay-gateway for claude-mem's share of today's
+requests, with the address and the key on Claude's settings page. The gateway
+knows claude-mem by the name of its client key. ay-bar's own key needs usage
+access `all` for this; without it the line says *Not available*.
 
 The worker's address comes from `CLAUDE_MEM_WORKER_HOST` and
 `CLAUDE_MEM_WORKER_PORT` in `~/.claude-mem/settings.json`, `127.0.0.1:37777`
-otherwise. Nothing else in that file is read. No Keychain, no credential.
+otherwise. Nothing else in that file is read, and no Keychain.
 
 ## What you see
 

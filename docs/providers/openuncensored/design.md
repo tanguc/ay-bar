@@ -40,4 +40,4 @@ The default login looks in the environment variable, then the key file, then its
 
 ## Usage history
 
-The [gateway](../../../README.md#configuration) writes one line per request to its usage file. The definition's `usageHistory` keeps the lines whose `$.base_url` is `https://api.openuncensored.com/v1` (the gateway's provider for these requests is `openai-compatible-openuncensored`), not `auth_ref`: the gateway's id for an API key hashes the key, so a rotation would change it. The lines carry tokens but no cost, so only tokens are shown.
+The [gateway](../../../README.md#configuration) counts what it sends. The definition's `usageHistory` names the host, `api.openuncensored.com`, and not one account: the gateway's id for an API key hashes the key, so a new key is a new account. ay-bar asks the gateway which accounts go to that host and shows them together.

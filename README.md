@@ -29,7 +29,7 @@ The installer sends install statistics that are stored with your IP address; add
 | [Menu bar](docs/features/app/menu-bar/README.md) | up to three accounts as a percentage and a countdown |
 | [Forecast](docs/features/monitoring/forecast/README.md) | whether a limit lasts until its reset at your current pace |
 | [Several accounts](docs/features/providers/multi-account/README.md) | a work and a personal login of Claude or Codex, side by side |
-| [Daily usage](docs/features/usage-history/daily-usage/README.md) | today's tokens and estimated cost against yesterday |
+| [Daily usage](docs/features/usage-history/daily-usage/README.md) | today's tokens and cost against yesterday, live from ay-gateway or from a tool's own logs |
 | [Models](docs/features/usage-history/models/README.md) | what each model uses now and over 30 days, down to the minute, and which one has room |
 | [Alerts](docs/features/alerting/quota-alerts/README.md) | a notification when a quota runs low, also to [Slack or a URL](docs/features/alerting/webhooks/README.md) |
 | [Claude Code sessions](docs/features/activity/session-hooks/README.md) | which sessions work or wait for you, also in the [notch](docs/features/activity/notch/README.md) |

@@ -139,9 +139,9 @@ ay-bar never asks for `sudo` or an administrator password to install or run, and
 | Login Items notice | Turning on Launch at Login | macOS announces background items |
 | Local network or firewall allow | Only if you turn on the Local API or hooks | The app listens on loopback ports 19847 and 19848. It can also accept connections on those ports from the firewall's point of view |
 
-Network: the app makes HTTPS calls to each provider you enable, and to `127.0.0.1:8317` for the gateway. Notify! (off by default) talks to `push.getnotifyapp.com`, and webhooks go to the URL you gave. There is no analytics and no update check.
+Network: the app makes HTTPS calls to each provider you enable, and to the gateway, `127.0.0.1:8317` unless you set another address. Notify! (off by default) talks to `push.getnotifyapp.com`, and webhooks go to the URL you gave. There is no analytics and no update check.
 
-Files it reads in your home folder: provider tools' own folders (`~/.claude`, `~/.codex`, `~/.local/share/opencode`, Cursor, Windsurf and JetBrains state, Claude Desktop and others, per [provider docs](providers)), and the gateway's usage files. Files it writes are listed under [Files](#files) and [Remove everything](#remove-everything). It never writes inside another tool's folder except the renewed token in the Keychain item or file it read it from (`~/.claude/.credentials.json`, for instance), and the optional `~/.claude/settings.json` hooks.
+Files it reads in your home folder: provider tools' own folders (`~/.claude`, `~/.codex`, `~/.local/share/opencode`, Cursor, Windsurf and JetBrains state, Claude Desktop and others, per [provider docs](providers)). Files it writes are listed under [Files](#files) and [Remove everything](#remove-everything). It never writes inside another tool's folder except the renewed token in the Keychain item or file it read it from (`~/.claude/.credentials.json`, for instance), and the optional `~/.claude/settings.json` hooks.
 
 ## Remove everything
 

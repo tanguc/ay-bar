@@ -22,7 +22,7 @@ Shows the [OpenUncensored](https://openuncensored.com) prepaid credit you can st
 - **Credits:** the credit left, in dollars: your balance minus the usage not yet charged. This is the number that answers "can I still make requests".
 - **Balance:** the balance before that usage is taken off.
 - **Pending usage:** the usage not yet charged, in dollars.
-- **Daily usage and cost:** today's tokens, from the gateway's usage file (`~/.local/share/llm-archive/usage/*.jsonl`) for requests sent to `api.openuncensored.com`. OpenUncensored's API has no usage history, so only requests that go through the gateway are counted.
+- **Daily usage and cost:** today's tokens and cost, counted by ay-gateway for the requests it sent to `api.openuncensored.com`. OpenUncensored's API has no usage history, so only requests that go through the gateway are counted ([more](../../features/usage-history/daily-usage/README.md#usage-from-the-gateway)).
 
 ## Permissions
 

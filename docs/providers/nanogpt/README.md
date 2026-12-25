@@ -23,7 +23,7 @@ Shows what is left of your [NanoGPT](https://nano-gpt.com) subscription: input t
 - **Daily tokens:** the same for the day, only when your subscription has a daily limit.
 - **Images:** the images left today.
 - **Balance:** the dollars you can still spend. Charges that are still pending are named beside it.
-- **Daily usage:** today's tokens, from the gateway's usage file (`~/.local/share/llm-archive/usage/*.jsonl`) for requests sent to `api.nano-gpt.com`. Only requests that go through the gateway are counted, and without a cost.
+- **Daily usage and cost:** today's tokens and cost, counted by ay-gateway for the requests it sent to `api.nano-gpt.com`. Only requests that go through the gateway are counted ([more](../../features/usage-history/daily-usage/README.md#usage-from-the-gateway)).
 
 ## Permissions
 

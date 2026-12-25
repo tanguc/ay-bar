@@ -65,31 +65,15 @@ writes a record more than one way lists its `shapes` (below).
 ```jsonc
 // claude.json
 "usageHistory": {
-  "records": {
-    "files": "${CLAUDE_CONFIG_DIR:-~/.claude}/projects/**/*.jsonl",
-    "format": "jsonLines",                       // jsonLines (append-only, read incrementally) · json (one record per file)
-    "where": { "path": "$.type", "equals": "assistant" },
-    "at": "$.timestamp",                          // ISO 8601
-    "id": ["$.message.id", "$.requestId"],        // together its identity: written twice, it counts once — the last wins
-    "model": "$.message.model",
-    "tokens": {
-      "input": "$.message.usage.input_tokens",
-      "output": "$.message.usage.output_tokens",
-      "cacheWrite": "$.message.usage.cache_creation_input_tokens",
-      "cacheWrite1h": "$.message.usage.cache_creation.ephemeral_1h_input_tokens",   // the part kept an hour, priced apart
-      "cacheRead": "$.message.usage.cache_read_input_tokens"
-    }
-  },
-  "prices": { "file": "claude-prices.json" },    // a PriceList — or { "service": "AmazonBedrock" }, through PriceCatalog
-  "freeWhen": { "localEndpoint": { "file": ["{{account.folder}}/.claude.json", "${CLAUDE_CONFIG_DIR:-~}/.claude.json"],
-                                   // the first entry that answers decides; a list is one entry
-                                   "url": ["$.env.ANTHROPIC_BASE_URL",
-                                           ["$.providers[*].base_url", "$.providers[*].env.ANTHROPIC_BASE_URL"]] } },
-  "sessionGap": 1800
+  "records": { "gateway": { "account": "{{account.gatewayAuth#sha256.64}}" } }   // or { "host": "api.acme.test" }
 }
-// "records": { "files": "{{account.folder}}/projects/**/*.jsonl" } — written once,
-// for any account: the default fills {{account.folder}} with ${CLAUDE_CONFIG_DIR:-~/.claude}
 ```
+
+What the gateway counted has no log, no record and no ledger here: `days(in:)`
+is one question to `/v1/usage/stats`, and today comes from `/v1/usage/live`
+([GatewayUsage](../../../architecture/MODULAR_DESIGN.md)). `UsageTotal` is
+the usage of several logins: one question to each gateway, which adds up its
+accounts, and beside it the days of each tool with logs of its own.
 
 ```jsonc
 // mistral.json
@@ -99,59 +83,28 @@ writes a record more than one way lists its `shapes` (below).
     "format": "json",
     "at": { "fromPath": "session_(\\d{8}_\\d{6})", "format": "yyyyMMdd_HHmmss", "timeZone": "UTC" },
     "tokens": { "total": "$.stats.session_total_llm_tokens" },
-    "cost": "$.stats.session_cost"               // the log's own cost wins over any price
+    "cost": "$.stats.session_cost"               // what the tool itself recorded
   }
 }
 ```
 
-```jsonc
-// claude-prices.json — beside the definition; a price change edits this, never Swift
-{
-  "currency": "USD", "per": 1000000,
-  "models": [                                     // exact id first, then the longest prefix
-    { "id": "claude-opus-5-5", "name": "Claude Opus 5.5", "input": "4", "output": "20", "cacheWrite": "5", "cacheWrite1h": "8", "cacheRead": "0.20" },
-    { "id": "claude-haiku-5-5", "name": "Claude Haiku 5.5", "input": "0.10", "output": "0.50", "cacheWrite": "0.125", "cacheWrite1h": "0.20", "cacheRead": "0.01",
-      "above": { "prompt": 100000, "input": "0.50", "output": "2.50", "cacheWrite": "0.625", "cacheWrite1h": "1", "cacheRead": "0.05" } }   // a longer prompt's prices
-  ],
-  "families": [ { "contains": "opus", "as": "claude-opus-5-5" }, { "contains": "haiku", "as": "claude-haiku-5-5" } ],   // the newest of each
-  "free": [ "qwen", "llama", "gemma", "mistral", "gpt-oss", "ollama" ],   // a model of a local family costs nothing
-  "otherwise": { "input": "3", "output": "15", "cacheWrite": "3.75", "cacheRead": "0.30" }
-}
-```
-
-- **One price shape, two origins.** A price file is data, decoded into a
-  `PriceList` that holds the rules: exact id → the longest prefix (either
-  way round) → a family → a free family → `freeWhen` → `otherwise`. A cloud's
-  price list (`{ "service": … }`) is fetched through the `PriceCatalog` port
-  Bedrock uses (#417) into the same `PriceList`. A tool that writes its own
-  cost needs neither.
-- **A price can depend on the prompt's length.** A model's `above` gives the
-  prices a record pays when its prompt — input, cache writes and cache reads
-  together — is over `above.prompt` tokens. Each record is priced on its own,
-  as Anthropic bills each request (Claude Haiku 5.5 over 100,000 tokens), so
-  a day of short prompts and a few long ones costs what each one did. A model
-  priced through a family pays the long-prompt prices too.
+- **ay-bar has no price list.** A tool that writes its own cost shows it; a
+  tool that doesn't (Codex) shows tokens. What goes through the gateway is
+  priced there.
 - **Per login, like data sources.** `usageHistory` is written once, for any
   login (#577): the default login fills `{{account.folder}}` from
   `folder.default`; an added login reads it with its own folder, so an added
   Claude login has its own usage history. A log at a fixed place (OpenCode's
   database, `~/.vibe`) is this Mac's: an added login has none. A definition
   without `usageHistory` has none.
-- **Money stays exact.** Prices are decimal texts; cost is
-  tokens × price ÷ `per` in `Decimal`, shown as an estimate unless the record
-  gave its own `cost`.
-- **`freeWhen.localEndpoint`** replaces `ClaudeLocalInferenceDetector`: a
-  base URL in that file on a loopback host (`localhost`, `127.0.0.1`, `::1`,
-  `0.0.0.0`, `*.localhost`) makes an unpriced model free. It describes the
-  route **now**, so it prices only the day that holds now; an earlier day
-  keeps its estimate — over-reporting is the safe direction.
+- **Money stays exact.** Costs are decimal texts, read into `Decimal`.
 
 #### When logs differ: one record, three tiers
 
 Tools write their logs differently. The difference stays at the edge: every
 reader turns its file into the same **`LogRecord`** — `at`, `id`, `model`,
 `tokens` (input · output · cache write · cache read, or a `total`), `cost` —
-and everything after it (dedupe, days, sessions, prices, the ledger, the
+and everything after it (dedupe, days, sessions, the ledger, the
 screens) never learns which tool wrote it. A log that counts the model's
 **reasoning output** apart from its output (OpenCode's `reasoning`, Codex's
 `reasoning_output_tokens`) names `tokens.reasoningOutput`: the model
@@ -226,7 +179,7 @@ slower than paths, so `where` filters first, and a tool whose fields paths
 
 **Neither Claude nor Mistral uses a script**, and the script tier is not
 built with them. Claude's logs are paths plus options (`where`, a composite
-`id`, `sessionGap`, `freeWhen`), and they run to gigabytes: a script engine
+`id`, `sessionGap`), and they run to gigabytes: a script engine
 call per line would undo the incremental reader and the byte prefilter.
 Mistral's one tool-shaped fact — the time in the folder's name — is a
 common one (logs rotated by date), so it is an option, `at.fromPath`, that
@@ -413,12 +366,10 @@ something to show.
 | Piece | Job | From today's |
 |---|---|---|
 | `UsageLog.Definition` (`DataSources`) | the JSON, `Codable`, no behaviour | the constants in both analyzers |
-| `UsageLog` (`DataSources`) | `days(from:to:)`: the readers, prices and aggregator for one login | both analyzers' entry points |
+| `UsageLog` (`DataSources`) | `days(from:to:)`: the readers and aggregator for one login | both analyzers' entry points |
 | `JSONLinesReader` (`DataSources/Internal`) | one record per line a shape picks out; reads only what was appended since the last scan, in this process or the last one (`usage-history/scans/`), re-reads a file that changed under it; a byte prefilter from the shapes' `where` texts | `SessionJSONLParser` + `SessionLogCache`, generalised |
 | `RecordShape` (`DataSources/Internal`) | one per shape: whether its `where` holds, and the record read whole from its paths; the first shape whose `where` holds reads a line | — (new) |
 | `LogRecord` (`DataSources/Internal`) | the one form every reader produces | `TokenUsageRecord`, `ParsedSession` |
-| `PriceList` (`DataSources/Internal`) | the record's own cost, else the list (exact → longest prefix → family → free → `freeWhen` → otherwise), at the longer prompt's prices when the record's prompt is over the model's `above`; cache savings | `ModelPricing` |
-| `LocalEndpoint` (`DataSources/Internal`) | `freeWhen.localEndpoint`: is the route in that file on this Mac? | `ClaudeLocalInferenceDetector` |
 | `JSONLogReader` (`DataSources/Internal`) | one record per file, by the same first-matching-shape rule; `at.fromPath` reads the time from the path; finds its own files | `VibeSessionLogAnalyzer.loadSessions` |
 | `CommandLogReader` (`DataSources/Internal`) | one command's JSON array, by the same first-matching-shape rule; the answer arrives through `CommandFetcher` | — (new) |
 | `SQLiteLogReader` (`DataSources/Internal`) | one `sqlite` call's rows, every row, through `ReadOnlyQuery`, by the same first-matching-shape rule; a store none of its queries fits reads empty | — (new, #566) |
@@ -435,8 +386,7 @@ leading segment when at least two remain (`claude-opus-4-6` reads
 (`qwen3-coder:30b` reads *qwen3-coder*). It lives on the line, beside the
 other formatted strings.
 
-Ports: the ledger's store (a `@Mockable` `LedgerStore`) in `Providers`, and
-`PriceCatalog` for a cloud's prices. **The log files are not a port**: the
+Ports: the ledger's store (a `@Mockable` `LedgerStore`) in `Providers`. **The log files are not a port**: the
 readers' whole job is bytes on disk (offsets, inodes, half-written lines), so
 they are tested on files in a temporary folder, as credential files already
 are; a mock would test nothing they do. No module names
@@ -452,7 +402,6 @@ the units `Days` offers (no cost when no day holds one).
 | A person or a contributor wants… | They change |
 |---|---|
 | a *Last 30 days* chart, a week view, a month total | the page only: another range of `days` |
-| a new model's price, a price cut, or a model priced by prompt length | `claude-prices.json` (`above` for a longer prompt's prices) |
 | *TODAY'S USAGE* for another tool that logs JSON | that tool's definition: a `usageHistory` block |
 | Codex's usage history (`~/.codex/sessions/**/rollout-*.jsonl`, whose `token_count` events carry a session's **running total**) | `codex.json`'s `usageHistory`, plus one reader option, `"cumulative": true` (the last record per session counts), with a neutral test |
 | Oh My Pi's usage history (turns, subagents and side calls in `~/.omp/agent/sessions/**/*.jsonl`, copied whole into forked sessions) | `omp.json`'s `usageHistory`: one log, two `shapes`, and `id: [$.id, $.timestamp]` — the identity omp's own stats use for fork copies |

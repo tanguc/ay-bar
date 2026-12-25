@@ -63,6 +63,7 @@ let monitor  = Monitoring.makeMonitor(providers: catalog.load())
 |---|---|---|---|
 | `Quotas` | Quota · shared kernel | `UsageSnapshot`, `UsageQuota`, `QuotaType`, `QuotaStatus`, `UsagePace`, `CostUsage`, `BudgetStatus`, `AccountTier`, `UsageError`, `Day` (a day of usage history — today `DailyUsageReport`/`Stat`) — today's shapes; the final kernel is the model's `Usage`, `Quota`, `Left`, `Window`, `Status`, `Pace`, `Cost`, `Budget`, `Plan` | — none: pure values, no I/O |
 | `DataSources` | Data Sources | `DataSource`, `DataSourceDefinition`, `Response`, `DataSourceError`, the closed sums `CredentialLookup` · `Fetch` · `Mapping`, `ConfigField`; `UsageLog` and `UsageLog.Definition` (how a login's usage history is extracted from its logs); the ports `CLIExecutor`, `NetworkClient`, `RPCTransport`, `SecretStore`, `CloudWatchClient`, `PriceCatalog`; the factory `DataSources.make(_:providerId:…)` | the workers — `Lookup/`, `Fetch/`, `Mapping/`, `Logs/` — and the implementations of its own ports — `Process/`, `Network/` (§5); `SingleFlightCache` (`Process/`: one `PATH` or `which` lookup in flight for every login that asks) |
+| `GatewayUsage` | Usage History | `UsageGateways`, `AccountsUsage` (what one gateway counted for one or more accounts), `LiveUsage` and `UsageMeter` (its stream, one object per account and model), `UsageAsker`, `UsageQuestion`, `UsageProblem` | the stream's connection and parser, the answers' JSON |
 | `AWSClients` | Data Sources (SDK-backed) | `AWSClients.makeCloudWatch()` → `any CloudWatchClient`, `AWSClients.makePriceCatalog()` → `any PriceCatalog` | the CloudWatch client and the AWS Price List reader; the only module that links AWS |
 | `Providers` | Providers · core | `Provider` (the product), `Account` (a login — today `ProviderAccount`) and its capability handles `usageHistory: UsageHistory?` · `guestPasses` (nil when the definition doesn't offer them), `UsageHistory` (`days(in:)`), `Providers` (the providers you keep: add, delete, order, the lineup), `ProviderFactory`, `ProviderDefinition`, `ProviderCatalog`, `ProviderSettingsRepository`, `CredentialRepository` | definition-file reading, `DayLedger` (closed days, under `~/.aybar/usage-history/`), `Extensions` (a manifest read as a definition) |
 | `Providers/Resources/Providers/` | — | **the built-in definitions**: `codex.json`, `deepseek.json`, … | |
@@ -148,7 +149,8 @@ Modules/DataSources/
 │   │    implemented in AWSClients)
 │   ├── UsageLog.swift                ◆ days(from:to:) for one login · ◇ UsageLog.Definition —
 │   │                                   files or command · format · where · at · id · model ·
-│   │                                   tokens · cost · prices · freeWhen · sessionGap
+│   │                                   tokens · cost · sessionGap, or the
+│   │                                   gateway account that counts it
 │   ├── DataSources.swift             the factory: make(_:providerId:…)
 │   └── Internal/
 │       ├── Lookup/    EnvironmentReader · SettingReader · JSONFileReader · KeychainReader ·
@@ -162,7 +164,7 @@ Modules/DataSources/
 │       ├── Logs/      LogRecord · LogReader (one closed list, one `records(since:)`) ·
 │       │              JSONLinesReader · JSONLogReader · CommandLogReader · SQLiteLogReader (a reader per
 │       │              log source, each knowing its own) · LogFileFinder (behind the file
-│       │              readers) · DayAggregator · PriceList · LocalEndpoint
+│       │              readers) · DayAggregator
 │       ├── Process/   PipeCLIExecutor · PipeConversation · SubprocessSupport ·
 │       │              DefaultCLIExecutor · InteractiveRunner · ChildTeardown ·
 │       │              BinaryLocator · LoginShellEnvironment · RunningProcesses ·
@@ -194,7 +196,7 @@ Modules/Providers/
 │       └── DayLedger · FileLedgerStore closed days kept in ~/.aybar/usage-history/
 │                                         (a log's scans beside them, in scans/)
 ├── Resources/Providers/                codex.json · claude.json · claude-*.js ·
-│                                       claude-prices.json · …   — the vendors
+│                                       …   — the vendors
 └── Tests/
     ├── ProviderTests.swift
     ├── CatalogTests.swift              every bundled definition decodes
@@ -213,7 +215,7 @@ for that thing, is `@Mockable`, and has its implementation in an `Internal/`.
 | `NetworkClient` | DataSources | an HTTP endpoint | `DataSources/Internal/Network` |
 | `RPCTransport` | DataSources | a JSON-RPC pipe to a process | `DataSources/Internal/Process` |
 | `CloudWatchClient` | DataSources | AWS CloudWatch | `AWSClients` |
-| `PriceCatalog` | DataSources | a cloud's price list (AWS) — a price file a definition ships is data, not a port | `AWSClients` |
+| `PriceCatalog` | DataSources | a cloud's price list (AWS) | `AWSClients` |
 | `SecretStore` | DataSources | the Keychain, for secrets a login saved | `Storage` |
 | `LedgerStore` | Providers | `~/.aybar/usage-history/` | `Providers/Internal` (→ `Storage`) |
 | `ProviderSettingsRepository` · `CredentialRepository` | Providers | `settings.json`, the Keychain | `Storage` |
