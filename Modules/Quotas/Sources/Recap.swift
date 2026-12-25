@@ -65,11 +65,15 @@ public struct Recap: Sendable, Equatable {
     ///   - range: the days `this` was read for.
     ///   - this: each provider's days in the range, by provider id.
     ///   - before: each provider's days in the range before it.
-    public init(range: DateRange, this: [String: Days], before: [String: Days]) {
+    ///   - whole: every provider's days in the range as one, when something
+    ///     that knows better than a sum has added them up.
+    ///   - wholeBefore: the same for the range before.
+    public init(range: DateRange, this: [String: Days], before: [String: Days], whole: Days? = nil, wholeBefore: Days? = nil) {
         let unit = Self.unit(of: Array(this.values) + Array(before.values))
-        let total = this.values.reduce(0) { $0 + $1.total(in: unit) }
-        let earlier = before.values.reduce(0) { $0 + $1.total(in: unit) }
-        let week = Days.merged(Array(this.values))
+        let week = whole ?? Days.merged(Array(this.values))
+        let total = week.total(in: unit)
+        let earlier = (wholeBefore ?? Days.merged(Array(before.values))).total(in: unit)
+        let parts = this.values.reduce(0) { $0 + $1.total(in: unit) }
         let mix = ModelMix(of: week, in: unit)
         let activity = DayActivity(of: week, in: unit)
 
@@ -80,7 +84,7 @@ public struct Recap: Sendable, Equatable {
         providers = this
             .map { (provider: $0.key, value: $0.value.total(in: unit)) }
             .filter { $0.value > 0 }
-            .map { Part(provider: $0.provider, value: $0.value, share: $0.value / total) }
+            .map { Part(provider: $0.provider, value: $0.value, share: $0.value / parts) }
             .sorted { $0.value == $1.value ? $0.provider < $1.provider : $0.value > $1.value }
         topModel = mix.top
         models = mix.parts

@@ -142,9 +142,9 @@ public struct DailyUsageStat: Sendable, Equatable, Codable {
     /// savings added, and each model's and each named project's lines added
     /// into one line, in name order — so several logins' days read as one
     /// never drop a field, and what a day without a split spent stays in the
-    /// sum's remainder.
+    /// sum's remainder. Days of two dates never add up: the later one stands.
     public static func + (lhs: DailyUsageStat, rhs: DailyUsageStat) -> DailyUsageStat {
-        precondition(lhs.date == rhs.date, "only days of one date add up")
+        guard lhs.date == rhs.date else { return lhs.date > rhs.date ? lhs : rhs }
         return DailyUsageStat(
             date: lhs.date,
             totalCost: lhs.totalCost + rhs.totalCost,

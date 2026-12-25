@@ -18,10 +18,9 @@ public protocol UsageLine: Sendable, Equatable {
 }
 
 extension UsageLine {
-    /// Two lines of one name as one: their spends added.
+    /// Two lines as one, under one name when they share it and unnamed when not.
     public static func + (lhs: Self, rhs: Self) -> Self {
-        precondition(lhs.name == rhs.name, "only lines of one name add up")
-        return Self(name: lhs.name, spend: lhs.spend + rhs.spend)
+        Self(name: lhs.name == rhs.name ? lhs.name : "", spend: lhs.spend + rhs.spend)
     }
 
     /// `lines` added up per name, one line each, in name order.
