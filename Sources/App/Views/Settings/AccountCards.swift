@@ -61,6 +61,7 @@ private struct AccountSettingsCard: View {
     @Environment(NewSessions.self) private var newSessions
     @State private var settings = AppSettings.shared
     @State private var name = ""
+    @State private var otherGateways: [OtherGateway] = []
     @State private var isRemoving = false
     @State private var isSigningIn = false
     @State private var help: String?
@@ -118,7 +119,10 @@ private struct AccountSettingsCard: View {
                 }
                 if let edit {
                     AyButton(isEditing ? "Done" : "Edit", height: 24) {
-                        if isEditing { rename() }
+                        if isEditing {
+                            rename()
+                            saveGateways()
+                        }
                         edit()
                     }
                     .accessibilityLabel(isEditing ? "Done editing \(shownName)" : "Edit \(shownName)")
@@ -156,6 +160,10 @@ private struct AccountSettingsCard: View {
                 option("Use for new terminal sessions", isOn: Binding(get: { inUse.isInUse(account) },
                                                                       set: { if $0 { newSessions.use(account) } }))
             }
+            if account.usageHistory?.gateway != nil {
+                OtherGatewaysEditor(gateways: $otherGateways, save: saveGateways)
+                    .onAppear { otherGateways = provider.accounts.otherGateways(of: account) }
+            }
             HStack(spacing: 6) {
                 if provider.accounts.count > 1 {
                     AyIconButton(icon: "chevron.up", label: "Move \(shownName) up") { provider.accounts.move(account, to: index - 1) }
@@ -183,6 +191,8 @@ private struct AccountSettingsCard: View {
         guard name != account.label else { return }
         provider.accounts.rename(account, to: name)
     }
+
+    private func saveGateways() { provider.accounts.setOtherGateways(otherGateways, of: account) }
 
     private func pin(_ wanted: Bool) {
         let others = settings.menuBarProviderIds.filter { $0 != account.id }

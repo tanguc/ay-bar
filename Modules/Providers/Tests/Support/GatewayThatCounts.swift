@@ -16,6 +16,9 @@ final class GatewayThatCounts {
         private var all: [(url: URL, key: String?)] = []
         func add(_ request: URLRequest) { lock.withLock { all.append((request.url!, request.value(forHTTPHeaderField: "Authorization"))) } }
         var urls: [URL] { lock.withLock { all.map(\.url) } }
+        var keysByPort: [Int: Set<String>] {
+            lock.withLock { all.reduce(into: [:]) { if let port = $1.url.port, let key = $1.key { $0[port, default: []].insert(key) } } }
+        }
         var keys: Set<String> { lock.withLock { Set(all.compactMap(\.key)) } }
     }
 
@@ -63,6 +66,7 @@ final class GatewayThatCounts {
 
     var urls: [URL] { asked.urls }
     var keys: Set<String> { asked.keys }
+    var keysByPort: [Int: Set<String>] { asked.keysByPort }
 
     /// A provider as the app makes it, its logs in an empty folder.
     func provider(_ id: String, accounts: [ProviderAccountConfig] = []) throws -> Provider {

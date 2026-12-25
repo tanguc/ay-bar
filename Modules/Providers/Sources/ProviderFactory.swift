@@ -108,13 +108,14 @@ public enum ProviderFactory {
     /// The gateway a provider's logins are at: its own `gatewayURL` and key
     /// file, or the ones Claude's page holds, where most people set them.
     /// Never one of each: a key goes only to the address it was set for.
+    /// A login may name others, which are asked beside it.
     @MainActor
     private struct Gateway {
         let gateways: UsageGateways
         let settings: any MultiAccountSettingsRepository
         let definition: ProviderDefinition
 
-        func usage(of account: UsageLog.GatewayAccount, login: String) -> AccountsUsage {
+        func usage(of account: UsageLog.GatewayAccount, and others: [UsageLog.OtherGateway], login: String) -> AccountsUsage {
             let (settings, definition) = (settings, definition)
             func saved(_ id: String, _ page: String) -> String? {
                 settings.value(id, forProvider: page).map { $0.trimmingCharacters(in: .whitespaces) }.flatMap { $0.isEmpty ? nil : $0 }
@@ -128,11 +129,18 @@ public enum ProviderFactory {
                 return (saved("gatewayURL", "claude") ?? definition.setting("gatewayURL")?.default,
                         saved("gatewayKeyFile", "claude") ?? definition.setting("gatewayKeyFile")?.default)
             }
-            let member: UsageMember.Account = switch account {
-            case .account(let ref): .ref(ref)
-            case .upstreamHost(let host): .host(host)
+            func member(_ account: UsageLog.GatewayAccount) -> UsageMember.Account {
+                switch account {
+                case .account(let ref): .ref(ref)
+                case .upstreamHost(let host): .host(host)
+                }
             }
-            return gateways.usage(of: [UsageMember(id: login, account: member, isSetUp: {
+            // without a key file of its own it says so, and gets no other's key
+            let others = others.map { other in
+                UsageMember.Other(UsageGateway(address: other.address, keyFile: other.keyFile.isEmpty ? "" : DataSources.expandPath(other.keyFile)),
+                                  member(other.account))
+            }
+            return gateways.usage(of: [UsageMember(id: login, account: member(account), others: others, isSetUp: {
                 definition.id != "claude" && (saved("gatewayURL", definition.id) ?? saved("gatewayKeyFile", definition.id)) != nil
             }) {
                 let page = page()
@@ -151,7 +159,7 @@ public enum ProviderFactory {
         var counted: AccountsUsage?
         if case .gateway(let account) = definition.records.source {
             guard let gateway else { return nil }
-            counted = gateway.usage(of: account, login: login)
+            counted = gateway.usage(of: account, and: definition.otherGateways, login: login)
         }
         return UsageHistory(definition, login: login, gateway: counted,
                      log: { DataSources.makeUsageLog($0, environment: environment, scans: kept.appendingPathComponent("scans", isDirectory: true)) },

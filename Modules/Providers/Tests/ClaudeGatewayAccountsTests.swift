@@ -169,6 +169,28 @@ struct ClaudeGatewayAccountsTests {
     }
 
     @Test
+    func `should forget the account's name at another gateway once somebody else signed in`() throws {
+        let claude = try ClaudeHarness()
+        defer { claude.cleanUp() }
+        try claude.writeAccount(email: "Jane@example.com", organization: Self.organization)
+        let provider = try provider(claude)
+        provider.accounts.follow([Self.jane])
+        let login = provider.accounts[0]
+        provider.accounts.setOtherGateways([OtherGateway(address: "http://127.0.0.1:8320", keyFile: "/tmp/two.json", account: "jane.json")], of: login)
+
+        // the gateway not holding it for a while changes nobody's name
+        provider.accounts.follow([])
+        provider.accounts.follow([Self.jane])
+        #expect(provider.accounts.otherGateways(of: login).map(\.account) == ["jane.json"])
+
+        // also when that happens while the gateway doesn't hold it
+        provider.accounts.follow([])
+        try claude.writeAccount(email: "work@example.com", organization: "0a1b2c3d-2222-3333-4444-555555555555")
+        provider.accounts.follow([Self.jane])
+        #expect(provider.accounts.otherGateways(of: login) == [OtherGateway(address: "http://127.0.0.1:8320", keyFile: "/tmp/two.json")])
+    }
+
+    @Test
     func `should drop a read that was under way when the link was undone`() async throws {
         let claude = try ClaudeHarness()
         defer { claude.cleanUp() }

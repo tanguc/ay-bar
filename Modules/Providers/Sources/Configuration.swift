@@ -224,6 +224,7 @@ public final class Configuration {
         if let auth = settings.value(gateway, forProvider: id)?.trimmingCharacters(in: .whitespaces), !auth.isEmpty {
             values[gateway] = auth
         }
+        for key in OtherGateway.allKeys { values[key] = settings.value(key, forProvider: id) }
         return values
     }
 

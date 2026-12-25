@@ -456,7 +456,7 @@ public struct ProviderDefinition: Sendable, Equatable, Codable {
     /// can match is no history, not an empty one.
     public func usageHistory(forDefaultAccount values: [String: String]) -> UsageLog.Definition? {
         guard let read = try? usageHistory?.filled(values, scope: "account"), read.unfilled(scope: "account").isEmpty else { return nil }
-        return read
+        return read.askingOthers(values)
     }
 
     /// The default account's values with what the plain login saved: its
@@ -472,6 +472,7 @@ public struct ProviderDefinition: Sendable, Equatable, Codable {
         if let gateway = value(Accounts.gatewayAuthValue)?.trimmingCharacters(in: .whitespaces), !gateway.isEmpty {
             values[Accounts.gatewayAuthValue] = gateway
         }
+        for key in OtherGateway.allKeys { values[key] = value(key) }
         return values
     }
 
@@ -479,7 +480,7 @@ public struct ProviderDefinition: Sendable, Equatable, Codable {
     /// logs are this Mac's, or a value is missing.
     public func usageHistory(forAccount values: [String: String]) -> UsageLog.Definition? {
         guard let read = try? usageHistory?.forAccount(values), read.unfilled(scope: "account").isEmpty else { return nil }
-        return read
+        return read.askingOthers(values)
     }
 
     /// How the vendor's CLI signs in to `folder`: its login, under

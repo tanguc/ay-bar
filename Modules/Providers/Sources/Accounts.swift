@@ -358,8 +358,10 @@ extension Accounts {
     /// on its own again, so it never shows another person's numbers.
     func dropOutdatedLink(of login: Account) {
         guard login.isLinkedToGateway else { return }
-        let saved = login.isDefault ? settings.value(Self.gatewayPerson, forProvider: id) : login.values[Self.gatewayPerson]
-        guard saved == nil || saved != whoIsSignedIn(to: login)?.fingerprint else { return }
+        let person = whoIsSignedIn(to: login)
+        let saved = savedPerson(of: login)
+        guard saved == nil || saved != person?.fingerprint else { return }
+        dropOtherNames(of: login, unless: person)
         _ = link(login, to: nil, as: nil)
     }
 }
@@ -396,6 +398,7 @@ public extension Accounts {
         for login in logins where login.madeBy != .gateway {
             guard login.isLinkedToGateway || gatewayAccount(of: login) == nil else { continue }
             let person = whoIsSignedIn(to: login)
+            dropOtherNames(of: login, unless: person)
             let match = rest.firstIndex { held in person.map(held.isSame) ?? false }.map { rest.remove(at: $0) }
             if link(login, to: match, as: person) { changed = true }
         }
@@ -403,19 +406,27 @@ public extension Accounts {
         rest.removeAll { removed.contains($0.file) }
         for login in logins where login.madeBy == .gateway {
             guard !rest.contains(where: { $0.accountId == login.accountId }) else { continue }
+            // the other gateways it is used through were set by hand
+            let others = login.values.filter { OtherGateway.allKeys.contains($0.key) }
+            if !others.isEmpty { settings.setValue(Self.text(others), Self.kept(login.accountId), forProvider: id) }
             forget(login)
             changed = true
         }
         for found in rest {
             var values = [gatewayAuth: found.file]
             values[Self.gatewayName] = found.name
-            if let known = logins.first(where: { $0.accountId == found.accountId }) {
+            let known = logins.first(where: { $0.accountId == found.accountId })
+            let others = known?.values.filter { OtherGateway.allKeys.contains($0.key) }
+                ?? Self.values(settings.value(Self.kept(found.accountId), forProvider: id))
+            values.merge(others) { own, _ in own }
+            if let known {
                 guard known.values != values else { continue }
                 keep(values, of: known)
                 known.gatewayName = found.name
                 changed = true
             } else if add(ProviderAccountConfig(accountId: found.accountId, label: "", email: found.email,
                                                 probeConfig: values, madeBy: .gateway)) != nil {
+                if !others.isEmpty { settings.setValue(nil, Self.kept(found.accountId), forProvider: id) }
                 changed = true
             }
         }
@@ -429,7 +440,62 @@ public extension Accounts {
     }
 }
 
+public extension Accounts {
+    /// The gateways a login is used through beside its page's.
+    func otherGateways(of login: Account) -> [OtherGateway] {
+        OtherGateway.read { login.isDefault ? settings.value($0, forProvider: id) : login.values[$0] }
+    }
+
+    /// Asks these for the login's usage too, from now on.
+    func setOtherGateways(_ gateways: [OtherGateway], of login: Account) {
+        let values = OtherGateway.values(gateways)
+        guard OtherGateway.read({ values[$0] ?? nil }) != otherGateways(of: login) else { return }
+        save(values, of: login)
+        remakeHistory(of: login)
+    }
+}
+
 private extension Accounts {
+    func save(_ values: [String: String?], of login: Account) {
+        if login.isDefault {
+            for (key, value) in values { settings.setValue(value, key, forProvider: id) }
+        } else {
+            keep(values.reduce(into: login.values) { $0[$1.key] = $1.value }, of: login)
+        }
+    }
+
+    func remakeHistory(of login: Account) {
+        let history = login.isDefault ? definition.usageHistory(forDefaultAccount: configuration.defaultAccountValues)
+                                      : definition.usageHistory(forAccount: login.values)
+        login.usageHistory = history.flatMap { makeUsageHistory?($0, login.id) }
+    }
+
+    func savedPerson(of login: Account) -> String? {
+        login.isDefault ? settings.value(Self.gatewayPerson, forProvider: id) : login.values[Self.gatewayPerson]
+    }
+
+    /// Somebody else signed in to this login. The account names written for
+    /// the other gateways are the person's before, so they go.
+    func dropOtherNames(of login: Account, unless person: GatewayLogin.Person?) {
+        guard let saved = savedPerson(of: login), let person, saved != person.fingerprint else { return }
+        let others = otherGateways(of: login)
+        guard others.contains(where: { !$0.account.isEmpty }) else { return }
+        save(OtherGateway.values(others.map { OtherGateway(address: $0.address, keyFile: $0.keyFile) }), of: login)
+        remakeHistory(of: login)
+    }
+
+    /// Where the other gateways of an account wait while the gateway it was
+    /// found at doesn't hold it.
+    static func kept(_ accountId: String) -> String { "gatewaysOf-\(accountId)" }
+
+    static func text(_ values: [String: String]) -> String? {
+        (try? JSONEncoder().encode(values)).map { String(decoding: $0, as: UTF8.self) }
+    }
+
+    static func values(_ text: String?) -> [String: String] {
+        text.flatMap { try? JSONDecoder().decode([String: String].self, from: Data($0.utf8)) } ?? [:]
+    }
+
     static var gatewayName: String { "gatewayName" }
     /// Holds the same value as `gatewayAuth` while ay-bar set that itself, so
     /// a value the person writes over it is theirs.
@@ -467,20 +533,16 @@ private extension Accounts {
     func link(_ login: Account, to held: GatewayLogin?, as person: GatewayLogin.Person?) -> Bool {
         let now = login.isLinkedToGateway ? gatewayAccount(of: login) : nil
         guard now != held?.file || login.gatewayName != held?.name else { return false }
+        // who the names at other gateways are of is known on, also without a link
+        let known = otherGateways(of: login).contains { !$0.account.isEmpty } ? savedPerson(of: login) : nil
         let new = [ProviderDefinition.Accounts.gatewayAuthValue: held?.file, Self.gatewayFound: held?.file,
-                   Self.gatewayName: held?.name, Self.gatewayPerson: held == nil ? nil : person?.fingerprint]
-        if login.isDefault {
-            for (key, value) in new { settings.setValue(value, key, forProvider: id) }
-        } else {
-            keep(new.reduce(into: login.values) { $0[$1.key] = $1.value }, of: login)
-        }
+                   Self.gatewayName: held?.name, Self.gatewayPerson: held == nil ? known : person?.fingerprint]
+        save(new, of: login)
         login.isLinkedToGateway = held != nil
         login.gatewayName = held?.name
         guard now != held?.file else { return true }
         configuration.remake()
-        let history = login.isDefault ? definition.usageHistory(forDefaultAccount: configuration.defaultAccountValues)
-                                      : definition.usageHistory(forAccount: login.values)
-        login.usageHistory = history.flatMap { makeUsageHistory?($0, login.id) }
+        remakeHistory(of: login)
         // the account it was read as may be somebody else's: its numbers go with it
         if now != nil {
             login.snapshot = nil

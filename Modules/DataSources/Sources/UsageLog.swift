@@ -96,6 +96,11 @@ extension UsageLog {
         /// count — each read on its own, never added to these records. An
         /// added login's patch sets it to `null`: the apps belong to the Mac.
         public let otherApps: [OtherApp]?
+        /// The other gateways a login names, beside the one of `records`.
+        /// They are the login's own, so no definition has any.
+        public var otherGateways: [OtherGateway] = []
+
+        private enum CodingKeys: String, CodingKey { case records, sessionGap, otherApps }
 
         public init(records: Records, sessionGap: Double? = nil, otherApps: [OtherApp]? = nil) {
             self.records = records
@@ -117,6 +122,19 @@ extension UsageLog {
 
         /// How its days are read: its own records, nothing of the login's.
         public var definition: Definition { Definition(records: records) }
+    }
+
+    /// Another gateway that counts a login, with the key file for it.
+    public struct OtherGateway: Sendable, Equatable {
+        public let address: String
+        public let keyFile: String
+        public let account: GatewayAccount
+
+        public init(address: String, keyFile: String, account: GatewayAccount) {
+            self.address = address
+            self.keyFile = keyFile
+            self.account = account
+        }
     }
 
     /// The log: where its records are — files on this Mac, or the answer of
