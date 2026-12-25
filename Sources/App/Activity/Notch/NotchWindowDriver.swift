@@ -119,9 +119,7 @@ final class NotchWindowDriver {
 
         let today = ObservationRenderSync<DailyUsageStat?>(
             read: { [monitor] in
-                guard let selected = monitor.selectedLogin else { return nil }
-                return selected.usageHistory?.gateway?.today ?? selected.usageHistory?.report?.today
-                    ?? monitor.usage(of: selected)?.dailyUsageReport?.today
+                monitor.selectedLogin.flatMap { Self.today(of: $0, snapshot: monitor.usage(of: $0)) }
             },
             render: { [weak self] in self?.controller.update(today: $0) }
         )
@@ -137,6 +135,13 @@ final class NotchWindowDriver {
         )
         expandedSync = expanded
         expanded.start()
+    }
+
+    /// The gateway says when it knows only a day that is over; its report
+    /// would still have that day as today.
+    static func today(of login: Account, snapshot: UsageSnapshot?) -> DailyUsageStat? {
+        if let gateway = login.usageHistory?.gateway { return gateway.today }
+        return login.usageHistory?.report?.today ?? snapshot?.dailyUsageReport?.today
     }
 
     private func holdStream(_ isShown: Bool) {
