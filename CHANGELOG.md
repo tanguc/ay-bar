@@ -6,6 +6,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+### Fixed
+- Opening ay-bar after midnight no longer makes it quit when several accounts count their usage and some were last read the day before. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/features/monitoring/all-providers/README.md)
+
 ---
 
 ## [0.6.1] - 2026-12-24

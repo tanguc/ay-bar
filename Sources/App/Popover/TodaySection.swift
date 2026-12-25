@@ -80,10 +80,7 @@ struct TodayUsage: Equatable {
     @MainActor
     init(of accounts: [Account]) {
         let histories = accounts.compactMap(\.usageHistory)
-        let reports = histories.compactMap(\.report)
-        let report = reports.dropFirst().reduce(reports.first) { sum, next in
-            sum.map { DailyUsageReport(today: $0.today + next.today, previous: $0.previous + next.previous) }
-        }
+        let report = DailyUsageReport.summed(histories.compactMap(\.report))
         var apps: [(label: String, report: DailyUsageReport)] = []
         for app in histories.flatMap(\.usedOtherApps) {
             guard let label = app.label, let report = app.report, !apps.contains(where: { $0.label == label }) else { continue }

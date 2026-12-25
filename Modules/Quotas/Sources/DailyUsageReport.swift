@@ -18,6 +18,18 @@ public struct DailyUsageReport: Sendable, Equatable {
         self.previous = previous
     }
 
+    /// Several accounts' reports as one, for the newest day any of them has.
+    /// After midnight an account that wasn't read again still has yesterday as
+    /// its today: that day counts as the previous one. `nil` without reports.
+    public static func summed(_ reports: [DailyUsageReport]) -> DailyUsageReport? {
+        guard let newest = reports.max(by: { $0.today.date < $1.today.date }) else { return nil }
+        let days = reports.flatMap { [$0.today, $0.previous] }
+        func sum(on date: Date) -> DailyUsageStat {
+            days.filter { $0.date == date }.reduce(.empty(for: date), +)
+        }
+        return DailyUsageReport(today: sum(on: newest.today.date), previous: sum(on: newest.previous.date))
+    }
+
     // MARK: - Cost Delta
 
     /// Cost difference (positive = more than previous, negative = less)

@@ -194,4 +194,27 @@ struct DailyUsageReportTests {
         #expect(!DailyUsageReport(today: empty, previous: empty).hasWorkingTime)
         #expect(DailyUsageReport(today: empty, previous: worked).hasWorkingTime)
     }
+
+    @Test func `should add up accounts read on both sides of midnight`() {
+        // Given
+        let monday = Date(timeIntervalSince1970: 1_700_000_000)
+        let day: TimeInterval = 86_400
+        func stat(_ offset: Double, _ tokens: Int) -> DailyUsageStat {
+            DailyUsageStat(date: monday.addingTimeInterval(offset * day), totalCost: Decimal(tokens), totalTokens: tokens,
+                           workingTime: 0, sessionCount: 1)
+        }
+        let old = DailyUsageReport(today: stat(0, 10), previous: stat(-1, 500))
+        let read = DailyUsageReport(today: stat(1, 3), previous: stat(0, 7))
+
+        // When / Then: yesterday's reading counts as yesterday, in any order
+        for reports in [[old, read], [read, old]] {
+            let sum = DailyUsageReport.summed(reports)
+            #expect(sum?.today.date == read.today.date)
+            #expect(sum?.today.totalTokens == 3)
+            #expect(sum?.previous.totalTokens == 17)
+        }
+        #expect(DailyUsageReport.summed([read, read])?.today.totalTokens == 6)
+        #expect(DailyUsageReport.summed([read]) == read)
+        #expect(DailyUsageReport.summed([]) == nil)
+    }
 }
