@@ -143,7 +143,7 @@ word (*week*, *month*) are the App's words for them.
 | two days of one date add up to one: every count, the cost, the time, the savings, one line per model | `DailyUsageStat` (`+`) |
 | a recap is a read, never stored; a range with nothing is said, never shown as zeros | `Recap.isEmpty` · the card |
 | the recap is read again only when a week or month turned, the lineup changed, or a login's days were read again since the last read that finished; otherwise the last read stands, and a cancelled read is read again next time | `Recaps` |
-| a provider that gives no answer is left out of every range and named; that recap never takes the place of one of the same dates with more providers, is read again next time, and is never sent out | `Recaps` · `Recap.missing` |
+| a provider that gives no answer is left out of every range and named; that recap never takes the place of one with more, read for the same dates and the same list of providers, is read again next time, and is never sent out | `Recaps` · `Recap.missing` |
 | a range that read nothing has no say in whether the merged range is priced | `Days.merged` |
 | a value is written once per unit | `UsageFormat` (App) |
 | the report holds what the card holds, in the card's words, plus the day-by-day and model-by-model shape read from their own owners — never a second count; its peak is the recap's biggest day, its dates the recap's range | `Recap.days` · `Recap.models` · `Recap.biggestDay` · `RecapHTMLReport` (App) |

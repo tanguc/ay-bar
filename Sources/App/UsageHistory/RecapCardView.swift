@@ -23,7 +23,7 @@ struct RecapCardView: View {
     @State private var saver = ReportSaver()
 
     var body: some View {
-        if recaps.values.contains(where: { !$0.isEmpty || !$0.missing.isEmpty }), let recap = recaps[range] {
+        if recaps.values.contains(where: \.isWorthShowing), let recap = recaps[range] {
             card(recap)
         }
     }

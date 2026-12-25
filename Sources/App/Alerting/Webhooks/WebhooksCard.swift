@@ -11,6 +11,7 @@ struct WebhooksCard: View {
 
     @Environment(Webhooks.self) private var webhooks
     @Environment(QuotaAlerts.self) private var quotaAlerts
+    @Environment(RecapAlerts.self) private var recapAlerts: RecapAlerts?
     @Environment(\.appTheme) private var theme
 
     /// The form, while the person adds or edits a webhook.
@@ -41,6 +42,9 @@ struct WebhooksCard: View {
                 table
                 if webhooks.urlsAreOutsideKeychain {
                     SettingsNote(WebhookWords.listOutsideKeychain, tone: .warning)
+                }
+                if webhooks.wantsRecaps(), let waits = WebhookWords.recapWaits(for: recapAlerts?.waitingFor ?? [], names: names) {
+                    SettingsNote(waits, tone: .warning)
                 }
                 ForEach(failed) { webhook in
                     if case .failed(let failure, _) = webhook.delivery {

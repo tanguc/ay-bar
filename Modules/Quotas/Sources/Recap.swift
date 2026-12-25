@@ -64,6 +64,9 @@ public struct Recap: Sendable, Equatable {
     /// them, and whoever shows it has to say so.
     public let missing: [String]
 
+    /// Whether there is anything to say: usage, or whose usage is unknown.
+    public var isWorthShowing: Bool { !isEmpty || !missing.isEmpty }
+
     /// - Parameters:
     ///   - range: the days `this` was read for.
     ///   - this: each provider's days in the range, by provider id.

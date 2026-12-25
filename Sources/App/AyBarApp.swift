@@ -72,6 +72,8 @@ struct AyBarApp: App {
     private let notifyDriver: NotifyPublishDriver
     /// *WEEKLY RECAP*'s ranges across the lineup, read by the All page.
     private let recaps: Recaps
+    /// Sends the closed week's recap; Settings says when it waits.
+    private let recapAlerts: RecapAlerts
 
     /// Binding required by `.menuBarExtraAccess`; also enables programmatic
     /// dropdown control if ever needed.
@@ -214,12 +216,14 @@ struct AyBarApp: App {
         recaps = Recaps(monitor: monitor, calendar: DataSources.calendar())
         // *Recap alerts* follow every refresh too: the calendar week turned,
         // and the closed week's recap goes to the webhooks that want it.
-        RecapAlerts(destination: webhooks, recaps: recaps,
+        let recapAlerts = RecapAlerts(destination: webhooks, recaps: recaps,
                     names: { [weak monitor] in
                         Dictionary((monitor?.providers.all ?? []).map { ($0.id, $0.name) },
                                    uniquingKeysWith: { first, _ in first })
                     },
-                    memory: settingsRepository, calendar: DataSources.calendar()).follow(monitor)
+                    memory: settingsRepository, calendar: DataSources.calendar())
+        self.recapAlerts = recapAlerts
+        recapAlerts.follow(monitor)
         // *Rest when empty* follows every refresh too; the notice's button
         // opens the link `URLSchemeAction` builds and reads back.
         let restWhenEmpty = RestWhenEmpty(
@@ -577,6 +581,7 @@ struct AyBarApp: App {
             .environment(quotaAlerts)
             .environment(restWhenEmpty)
             .environment(webhooks)
+            .environment(recapAlerts)
             .environment(gatewayLogins)
             .environment(claudeMem)
             .noMotion()

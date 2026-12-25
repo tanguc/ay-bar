@@ -39,6 +39,8 @@ public final class Recaps {
 
     /// What `recaps` were read from, and the read under way, if any.
     @ObservationIgnored private var shown: Reading?
+    /// The providers each recap was read for, the missing ones among them
+    @ObservationIgnored private var readFor: [RecapRange: Set<String>] = [:]
     @ObservationIgnored private var underWay: Reading?
     @ObservationIgnored private let logins: @MainActor () -> [RecapPart]
     /// The days of every provider but the ones named, as one. `nil` where
@@ -91,16 +93,18 @@ public final class Recaps {
     /// The recap of `week`, once a read taken after it closed holds it: last
     /// week's recap, when it sums `week`. Nil before a read finished, for the
     /// week the read was taken in (still under way, so not the whole week),
-    /// while the read left standing covers other weeks, and while a provider
-    /// is missing: this one is sent out and never corrected.
+    /// while the read left standing covers other weeks or other providers, and
+    /// while a provider is missing: this one is sent out and never corrected.
     public func recap(of week: DateRange) -> Recap? {
-        recaps[.last(.week)].flatMap { $0.range == week && $0.missing.isEmpty ? $0 : nil }
+        guard readFor[.last(.week)] == Set(logins().map(\.providerId)) else { return nil }
+        return recaps[.last(.week)].flatMap { $0.range == week && $0.missing.isEmpty ? $0 : nil }
     }
 
     /// Reads every range again when one turned or a login's days were read
     /// again since the last read; otherwise reads nothing. A provider that
     /// gives no answer is left out and named, and everything is read again
-    /// next time. Such a recap never takes the place of one that has more.
+    /// next time. Such a recap never takes the place of one that has more,
+    /// unless a provider was added or removed since.
     public func readIfStale() async {
         let logins = logins()
         let date = now()
@@ -121,31 +125,27 @@ public final class Recaps {
             // one that gave no answer isn't waited for again
             asked[dates] = await days(of: logins.filter { !missing.contains($0.providerId) }, in: dates, missing: &missing)
         }
-        var read: [RecapRange: Recap] = [:]
-        if missing.count < Set(current.providers).count || missing.isEmpty {
-            var wholes: [DateRange: Days] = [:]
-            do {
-                if let whole = whole(missing) {
-                    for dates in asked.keys { wholes[dates] = try await whole(dates) }
-                }
-            } catch {
-                if underWay == current { underWay = nil }
-                return
+        var wholes: [DateRange: Days] = [:]
+        do {
+            if let whole = whole(missing) {
+                for dates in asked.keys { wholes[dates] = try await whole(dates) }
             }
-            for (range, this, before) in ranges {
-                let parts = { (dates: DateRange) in (asked[dates] ?? [:]).filter { !missing.contains($0.key) } }
-                read[range] = Recap(range: this, this: parts(this), before: parts(before), whole: wholes[this], wholeBefore: wholes[before],
-                                    missing: missing.sorted())
-            }
+        } catch {
+            if underWay == current { underWay = nil }
+            return
         }
         // A newer read started meanwhile: its recaps are the ones to keep.
         guard underWay == current else { return }
         underWay = nil
         // A cancelled read may have stopped short: it is read again next time.
         guard !Task.isCancelled else { return }
-        for (range, recap) in read {
-            if let old = recaps[range], old.range == recap.range, missing.isStrictSuperset(of: old.missing) { continue }
-            recaps[range] = recap
+        let providers = Set(current.providers)
+        for (range, this, before) in ranges {
+            if let old = recaps[range], old.range == this, readFor[range] == providers, missing.isStrictSuperset(of: old.missing) { continue }
+            let parts = { (dates: DateRange) in (asked[dates] ?? [:]).filter { !missing.contains($0.key) } }
+            recaps[range] = Recap(range: this, this: parts(this), before: parts(before), whole: wholes[this], wholeBefore: wholes[before],
+                                  missing: missing.sorted())
+            readFor[range] = providers
         }
         if missing.isEmpty { shown = current }
     }

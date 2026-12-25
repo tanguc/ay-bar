@@ -313,7 +313,7 @@ struct MenuContentView: View {
         case .bars: OverviewBarsPageView(overview: overview, state: state, open: openCard).popoverSection()
         }
         // the one read that adds every login up, on the one page about them all
-        if settings.isShown(.weeklyRecap), recaps.recaps.values.contains(where: { !$0.isEmpty }) {
+        if settings.isShown(.weeklyRecap), recaps.recaps.values.contains(where: \.isWorthShowing) {
             RedrawsAlone {
                 let places = UsageTotal(monitor.lineup.compactMap(\.usageHistory)).places
                 RecapCardView(recaps: recaps.recaps, places: places.count > 1 ? UsageWords.places(places) : nil) { monitor.providers.provider(id: $0)?.name ?? $0 }.popoverSection()

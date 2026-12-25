@@ -32,6 +32,13 @@ enum WebhookWords {
     static let outsideKeychain = "This build can’t use the Keychain, so the URL is kept in ay-bar’s app credential store instead, not encrypted beyond your account’s file protection. A release build keeps it in the Keychain."
     static let listOutsideKeychain = "This build can’t use the Keychain, so these URLs are kept in the app credential store."
 
+    /// Why the weekly recap hasn't gone out, `nil` when it doesn't wait.
+    static func recapWaits(for providers: [String], names: [String: String]) -> String? {
+        guard !providers.isEmpty else { return nil }
+        let list = providers.map { names[$0] ?? $0 }.sorted().formatted(.list(type: .and).locale(Locale(identifier: "en_US")))
+        return "The weekly recap waits: the usage of \(list) couldn't be read. ay-bar tries again."
+    }
+
     static func editTitle(_ name: String) -> String { "Edit \(name)" }
 
     /// *Your percentages in Notify: 60%, 35%*.

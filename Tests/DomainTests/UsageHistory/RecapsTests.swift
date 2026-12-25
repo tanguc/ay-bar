@@ -350,4 +350,23 @@ struct RecapsTests {
         #expect(left == ["b"])
         #expect(recaps.recap(for: .this(.week))?.total == 12)
     }
+
+    @Test(arguments: [["a", "b", "c"], ["b"]])
+    func `should not keep a recap that was read for other providers`(_ later: [String]) async {
+        let place = Place()
+        place.isThere = true
+        var ids = ["a", "b"]
+        let log = Log([day(21, cost: 12), day(14, cost: 10)])
+        let recaps = Recaps(logins: { ids.map { $0 == "a" ? self.login("a", log) : self.login($0, at: place, [self.day(21, cost: 5)]) } },
+                            now: { self.date(22) }, calendar: calendar)
+        await recaps.readIfStale()
+        #expect(recaps.recap(for: .this(.week))?.total == 17)
+
+        ids = later
+        place.isThere = false
+        await recaps.readIfStale()
+        #expect(recaps.recap(for: .this(.week))?.missing == later.filter { $0 != "a" })
+        #expect(recaps.recap(for: .this(.week))?.total == (later.contains("a") ? 12 : 0))
+        #expect(recaps.recap(of: week(14)) == nil)
+    }
 }

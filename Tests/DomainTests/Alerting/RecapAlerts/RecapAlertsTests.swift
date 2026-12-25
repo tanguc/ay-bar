@@ -156,11 +156,13 @@ struct RecapAlertsTests {
         await decider.review()
         #expect(told.recaps.isEmpty)
         #expect(memory.sentAt == nil)
+        #expect(decider.waitingFor == ["b"])
 
         isThere = true
         now += RecapAlerts.retryAfter
         await decider.review()
         #expect(told.recaps.map(\.recap.total) == [15])
+        #expect(decider.waitingFor.isEmpty)
     }
 
     @Test func `should name each provider as the lineup names it`() async throws {

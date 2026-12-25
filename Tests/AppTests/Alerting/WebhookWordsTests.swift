@@ -53,4 +53,10 @@ struct WebhookWordsTests {
         #expect(WebhookWords.channel(.slack) == "Slack")
         #expect(WebhookWords.channel(.json) == "JSON")
     }
+
+    @Test func `should name the providers a weekly recap waits for`() {
+        #expect(WebhookWords.recapWaits(for: [], names: [:]) == nil)
+        #expect(WebhookWords.recapWaits(for: ["claude", "x"], names: ["claude": "Claude"])
+            == "The weekly recap waits: the usage of Claude and x couldn't be read. ay-bar tries again.")
+    }
 }
