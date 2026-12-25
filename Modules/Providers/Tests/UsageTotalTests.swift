@@ -36,8 +36,8 @@ struct UsageTotalTests {
         let total = UsageTotal(histories)
 
         #expect(total.report?.today.totalTokens == 1120)
-        #expect(total.places == [.gateway, .logs])
-        #expect(UsageTotal([histories[0]]).places == [.gateway])
+        #expect(total.places == [.gateway("gateway.test:8317"), .logs])
+        #expect(UsageTotal([histories[0]]).places == [.gateway("gateway.test:8317")])
         #expect(UsageTotal([histories[1]]).places == [.logs])
         let days = try await total.days(in: .last(2, calendar: DataSources.calendar()))
         #expect(days.stats.last?.totalTokens == 1120)

@@ -9,10 +9,24 @@ public struct UsageGateway: Hashable, Sendable {
     public let address: String
     /// JSON with the key at `$.api_key`
     public let keyFile: String
+    /// The same for every way to write one address, so it is asked once
+    let place: String
 
     public init(address: String, keyFile: String) {
-        self.address = address.hasSuffix("/") ? String(address.dropLast()) : address
+        var address = address.trimmingCharacters(in: .whitespacesAndNewlines)
+        while address.hasSuffix("/") { address.removeLast() }
+        self.address = address
         self.keyFile = keyFile
+        place = Self.place(of: address)
+    }
+
+    /// What the screens call it when there are several: "gateway.acme.test:8443"
+    public var name: String { address.split(separator: "://", maxSplits: 1).last.map(String.init) ?? address }
+
+    private static func place(of address: String) -> String {
+        guard let url = URLComponents(string: address), let scheme = url.scheme?.lowercased(), var host = url.host?.lowercased() else { return address }
+        if ["localhost", "[::1]", "::1"].contains(host) { host = "127.0.0.1" }
+        return "\(scheme)://\(host):\(url.port ?? (scheme == "https" ? 443 : 80))\(url.path)"
     }
 
     /// Read for every request, so a new key counts at once.

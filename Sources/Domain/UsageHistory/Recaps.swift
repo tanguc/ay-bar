@@ -134,6 +134,10 @@ public final class Recaps {
             if underWay == current { underWay = nil }
             return
         }
+        // a provider of which one place gave no answer stays in, and the
+        // recap names the place
+        let places = Set((asked.values.flatMap(\.values) + wholes.values).flatMap(\.missing))
+        let left = missing.union(places)
         // A newer read started meanwhile: its recaps are the ones to keep.
         guard underWay == current else { return }
         underWay = nil
@@ -141,13 +145,13 @@ public final class Recaps {
         guard !Task.isCancelled else { return }
         let providers = Set(current.providers)
         for (range, this, before) in ranges {
-            if let old = recaps[range], old.range == this, readFor[range] == providers, missing.isStrictSuperset(of: old.missing) { continue }
+            if let old = recaps[range], old.range == this, readFor[range] == providers, left.isStrictSuperset(of: old.missing) { continue }
             let parts = { (dates: DateRange) in (asked[dates] ?? [:]).filter { !missing.contains($0.key) } }
             recaps[range] = Recap(range: this, this: parts(this), before: parts(before), whole: wholes[this], wholeBefore: wholes[before],
-                                  missing: missing.sorted())
+                                  missing: left.sorted())
             readFor[range] = providers
         }
-        if missing.isEmpty { shown = current }
+        if left.isEmpty { shown = current }
     }
 
     /// Each provider's days in `range`; two logins of one provider read as

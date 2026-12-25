@@ -17,10 +17,14 @@ public struct Days: Sendable, Equatable {
     public let stats: [DailyUsageStat]
     /// Whether the log prices its records at all — a unit's first question.
     public let knowsCost: Bool
+    /// The places that count a part of these days and gave no answer: the
+    /// days are without that part, and whoever shows them has to say so.
+    public let missing: [String]
 
-    public init(_ stats: [DailyUsageStat], knowsCost: Bool) {
+    public init(_ stats: [DailyUsageStat], knowsCost: Bool, missing: [String] = []) {
         self.stats = stats
         self.knowsCost = knowsCost
+        self.missing = missing
     }
 
     /// The models the days name, in name order — a model keeps its colour
@@ -113,6 +117,7 @@ public struct Days: Sendable, Equatable {
         }
         // A range that read nothing has no say in what the others cost.
         let used = ranges.filter { !$0.isEmpty }
-        return Days(byDate.values.sorted { $0.date < $1.date }, knowsCost: used.allSatisfy(\.knowsCost))
+        return Days(byDate.values.sorted { $0.date < $1.date }, knowsCost: used.allSatisfy(\.knowsCost),
+                    missing: Set(ranges.flatMap(\.missing)).sorted())
     }
 }

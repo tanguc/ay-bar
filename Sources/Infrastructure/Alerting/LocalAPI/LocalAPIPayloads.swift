@@ -282,7 +282,8 @@ public struct UsageDaysReport: Codable, Equatable, Sendable {
             }
             series.append(LoginDaySeries(
                 id: login.id, name: login.name,
-                days: days.stats.map { DayUsage(stat: $0, knowsCost: days.knowsCost, calendar: calendar) }
+                days: days.stats.map { DayUsage(stat: $0, knowsCost: days.knowsCost, calendar: calendar) },
+                missing: days.missing.isEmpty ? nil : days.missing
             ))
         }
         return UsageDaysReport(days: count, logins: series)
@@ -295,8 +296,11 @@ public struct LoginDaySeries: Codable, Equatable, Sendable {
     public let name: String
     /// Left out when the gateway that counts them gave no answer
     public let days: [DayUsage]?
+    /// The gateways whose part is not in `days`, left out when there are none
+    public let missing: [String]?
 
-    public init(id: String, name: String, days: [DayUsage]?) {
+    public init(id: String, name: String, days: [DayUsage]?, missing: [String]? = nil) {
+        self.missing = missing
         self.id = id
         self.name = name
         self.days = days

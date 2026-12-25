@@ -43,9 +43,11 @@ struct UsageNoticeTests {
     }
 
     @Test func `should say which places a total holds`() {
-        #expect(UsageWords.places([.gateway]) == "From ay-gateway")
+        #expect(UsageWords.places([.gateway("a.test")]) == "From ay-gateway")
         #expect(UsageWords.places([.logs]) == "From the tools' own logs")
-        #expect(UsageWords.places([.gateway, .logs]) == "From ay-gateway and the tools' own logs")
+        #expect(UsageWords.places([.gateway("a.test"), .logs]) == "From ay-gateway and the tools' own logs")
+        #expect(UsageWords.places([.gateway("b.test"), .gateway("a.test")]) == "From ay-gateway at a.test and b.test")
+        #expect(UsageWords.places([.gateway("b.test"), .gateway("a.test"), .logs]) == "From ay-gateway at a.test and b.test, and the tools' own logs")
     }
 
     @Test func `should say when a month has another time zone or requests without a price`() {
@@ -97,5 +99,15 @@ struct UsageNoticeTests {
         #expect(one.map(\.id) == other.map(\.id))
         #expect(CountedLogins(one) == CountedLogins(same))
         #expect(CountedLogins(one) != CountedLogins(other))
+    }
+
+    @Test func `should name the one of several gateways whose part is missing or old`() {
+        #expect(UsageWords.partial([]) == nil)
+        #expect(UsageWords.partial([UsageGap(gateway: "a.test", problem: .notReachable, since: nil)])
+            == "a.test: it doesn't answer. Its usage is not in these numbers.")
+        #expect(UsageWords.partial([UsageGap(gateway: "a.test", problem: .keyRefused, since: .now)])
+            == "a.test: it refused the key. Its numbers are from \(QuotaTime.briefly(.now)).")
+        #expect(UsageWords.partial([UsageGap(gateway: "a.test", problem: .noKey, since: nil)])?.contains("Set its key file") == true)
+        #expect(UsageWords.partial([], (ownOnly: ["a.test"], notCounted: [])) == "a.test: \(UsageWords.ownOnly)")
     }
 }

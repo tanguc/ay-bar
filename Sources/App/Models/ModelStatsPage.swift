@@ -28,7 +28,7 @@ struct ModelStatsPage: View {
             } else {
                 ModelStatsView(stats: stats, month: month, week: total.week, source: UsageWords.places(total.places), calendar: total.calendar,
                                showsChart: settings.isShown(.lastThirtyDays), low: low, everyone: everyone, shown: settings.shown,
-                               note: notice?.text ?? total.gateway?.otherZone.map(UsageWords.otherZone))
+                               note: notice?.text ?? detailGaps(total) ?? total.gateway?.otherZone.map(UsageWords.otherZone))
                     .opacity(notice?.isOld == true ? 0.55 : 1)
                     .task(id: DetailKey(accounts: accounts.map(\.id), usage: total.gateway.map { ObjectIdentifier($0) }, level: stats.level, used: month.stats.last?.spend)) {
                         await stats.read([{ _ in try await spans(total) }], calendar: total.calendar)
@@ -54,6 +54,11 @@ struct ModelStatsPage: View {
         let accounts: [String]
         let usage: ObjectIdentifier?
         let wanted: Bool
+    }
+
+    /// One of several gateways may have no hours or minutes where the others do.
+    private func detailGaps(_ total: UsageTotal) -> String? {
+        stats.level == .days || stats.detail == nil ? nil : UsageWords.partial(total.gateway?.detailGaps ?? [])
     }
 
     /// The hours of the open day, or the minutes of the open hour.

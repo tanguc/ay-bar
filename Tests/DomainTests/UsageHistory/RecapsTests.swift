@@ -369,4 +369,22 @@ struct RecapsTests {
         #expect(recaps.recap(for: .this(.week))?.total == (later.contains("a") ? 12 : 0))
         #expect(recaps.recap(of: week(14)) == nil)
     }
+
+    @Test func `should keep a provider of which one gateway gave no answer, and name the gateway`() async {
+        var isDown = true
+        let part = RecapPart(providerId: "a", lastRead: { nil }, days: { range in
+            Days([self.day(14, cost: 10), self.day(21, cost: 12)].filter { ($0.date >= range.first) && ($0.date <= range.last) },
+                 knowsCost: true, missing: isDown ? ["127.0.0.1:8320"] : [])
+        })
+        let recaps = Recaps(logins: { [part] }, now: { self.date(22) }, calendar: calendar)
+        await recaps.readIfStale()
+        #expect(recaps.recap(for: .this(.week))?.total == 12)
+        #expect(recaps.recap(for: .this(.week))?.missing == ["127.0.0.1:8320"])
+        #expect(recaps.recap(of: week(14)) == nil)
+
+        isDown = false
+        await recaps.readIfStale()
+        #expect(recaps.recap(for: .this(.week))?.missing == [])
+        #expect(recaps.recap(of: week(14))?.total == 10)
+    }
 }

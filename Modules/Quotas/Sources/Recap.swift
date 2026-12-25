@@ -60,7 +60,8 @@ public struct Recap: Sendable, Equatable {
     public let tokens: Double?
     /// Whether no provider used anything in the range.
     public let isEmpty: Bool
-    /// The providers whose days could not be read, by id: the total is without
+    /// The providers whose days could not be read, by id, and the gateways
+    /// that gave no answer about their part of one: the total is without
     /// them, and whoever shows it has to say so.
     public let missing: [String]
 
@@ -74,7 +75,7 @@ public struct Recap: Sendable, Equatable {
     ///   - whole: every provider's days in the range as one, when something
     ///     that knows better than a sum has added them up.
     ///   - wholeBefore: the same for the range before.
-    ///   - missing: the providers that gave no answer.
+    ///   - missing: the providers and gateways that gave no answer.
     public init(range: DateRange, this: [String: Days], before: [String: Days], whole: Days? = nil, wholeBefore: Days? = nil,
                 missing: [String] = []) {
         let unit = Self.unit(of: Array(this.values) + Array(before.values))

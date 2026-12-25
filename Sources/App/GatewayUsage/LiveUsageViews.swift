@@ -88,6 +88,10 @@ struct UsageNotice: Equatable {
     init?(_ usage: AccountsUsage?) {
         guard let usage, usage.isAtGateway else { return nil }
         let problem = usage.problem
+        if problem == nil, let text = UsageWords.partial(usage.gaps, usage.partial) {
+            self.init(text: text, isOld: false)
+            return
+        }
         self.init(problem: problem, readAt: problem == nil ? nil : usage.readAt, hasNumbers: usage.hasNumbers,
                   isOwnOnly: usage.isOwnOnly, isNotCounted: usage.isNotCounted)
     }
@@ -129,11 +133,38 @@ enum UsageWords {
         }
     }
 
-    /// "From ay-gateway and the tools' own logs"
+    /// "From ay-gateway and the tools' own logs", and with two gateways "From
+    /// ay-gateway at gateway.acme.test and 127.0.0.1:8320"
     static func places(_ places: Set<UsageTotal.Place>) -> String {
-        if places.count > 1 { return "From ay-gateway and the tools' own logs" }
-        return places.contains(.gateway) ? "From ay-gateway" : "From the tools' own logs"
+        let gateways = places.compactMap { if case .gateway(let name) = $0 { name } else { nil } }.sorted()
+        let hasLogs = places.contains(.logs)
+        switch gateways.count {
+        case 0: return "From the tools' own logs"
+        case 1: return hasLogs ? "From ay-gateway and the tools' own logs" : "From ay-gateway"
+        default: return "From ay-gateway at \(list(gateways))\(hasLogs ? ", and the tools' own logs" : "")"
+        }
     }
+
+    /// What a total of several gateways is without, or has only a part of.
+    static func partial(_ gaps: [UsageGap], _ partial: (ownOnly: [String], notCounted: [String]) = ([], [])) -> String? {
+        var lines = gaps.map { gap in
+            let reason = gap.problem == .noKey ? "there is no key to ask it with. Set its key file where its address is."
+                : inShort(gap.problem)
+            return "\(gap.gateway): \(reason) " + (gap.since.map { "Its numbers are from \(QuotaTime.briefly($0))." } ?? "Its usage is not in these numbers.")
+        }
+        if !partial.notCounted.isEmpty { lines.append("\(list(partial.notCounted)): \(notCounted)") }
+        if !partial.ownOnly.isEmpty { lines.append("\(list(partial.ownOnly)): \(ownOnly)") }
+        return lines.isEmpty ? nil : lines.joined(separator: " ")
+    }
+
+    /// The gateway is named before it.
+    private static func inShort(_ problem: UsageProblem) -> String {
+        let words = self.problem(problem)
+        for start in ["This ay-gateway ", "ay-gateway "] where words.hasPrefix(start) { return "it " + words.dropFirst(start.count) }
+        return words
+    }
+
+    private static func list(_ names: [String]) -> String { names.formatted(.list(type: .and).locale(Locale(identifier: "en_US"))) }
 
     static func otherZone(_ zone: String) -> String {
         "Days older than a week begin at midnight in \(zone), as ay-gateway keeps them."

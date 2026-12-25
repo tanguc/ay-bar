@@ -12,7 +12,9 @@ import Quotas
 public struct UsageTotal {
     /// Where numbers come from
     public enum Place: Sendable, Hashable {
-        case gateway, logs
+        /// By its address, without `https://`
+        case gateway(String)
+        case logs
     }
 
     /// Every login the gateway counts, as one
@@ -39,7 +41,7 @@ public struct UsageTotal {
     /// The places that used anything in the last thirty days.
     public var places: Set<Place> {
         var places: Set<Place> = []
-        if gateway?.month?.isEmpty == false { places.insert(.gateway) }
+        for name in gateway?.usedGateways ?? [] { places.insert(.gateway(name)) }
         if logs.contains(where: { $0.lastThirtyDays != nil }) { places.insert(.logs) }
         return places
     }
@@ -57,7 +59,8 @@ public struct UsageTotal {
     }
 
     /// Any run of days. Throws a `UsageProblem` when the gateway's part is
-    /// missing, so a total never leaves it out in silence.
+    /// missing, and names one of several gateways that is, so a total never
+    /// leaves it out in silence.
     public func days(in range: DateRange) async throws -> Days {
         var read: [Days] = []
         if let gateway { read.append(try await gateway.days(in: range)) }
