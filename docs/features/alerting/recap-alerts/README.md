@@ -39,6 +39,8 @@ the recap lands within a refresh or two of that first midnight.
   last. Never a backlog of missed weeks.
 - **The week added up to nothing**: nothing is sent. Silence, not a message
   of zeros.
+- **A provider couldn't be read**: the recap waits until every provider
+  answers. ay-bar tries again after 15 minutes at the earliest.
 - **One per week, ever**: the sent week is remembered in `settings.json`, so
   relaunching never sends it twice.
 - **You ticked Weekly recap mid-week**: the first recap comes at the next week

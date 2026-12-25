@@ -176,13 +176,14 @@ struct RecapsTests {
 
     @Test func `should read again after a read that was cancelled`() async {
         let log = Log([day(21, cost: 12)])
-        var cancelNext = true
+        var reading: Task<Void, Never>?
         let cancelling = RecapPart(providerId: "a", lastRead: { log.lastRead }) { range in
-            if cancelNext { cancelNext = false; withUnsafeCurrentTask { $0?.cancel() } }
+            reading?.cancel()
             return Days(log.stats.filter { range.contains($0.date, calendar: self.calendar) }, knowsCost: true)
         }
         let recaps = recaps([cancelling]) { self.date(22) }
-        await Task { await recaps.readIfStale() }.value
+        reading = Task { await recaps.readIfStale() }
+        await reading?.value
         #expect(recaps.recap(for: .this(.week)) == nil)
 
         await recaps.readIfStale()
@@ -268,11 +269,85 @@ struct RecapsTests {
             RecapPart(providerId: id, lastRead: { nil }) { _ in Days([self.day(21, cost: 5)], knowsCost: true) }
         }
         let both = DailyUsageStat(date: date(21), totalCost: 10, totalTokens: 20, workingTime: 600, sessionCount: 1)
-        let recaps = Recaps(logins: { [part("a"), part("b")] }, whole: { { _ in Days([both], knowsCost: true) } },
+        let recaps = Recaps(logins: { [part("a"), part("b")] }, whole: { _ in { _ in Days([both], knowsCost: true) } },
                             now: { self.date(22) }, calendar: calendar)
         await recaps.readIfStale()
         #expect(recaps.recap(for: .this(.week))?.sessions == 1)
         #expect(recaps.recap(for: .this(.week))?.workingTime == 600)
         #expect(recaps.recap(for: .this(.week))?.providers.map(\.share) == [0.5, 0.5])
+    }
+
+    /// A login that gives an answer only while `isThere`.
+    private final class Place { var isThere = false; var asked = 0 }
+
+    private func login(_ provider: String, at place: Place, _ stats: [DailyUsageStat]) -> RecapPart {
+        RecapPart(providerId: provider, lastRead: { nil }) { range in
+            place.asked += 1
+            guard place.isThere else { throw UsageProblem.notReachable }
+            return Days(stats.filter { range.contains($0.date, calendar: self.calendar) }, knowsCost: true)
+        }
+    }
+
+    @Test func `should show the providers that answered and name the one that didn't, until it does`() async {
+        let place = Place()
+        let recaps = recaps([login("a", Log([day(21, cost: 12), day(14, cost: 10)])), login("b", at: place, [day(21, cost: 5)])]) { self.date(22) }
+
+        await recaps.readIfStale()
+
+        #expect(recaps.recap(for: .this(.week))?.total == 12)
+        #expect(recaps.recap(for: .this(.week))?.change == 0.2)
+        #expect(recaps.recap(for: .this(.week))?.missing == ["b"])
+        // one that is down is waited for once, not for each range
+        #expect(place.asked == 1)
+
+        place.isThere = true
+        await recaps.readIfStale()
+        #expect(recaps.recap(for: .this(.week))?.total == 17)
+        #expect(recaps.recap(for: .this(.week))?.missing == [])
+    }
+
+    @Test func `should give nobody a recap to send out while a provider is missing`() async {
+        let place = Place()
+        let recaps = recaps([login("a", Log([day(14, cost: 10)])), login("b", at: place, [day(14, cost: 5)])]) { self.date(22) }
+        await recaps.readIfStale()
+        #expect(recaps.recap(for: .last(.week))?.missing == ["b"])
+        #expect(recaps.recap(of: week(14)) == nil)
+        place.isThere = true
+        await recaps.readIfStale()
+        #expect(recaps.recap(of: week(14))?.total == 15)
+    }
+
+    @Test func `should keep a complete recap over one without a provider, but not for another week`() async {
+        let place = Place()
+        place.isThere = true
+        var today = date(21)
+        let log = Log([day(21, cost: 12), day(27, cost: 1)])
+        let recaps = recaps([login("a", log), login("b", at: place, [day(21, cost: 5)])]) { today }
+        await recaps.readIfStale()
+        #expect(recaps.recap(for: .this(.week))?.total == 17)
+
+        place.isThere = false
+        log.stats[0] = day(21, cost: 13)
+        log.lastRead = Days(log.stats, knowsCost: true)
+        await recaps.readIfStale()
+        #expect(recaps.recap(for: .this(.week))?.total == 17)
+        #expect(recaps.recap(for: .this(.week))?.missing == [])
+
+        today = date(27)
+        await recaps.readIfStale()
+        #expect(recaps.recap(for: .this(.week))?.total == 1)
+        #expect(recaps.recap(for: .this(.week))?.missing == ["b"])
+    }
+
+    @Test func `should ask for the whole without the provider that is missing`() async {
+        var left: Set<String>?
+        let parts = [login("a", Log([day(21, cost: 12)])), login("b", at: Place(), [])]
+        let recaps = Recaps(logins: { parts }, whole: { missing in
+            left = missing
+            return { _ in Days([self.day(21, cost: 12)], knowsCost: true) }
+        }, now: { self.date(22) }, calendar: calendar)
+        await recaps.readIfStale()
+        #expect(left == ["b"])
+        #expect(recaps.recap(for: .this(.week))?.total == 12)
     }
 }

@@ -60,6 +60,9 @@ public struct Recap: Sendable, Equatable {
     public let tokens: Double?
     /// Whether no provider used anything in the range.
     public let isEmpty: Bool
+    /// The providers whose days could not be read, by id: the total is without
+    /// them, and whoever shows it has to say so.
+    public let missing: [String]
 
     /// - Parameters:
     ///   - range: the days `this` was read for.
@@ -68,7 +71,9 @@ public struct Recap: Sendable, Equatable {
     ///   - whole: every provider's days in the range as one, when something
     ///     that knows better than a sum has added them up.
     ///   - wholeBefore: the same for the range before.
-    public init(range: DateRange, this: [String: Days], before: [String: Days], whole: Days? = nil, wholeBefore: Days? = nil) {
+    ///   - missing: the providers that gave no answer.
+    public init(range: DateRange, this: [String: Days], before: [String: Days], whole: Days? = nil, wholeBefore: Days? = nil,
+                missing: [String] = []) {
         let unit = Self.unit(of: Array(this.values) + Array(before.values))
         let week = whole ?? Days.merged(Array(this.values))
         let total = week.total(in: unit)
@@ -78,6 +83,7 @@ public struct Recap: Sendable, Equatable {
         let activity = DayActivity(of: week, in: unit)
 
         self.range = range
+        self.missing = missing
         self.unit = unit
         self.total = total
         change = earlier > 0 ? (total - earlier) / earlier : nil

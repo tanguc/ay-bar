@@ -68,7 +68,8 @@ public final class RecapAlerts {
         if let failedAt, abs(date.timeIntervalSince(failedAt)) < Self.retryAfter { return }
         await recaps.readIfStale()
         // A read that didn't finish leaves the previous read standing, which
-        // holds no recap of the closed week. Wait for a refresh whose read completes.
+        // holds no recap of the closed week, and one without a provider is
+        // never sent. Wait for a refresh whose read completes.
         guard let recap = recaps.recap(of: due.week) else {
             if !Task.isCancelled { failedAt = date }
             return

@@ -163,4 +163,14 @@ struct RecapHTMLReportTests {
 
         #expect(report(recap, range: .last(.month)).html.contains("Nothing last month."))
     }
+
+    @Test func `should name the providers it is without`() {
+        let recap = Recap(range: week, this: ["a": priced(day(monday, cost: 15))], before: [:], missing: ["b", "c"])
+        #expect(report(recap).html.contains("Without b and c: their usage couldn&#39;t be read.") || report(recap).html.contains("Without b and c: their usage couldn't be read."))
+        #expect(RecapWords.missing(twoProviders, name: { $0 }) == nil)
+        #expect(RecapWords.missing(Recap(range: week, this: [:], before: [:], missing: ["b"]), name: { _ in "Codex" })
+            == "Without Codex: its usage couldn't be read.")
+        // nobody knows that nothing was used
+        #expect(!report(Recap(range: week, this: [:], before: [:], missing: ["b"])).html.contains(RecapRange.this(.week).emptyNote))
+    }
 }

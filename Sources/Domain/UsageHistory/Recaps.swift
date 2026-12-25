@@ -4,7 +4,7 @@ import Observation
 /// One provider's logins, as the recap asks them: the days they last read
 /// (`UsageTotal.month`, which changes when their usage does), and their
 /// days in a range, already one (`UsageTotal.days(in:)`).
-public struct RecapPart {
+public struct RecapPart: Sendable {
     public let providerId: String
     public let lastRead: @MainActor () -> Days?
     public let days: @MainActor (DateRange) async throws -> Days
@@ -41,18 +41,19 @@ public final class Recaps {
     @ObservationIgnored private var shown: Reading?
     @ObservationIgnored private var underWay: Reading?
     @ObservationIgnored private let logins: @MainActor () -> [RecapPart]
-    /// Every provider's days as one, `nil` where the parts can only be added
-    @ObservationIgnored private let whole: @MainActor () -> (@MainActor (DateRange) async throws -> Days)?
+    /// The days of every provider but the ones named, as one. `nil` where
+    /// the parts can only be added.
+    @ObservationIgnored private let whole: @MainActor (Set<String>) -> (@MainActor (DateRange) async throws -> Days)?
     @ObservationIgnored private let now: () -> Date
     @ObservationIgnored private let calendar: Calendar
 
     /// - Parameters:
     ///   - logins: the lineup's providers that read usage history, asked at each read.
-    ///   - whole: reads all of them as one, when something can say that better than their sum.
+    ///   - whole: reads all of them but the ones named as one, when something can say that better than their sum.
     ///   - now: the clock.
     ///   - calendar: the person's calendar (`DataSources.calendar()`).
     public init(logins: @escaping @MainActor () -> [RecapPart],
-                whole: @escaping @MainActor () -> (@MainActor (DateRange) async throws -> Days)? = { nil },
+                whole: @escaping @MainActor (Set<String>) -> (@MainActor (DateRange) async throws -> Days)? = { _ in nil },
                 now: @escaping () -> Date = Date.init,
                 calendar: Calendar) {
         self.logins = logins
@@ -78,8 +79,8 @@ public final class Recaps {
                                  lastRead: { total.month },
                                  days: { try await total.days(in: $0) })
             }
-        }, whole: { [weak monitor] in
-            let total = UsageTotal((monitor?.lineup ?? []).compactMap(\.usageHistory))
+        }, whole: { [weak monitor] missing in
+            let total = UsageTotal((monitor?.lineup ?? []).filter { !missing.contains($0.providerId) }.compactMap(\.usageHistory))
             return { try await total.days(in: $0) }
         }, now: now, calendar: calendar)
     }
@@ -90,14 +91,16 @@ public final class Recaps {
     /// The recap of `week`, once a read taken after it closed holds it: last
     /// week's recap, when it sums `week`. Nil before a read finished, for the
     /// week the read was taken in (still under way, so not the whole week),
-    /// and while the read left standing covers other weeks.
+    /// while the read left standing covers other weeks, and while a provider
+    /// is missing: this one is sent out and never corrected.
     public func recap(of week: DateRange) -> Recap? {
-        recaps[.last(.week)].flatMap { $0.range == week ? $0 : nil }
+        recaps[.last(.week)].flatMap { $0.range == week && $0.missing.isEmpty ? $0 : nil }
     }
 
     /// Reads every range again when one turned or a login's days were read
-    /// again since the last read; otherwise reads nothing. When a place gives
-    /// no answer the recaps stay as they were: a sum without it would be wrong.
+    /// again since the last read; otherwise reads nothing. A provider that
+    /// gives no answer is left out and named, and everything is read again
+    /// next time. Such a recap never takes the place of one that has more.
     public func readIfStale() async {
         let logins = logins()
         let date = now()
@@ -109,37 +112,58 @@ public final class Recaps {
 
         // Last week is this week's before, and last month this month's: each
         // distinct range is asked once.
-        let whole = whole()
-        var asked: [DateRange: (parts: [String: Days], whole: Days?)] = [:]
+        let ranges = RecapRange.allCases.map { range in
+            (range, this: range.range(containing: date, calendar: calendar), before: range.rangeBefore(containing: date, calendar: calendar))
+        }
+        var asked: [DateRange: [String: Days]] = [:]
+        var missing: Set<String> = []
+        for dates in ranges.flatMap({ [$0.this, $0.before] }) where asked[dates] == nil {
+            // one that gave no answer isn't waited for again
+            asked[dates] = await days(of: logins.filter { !missing.contains($0.providerId) }, in: dates, missing: &missing)
+        }
         var read: [RecapRange: Recap] = [:]
-        do {
-            for range in RecapRange.allCases {
-                let this = range.range(containing: date, calendar: calendar)
-                let before = range.rangeBefore(containing: date, calendar: calendar)
-                for dates in [this, before] where asked[dates] == nil {
-                    asked[dates] = (try await days(of: logins, in: dates), try await whole?(dates))
+        if missing.count < Set(current.providers).count || missing.isEmpty {
+            var wholes: [DateRange: Days] = [:]
+            do {
+                if let whole = whole(missing) {
+                    for dates in asked.keys { wholes[dates] = try await whole(dates) }
                 }
-                read[range] = Recap(range: this, this: asked[this]?.parts ?? [:], before: asked[before]?.parts ?? [:],
-                                    whole: asked[this]?.whole, wholeBefore: asked[before]?.whole)
+            } catch {
+                if underWay == current { underWay = nil }
+                return
             }
-        } catch {
-            if underWay == current { underWay = nil }
-            return
+            for (range, this, before) in ranges {
+                let parts = { (dates: DateRange) in (asked[dates] ?? [:]).filter { !missing.contains($0.key) } }
+                read[range] = Recap(range: this, this: parts(this), before: parts(before), whole: wholes[this], wholeBefore: wholes[before],
+                                    missing: missing.sorted())
+            }
         }
         // A newer read started meanwhile: its recaps are the ones to keep.
         guard underWay == current else { return }
         underWay = nil
         // A cancelled read may have stopped short: it is read again next time.
         guard !Task.isCancelled else { return }
-        recaps = read
-        shown = current
+        for (range, recap) in read {
+            if let old = recaps[range], old.range == recap.range, missing.isStrictSuperset(of: old.missing) { continue }
+            recaps[range] = recap
+        }
+        if missing.isEmpty { shown = current }
     }
 
-    /// Each provider's days in `range`; two logins of one provider read as one.
-    private func days(of logins: [RecapPart], in range: DateRange) async throws -> [String: Days] {
+    /// Each provider's days in `range`; two logins of one provider read as
+    /// one. They are asked at once, so a gateway that is down is waited for once.
+    private func days(of logins: [RecapPart], in range: DateRange, missing: inout Set<String>) async -> [String: Days] {
+        let answers = await withTaskGroup(of: (Int, Days?).self) { group in
+            for (index, login) in logins.enumerated() {
+                group.addTask { (index, try? await login.days(range)) }
+            }
+            var answers: [Int: Days?] = [:]
+            for await (index, days) in group { answers[index] = days }
+            return answers
+        }
         var read: [String: [Days]] = [:]
-        for login in logins {
-            read[login.providerId, default: []].append(try await login.days(range))
+        for (index, login) in logins.enumerated() {
+            if let days = answers[index] ?? nil { read[login.providerId, default: []].append(days) } else { missing.insert(login.providerId) }
         }
         return read.mapValues(Days.merged)
     }

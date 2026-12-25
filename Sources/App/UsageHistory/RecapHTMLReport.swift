@@ -38,12 +38,13 @@ struct RecapHTMLReport {
             head,
             "<main>",
             header,
-            recap.isEmpty ? empty : body,
+            RecapWords.missing(recap, name: name).map { "  <section>\n    <p class=\"nothing\">\(Self.escape($0))</p>\n  </section>" } ?? "",
+            recap.isEmpty ? (recap.missing.isEmpty ? empty : "") : body,
             footer,
             "</main>",
             "</body>",
             "</html>",
-        ].joined(separator: "\n")
+        ].filter { !$0.isEmpty }.joined(separator: "\n")
     }
 
     // MARK: - The page's pieces
@@ -165,7 +166,7 @@ struct RecapHTMLReport {
         let names = recap.models.map(\.line.model)
         return "<div class=\"rows\">" + recap.models.map { part in
             row(hue: ModelColors.index(of: part.line.model, among: names).map(Self.hue) ?? "cu",
-                label: part.line.displayName, value: UsageFormat.value(part.value, in: recap.unit),
+                label: part.line.displayName, value: UsageFormat.value(of: part.line.spend, in: recap.unit),
                 share: UsageFormat.share(part.share))
         }.joined(separator: "\n") + "</div>"
     }

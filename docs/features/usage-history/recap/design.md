@@ -143,6 +143,7 @@ word (*week*, *month*) are the App's words for them.
 | two days of one date add up to one: every count, the cost, the time, the savings, one line per model | `DailyUsageStat` (`+`) |
 | a recap is a read, never stored; a range with nothing is said, never shown as zeros | `Recap.isEmpty` · the card |
 | the recap is read again only when a week or month turned, the lineup changed, or a login's days were read again since the last read that finished; otherwise the last read stands, and a cancelled read is read again next time | `Recaps` |
+| a provider that gives no answer is left out of every range and named; that recap never takes the place of one of the same dates with more providers, is read again next time, and is never sent out | `Recaps` · `Recap.missing` |
 | a range that read nothing has no say in whether the merged range is priced | `Days.merged` |
 | a value is written once per unit | `UsageFormat` (App) |
 | the report holds what the card holds, in the card's words, plus the day-by-day and model-by-model shape read from their own owners — never a second count; its peak is the recap's biggest day, its dates the recap's range | `Recap.days` · `Recap.models` · `Recap.biggestDay` · `RecapHTMLReport` (App) |
@@ -155,7 +156,7 @@ word (*week*, *month*) are the App's words for them.
 | Piece | Job | Where |
 |---|---|---|
 | `Recap`, `DateRange.week`, `DateRange.month`, `Days.merged`, `DailyUsageStat +` | the values | `Modules/Quotas/Sources/` |
-| `Recaps` | the lineup's recaps: asks each provider's `UsageTotal.days(in:)`, and the one over all of them, for every distinct range — last week is this week's before, so six ranges, not eight —, and builds a `Recap` per range, carrying its range. Owns when it is read again (`readIfStale`): the ranges it was read for against now, and each provider's last read, and keeps the recaps it has when a place gives no answer. It cuts no days and picks no unit. Built in `AyBarApp.init()` over the `QuotaMonitor`'s lineup; tests hand it `RecapPart`s, a clock and a calendar | `Sources/Domain/UsageHistory/` |
+| `Recaps` | the lineup's recaps: asks each provider's `UsageTotal.days(in:)`, and the one over all of them, for every distinct range — last week is this week's before, so six ranges, not eight —, and builds a `Recap` per range, carrying its range. Owns when it is read again (`readIfStale`): the ranges it was read for against now, and each provider's last read, and what it does without a provider that gives no answer. It cuts no days and picks no unit. Built in `AyBarApp.init()` over the `QuotaMonitor`'s lineup; tests hand it `RecapPart`s, a clock and a calendar | `Sources/Domain/UsageHistory/` |
 | `RecapPeriod` | *week* / *month*: the period holding a day, and the period before it | `Sources/Domain/UsageHistory/` |
 | `RecapRange` | `.this(period)` / `.last(period)`: the range it names, the one it is read against, and its `period` | `Sources/Domain/UsageHistory/` |
 | `RecapRange` words | the chip's name, what it is compared with, its empty note, the period's word | `Sources/App/UsageHistory/RecapRange+Words.swift` |

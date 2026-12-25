@@ -84,16 +84,17 @@ struct RecapAlertsTests {
 
     @Test func `should wait for a read that finished before marking the week sent`() async {
         let log = Log([day(14, cost: 10)])
-        var cancelNext = true
+        var reading: Task<Void, Never>?
         let cancelling = RecapPart(providerId: "a", lastRead: { log.lastRead }) { range in
-            if cancelNext { cancelNext = false; withUnsafeCurrentTask { $0?.cancel() } }
+            reading?.cancel()
             return Days(log.stats.filter { range.contains($0.date, calendar: self.calendar) }, knowsCost: true)
         }
         let decider = alerts([cancelling], now: { self.date(22) })
 
-        // The cancelling read runs in its own task, so the cancellation ends
+        // The cancelled read runs in its own task, so the cancellation ends
         // with it — as a refresh's observer task would.
-        await Task { await decider.review() }.value
+        reading = Task { await decider.review() }
+        await reading?.value
 
         // A read that didn't finish leaves the week unmarked and unannounced.
         #expect(told.recaps.isEmpty)
@@ -141,6 +142,25 @@ struct RecapAlertsTests {
         await decider.review()
         #expect(reads == 2)
         #expect(memory.sentAt == nil)
+    }
+
+    @Test func `should send no recap without a provider that gives no answer, but the whole one later`() async {
+        struct NoAnswer: Error {}
+        var (isThere, now) = (false, date(22))
+        let silent = RecapPart(providerId: "b", lastRead: { nil }) { range in
+            guard isThere else { throw NoAnswer() }
+            return Days([self.day(14, cost: 5)].filter { range.contains($0.date, calendar: self.calendar) }, knowsCost: true)
+        }
+        let decider = alerts([login("a", Log([day(14, cost: 10)])), silent], now: { now })
+
+        await decider.review()
+        #expect(told.recaps.isEmpty)
+        #expect(memory.sentAt == nil)
+
+        isThere = true
+        now += RecapAlerts.retryAfter
+        await decider.review()
+        #expect(told.recaps.map(\.recap.total) == [15])
     }
 
     @Test func `should name each provider as the lineup names it`() async throws {

@@ -192,4 +192,9 @@ struct RecapTests {
 
         #expect(recap.range == week)
     }
+
+    @Test func `should name the providers it is without`() {
+        #expect(Recap(range: week, this: ["a": priced(day(monday, cost: 1))], before: [:], missing: ["b"]).missing == ["b"])
+        #expect(Recap(range: week, this: [:], before: [:]).missing.isEmpty)
+    }
 }

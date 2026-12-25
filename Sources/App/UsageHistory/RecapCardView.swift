@@ -5,7 +5,8 @@ import Domain
 /// the split by provider, the top model, the biggest day, what caching saved,
 /// and the range before it. A range choice picks the range. It renders what
 /// `Recap` says, in the recap's own unit, and never counts; a range that holds
-/// nothing says so, and the choice stays while any range has something. The
+/// nothing says so, and the choice stays while any range has something. A
+/// provider that couldn't be read is named under the choice. The
 /// export button tells `ReportSaver` to save the recap as one HTML report, and
 /// the card shows a save that failed.
 struct RecapCardView: View {
@@ -22,7 +23,7 @@ struct RecapCardView: View {
     @State private var saver = ReportSaver()
 
     var body: some View {
-        if recaps.values.contains(where: { !$0.isEmpty }), let recap = recaps[range] {
+        if recaps.values.contains(where: { !$0.isEmpty || !$0.missing.isEmpty }), let recap = recaps[range] {
             card(recap)
         }
     }
@@ -36,10 +37,18 @@ struct RecapCardView: View {
         VStack(alignment: .leading, spacing: 10) {
             header
             chips
+            if let missing = RecapWords.missing(recap, name: name) {
+                Label(missing, systemImage: "exclamationmark.triangle")
+                    .popoverFont(9, weight: .semibold)
+                    .foregroundStyle(theme.textPrimary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
             if recap.isEmpty {
-                Text(range.emptyNote)
-                    .popoverFont(9, weight: .medium)
-                    .foregroundStyle(theme.textTertiary)
+                if recap.missing.isEmpty {
+                    Text(range.emptyNote)
+                        .popoverFont(9, weight: .medium)
+                        .foregroundStyle(theme.textTertiary)
+                }
             } else {
                 lead(recap)
                 split(recap)
