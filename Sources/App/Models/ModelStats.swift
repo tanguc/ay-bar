@@ -35,14 +35,17 @@ final class ModelStats {
         case hour(Date, of: Date)
     }
 
-    /// Where hours and minutes come from: one login's logs.
-    typealias Reader = @MainActor ([DateInterval]) async -> [UsageSpan]
+    /// Where hours and minutes come from
+    typealias Reader = @MainActor ([DateInterval]) async throws -> [UsageSpan]
 
     private(set) var range: Range = .month
     private(set) var level: Level = .days
     var unit: Days.Unit = .tokens
     /// The hours or minutes of `level`, `nil` until they are read.
     private(set) var detail: [UsageSpan]?
+
+    /// Why they couldn't be read
+    private(set) var problem: UsageProblem?
 
     @ObservationIgnored private var detailLevel: Level?
 
@@ -80,6 +83,7 @@ final class ModelStats {
         guard next != level else { return }
         level = next
         detail = nil
+        problem = nil
         detailLevel = nil
     }
 
@@ -94,8 +98,17 @@ final class ModelStats {
         case .hour(let hour, _): intervals = UsageSpan.minutes(of: hour)
         }
         var reads: [[UsageSpan]] = []
-        for reader in readers { reads.append(await reader(intervals)) }
+        var problem: UsageProblem?
+        do {
+            for reader in readers { reads.append(try await reader(intervals)) }
+        } catch {
+            guard let known = error as? UsageProblem else { return }
+            problem = known
+        }
         guard !Task.isCancelled, level == self.level else { return }
+        if problem != self.problem { self.problem = problem }
+        // what is on screen stays, and says why it is old
+        guard problem == nil else { return }
         let spans = Self.named(UsageSpan.merged(reads))
         if spans != detail { detail = spans }
         detailLevel = level

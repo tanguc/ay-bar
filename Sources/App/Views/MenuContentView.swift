@@ -126,6 +126,7 @@ struct MenuContentView: View {
             }
             #endif
         }
+        .onChange(of: monitor.lineup.map(\.id), initial: true) { prepareUsage() }
         .onChange(of: monitor.selectedProviderId) {
             // Another product was picked while the popover is open. Background
             // refresh is the app's own loop.
@@ -301,7 +302,8 @@ struct MenuContentView: View {
         }
         // the one read that adds every login up, on the one page about them all
         if settings.isShown(.weeklyRecap), recaps.recaps.values.contains(where: { !$0.isEmpty }) {
-            RecapCardView(recaps: recaps.recaps) { monitor.providers.provider(id: $0)?.name ?? $0 }.popoverSection()
+            let places = UsageTotal(monitor.lineup.compactMap(\.usageHistory)).places
+            RecapCardView(recaps: recaps.recaps, places: places.count > 1 ? UsageWords.places(places) : nil) { monitor.providers.provider(id: $0)?.name ?? $0 }.popoverSection()
         }
     }
 
@@ -312,7 +314,7 @@ struct MenuContentView: View {
             AccountExtras(usage: usage)
         }
         if settings.isShown(.today) {
-            TodaySection(title: "Today", today: TodayUsage(of: tab.unpaused))
+            TodaySection(title: "Today", accounts: tab.unpaused)
         }
     }
 
@@ -375,6 +377,15 @@ struct MenuContentView: View {
         return Freshness.line(shownAccounts, nextRead: askedTooSoon.flatMap { $0 > Date() ? $0 : nil })
     }
 
+    /// Every group of accounts a tab adds up, known before it is opened, so
+    /// that one stream has the numbers of all of them.
+    private func prepareUsage() {
+        let tabs = monitor.tabs.map { UsageTotal($0.unpaused.compactMap(\.usageHistory)).gateway }
+        let all = UsageTotal(monitor.lineup.compactMap(\.usageHistory)).gateway
+        let groups = (tabs + [all]).compactMap(\.self)
+        groups.first?.show(groups.map { [$0] })
+    }
+
     // MARK: - Actions
 
     private var actions: AccountActions {
@@ -409,7 +420,7 @@ struct MenuContentView: View {
     }
 
     /// Reads what is on screen again: All is every account, a tab its own.
-    /// This Mac's logs are read beside it, not after the slowest account.
+    /// Usage is read beside it, not after the slowest account.
     private func refresh(kind: RefreshKind = .interactive) async {
         if showsAll {
             async let numbers: Void = monitor.refreshAll(kind: kind)

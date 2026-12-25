@@ -4,8 +4,8 @@
 import SwiftUI
 import Domain
 
-/// *Live*: the last five minutes, read again every five seconds while the
-/// popover is on screen.
+/// *Live*: the last five minutes, as they happen, while the popover is on
+/// screen.
 struct LiveModelsPage: View {
     let accounts: [ModelsAccount]
     let sessions: [ClaudeSession]?
@@ -13,34 +13,49 @@ struct LiveModelsPage: View {
     let shown: (String) -> String
 
     @State private var feed = LiveModelFeed()
+    @Environment(\.isPopoverShown) private var isShown
+
+    private struct Key: Equatable {
+        let accounts: [String]
+        let isShown: Bool
+    }
 
     var body: some View {
+        let total = UsageTotal(accounts.compactMap(\.history))
         VStack(spacing: 0) {
-            LiveModelsSection(live: feed.live, canFollow: feed.followed != 0, hasLogs: !sources.isEmpty, shown: shown)
-                .background { LiveTicker { await refresh() }.id(accounts.map(\.id)) }
+            LiveUsageHold(usage: total.gateway)
+            LiveModelsSection(feed: feed, usage: total.gateway, hasSources: !sources.isEmpty || total.gateway != nil, shown: shown)
+                .background { if !sources.isEmpty { LiveTicker { await feed.refresh(sources) }.id(accounts.map(\.id)) } }
             ModelAdviceSection(advice: ModelAdvice(accounts.map(\.limits), levels: levels, at: .now),
                                costs: costs, shown: shown)
             if let sessions, !sessions.isEmpty {
                 LiveSessionsSection(sessions: sessions)
             }
         }
+        .task(id: Key(accounts: accounts.map(\.id), isShown: isShown)) {
+            guard isShown else { return }
+            let accounts = accounts
+            await feed.follow(total.gateway.map { gateway in
+                LiveModelFeed.Counted(total: gateway, accounts: accounts.compactMap { account in
+                    account.history?.gateway.map { (account.name, $0) }
+                })
+            }, hasLogs: !sources.isEmpty, usedToday: {
+                let today = total.report?.today.lines ?? total.gateway?.today?.lines ?? []
+                return Set(ModelName.named(today).map(\.model))
+            }, limits: { accounts.map(\.limits) })
+        }
     }
 
-    /// Each login's log, and each other app's that uses the same plan.
+    /// Each login's own log, and each other app's that uses the same plan.
     private var sources: [LiveModelFeed.Source] {
         accounts.flatMap { account -> [LiveModelFeed.Source] in
             guard let history = account.history else { return [] }
-            let own = LiveModelFeed.Source(id: account.id, name: account.name) { history.follower() }
-            return [own] + history.otherApps.map { app in
+            let own = history.gateway == nil ? [LiveModelFeed.Source(id: account.id, name: account.name) { history.follower() }] : []
+            return own + history.otherApps.map { app in
                 let label = app.label ?? account.name
                 return LiveModelFeed.Source(id: "\(account.id)/\(label)", name: label) { app.follower() }
             }
         }
-    }
-
-    private func refresh() async {
-        let today = accounts.flatMap { $0.history?.report?.today.lines ?? [] }
-        await feed.refresh(sources, usedToday: Set(ModelName.named(today).map(\.model)), limits: accounts.map(\.limits))
     }
 
     /// What a request of each model cost over the last thirty days.
@@ -64,56 +79,55 @@ private struct LiveTicker: View {
 
 /// *Right now*: a row a model, its bar its part of the tokens.
 struct LiveModelsSection: View {
-    let live: LiveModels?
-    /// Whether any log can be followed, once a round has said.
-    var canFollow = true
-    var hasLogs = true
-    var now: Date = .now
+    let feed: LiveModelFeed
+    var usage: AccountsUsage?
+    var hasSources = true
     var shown: (String) -> String = { $0 }
 
     @State private var showsAll = false
 
     var body: some View {
-        AySection(title: "Right now", note: hasRows ? "Last 5 min, updates every 5 s" : "") {
-            if let empty {
-                ModelsNote(empty)
-            } else if let live {
-                let top = live.top
-                let rows = showsAll ? live.rows : top.rows
-                VStack(spacing: 0) {
-                    ForEach(Array(rows.enumerated()), id: \.element.id) { index, row in
-                        if index > 0 { AyDivider() }
-                        LiveModelRow(row: row, now: now, shown: shown)
+        let notice = UsageNotice(usage)
+        AySection(title: "Right now", note: feed.lines.isEmpty ? "" : "Last 5 min") {
+            VStack(alignment: .leading, spacing: 0) {
+                if feed.lines.isEmpty {
+                    ModelsNote(notice?.text ?? empty)
+                } else {
+                    let lines = showsAll ? feed.lines : Array(feed.lines.prefix(ModelTop.shown(of: feed.lines.count)))
+                    VStack(spacing: 0) {
+                        ForEach(lines) { line in
+                            if line.id != lines.first?.id { AyDivider() }
+                            LiveModelRow(line: line, shown: shown)
+                        }
+                        if !showsAll, let other = feed.other {
+                            AyDivider()
+                            LiveModelRow(line: other, shown: shown)
+                        }
                     }
-                    if !showsAll, let other = top.other {
-                        AyDivider()
-                        LiveModelRow(row: other.row, now: now, shown: shown, models: other.models)
+                    .opacity(notice?.isOld == true ? 0.55 : 1)
+                    ShowMoreButton(models: feed.lines.count, showsAll: $showsAll)
+                    if let notice {
+                        ModelsNote(notice.text)
+                    } else if feed.isActive {
+                        ModelsNote("Bars show each model's share of tokens.")
                     }
-                }
-                ShowMoreButton(models: live.rows.count, showsAll: $showsAll)
-                if rows.contains(where: { !$0.isIdle }) {
-                    ModelsNote("Bars show each model's share of tokens.")
                 }
             }
         }
     }
 
-    private var hasRows: Bool { live?.rows.isEmpty == false }
-
-    private var empty: String? {
-        if !hasLogs { return "No usage log to read for these accounts." }
-        if !canFollow { return "This tool's usage log can't be read live. Its days are in Stats." }
-        if live == nil { return "Reading the usage logs" }
-        return hasRows ? nil : "No model was used today."
+    private var empty: String {
+        if !hasSources { return "Nothing counts usage for these accounts." }
+        if usage == nil, feed.followed == 0 { return "This tool's usage log can't be read live. Its days are in Stats." }
+        return feed.hasRead ? "No model was used today." : "Reading the usage"
     }
 }
 
 private struct LiveModelRow: View {
-    let row: LiveModels.Row
-    let now: Date
+    let line: LiveModelFeed.Line
     let shown: (String) -> String
-    /// The models an *Other* row stands for
-    var models: [String] = []
+    private var row: LiveModels.Row { line.row }
+    private var models: [String] { line.models }
     @Environment(\.appTheme) private var theme
 
     var body: some View {
@@ -160,7 +174,7 @@ private struct LiveModelRow: View {
 
     private var detail: String {
         if !models.isEmpty { return "\(models.count) \(models.count == 1 ? "model" : "models")\(row.isIdle ? ", idle" : "")" }
-        return row.isIdle ? ModelWords.idle(row, shown: shown, at: now) : row.accounts.map(shown).joined(separator: ", ")
+        return row.isIdle ? ModelWords.idle(row, shown: shown, at: .now) : row.accounts.map(shown).joined(separator: ", ")
     }
 
     private var spoken: String {

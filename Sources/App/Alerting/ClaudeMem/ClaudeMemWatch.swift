@@ -68,11 +68,11 @@ struct ClaudeMemReading: Equatable {
     var lastDay: ClaudeMemUsage?
     /// `nil` while the worker has no metrics endpoint, or it failed
     var metrics: ClaudeMemMetrics?
-    var gatewayShare: GatewayClientShare?
+    var gatewayShare: GatewayConsumers.Reading?
     var health: ClaudeMemHealth
 
     init(lastHour: ClaudeMemUsage, lastDay: ClaudeMemUsage?, metrics: ClaudeMemMetrics?,
-         gatewayShare: GatewayClientShare?) {
+         gatewayShare: GatewayConsumers.Reading?) {
         self.lastHour = lastHour
         self.lastDay = lastDay
         self.metrics = metrics
@@ -81,42 +81,8 @@ struct ClaudeMemReading: Equatable {
     }
 }
 
-/// fork: the gateway's usage ledger, counted for claude-mem's share of
-/// today's requests. Read through the same `UsageLog` the providers' usage
-/// history uses, so a replayed line counts once; each log keeps what it read,
-/// so a later round reads only what the gateway appended
-struct GatewayLedger: Sendable {
-    private let all: UsageLog
-    private let claudeMem: UsageLog
-
-    static let defaultFolder = "${LLM_ARCHIVE_USAGE:-~/.local/share/llm-archive/usage}"
-
-    init(folder: String = GatewayLedger.defaultFolder,
-         homeDirectory: URL = FileManager.default.homeDirectoryForCurrentUser,
-         environment: @escaping @Sendable (String) -> String? = { ProcessInfo.processInfo.environment[$0] },
-         now: @escaping @Sendable () -> Date = { Date() }) {
-        func log(where condition: Match?) -> UsageLog {
-            // without a session gap every record is a session, so a day's
-            // session count is its request count
-            let records = UsageLog.Records(files: "\(folder)/*.jsonl", where: condition, at: "$.at", id: ["$.id"],
-                                           tokens: UsageLog.Tokens(input: "$.tokens.input", output: "$.tokens.output"))
-            return DataSources.makeUsageLog(UsageLog.Definition(records: records), environment: environment,
-                                            homeDirectory: homeDirectory, now: now)
-        }
-        all = log(where: nil)
-        claudeMem = log(where: Match(path: "$.client", equals: .string("claude-mem")))
-    }
-
-    /// claude-mem's part of today's requests, `nil` when no line names it
-    func shareToday() async -> GatewayClientShare? {
-        async let mine = claudeMem.days(last: 1).last?.sessionCount ?? 0
-        async let every = all.days(last: 1).last?.sessionCount ?? 0
-        return GatewayClientShare.of(claudeMem: await mine, all: await every)
-    }
-}
-
-/// fork: reads claude-mem's worker and the gateway ledger every minute. Only
-/// local reads: no keychain, no credential. Without claude-mem's settings file
+/// fork: reads claude-mem's worker every minute, and its share of the gateway's
+/// requests every five. No keychain. Without claude-mem's settings file
 /// or with its Settings switch off it reads nothing from the worker, and
 /// looks for the file again only every ten minutes
 @MainActor
@@ -140,7 +106,7 @@ final class ClaudeMemWatch {
 
     @ObservationIgnored private let folder: URL
     @ObservationIgnored private let fetch: Fetch
-    @ObservationIgnored private let ledger: GatewayLedger?
+    @ObservationIgnored private let consumers: GatewayConsumers?
     @ObservationIgnored private let interval: Duration
     @ObservationIgnored private let enabled: @MainActor () -> Bool
     @ObservationIgnored private var poll: Task<Void, Never>?
@@ -153,11 +119,11 @@ final class ClaudeMemWatch {
     static let absentInterval: Duration = .seconds(600)
 
     init(folder: URL = ClaudeMemWatch.defaultFolder, fetch: @escaping Fetch = ClaudeMemWatch.urlSession,
-         ledger: GatewayLedger? = GatewayLedger(), interval: Duration = minimumInterval,
+         consumers: GatewayConsumers? = nil, interval: Duration = minimumInterval,
          enabled: @escaping @MainActor () -> Bool = { true }) {
         self.folder = folder
         self.fetch = fetch
-        self.ledger = ledger
+        self.consumers = consumers
         self.interval = max(interval, Self.minimumInterval)
         self.enabled = enabled
     }
@@ -229,7 +195,7 @@ final class ClaudeMemWatch {
         }
         async let lastDay: ClaudeMemUsage? = read(worker.url("/api/llm-usage", window: "24h"))
         async let metrics: ClaudeMemMetrics? = read(worker.url("/api/metrics", window: "1h"))
-        async let share = ledger?.shareToday()
+        async let share = consumers?.shareToday()
         let reading = ClaudeMemReading(lastHour: lastHour, lastDay: await lastDay, metrics: await metrics,
                                        gatewayShare: await share)
         guard !Task.isCancelled else { return }

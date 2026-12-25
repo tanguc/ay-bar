@@ -148,7 +148,7 @@ struct UsageHistoryTests {
     func `should show every day of a range, used or not`() async throws {
         try log([("14", 0), ("41", 1)])
 
-        let days = await history().days(in: .last(30, calendar: DataSources.calendar()))
+        let days = try await history().days(in: .last(30, calendar: DataSources.calendar()))
 
         #expect(days.stats.count == 30)
         #expect(days.stats.map(\.totalCost).suffix(2) == [41, 14])
@@ -356,13 +356,13 @@ struct UsageHistoryTests {
         let range = DateRange.last(5, endingOn: now, calendar: calendar)
         let original = UsageHistory(log: make("~/Library/Application Support/Desk/log.jsonl"),
                                     ledger: DayLedger(store: store, key: "desk"))
-        let before = await original.days(in: range)
+        let before = try await original.days(in: range)
         #expect(before.stats.first { calendar.isDate($0.date, inSameDayAs: archived) }?.totalTokens == 500)
         // Desktop overwrites its count every day; this archived source is gone.
         try FileManager.default.removeItem(at: file)
         let portable = UsageHistory(log: make("{{platform.appData}}/Desk/log.jsonl"),
                                     ledger: DayLedger(store: store, key: "desk"))
-        let after = await portable.days(in: range)
+        let after = try await portable.days(in: range)
         #expect(after.stats.first { calendar.isDate($0.date, inSameDayAs: archived) }?.totalTokens == 500)
     }
 }

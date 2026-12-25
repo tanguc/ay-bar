@@ -14,8 +14,7 @@ struct MistralUsageHistoryTests {
 
     private func report() async throws -> DailyUsageReport? {
         let definition = try #require(try ProviderFactory.builtIn("mistral").usageHistory)
-        let history = UsageHistory(log: DataSources.makeUsageLog(definition, scripts: ProviderFactory.builtInScripts,
-                                                                 environment: { _ in nil }, homeDirectory: home))
+        let history = UsageHistory(log: DataSources.makeUsageLog(definition, environment: { _ in nil }, homeDirectory: home))
         await history.read()
         return history.report
     }

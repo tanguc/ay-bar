@@ -51,10 +51,10 @@ struct DayLedgerTests {
     @Test func `should keep a closed day's usage after the logs are gone`() async throws {
         let now = today(at: 12)
         try log([(14, 0), (41, 1)], now: now)
-        _ = await history(now: now).days(in: .last(2, endingOn: now, calendar: calendar))
+        _ = try await history(now: now).days(in: .last(2, endingOn: now, calendar: calendar))
 
         try forgetLogs()
-        let days = await history(now: now).days(in: .last(2, endingOn: now, calendar: calendar))
+        let days = try await history(now: now).days(in: .last(2, endingOn: now, calendar: calendar))
 
         #expect(days.stats.map(\.totalCost) == [41, 0])
     }
@@ -63,10 +63,10 @@ struct DayLedgerTests {
         let now = today(at: 12)
         try log([(14, 0)], now: now)
         let history = history(now: now)
-        _ = await history.days(in: .last(2, endingOn: now, calendar: calendar))
+        _ = try await history.days(in: .last(2, endingOn: now, calendar: calendar))
 
         try log([(14, 0), (6, 0)], now: now)
-        let days = await history.days(in: .last(2, endingOn: now, calendar: calendar))
+        let days = try await history.days(in: .last(2, endingOn: now, calendar: calendar))
 
         #expect(days.stats.last?.totalCost == 20)
     }
@@ -74,10 +74,10 @@ struct DayLedgerTests {
     @Test func `should keep reading yesterday from the logs until an hour past midnight`() async throws {
         let now = today(at: 0.5)
         try log([(41, 1)], now: now)
-        _ = await history(now: now).days(in: .last(2, endingOn: now, calendar: calendar))
+        _ = try await history(now: now).days(in: .last(2, endingOn: now, calendar: calendar))
 
         try forgetLogs()
-        let days = await history(now: now).days(in: .last(2, endingOn: now, calendar: calendar))
+        let days = try await history(now: now).days(in: .last(2, endingOn: now, calendar: calendar))
 
         #expect(days.stats.first?.totalCost == 0)
     }
@@ -85,10 +85,10 @@ struct DayLedgerTests {
     @Test func `should keep thirty closed days from one read and read only today again`() async throws {
         let now = today(at: 12)
         try log((0..<30).map { (cost: $0 + 1, daysAgo: $0) }, now: now)
-        let first = await history(now: now).days(in: .last(30, endingOn: now, calendar: calendar))
+        let first = try await history(now: now).days(in: .last(30, endingOn: now, calendar: calendar))
 
         try forgetLogs()
-        let again = await history(now: now).days(in: .last(30, endingOn: now, calendar: calendar))
+        let again = try await history(now: now).days(in: .last(30, endingOn: now, calendar: calendar))
 
         #expect(first.stats.count == 30)
         #expect(again.stats.dropLast().map(\.totalCost) == first.stats.dropLast().map(\.totalCost))
@@ -98,7 +98,7 @@ struct DayLedgerTests {
 
     @Test func `should keep a closed day with no usage as an empty day`() async throws {
         let now = today(at: 12)
-        _ = await history(now: now).days(in: .last(3, endingOn: now, calendar: calendar))
+        _ = try await history(now: now).days(in: .last(3, endingOn: now, calendar: calendar))
 
         #expect(shelf.pages["acme"]?.days.count == 2)
     }
@@ -106,10 +106,10 @@ struct DayLedgerTests {
     @Test func `should read the logs again from scratch when how they are read changes`() async throws {
         let now = today(at: 12)
         try log([(41, 1)], now: now)
-        _ = await history(now: now).days(in: .last(2, endingOn: now, calendar: calendar))
+        _ = try await history(now: now).days(in: .last(2, endingOn: now, calendar: calendar))
 
         try forgetLogs()
-        let days = await history(now: now, cost: "$.price").days(in: .last(2, endingOn: now, calendar: calendar))
+        let days = try await history(now: now, cost: "$.price").days(in: .last(2, endingOn: now, calendar: calendar))
 
         #expect(days.stats.first?.totalCost == 0)
     }
@@ -165,10 +165,10 @@ struct DayLedgerTests {
     @Test func `should count the calls of days kept before calls were counted`() async throws {
         let now = today(at: 12)
         try logTwoModels(now)
-        _ = await modelHistory(now: now).days(in: .last(2, endingOn: now, calendar: calendar))
+        _ = try await modelHistory(now: now).days(in: .last(2, endingOn: now, calendar: calendar))
         try forgetCalls()
 
-        let days = await modelHistory(now: now).days(in: .last(2, endingOn: now, calendar: calendar))
+        let days = try await modelHistory(now: now).days(in: .last(2, endingOn: now, calendar: calendar))
 
         #expect(days.stats.first?.requests == 2)
     }
@@ -176,11 +176,11 @@ struct DayLedgerTests {
     @Test func `should keep an old day whose logs are gone, its calls unknown, and look for them only once`() async throws {
         let now = today(at: 12)
         try logTwoModels(now)
-        _ = await modelHistory(now: now).days(in: .last(2, endingOn: now, calendar: calendar))
+        _ = try await modelHistory(now: now).days(in: .last(2, endingOn: now, calendar: calendar))
         try forgetCalls()
         try forgetLogs()
 
-        let days = await modelHistory(now: now).days(in: .last(2, endingOn: now, calendar: calendar))
+        let days = try await modelHistory(now: now).days(in: .last(2, endingOn: now, calendar: calendar))
 
         #expect(days.stats.first?.totalCost == 1.75)
         #expect(days.stats.first?.requests == nil)
@@ -190,12 +190,12 @@ struct DayLedgerTests {
     @Test func `should lose no kept day when a year is read and the logs only reach back thirty days`() async throws {
         let now = today(at: 12)
         try log((1...60).map { (cost: $0, daysAgo: $0) }, now: now)
-        _ = await history(now: now).days(in: .last(61, endingOn: now, calendar: calendar))
+        _ = try await history(now: now).days(in: .last(61, endingOn: now, calendar: calendar))
         let kept = try #require(shelf.pages["acme"]?.days)
         #expect(kept.count == 60)
 
         try log((1..<30).map { (cost: $0, daysAgo: $0) }, now: now)
-        let year = await history(now: now).days(in: .last(365, endingOn: now, calendar: calendar))
+        let year = try await history(now: now).days(in: .last(365, endingOn: now, calendar: calendar))
 
         #expect(year.stats.suffix(61).map(\.totalCost) == (0...60).reversed().map { Decimal($0) })
         let after = try #require(shelf.pages["acme"]?.days)
@@ -213,21 +213,21 @@ struct DayLedgerTests {
                 .write(to: dir.appendingPathComponent("log.jsonl"), atomically: true, encoding: .utf8)
         }
         try write(cost: 40)
-        _ = await history(now: now).days(in: .last(4, endingOn: now, calendar: calendar))
+        _ = try await history(now: now).days(in: .last(4, endingOn: now, calendar: calendar))
 
         try write(cost: 7)
-        #expect(await history(now: now).days(in: .last(10, endingOn: now, calendar: calendar)).stats.map(\.totalCost).max() == 40)
+        #expect(try await history(now: now).days(in: .last(10, endingOn: now, calendar: calendar)).stats.map(\.totalCost).max() == 40)
         try write(cost: 50)
-        #expect(await history(now: now).days(in: .last(20, endingOn: now, calendar: calendar)).stats.map(\.totalCost).max() == 50)
+        #expect(try await history(now: now).days(in: .last(20, endingOn: now, calendar: calendar)).stats.map(\.totalCost).max() == 50)
     }
 
     @Test func `should keep a closed day's per-model lines after the logs are gone`() async throws {
         let now = today(at: 12)
         try logTwoModels(now)
-        _ = await modelHistory(now: now).days(in: .last(2, endingOn: now, calendar: calendar))
+        _ = try await modelHistory(now: now).days(in: .last(2, endingOn: now, calendar: calendar))
 
         try forgetLogs()
-        let days = await modelHistory(now: now).days(in: .last(2, endingOn: now, calendar: calendar))
+        let days = try await modelHistory(now: now).days(in: .last(2, endingOn: now, calendar: calendar))
 
         #expect(days.stats.first?.lines == [
             ModelUsageLine(model: "m-large", inputTokens: 1000, outputTokens: 200, totalTokens: 1200, cost: 1.5, requests: 1),

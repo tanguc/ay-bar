@@ -16,9 +16,6 @@ struct NotchContent: Equatable {
     /// The quotas closest to running out, most depleted first.
     var quotas: [UsageQuota] = []
 
-    /// Today's usage, for the panel header.
-    var today: DailyUsageStat?
-
     /// The quota the user chose to watch. Kept even while a session has the
     /// notch, so the gauge never disappears just because Claude is busy.
     var headline: UsageQuota?
@@ -48,6 +45,10 @@ struct NotchContent: Equatable {
 @Observable
 final class NotchViewState {
     var content: NotchContent = .empty
+
+    /// Today's usage, for the panel header. On its own, so that new numbers
+    /// redraw one line and not the panel.
+    var today: DailyUsageStat?
 
     /// The measured notch region for the display the window sits on.
     var metrics: NotchMetrics = NotchMetrics(

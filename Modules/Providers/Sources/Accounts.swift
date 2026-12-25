@@ -41,13 +41,13 @@ public final class Accounts {
     @ObservationIgnored private let configuration: Configuration
     @ObservationIgnored private let folders: any LoginFolders
     @ObservationIgnored private let makeDataSource: (DataSourceDefinition, String) -> DataSource
-    @ObservationIgnored private let makeUsageHistory: ((UsageLog.Definition, String) -> UsageHistory)?
+    @ObservationIgnored private let makeUsageHistory: ((UsageLog.Definition, String) -> UsageHistory?)?
     /// Where what happened goes — given once by the provider.
     @ObservationIgnored private var onChange: (Change) -> Void = { _ in }
 
     init(definition: ProviderDefinition, settings: any MultiAccountSettingsRepository, configuration: Configuration,
          folders: any LoginFolders, makeDataSource: @escaping (DataSourceDefinition, String) -> DataSource,
-         makeUsageHistory: ((UsageLog.Definition, String) -> UsageHistory)?) {
+         makeUsageHistory: ((UsageLog.Definition, String) -> UsageHistory?)?) {
         self.definition = definition
         self.settings = settings
         self.configuration = configuration

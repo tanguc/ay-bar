@@ -13,8 +13,7 @@ struct CodexUsageHistoryTests {
 
     private func history() throws -> UsageHistory {
         let definition = try #require(try ProviderFactory.builtIn("codex").defaultAccountHistory)
-        return UsageHistory(log: DataSources.makeUsageLog(definition, scripts: ProviderFactory.builtInScripts,
-                                                          environment: { _ in nil }, homeDirectory: home))
+        return UsageHistory(log: DataSources.makeUsageLog(definition, environment: { _ in nil }, homeDirectory: home))
     }
 
     private func report() async throws -> DailyUsageReport {
@@ -107,9 +106,6 @@ struct CodexUsageHistoryTests {
 
     @Test func `should show no cost for Codex's history, since its logs name no model`() throws {
         #expect(try !history().knowsCost)
-        let claude = try #require(try ProviderFactory.builtIn("claude").defaultAccountHistory(gatewayAuth: "claude-team.json"))
-        #expect(UsageHistory(log: DataSources.makeUsageLog(claude, scripts: ProviderFactory.builtInScripts,
-                                                           environment: { _ in nil }, homeDirectory: home)).knowsCost)
     }
 
     @Test func `should read an added login's history from its own Codex folder`() throws {

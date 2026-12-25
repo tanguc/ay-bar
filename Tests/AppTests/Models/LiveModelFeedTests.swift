@@ -32,26 +32,34 @@ struct LiveModelFeedTests {
             .write(to: file, atomically: false, encoding: .utf8)
     }
 
-    /// Whether a view reading the feed would be drawn again by `work`.
-    private func draws(_ feed: LiveModelFeed, _ work: () async -> Void) async -> Bool {
-        let changed = Flag()
-        withObservationTracking { _ = (feed.live, feed.followed) } onChange: { changed.raise() }
-        await work()
-        return changed.isRaised
+    private func following(_ feed: LiveModelFeed, _ counted: LiveModelFeed.Counted? = nil) -> Task<Void, Never> {
+        Task { await feed.follow(counted, hasLogs: counted == nil, usedToday: { [] }, limits: { [] }) }
+    }
+
+    private func eventually(_ holds: () -> Bool) async -> Bool {
+        for _ in 0..<500 where !holds() { try? await Task.sleep(for: .milliseconds(10)) }
+        return holds()
     }
 
     @Test func `should draw again only when a log grew`() async throws {
         try write(2)
         let feed = LiveModelFeed()
         let work = source()
-        #expect(await draws(feed) { await feed.refresh([work], usedToday: [], limits: []) })
-        #expect(feed.live?.rows.map(\.model) == ["Opus 5.5"])
+        let task = following(feed)
+        defer { task.cancel() }
+        await feed.refresh([work])
+        #expect(await eventually { feed.lines.map(\.id) == ["Opus 5.5"] })
+        #expect(feed.lines.first?.row.accounts == ["Work"])
 
-        #expect(await !draws(feed) { await feed.refresh([work], usedToday: [], limits: []) })
+        let changed = Flag()
+        withObservationTracking { _ = (feed.lines, feed.lines[0].row, feed.followed, feed.isActive) } onChange: { changed.raise() }
+        await feed.refresh([work])
+        try await Task.sleep(for: .milliseconds(50))
+        #expect(!changed.isRaised)
 
         try write(3)
-        #expect(await draws(feed) { await feed.refresh([work], usedToday: [], limits: []) })
-        #expect(feed.live?.rows.first?.accounts == ["Work"])
+        await feed.refresh([work])
+        #expect(await eventually { changed.isRaised })
     }
 
     @Test func `should make one follower a log and keep it between rounds`() async throws {
@@ -60,23 +68,56 @@ struct LiveModelFeedTests {
         var made = 0
         let once = source()
         let counted = LiveModelFeed.Source(id: once.id, name: once.name) { made += 1; return once.follower() }
-        for _ in 0..<3 { await feed.refresh([counted], usedToday: [], limits: []) }
+        for _ in 0..<3 { await feed.refresh([counted]) }
         #expect(made == 1)
     }
 
     @Test func `should drop an account that is gone`() async throws {
         try write(1)
         let feed = LiveModelFeed()
-        await feed.refresh([source()], usedToday: [], limits: [])
-        await feed.refresh([], usedToday: [], limits: [])
-        #expect(feed.live?.rows.isEmpty == true)
+        let task = following(feed)
+        defer { task.cancel() }
+        await feed.refresh([source()])
+        #expect(await eventually { !feed.lines.isEmpty })
+        await feed.refresh([])
+        #expect(await eventually { feed.lines.isEmpty })
         #expect(feed.followed == 0)
     }
 
     @Test func `should say no log can be followed when a tool's log has no end to read`() async {
         let feed = LiveModelFeed()
-        await feed.refresh([LiveModelFeed.Source(id: "db", name: "Work") { nil }], usedToday: [], limits: [])
+        await feed.refresh([LiveModelFeed.Source(id: "db", name: "Work") { nil }])
         #expect(feed.followed == 0)
+    }
+
+    private func row(_ model: String, _ tokens: Double, on accounts: [String] = ["Work"]) -> UsageSpan {
+        UsageSpan(interval: DateInterval(start: .now, duration: 300),
+                  lines: [ModelUsageLine(model: model, spend: Spend(inputTokens: Int(tokens), totalTokens: Int(tokens), requests: 1))])
+    }
+
+    @Test func `should redraw the model that changed and leave the others alone`() {
+        let feed = LiveModelFeed()
+        func live(_ opus: Double, _ haiku: Double) -> LiveModels {
+            LiveModels([("Work", row("claude-opus-5-6", opus)), ("Work", row("claude-haiku-5-5", haiku))], usedToday: ["Idle 1"], limits: [], at: .now)
+        }
+        feed.show(live(5000, 1000))
+        #expect(feed.lines.map(\.id) == ["Opus 5.6", "Haiku 5.5", "Idle 1"])
+        let (list, idle, opus) = (Flag(), Flag(), Flag())
+        withObservationTracking { _ = feed.lines } onChange: { list.raise() }
+        withObservationTracking { _ = feed.lines[2].row } onChange: { idle.raise() }
+        withObservationTracking { _ = feed.lines[0].row } onChange: { opus.raise() }
+        feed.show(live(9000, 1000))
+        #expect(opus.isRaised)
+        #expect(!list.isRaised)
+        #expect(!idle.isRaised)
+    }
+
+    /// Two accounts are named, but their sum is the gateway's.
+    @Test func `should take the total from the place that added it up`() {
+        let live = LiveModels([("One", row("claude-opus-5-6", 1000)), ("Two", row("claude-opus-5-6", 3000))],
+                              totals: [row("claude-opus-5-6", 5000)], usedToday: [], limits: [], at: .now)
+        #expect(live.rows.map(\.tokensPerMinute) == [1000])
+        #expect(live.rows.first?.accounts == ["Two", "One"])
     }
 }
 

@@ -1,5 +1,6 @@
 import DataSources
 import Foundation
+import GatewayUsage
 import Synchronization
 
 /// Everything that touches this Mac, built once by the composition root and
@@ -21,6 +22,9 @@ public struct Engine: Sendable {
     public let environment: @Sendable (String) -> String?
     public let loginShell: (@Sendable (String) -> String?)?
     public let guestPasses: GuestPassRunner?
+    /// Counts and prices what goes through ay-gateway. Without them a login
+    /// at a gateway has no usage history.
+    public let gateways: UsageGateways?
     private let cloud: Cloud?
 
     public init(settings: any MultiAccountSettingsRepository,
@@ -29,7 +33,8 @@ public struct Engine: Sendable {
                 environment: @escaping @Sendable (String) -> String? = { ProcessInfo.processInfo.environment[$0] },
                 loginShell: (@Sendable (String) -> String?)? = nil,
                 cloud: CloudPorts? = nil,
-                guestPasses: GuestPassRunner? = nil) {
+                guestPasses: GuestPassRunner? = nil,
+                gateways: UsageGateways? = nil) {
         self.settings = settings
         self.vault = vault
         self.loginsInUse = loginsInUse
@@ -37,6 +42,7 @@ public struct Engine: Sendable {
         self.loginShell = loginShell
         self.cloud = cloud.map(Cloud.init)
         self.guestPasses = guestPasses
+        self.gateways = gateways
     }
 
     /// The cloud ports, made once on first use; nil without a cloud.
@@ -88,6 +94,6 @@ extension ProviderFactory {
         } }
         return make(definition, settings: settings, accounts: settings.accounts(forProvider: id), secrets: engine.vault,
                     guestPasses: guestPasses, environment: engine.environment, loginShell: engine.loginShell,
-                    cloudWatch: cloud?.0, priceCatalog: cloud?.1, loginsInUse: engine.loginsInUse)
+                    cloudWatch: cloud?.0, priceCatalog: cloud?.1, loginsInUse: engine.loginsInUse, gateways: engine.gateways)
     }
 }

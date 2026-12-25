@@ -20,6 +20,10 @@ final class NotchWindowDriver {
 
     private var contentSync: ObservationRenderSync<NotchContent>?
     private var enabledSync: ObservationRenderSync<Bool>?
+    private var todaySync: ObservationRenderSync<DailyUsageStat?>?
+    private var expandedSync: ObservationRenderSync<ObjectIdentifier?>?
+    /// The gateway's stream is open only while the panel shows today's usage
+    private var liveHolds: [LiveUsage.Hold] = []
     private var launchObserver: NSObjectProtocol?
 
     /// Re-resolves the content at a moment nothing else will: the end of the
@@ -112,9 +116,41 @@ final class NotchWindowDriver {
         )
         contentSync = sync
         sync.start()
+
+        let today = ObservationRenderSync<DailyUsageStat?>(
+            read: { [monitor] in
+                guard let selected = monitor.selectedLogin else { return nil }
+                return selected.usageHistory?.gateway?.today ?? selected.usageHistory?.report?.today
+                    ?? monitor.usage(of: selected)?.dailyUsageReport?.today
+            },
+            render: { [weak self] in self?.controller.update(today: $0) }
+        )
+        todaySync = today
+        today.start()
+
+        let expanded = ObservationRenderSync<ObjectIdentifier?>(
+            read: { [weak self] in
+                guard let self, controller.isExpanded else { return nil }
+                return monitor.selectedLogin?.usageHistory?.gateway.map { ObjectIdentifier($0) }
+            },
+            render: { [weak self] in self?.holdStream($0 != nil) }
+        )
+        expandedSync = expanded
+        expanded.start()
+    }
+
+    private func holdStream(_ isShown: Bool) {
+        let old = liveHolds
+        liveHolds = isShown ? monitor.selectedLogin?.usageHistory?.gateway?.hold() ?? [] : []
+        old.forEach { $0.release() }
     }
 
     private func stopContentSync() {
+        todaySync?.stop()
+        todaySync = nil
+        expandedSync?.stop()
+        expandedSync = nil
+        holdStream(false)
         contentSync?.stop()
         contentSync = nil
         wakeTimer?.invalidate()
@@ -163,7 +199,6 @@ final class NotchWindowDriver {
             // The panel is about what needs the person, so lead with the
             // quota that sets the status rather than whichever happens to be first.
             quotas: Array(worstFirst.prefix(3)),
-            today: (selected?.usageHistory?.report ?? snapshot?.dailyUsageReport)?.today,
             headline: headline,
             isRefreshing: selected?.isSyncing ?? false,
             policy: monitor.statusPolicy

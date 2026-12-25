@@ -37,8 +37,8 @@ struct RecapAlertsTests {
 
     /// A login whose log answers each range with the days that fall in it —
     /// as `UsageHistory.days(in:)` does.
-    private func login(_ provider: String, _ log: Log) -> RecapLogin {
-        RecapLogin(providerId: provider, lastRead: { log.lastRead }) { range in
+    private func login(_ provider: String, _ log: Log) -> RecapPart {
+        RecapPart(providerId: provider, lastRead: { log.lastRead }) { range in
             Days(log.stats.filter { range.contains($0.date, calendar: self.calendar) }, knowsCost: true)
         }
     }
@@ -46,7 +46,7 @@ struct RecapAlertsTests {
     private let told = RecordingRecapDestination()
     private let memory = InMemoryRecapSentRepository()
 
-    private func alerts(_ logins: [RecapLogin], now: @escaping () -> Date,
+    private func alerts(_ logins: [RecapPart], now: @escaping () -> Date,
                         destination: RecordingRecapDestination? = nil) -> RecapAlerts {
         let recaps = Recaps(logins: { logins }, now: now, calendar: calendar)
         return RecapAlerts(destination: destination ?? told, recaps: recaps, names: { ["a": "Alpha"] },
@@ -85,7 +85,7 @@ struct RecapAlertsTests {
     @Test func `should wait for a read that finished before marking the week sent`() async {
         let log = Log([day(14, cost: 10)])
         var cancelNext = true
-        let cancelling = RecapLogin(providerId: "a", lastRead: { log.lastRead }) { range in
+        let cancelling = RecapPart(providerId: "a", lastRead: { log.lastRead }) { range in
             if cancelNext { cancelNext = false; withUnsafeCurrentTask { $0?.cancel() } }
             return Days(log.stats.filter { range.contains($0.date, calendar: self.calendar) }, knowsCost: true)
         }

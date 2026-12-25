@@ -13,7 +13,7 @@ struct JSONLinesReaderTests {
         id: ["$.reply.id", "$.request"],
         model: "$.reply.model",
         tokens: UsageLog.Tokens(input: "$.reply.usage.in", output: "$.reply.usage.out",
-                                cacheWrite: "$.reply.usage.cacheIn", cacheWrite1h: "$.reply.usage.split.hour",
+                                cacheWrite: "$.reply.usage.cacheIn",
                                 cacheRead: "$.reply.usage.cacheHit")
     )
 
@@ -70,13 +70,6 @@ struct JSONLinesReaderTests {
         {"kind":"progress","data":{"kind":"hook"},"at":"2026-03-11T10:00:02.000Z"}
         """
         #expect(reader().read(content: content).map(\.model) == ["m-large"])
-    }
-
-    @Test func `should count the hour-long cache writes beside all cache writes`() {
-        let line = #"{"kind":"reply","reply":{"model":"m-large","usage":{"cacheIn":200,"split":{"hour":150}}},"at":"2026-03-11T10:00:00.000Z"}"#
-        let record = reader().read(content: line).first
-        #expect(record?.cacheWrite == 200)
-        #expect(record?.cacheWrite1h == 150)
     }
 
     @Test func `should count only the uncached input when the log's input includes the cache reads`() {

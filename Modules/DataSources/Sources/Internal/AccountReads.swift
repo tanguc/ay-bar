@@ -109,10 +109,7 @@ extension UsageLog.Definition {
         guard AccountValues.used(by: records) else { return nil }
         let apps = otherApps?.filter { AccountValues.used(by: $0.records) }
         return UsageLog.Definition(
-            records: records, prices: prices,
-            freeWhen: freeWhen?.localEndpoint.flatMap { rule in
-                rule.file.accountReads().map { UsageLog.FreeWhen(localEndpoint: UsageLog.LocalEndpointRule(file: $0, url: rule.url)) }
-            },
+            records: records,
             sessionGap: sessionGap,
             otherApps: apps?.isEmpty == false ? apps : nil
         )

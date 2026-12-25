@@ -11,6 +11,8 @@ import Domain
 struct RecapCardView: View {
     /// Every range the card offers, read by the page.
     let recaps: [RecapRange: Recap]
+    /// Which places are in the total, when there is more than one
+    var places: String?
     /// A provider's name, from its id.
     let name: (String) -> String
 
@@ -42,6 +44,7 @@ struct RecapCardView: View {
                 lead(recap)
                 split(recap)
                 highlights(recap)
+                if let places { ModelsNote(places) }
             }
         }
         .padding(12)

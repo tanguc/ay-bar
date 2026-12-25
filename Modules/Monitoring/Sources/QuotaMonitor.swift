@@ -188,6 +188,9 @@ public final class QuotaMonitor {
             for login in logins {
                 group.addTask { await Self.read(login.usageHistory) }
             }
+            // what the page shows of them together is the gateway's to add up
+            let total = UsageTotal(logins.compactMap(\.usageHistory))
+            group.addTask { await total.read() }
         }
     }
 

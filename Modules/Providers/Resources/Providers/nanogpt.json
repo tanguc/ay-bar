@@ -16,7 +16,11 @@
   "settings": [
     { "id": "apiKey", "label": "API key", "kind": "secret", "scope": "account" },
     { "id": "authEnvVar", "label": "Environment variable", "default": "NANOGPT_API_KEY" },
-    { "id": "keyFile", "label": "Key file (JSON with the key at $.api_key)", "default": "~/.config/aybar/nanogpt.json" }
+    { "id": "keyFile", "label": "Key file (JSON with the key at $.api_key)", "default": "~/.config/aybar/nanogpt.json" },
+    { "id": "gatewayURL", "label": "ay-gateway", "default": "http://127.0.0.1:8317", "for": ["usageHistory"],
+      "kind": { "text": { "pattern": "^https?://.+[^/]$" } } },
+    { "id": "gatewayKeyFile", "label": "Gateway key file (JSON with the client key at $.api_key)", "default": "~/.config/aybar/gateway.json",
+      "for": ["usageHistory"], "kind": "path" }
   ],
   "defaultDataSource": "api",
   "dataSources": [
@@ -58,20 +62,6 @@
     }
   ],
   "usageHistory": {
-    "records": {
-      "files": "${LLM_ARCHIVE_USAGE:-~/.local/share/llm-archive/usage}/*.jsonl",
-      "format": "jsonLines",
-      "where": { "path": "$.base_url", "equals": "https://api.nano-gpt.com/api" },
-      "at": "$.at",
-      "id": ["$.id"],
-      "model": "$.model",
-      "tokens": {
-        "input": "$.tokens.input",
-        "output": "$.tokens.output",
-        "cacheWrite": "$.tokens.cache_write",
-        "cacheRead": "$.tokens.cache_read"
-      }
-    },
-    "sessionGap": 1800
+    "records": { "gateway": { "upstreamHost": "api.nano-gpt.com" } }
   }
 }

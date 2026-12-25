@@ -163,7 +163,11 @@
           "pattern": "^api\\.(github\\.com|[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.ghe\\.com)$"
         }
       }
-    }
+    },
+    { "id": "gatewayURL", "label": "ay-gateway", "default": "http://127.0.0.1:8317", "for": ["usageHistory"],
+      "kind": { "text": { "pattern": "^https?://.+[^/]$" } } },
+    { "id": "gatewayKeyFile", "label": "Gateway key file (JSON with the client key at $.api_key)", "default": "~/.config/aybar/gateway.json",
+      "for": ["usageHistory"], "kind": "path" }
   ],
   "defaultDataSource": "billing",
   "dataSources": [
@@ -282,25 +286,6 @@
     }
   ],
   "usageHistory": {
-    "records": {
-      "files": "${LLM_ARCHIVE_USAGE:-~/.local/share/llm-archive/usage}/*.jsonl",
-      "format": "jsonLines",
-      "where": {
-        "path": "$.auth_ref",
-        "equals": "{{account.gatewayAuth#sha256.64}}"
-      },
-      "at": "$.at",
-      "id": [
-        "$.id"
-      ],
-      "model": "$.model",
-      "tokens": {
-        "input": "$.tokens.input",
-        "output": "$.tokens.output",
-        "cacheWrite": "$.tokens.cache_write",
-        "cacheRead": "$.tokens.cache_read"
-      }
-    },
-    "sessionGap": 1800
+    "records": { "gateway": { "account": "{{account.gatewayAuth#sha256.64}}" } }
   }
 }

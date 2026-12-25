@@ -88,7 +88,7 @@ final class PopoverFixture {
             guard let answers else { throw URLError(.cannotConnectToHost) }
             let window = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems?.first?.value ?? ""
             return answers["\(url.path)?\(window)"].map { (Data($0.utf8), 200) } ?? (Data(), 404)
-        }, ledger: nil)
+        }, consumers: nil)
         await watch.refresh()
         return watch
     }
@@ -156,7 +156,7 @@ final class PopoverFixture {
             .environment(RestWhenEmpty(repository: repository, announcer: Silent()))
             .environment(QuotaAlerts(settings: repository, destination: AlertDestinations([])))
             .environment(GatewayLogins(file: folder.appending(path: "logins.json"), legacyFile: nil))
-            .environment(claudeMem ?? ClaudeMemWatch(folder: folder.appending(path: "no-claude-mem"), ledger: nil))
+            .environment(claudeMem ?? ClaudeMemWatch(folder: folder.appending(path: "no-claude-mem"), consumers: nil))
             .environment(\.isPopoverShown, true)
             .noMotion()
     }

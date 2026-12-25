@@ -15,26 +15,30 @@ struct ModelStatsPage: View {
 
     var body: some View {
         let histories = accounts.compactMap(\.history)
-        let month = Days.merged(histories.compactMap(\.lastThirtyDays))
+        let total = UsageTotal(histories)
+        let month = total.month
+        let notice = UsageNotice(total.gateway)
         VStack(spacing: 0) {
             if month.isEmpty {
                 AySection(title: "Usage") {
-                    ModelsNote(histories.isEmpty ? "No usage log to read for these accounts."
-                                                 : "No usage in the last 30 days.")
+                    ModelsNote(histories.isEmpty ? "Nothing counts usage for these accounts."
+                                                 : notice?.text ?? "No usage in the last 30 days.")
                 }
             } else {
-                ModelStatsView(stats: stats, month: month, source: source(histories), calendar: calendar(histories),
-                               showsChart: settings.isShown(.lastThirtyDays), low: low, everyone: everyone, shown: settings.shown)
+                ModelStatsView(stats: stats, month: month, week: total.week, source: UsageWords.places(total.places), calendar: total.calendar,
+                               showsChart: settings.isShown(.lastThirtyDays), low: low, everyone: everyone, shown: settings.shown,
+                               note: notice?.text ?? UsageWords.month(otherZone: total.gateway?.otherZone, unpriced: total.gateway?.unpriced ?? 0))
+                    .opacity(notice?.isOld == true ? 0.55 : 1)
                     .task(id: DetailKey(accounts: accounts.map(\.id), level: stats.level, used: month.stats.last?.spend)) {
-                        await stats.read(histories.map { history in { await history.spans(in: $0) } },
-                                         calendar: calendar(histories))
+                        await stats.read([{ _ in try await spans(total) }], calendar: total.calendar)
                     }
             }
-            year(histories)
+            year(total.year)
         }
+        .background { UsageRefresher(usage: total.gateway) }
         .task(id: YearKey(accounts: accounts.map(\.id), wanted: settings.readsTheYear)) {
             guard settings.readsTheYear else { return }
-            for history in histories { await history.readYear() }
+            await UsageTotal(accounts.compactMap(\.history)).readYear()
         }
     }
 
@@ -49,14 +53,13 @@ struct ModelStatsPage: View {
         let wanted: Bool
     }
 
-    private func calendar(_ histories: [UsageHistory]) -> Calendar { histories.first?.calendar ?? .current }
-
-    /// Where the numbers come from, in words.
-    private func source(_ histories: [UsageHistory]) -> String {
-        let used = histories.filter { $0.lastThirtyDays != nil }
-        let fromGateway = used.count(where: \.readsGateway)
-        if fromGateway == used.count { return "From ay-logbook" }
-        return fromGateway == 0 ? "From the tools' own logs" : "From ay-logbook and the tools' own logs"
+    /// The hours of the open day, or the minutes of the open hour.
+    private func spans(_ total: UsageTotal) async throws -> [UsageSpan] {
+        switch stats.level {
+        case .days: []
+        case .day(let day): try await total.hours(of: day)
+        case .hour(let hour, _): try await total.minutes(of: hour)
+        }
     }
 
     /// The account with the least of its week left, when that is low.
@@ -68,14 +71,13 @@ struct ModelStatsPage: View {
         }
         .min { $0.1.percentRemaining < $1.1.percentRemaining }
         .flatMap { account, _ in
-            account.history?.lastThirtyDays.map { ModelStatsView.LowAccount(name: account.name, days: $0) }
+            (stats.range == .week ? account.history?.lastSevenDays : account.history?.lastThirtyDays).map { ModelStatsView.LowAccount(name: account.name, days: $0) }
         }
     }
 
     /// The year's sections the person turned on in Settings.
     @ViewBuilder
-    private func year(_ histories: [UsageHistory]) -> some View {
-        let year = Days.merged(histories.compactMap(\.lastYear))
+    private func year(_ year: Days) -> some View {
         if settings.readsTheYear, !year.isEmpty {
             VStack(spacing: AySize.cardSpacing) {
                 if settings.isShown(.lastYear) { UsageInsightsHeatmapView(days: year) }
@@ -98,12 +100,17 @@ struct ModelStatsView: View {
 
     @Bindable var stats: ModelStats
     let month: Days
+    /// The last seven days as asked for on their own. The month's are other
+    /// days when the gateway keeps them in another time zone.
+    var week: Days?
     let source: String
     var calendar: Calendar = .current
     var showsChart = true
     var low: LowAccount?
     var everyone: String?
     var shown: (String) -> String = { $0 }
+    /// What there is to say about the numbers
+    var note: String?
 
     @State private var hovered: Date?
     @State private var showsAll = false
@@ -115,7 +122,7 @@ struct ModelStatsView: View {
         let bars = self.bars.map { UsageSpan(interval: $0.interval, lines: ModelTop.folded($0.lines, rest: rest)) }
         let lines = ModelTop.ranked(ModelTop.folded(every, rest: rest)) { $0.amount(in: stats.unit) }
         let total = lines.reduce(Spend.none) { $0 + $1.spend }
-        let colors = stats.colors(in: month, onShow: every)
+        let colors = stats.colors(in: days, onShow: every)
         VStack(spacing: 0) {
             VStack(alignment: .leading, spacing: 0) {
                 HStack(spacing: 8) {
@@ -145,8 +152,10 @@ struct ModelStatsView: View {
         Binding(get: { stats.range }, set: { stats.choose($0, today: month.stats.last?.date ?? .now); hovered = nil })
     }
 
+    private var days: Days { stats.range == .week ? week ?? month : month }
+
     private var bars: [UsageSpan] {
-        stats.level == .days ? ModelStats.bars(month, last: stats.range.days, calendar: calendar) : stats.detail ?? []
+        stats.level == .days ? ModelStats.bars(days, last: stats.range.days, calendar: calendar) : stats.detail ?? []
     }
 
     private func sourceLine(_ total: Spend) -> String {
@@ -201,7 +210,7 @@ struct ModelStatsView: View {
         .padding(.bottom, 6)
 
         if stats.level != .days, stats.detail == nil {
-            ModelsNote("Reading the usage logs").frame(height: 129, alignment: .center)
+            ModelsNote(stats.problem.map(UsageWords.problem) ?? "Reading the usage").frame(height: 129, alignment: .center)
         } else {
             UsageBars(bars: bars, order: order, unit: stats.unit, colors: colors, name: name,
                       axis: ModelStatsWords.axis(bars.map(\.interval.start), level: stats.level, range: stats.range, calendar: calendar),
@@ -209,6 +218,7 @@ struct ModelStatsView: View {
                       open: opens ? { hovered = nil; stats.open($0) } : nil)
         }
         if let hint { ModelsNote(hint).padding(.top, 6) }
+        if let note { ModelsNote(note).padding(.top, 6) }
     }
 
     private var units: [Days.Unit] { [.tokens] + month.units.filter { $0 != .tokens } }
@@ -317,7 +327,7 @@ struct ModelStatsView: View {
     @ViewBuilder
     private func facts(_ lines: [ModelUsageLine]) -> some View {
         let facts = stats.level == .days ? ModelFact.from(
-            lines, cacheSavings: month.stats.suffix(stats.range.days).reduce(0) { $0 + $1.cachedSavings },
+            lines, cacheSavings: days.stats.suffix(stats.range.days).reduce(0) { $0 + $1.cachedSavings },
             low: low.map { low in
                 (low.name, ModelName.named(low.days.stats.suffix(stats.range.days).flatMap(\.lines)))
             }) : []

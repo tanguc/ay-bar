@@ -1,6 +1,7 @@
 import DataSources
-import Quotas
 import Foundation
+import GatewayUsage
+import Quotas
 import Synchronization
 
 /// The module's factory: definition → `Provider`, its data sources made live
@@ -79,9 +80,11 @@ public enum ProviderFactory {
         cloudWatch: (any CloudWatchClient)? = nil,
         priceCatalog: (any PriceCatalog)? = nil,
         loginsInUse: (any LoginsInUse)? = nil,
+        gateways: UsageGateways? = nil,
         keptUsage: URL = keptUsageDirectory
     ) -> Provider {
-        Provider(
+        let gateway = gateways.map { Gateway(gateways: $0, settings: settings, definition: definition) }
+        return Provider(
             definition: definition,
             settings: settings,
             accounts: accounts,
@@ -95,21 +98,51 @@ public enum ProviderFactory {
             // its own saved settings (a gateway account names its records).
             usageHistory: usageHistory ?? definition.usageHistory(forDefaultAccount: definition.defaultAccountValues(
                 saved: { settings.value($0, forProvider: definition.id) }))
-                .map { history($0, login: definition.id, environment: environment, kept: keptUsage) },
-            makeUsageHistory: { history($0, login: $1, environment: environment, kept: keptUsage) },
+                .flatMap { history($0, login: definition.id, at: gateway, environment: environment, kept: keptUsage) },
+            makeUsageHistory: { history($0, login: $1, at: gateway, environment: environment, kept: keptUsage) },
             loginsInUse: loginsInUse,
             vault: secrets
         )
     }
 
-    /// A login's usage history on this Mac, its closed days kept under its lineup id,
+    /// The gateway a provider's logins are at: its own `gatewayURL` and key
+    /// file, or the ones Claude's page holds, where most people set them.
+    @MainActor
+    private struct Gateway {
+        let gateways: UsageGateways
+        let settings: any MultiAccountSettingsRepository
+        let definition: ProviderDefinition
+
+        func usage(of account: UsageLog.GatewayAccount, login: String) -> AccountsUsage {
+            let (settings, definition) = (settings, definition)
+            func value(_ id: String) -> String? {
+                [definition.id, "claude"].lazy.compactMap { settings.value(id, forProvider: $0)?.trimmingCharacters(in: .whitespaces) }
+                    .first { !$0.isEmpty } ?? definition.setting(id)?.default
+            }
+            let member: UsageMember.Account = switch account {
+            case .account(let ref): .ref(ref)
+            case .upstreamHost(let host): .host(host)
+            }
+            return gateways.usage(of: [UsageMember(id: login, account: member) {
+                guard let address = value("gatewayURL"), let file = value("gatewayKeyFile") else { return nil }
+                return UsageGateway(address: address, keyFile: DataSources.expandPath(file))
+            }])
+        }
+    }
+
+    /// A login's usage history: what the gateway counted, or its logs on this Mac, their closed days kept under its lineup id,
     /// and what its logs' scans read kept beside them, so a new process reads
     /// only what was appended since the last one.
     @MainActor
-    private static func history(_ definition: UsageLog.Definition, login: String,
-                                environment: @escaping @Sendable (String) -> String?, kept: URL) -> UsageHistory {
-        UsageHistory(definition, login: login,
-                     log: { DataSources.makeUsageLog($0, scripts: builtInScripts, environment: environment, scans: kept.appendingPathComponent("scans", isDirectory: true)) },
+    private static func history(_ definition: UsageLog.Definition, login: String, at gateway: Gateway?,
+                                environment: @escaping @Sendable (String) -> String?, kept: URL) -> UsageHistory? {
+        var counted: AccountsUsage?
+        if case .gateway(let account) = definition.records.source {
+            guard let gateway else { return nil }
+            counted = gateway.usage(of: account, login: login)
+        }
+        return UsageHistory(definition, login: login, gateway: counted,
+                     log: { DataSources.makeUsageLog($0, environment: environment, scans: kept.appendingPathComponent("scans", isDirectory: true)) },
                      ledger: { DayLedger(store: FileLedgerStore(directory: kept), key: $0) })
     }
 
@@ -131,10 +164,11 @@ public enum ProviderFactory {
         cloudWatch: (any CloudWatchClient)? = nil,
         priceCatalog: (any PriceCatalog)? = nil,
         loginsInUse: (any LoginsInUse)? = nil,
+        gateways: UsageGateways? = nil,
         keptUsage: URL = keptUsageDirectory
     ) throws -> Provider {
         make(try builtIn(id), settings: settings, accounts: accounts, secrets: secrets, guestPasses: guestPasses,
              usageHistory: usageHistory, environment: environment,
-             cloudWatch: cloudWatch, priceCatalog: priceCatalog, loginsInUse: loginsInUse, keptUsage: keptUsage)
+             cloudWatch: cloudWatch, priceCatalog: priceCatalog, loginsInUse: loginsInUse, gateways: gateways, keptUsage: keptUsage)
     }
 }

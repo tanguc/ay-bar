@@ -17,8 +17,7 @@ struct OmpUsageHistoryTests {
 
     private func history(environment: @escaping @Sendable (String) -> String? = { _ in nil }) throws -> UsageHistory {
         let definition = try #require(try ProviderFactory.builtIn("omp").usageHistory)
-        return UsageHistory(log: DataSources.makeUsageLog(definition, scripts: ProviderFactory.builtInScripts,
-                                                          environment: environment, homeDirectory: home))
+        return UsageHistory(log: DataSources.makeUsageLog(definition, environment: environment, homeDirectory: home))
     }
 
     private func report(environment: @escaping @Sendable (String) -> String? = { _ in nil }) async throws -> DailyUsageReport {

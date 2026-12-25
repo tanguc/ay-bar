@@ -269,13 +269,17 @@ public struct UsageDaysReport: Codable, Equatable, Sendable {
 
     /// Each card login's last `count` days, read from its own history on the
     /// ask — like a popover opening, never in the background. A login whose
-    /// provider declares no history has no series.
+    /// provider declares no history has no series, and one whose gateway
+    /// gives no answer has a series without `days`, which isn't zero usage.
     public static func read(_ overview: Overview, count: Int, endingOn now: Date = Date(),
                             calendar: Calendar = DataSources.calendar()) async -> UsageDaysReport {
         var series: [LoginDaySeries] = []
         for login in overview.cards.flatMap(\.logins) {
             guard let history = login.usageHistory else { continue }
-            let days = await history.days(in: .last(count, endingOn: now, calendar: calendar))
+            guard let days = try? await history.days(in: .last(count, endingOn: now, calendar: calendar)) else {
+                series.append(LoginDaySeries(id: login.id, name: login.name, days: nil))
+                continue
+            }
             series.append(LoginDaySeries(
                 id: login.id, name: login.name,
                 days: days.stats.map { DayUsage(stat: $0, knowsCost: days.knowsCost, calendar: calendar) }
@@ -289,9 +293,10 @@ public struct UsageDaysReport: Codable, Equatable, Sendable {
 public struct LoginDaySeries: Codable, Equatable, Sendable {
     public let id: String
     public let name: String
-    public let days: [DayUsage]
+    /// Left out when the gateway that counts them gave no answer
+    public let days: [DayUsage]?
 
-    public init(id: String, name: String, days: [DayUsage]) {
+    public init(id: String, name: String, days: [DayUsage]?) {
         self.id = id
         self.name = name
         self.days = days

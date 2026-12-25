@@ -95,8 +95,11 @@ enum ClaudeMemWords {
     }
 
     /// "<1% of 16,280 requests today"
-    static func gatewayShare(_ share: GatewayClientShare) -> String {
-        "\(percent(share.fraction)) of \(UsageFormat.whole(share.all)) requests today"
+    static func gatewayShare(_ reading: GatewayConsumers.Reading) -> String {
+        switch reading {
+        case .share(let share): "\(percent(share.fraction)) of \(UsageFormat.whole(share.all)) requests today"
+        case .notAllowed: "Not available: ay-bar's gateway key needs usage access \"all\""
+        }
     }
 
     /// "Mostly backup, 34", or the only one's name

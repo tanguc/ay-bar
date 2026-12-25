@@ -208,14 +208,12 @@ struct ClaudeMemMetrics: Decodable, Equatable {
 }
 
 /// fork: claude-mem's part of the requests the gateway served today, read
-/// from the gateway's usage ledger. Only lines that name their `client`
-/// count toward it, so it says nothing until the gateway writes the field.
+/// from the gateway's own count by client key.
 struct GatewayClientShare: Equatable {
     var claudeMem: Int
     var all: Int
 
-    /// `nil` when no request today named claude-mem: the ledger has no
-    /// `client` field yet, or claude-mem sent nothing
+    /// `nil` when claude-mem sent nothing today
     static func of(claudeMem: Int, all: Int) -> GatewayClientShare? {
         guard claudeMem > 0, all > 0 else { return nil }
         return GatewayClientShare(claudeMem: claudeMem, all: all)

@@ -44,7 +44,7 @@ struct AccountDetailPage: View {
             ModelShareSection(account: account, tab: tab)
             if settings.isShown(.today) {
                 TodaySection(title: tab.unpaused.count > 1 ? "Today, all \(settings.shown(tab.name)) accounts" : "Today",
-                             today: TodayUsage(of: tab.unpaused))
+                             accounts: tab.unpaused)
             }
             buttons.popoverSection()
         }
@@ -127,7 +127,7 @@ struct AccountDetailPage: View {
     }
 }
 
-/// Which models an account's logs say it used in the last seven days. No
+/// Which models an account used, as its gateway or its logs say, in the last seven days. No
 /// provider tells how much of a weekly limit each model took, so this is a
 /// share of the cost, or of the tokens when there is no cost.
 struct ModelShareSection: View {
@@ -137,8 +137,8 @@ struct ModelShareSection: View {
     @Environment(\.popoverTextSize) private var textSize
 
     var body: some View {
-        let (months, isShared) = logs
-        if let shares = ModelShare.lastSevenDays(of: months.compactMap(\.lastThirtyDays)) {
+        let (weeks, isShared) = weeks
+        if let shares = ModelShare.lastSevenDays(of: weeks) {
             AySection(title: "Models in the last 7 days" + (isShared ? ", all \(AppSettings.shared.shown(tab.name)) accounts" : ""),
                       note: "Share of \(shares.unit)") {
                 VStack(spacing: 8) {
@@ -160,10 +160,10 @@ struct ModelShareSection: View {
 
     /// Accounts that don't each have a log of their own share the ones there
     /// are, and nothing in a shared log says which account a request used.
-    private var logs: (logs: [UsageHistory], isShared: Bool) {
+    private var weeks: (weeks: [Days], isShared: Bool) {
         let own = tab.logins.compactMap(\.usageHistory)
-        if own.count == tab.logins.count, let mine = account.usageHistory { return ([mine], false) }
-        return (own, tab.logins.count > 1)
+        if own.count == tab.logins.count, let mine = account.usageHistory { return ([mine.lastSevenDays].compactMap(\.self), false) }
+        return ([UsageTotal(own).week].filter { !$0.isEmpty }, tab.logins.count > 1)
     }
 }
 

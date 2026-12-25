@@ -1,17 +1,17 @@
 import Foundation
 import Observation
 
-/// One login, as the recap asks it: its provider, the days it last read
-/// (`UsageHistory.lastThirtyDays`, which changes when its usage does), and its
-/// days in a range (`UsageHistory.days(in:)`).
-public struct RecapLogin {
+/// One provider's logins, as the recap asks them: the days they last read
+/// (`UsageTotal.month`, which changes when their usage does), and their
+/// days in a range, already one (`UsageTotal.days(in:)`).
+public struct RecapPart {
     public let providerId: String
     public let lastRead: @MainActor () -> Days?
-    public let days: @MainActor (DateRange) async -> Days
+    public let days: @MainActor (DateRange) async throws -> Days
 
     public init(providerId: String,
                 lastRead: @escaping @MainActor () -> Days?,
-                days: @escaping @MainActor (DateRange) async -> Days) {
+                days: @escaping @MainActor (DateRange) async throws -> Days) {
         self.providerId = providerId
         self.lastRead = lastRead
         self.days = days
@@ -40,32 +40,47 @@ public final class Recaps {
     /// What `recaps` were read from, and the read under way, if any.
     @ObservationIgnored private var shown: Reading?
     @ObservationIgnored private var underWay: Reading?
-    @ObservationIgnored private let logins: @MainActor () -> [RecapLogin]
+    @ObservationIgnored private let logins: @MainActor () -> [RecapPart]
+    /// Every provider's days as one, `nil` where the parts can only be added
+    @ObservationIgnored private let whole: @MainActor () -> (@MainActor (DateRange) async throws -> Days)?
     @ObservationIgnored private let now: () -> Date
     @ObservationIgnored private let calendar: Calendar
 
     /// - Parameters:
-    ///   - logins: the lineup's logins that read usage history, asked at each read.
+    ///   - logins: the lineup's providers that read usage history, asked at each read.
+    ///   - whole: reads all of them as one, when something can say that better than their sum.
     ///   - now: the clock.
     ///   - calendar: the person's calendar (`DataSources.calendar()`).
-    public init(logins: @escaping @MainActor () -> [RecapLogin],
+    public init(logins: @escaping @MainActor () -> [RecapPart],
+                whole: @escaping @MainActor () -> (@MainActor (DateRange) async throws -> Days)? = { nil },
                 now: @escaping () -> Date = Date.init,
                 calendar: Calendar) {
         self.logins = logins
+        self.whole = whole
         self.now = now
         self.calendar = calendar
     }
 
-    /// The recap over the monitor's lineup: each login that reads usage history.
+    /// The recap over the monitor's lineup: each provider that reads usage
+    /// history, its logins added up by the gateway that counts them.
     public convenience init(monitor: QuotaMonitor, now: @escaping () -> Date = Date.init, calendar: Calendar) {
         self.init(logins: { [weak monitor] in
-            (monitor?.lineup ?? []).compactMap { login in
-                login.usageHistory.map { history in
-                    RecapLogin(providerId: login.providerId,
-                               lastRead: { history.lastThirtyDays },
-                               days: { await history.days(in: $0) })
-                }
+            var histories: [String: [UsageHistory]] = [:]
+            var order: [String] = []
+            for login in monitor?.lineup ?? [] {
+                guard let history = login.usageHistory else { continue }
+                if histories[login.providerId] == nil { order.append(login.providerId) }
+                histories[login.providerId, default: []].append(history)
             }
+            return order.map { id in
+                let total = UsageTotal(histories[id] ?? [])
+                return RecapPart(providerId: id,
+                                 lastRead: { total.month },
+                                 days: { try await total.days(in: $0) })
+            }
+        }, whole: { [weak monitor] in
+            let total = UsageTotal((monitor?.lineup ?? []).compactMap(\.usageHistory))
+            return { try await total.days(in: $0) }
         }, now: now, calendar: calendar)
     }
 
@@ -81,7 +96,8 @@ public final class Recaps {
     }
 
     /// Reads every range again when one turned or a login's days were read
-    /// again since the last read; otherwise reads nothing.
+    /// again since the last read; otherwise reads nothing. When a place gives
+    /// no answer the recaps stay as they were: a sum without it would be wrong.
     public func readIfStale() async {
         let logins = logins()
         let date = now()
@@ -93,15 +109,22 @@ public final class Recaps {
 
         // Last week is this week's before, and last month this month's: each
         // distinct range is asked once.
-        var asked: [DateRange: [String: Days]] = [:]
+        let whole = whole()
+        var asked: [DateRange: (parts: [String: Days], whole: Days?)] = [:]
         var read: [RecapRange: Recap] = [:]
-        for range in RecapRange.allCases {
-            let this = range.range(containing: date, calendar: calendar)
-            let before = range.rangeBefore(containing: date, calendar: calendar)
-            for dates in [this, before] where asked[dates] == nil {
-                asked[dates] = await days(of: logins, in: dates)
+        do {
+            for range in RecapRange.allCases {
+                let this = range.range(containing: date, calendar: calendar)
+                let before = range.rangeBefore(containing: date, calendar: calendar)
+                for dates in [this, before] where asked[dates] == nil {
+                    asked[dates] = (try await days(of: logins, in: dates), try await whole?(dates))
+                }
+                read[range] = Recap(range: this, this: asked[this]?.parts ?? [:], before: asked[before]?.parts ?? [:],
+                                    whole: asked[this]?.whole, wholeBefore: asked[before]?.whole)
             }
-            read[range] = Recap(range: this, this: asked[this] ?? [:], before: asked[before] ?? [:])
+        } catch {
+            if underWay == current { underWay = nil }
+            return
         }
         // A newer read started meanwhile: its recaps are the ones to keep.
         guard underWay == current else { return }
@@ -113,10 +136,10 @@ public final class Recaps {
     }
 
     /// Each provider's days in `range`; two logins of one provider read as one.
-    private func days(of logins: [RecapLogin], in range: DateRange) async -> [String: Days] {
+    private func days(of logins: [RecapPart], in range: DateRange) async throws -> [String: Days] {
         var read: [String: [Days]] = [:]
         for login in logins {
-            read[login.providerId, default: []].append(await login.days(range))
+            read[login.providerId, default: []].append(try await login.days(range))
         }
         return read.mapValues(Days.merged)
     }

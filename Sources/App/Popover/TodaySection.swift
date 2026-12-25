@@ -9,20 +9,32 @@ import SwiftUI
 /// that use the same accounts.
 struct TodaySection: View {
     let title: String
-    let today: TodayUsage
+    let accounts: [Account]
 
     var body: some View {
-        if !today.isEmpty {
-            AySection(title: title, note: "Against all of yesterday") {
-                QuotaGrid(count: today.tiles.count, columns: 2, spacing: 8) { index in
-                    TodayTile(tile: today.tiles[index])
+        let total = UsageTotal(accounts.compactMap(\.usageHistory))
+        let today = TodayUsage(of: accounts)
+        let notice = UsageNotice(total.gateway)
+        VStack(spacing: 0) {
+            LiveUsageHold(usage: total.gateway)
+            if !today.isEmpty || notice != nil {
+                AySection(title: title, note: today.isEmpty ? "" : "Against all of yesterday") {
+                    VStack(spacing: 8) {
+                        if !today.isEmpty {
+                            QuotaGrid(count: today.tiles.count, columns: 2, spacing: 8) { index in
+                                TodayTile(tile: today.tiles[index])
+                            }
+                            .opacity(notice?.isOld == true ? 0.55 : 1)
+                        }
+                        if let notice { ModelsNote(notice.text) }
+                    }
                 }
             }
         }
     }
 }
 
-/// What a set of accounts used today, added up from what each has read.
+/// What a set of accounts used today, as the places that count them add it up.
 struct TodayUsage: Equatable {
     struct Tile: Equatable, Identifiable {
         let label: String
@@ -76,18 +88,18 @@ struct TodayUsage: Equatable {
         self.tiles = tiles
     }
 
-    /// Each account counts its own log, so their days add up.
+    /// The gateway adds up its accounts; a tool's own log is added to that.
     @MainActor
     init(of accounts: [Account]) {
         let histories = accounts.compactMap(\.usageHistory)
-        let report = DailyUsageReport.summed(histories.compactMap(\.report))
+        let total = UsageTotal(histories)
         var apps: [(label: String, report: DailyUsageReport)] = []
         for app in histories.flatMap(\.usedOtherApps) {
             guard let label = app.label, let report = app.report, !apps.contains(where: { $0.label == label }) else { continue }
             apps.append((label, report))
         }
-        self.init(report: report ?? accounts.compactMap { $0.snapshot?.dailyUsageReport }.first,
-                  hasCost: histories.isEmpty || histories.contains(where: \.hasCost), apps: apps)
+        self.init(report: total.report ?? accounts.compactMap { $0.snapshot?.dailyUsageReport }.first,
+                  hasCost: histories.isEmpty || total.gateway?.month?.hasCost == true || total.logs.contains(where: \.hasCost), apps: apps)
     }
 
     private static func tokens(_ label: String, _ report: DailyUsageReport) -> Tile {

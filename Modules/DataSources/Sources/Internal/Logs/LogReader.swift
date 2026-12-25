@@ -10,6 +10,8 @@ enum LogReader: Sendable {
     case json(JSONLogReader)
     case command(CommandLogReader)
     case sqlite(SQLiteLogReader)
+    /// The gateway counts these: there is no log
+    case none
 
     /// - Parameter expand: the caller's path language — `~` and
     ///   `${VAR:-default}` — resolved the way the platform's paths are.
@@ -32,6 +34,7 @@ enum LogReader: Sendable {
                                                                   environment: environment)
                                } })
             }, shapes: shapes))
+        case .gateway: self = .none
         case .sqlite(let call):
             self = .sqlite(SQLiteLogReader(call: call, shapes: shapes,
                                            homeDirectory: homeDirectory, environment: environment))
@@ -45,6 +48,7 @@ enum LogReader: Sendable {
         case .json(let reader): reader.records(since: since)
         case .command(let reader): await reader.records(since: since)
         case .sqlite(let reader): reader.records(since: since)
+        case .none: []
         }
     }
 
@@ -54,7 +58,7 @@ enum LogReader: Sendable {
         get async {
             switch self {
             case .jsonLines(let reader): await reader.lastScan
-            case .json, .command, .sqlite: nil
+            case .json, .command, .sqlite, .none: nil
             }
         }
     }

@@ -43,7 +43,7 @@ struct CommandLogTests {
 
     private func log(_ definition: UsageLog.Definition = Self.definition,
                      _ executor: (any CLIExecutor)?) -> UsageLog {
-        DataSources.makeUsageLog(definition, platform: platform(running: executor), scripts: { _ in nil },
+        DataSources.makeUsageLog(definition, platform: platform(running: executor),
                                  environment: { _ in nil }, homeDirectory: home, now: { [now] in now })
     }
 

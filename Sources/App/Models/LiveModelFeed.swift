@@ -3,12 +3,12 @@
 
 import Foundation
 import Observation
-import DataSources
 import Domain
+import Infrastructure
 
-/// *Right now*, read from the end of the usage logs. It has no timer: the
-/// page asks for a round while the popover is on screen and stops asking when
-/// it closes.
+/// *Right now*. What went through ay-gateway comes with its stream; a tool's
+/// own log is read from its end every few seconds, as long as the page asks.
+/// Every row is an object of its own, so one that changed redraws alone.
 @MainActor
 @Observable
 final class LiveModelFeed {
@@ -22,14 +22,71 @@ final class LiveModelFeed {
         let follower: @MainActor () -> UsageFollower?
     }
 
-    /// Assigned only when a row changed, so a quiet round draws nothing.
-    private(set) var live: LiveModels?
-    /// How many of the last round's logs can be followed at all.
+    /// The accounts the gateway counts, and their sum as it adds them up.
+    struct Counted {
+        let total: AccountsUsage
+        let accounts: [(name: String, usage: AccountsUsage)]
+    }
+
+    @MainActor
+    @Observable
+    final class Line: Identifiable {
+        nonisolated let id: String
+        fileprivate(set) var row: LiveModels.Row
+        /// The models an *Other* row stands for
+        fileprivate(set) var models: [String] = []
+
+        init(_ row: LiveModels.Row) {
+            id = row.id
+            self.row = row
+        }
+
+        fileprivate func show(_ row: LiveModels.Row, _ models: [String] = []) {
+            if row != self.row { self.row = row }
+            if models != self.models { self.models = models }
+        }
+    }
+
+    /// Busiest first. Changes when a model comes, goes or overtakes another.
+    private(set) var lines: [Line] = []
+    /// The rest of a long list as one, `nil` for a short one.
+    private(set) var other: Line?
+    private(set) var isActive = false
+    /// Something has been read
+    private(set) var hasRead = false
+    /// How many places can be followed at all, once a round has said.
     private(set) var followed: Int?
 
+    private var logs: [(account: String, span: UsageSpan)] = []
     @ObservationIgnored private var followers: [String: UsageFollower?] = [:]
+    @ObservationIgnored private var sync: ObservationRenderSync<LiveModels?>?
 
-    func refresh(_ sources: [Source], usedToday: Set<String>, limits: [AccountLimits], at now: Date = .now) async {
+    /// Follows the numbers until the task ends. `limits` and `usedToday` are
+    /// read again whenever one of them changed.
+    func follow(_ counted: Counted?, hasLogs: Bool, usedToday: @escaping @MainActor () -> Set<String>,
+                limits: @escaping @MainActor () -> [AccountLimits]) async {
+        let sync = ObservationRenderSync<LiveModels?>(read: { [weak self] in
+            guard let self else { return nil }
+            let now = Date.now
+            let recent = counted?.total.recent(until: now)
+            guard recent != nil || (hasLogs && followed != nil) else { return nil }
+            let accounts = counted?.accounts.flatMap { account in
+                (account.usage.recent(until: now) ?? []).map { (account: account.name, span: $0) }
+            } ?? []
+            return LiveModels(accounts + logs, totals: (recent ?? []) + logs.map(\.span), usedToday: usedToday(), limits: limits(), at: now)
+        }, render: { [weak self] in
+            guard let live = $0 else { return }
+            self?.show(live)
+        })
+        self.sync?.stop()
+        self.sync = sync
+        sync.start()
+        defer { sync.stop() }
+        while !Task.isCancelled { try? await Task.sleep(for: .seconds(3600)) }
+    }
+
+    /// One round over the tools' own logs.
+    func refresh(_ sources: [Source]) async {
         let wanted = Set(sources.map(\.id))
         for id in followers.keys where !wanted.contains(id) { followers[id] = nil }
         var spans: [(account: String, span: UsageSpan)] = []
@@ -39,8 +96,27 @@ final class LiveModelFeed {
             spans.append((source.name, await follower.last(Self.window)))
         }
         guard !Task.isCancelled else { return }
-        let next = LiveModels(spans, usedToday: usedToday, limits: limits, at: now)
-        if next != live { live = next }
+        // the window moves with every round, which is no news
+        if spans.map(\.account) != logs.map(\.account) || spans.map(\.span.lines) != logs.map(\.span.lines) { logs = spans }
         if followed != spans.count { followed = spans.count }
+    }
+
+    func show(_ live: LiveModels) {
+        let known = Dictionary(lines.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        let next = live.rows.map { row in
+            guard let line = known[row.id] else { return Line(row) }
+            line.show(row)
+            return line
+        }
+        if next.map(\.id) != lines.map(\.id) { lines = next }
+        if let rest = live.top.other {
+            if other == nil { other = Line(rest.row) }
+            other?.show(rest.row, rest.models)
+        } else if other != nil {
+            other = nil
+        }
+        let active = live.rows.contains { !$0.isIdle }
+        if active != isActive { isActive = active }
+        if !hasRead { hasRead = true }
     }
 }

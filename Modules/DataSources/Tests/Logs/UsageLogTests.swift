@@ -4,7 +4,7 @@ import Testing
 @testable import DataSources
 
 /// A usage log, end to end: the files its glob names, read into records,
-/// deduplicated, priced and summed into one stat per local day.
+/// deduplicated and summed into one stat per local day.
 @Suite
 struct UsageLogTests {
     static let definition = UsageLog.Definition(
@@ -17,8 +17,6 @@ struct UsageLogTests {
             tokens: UsageLog.Tokens(input: "$.reply.usage.in", output: "$.reply.usage.out",
                                     cacheWrite: "$.reply.usage.cacheIn", cacheRead: "$.reply.usage.cacheHit")
         ),
-        prices: UsageLog.Prices(file: "acme-prices.json"),
-        freeWhen: UsageLog.FreeWhen(localEndpoint: UsageLog.LocalEndpointRule(file: "~/.acme/config.json", url: [["$.baseURL"]])),
         sessionGap: 1800
     )
 
@@ -27,8 +25,7 @@ struct UsageLogTests {
     private let now = Date()
 
     private func log(_ definition: UsageLog.Definition = Self.definition) -> UsageLog {
-        DataSources.makeUsageLog(definition, scripts: { $0 == "acme-prices.json" ? PriceListTests.file : nil },
-                                 environment: { _ in nil }, homeDirectory: home, now: { [now] in now })
+        DataSources.makeUsageLog(definition, environment: { _ in nil }, homeDirectory: home, now: { [now] in now })
     }
 
     private func write(_ lines: [String], to name: String = "project/one.jsonl") throws {
@@ -79,7 +76,7 @@ struct UsageLogTests {
         #expect(log(definition).follower() == nil)
     }
 
-    @Test func `should cut a day into its hours and an hour into its minutes, priced as the day is`() async throws {
+    @Test func `should cut a day into its hours and an hour into its minutes`() async throws {
         try write([line(id: "1", at: stamp(daysAgo: 1)), line(id: "2", at: stamp(90, daysAgo: 1)),
                    line(id: "3", at: stamp(3600, daysAgo: 1)), line(id: "4", at: stamp())])
         let log = log()
@@ -181,21 +178,12 @@ struct UsageLogTests {
         #expect(await today().totalTokens == 7500)
     }
 
-    // MARK: - Prices
+    // MARK: - Cost
 
-    @Test func `should show the day's cost and cache savings from the price list`() async throws {
-        try write([line(input: 1000, output: 500, cacheRead: 1_000_000, at: stamp())])
-        let today = await today()
-        #expect(today.cacheReadTokens == 1_000_000)
-        #expect(today.cachedSavings == Decimal(string: "2.7"))
-        #expect(today.totalCost == Decimal(string: "0.3105"))
-    }
-
-    @Test func `should show the cost the log gives over any price, with each entry its own session`() async throws {
+    @Test func `should show the cost the log gives, with each entry its own session`() async throws {
         let definition = UsageLog.Definition(
             records: UsageLog.Records(files: "~/.acme/sessions/**/*.jsonl", at: "$.at",
-                                      tokens: UsageLog.Tokens(total: "$.tokens"), cost: "$.cost"),
-            prices: UsageLog.Prices(file: "acme-prices.json")
+                                      tokens: UsageLog.Tokens(total: "$.tokens"), cost: "$.cost")
         )
         try write([#"{"at":"\#(stamp())","tokens":1234,"cost":0.0123}"#])
         let today = await log(definition).days(last: 1)[0]
@@ -204,34 +192,6 @@ struct UsageLogTests {
         // Without a session gap, each record is a session and no working time is known.
         #expect(today.sessionCount == 1)
         #expect(today.workingTime == 0)
-    }
-
-    // MARK: - A local route
-
-    private func route(_ url: String) throws {
-        let config = home.appendingPathComponent(".acme/config.json")
-        try FileManager.default.createDirectory(at: config.deletingLastPathComponent(), withIntermediateDirectories: true)
-        try #"{"baseURL":"\#(url)"}"#.write(to: config, atomically: true, encoding: .utf8)
-    }
-
-    @Test func `should cost nothing today for an unlisted model when the tool runs on this Mac`() async throws {
-        try route("http://localhost:11434")
-        try write([line(model: "acme-internal-7b", at: stamp())])
-        #expect(await today().totalCost == 0)
-    }
-
-    @Test func `should estimate an unlisted model's cost when the tool runs on a remote gateway`() async throws {
-        try route("https://gateway.example.com")
-        try write([line(model: "acme-internal-7b", at: stamp())])
-        #expect(await today().totalCost == Decimal(string: "0.0105"))
-    }
-
-    @Test func `should keep an earlier day's cost when the tool runs on this Mac only now`() async throws {
-        try route("http://localhost:11434")
-        try write([line(model: "acme-internal-7b", at: stamp(daysAgo: 1))])
-        let days = await log().days(last: 2)
-        #expect(days[1].isEmpty)
-        #expect(days[0].totalCost == Decimal(string: "0.0105"))
     }
 
     // MARK: - Sessions
@@ -261,13 +221,12 @@ struct UsageLogTests {
 
     @Test func `should read a usage history definition with its defaults, and keep it when written out and read back`() throws {
         let json = #"""
-        { "records": { "files": "~/x/*.jsonl", "at": "$.at", "tokens": { "total": "$.n" } },
-          "freeWhen": { "localEndpoint": { "file": "~/x.json", "url": ["$.a", ["$.b", "$.c"]] } } }
+        { "records": { "files": "~/x/*.jsonl", "at": "$.at", "tokens": { "total": "$.n" } }, "sessionGap": 1800 }
         """#
         let definition = try JSONDecoder().decode(UsageLog.Definition.self, from: Data(json.utf8))
         #expect(definition.records.source == .files(glob: "~/x/*.jsonl", format: .jsonLines))
         #expect(definition.records.shapes.map(\.id) == [[]])
-        #expect(definition.freeWhen?.localEndpoint?.url == [["$.a"], ["$.b", "$.c"]])
+        #expect(definition.sessionGap == 1800)
         let again = try JSONDecoder().decode(UsageLog.Definition.self, from: JSONEncoder().encode(definition))
         #expect(again == definition)
     }
@@ -285,8 +244,7 @@ struct UsageLogTests {
                 model: "$.reply.model",
                 project: "$.dir",
                 tokens: UsageLog.Tokens(input: "$.reply.usage.in", output: "$.reply.usage.out")
-            ),
-            prices: UsageLog.Prices(file: "acme-prices.json")
+            )
         )
         try write([#"{"kind":"reply","reply":{"model":"m","usage":{"in":1000,"out":500}},"dir":"/Users/me/code/marron","at":"\#(stamp())"}"#,
                    #"{"kind":"reply","reply":{"model":"m","usage":{"in":100,"out":50}},"dir":"/Users/me/code/api","at":"\#(stamp(60))"}"#,
@@ -310,7 +268,7 @@ struct UsageLogTests {
         #expect(written.contains(#""model":"$.m""#))
     }
 
-    @Test func `should read other apps in a usage history with their label and own records, and no prices`() throws {
+    @Test func `should read other apps in a usage history with their label and own records`() throws {
         let json = #"""
         { "records": { "files": "~/x/*.jsonl", "at": "$.at", "tokens": { "total": "$.n" } },
           "otherApps": [{ "label": "Desk", "records": { "files": "~/desk.json", "format": "json",
@@ -320,15 +278,13 @@ struct UsageLogTests {
         let app = try #require(definition.otherApps?.first)
         #expect(app.label == "Desk")
         #expect(app.definition.records.shapes.map(\.at) == [.formatted(.init(field: "$.day", format: "yyyy-MM-dd"))])
-        #expect(app.definition.prices == nil)
         #expect(app.definition.otherApps == nil)
         #expect(try JSONDecoder().decode(UsageLog.Definition.self, from: JSONEncoder().encode(definition)) == definition)
     }
 
     @Test func `should keep the login's own usage history unchanged when other apps are added`() {
         let app = UsageLog.OtherApp(label: "Desk", records: UsageLog.Records(files: "~/desk.json", format: .json, at: "$.at"))
-        let with = UsageLog.Definition(records: Self.definition.records, prices: Self.definition.prices,
-                                       freeWhen: Self.definition.freeWhen, sessionGap: Self.definition.sessionGap, otherApps: [app])
+        let with = UsageLog.Definition(records: Self.definition.records, sessionGap: Self.definition.sessionGap, otherApps: [app])
         #expect(log(with).fingerprint == log().fingerprint)
     }
 

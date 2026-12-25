@@ -70,6 +70,13 @@ final class GatewayPluginsModel {
         return value.isEmpty ? defaultAddress : value
     }
 
+    /// The same gateway with the client key ay-bar asks for usage with
+    static func usageGateway() -> UsageGateway? {
+        let saved = AppSettings.shared.provider.value("gatewayKeyFile", forProvider: "claude")
+        guard let file = ProviderFactory.builtInDefinitions["claude"]?.setting("gatewayKeyFile")?.value(from: saved), !file.isEmpty else { return nil }
+        return UsageGateway(address: settingsAddress(), keyFile: DataSources.expandPath(file))
+    }
+
     var gatewayAddress: String { address() }
 
     func isRequired(_ plugin: GatewayPlugin) -> Bool {

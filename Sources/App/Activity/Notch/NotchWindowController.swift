@@ -108,6 +108,11 @@ final class NotchWindowController {
         window?.orderFrontRegardless()
     }
 
+    /// Whether the panel hangs open
+    var isExpanded: Bool { state.isExpanded }
+
+    func update(today: DailyUsageStat?) { state.today = today }
+
     private func hide() {
         window?.orderOut(nil)
         isPointerOverNotch = false

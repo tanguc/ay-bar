@@ -97,6 +97,8 @@ struct AyBarApp: App {
     @State private var localAPITask: Task<Void, Never>?
     @State private var sessionSweepTask: Task<Void, Never>?
 
+    private let usageReconnector: UsageReconnector
+
     /// How often ay-bar checks that each session's Claude Code process still exists.
     private static let sessionSweepInterval: Duration = .seconds(30)
 
@@ -137,6 +139,11 @@ struct AyBarApp: App {
         let vault = ProviderVault()
         // A variable exported only in the login shell (#170), for a lookup that says `loginShell`.
         let shellEnvironment = ShellEnvironment()
+        // What goes through ay-gateway is counted and priced there
+        let gateways = UsageGateways(calendar: { DataSources.calendar() })
+        let reconnector = UsageReconnector(gateways)
+        usageReconnector = reconnector
+        reconnector.start()
         let engine = Engine(
             settings: settingsRepository,
             vault: vault,
@@ -145,7 +152,8 @@ struct AyBarApp: App {
             // The AWS SDK, linked by AWSClients alone, made once for a definition that reads the cloud.
             cloud: { (AWSClients.makeCloudWatch(), AWSClients.makePriceCatalog()) },
             // Guest passes run the declaring definition's CLI, at its CLI location (#210).
-            guestPasses: { cli in ClaudeGuestPassSource(claudeBinary: cli) }
+            guestPasses: { cli in ClaudeGuestPassSource(claudeBinary: cli) },
+            gateways: gateways
         )
         let definitions = ProviderCatalog().detect()
         // What was saved for an extension before it was a definition moves once.
@@ -254,7 +262,8 @@ struct AyBarApp: App {
         gatewayLogins.onChange = { loginAlerts.review($0) }
         gatewayLogins.start()
 
-        let claudeMem = ClaudeMemWatch(enabled: { AppSettings.shared.claudeMemEnabled })
+        let claudeMem = ClaudeMemWatch(consumers: GatewayConsumers(asker: gateways.asker, gateway: { GatewayPluginsModel.usageGateway() }),
+                                      enabled: { AppSettings.shared.claudeMemEnabled })
         self.claudeMem = claudeMem
         claudeMem.start()
 

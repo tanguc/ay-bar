@@ -47,14 +47,14 @@ struct RecapsTests {
 
     /// A login whose log answers each range with the days that fall in it —
     /// as `UsageHistory.days(in:)` does.
-    private func login(_ provider: String, _ log: Log) -> RecapLogin {
-        RecapLogin(providerId: provider, lastRead: { log.lastRead }) { range in
+    private func login(_ provider: String, _ log: Log) -> RecapPart {
+        RecapPart(providerId: provider, lastRead: { log.lastRead }) { range in
             log.asked += 1
             return Days(log.stats.filter { range.contains($0.date, calendar: self.calendar) }, knowsCost: true)
         }
     }
 
-    private func recaps(_ logins: [RecapLogin], now: @escaping () -> Date) -> Recaps {
+    private func recaps(_ logins: [RecapPart], now: @escaping () -> Date) -> Recaps {
         Recaps(logins: { logins }, now: now, calendar: calendar)
     }
 
@@ -177,7 +177,7 @@ struct RecapsTests {
     @Test func `should read again after a read that was cancelled`() async {
         let log = Log([day(21, cost: 12)])
         var cancelNext = true
-        let cancelling = RecapLogin(providerId: "a", lastRead: { log.lastRead }) { range in
+        let cancelling = RecapPart(providerId: "a", lastRead: { log.lastRead }) { range in
             if cancelNext { cancelNext = false; withUnsafeCurrentTask { $0?.cancel() } }
             return Days(log.stats.filter { range.contains($0.date, calendar: self.calendar) }, knowsCost: true)
         }
@@ -237,5 +237,42 @@ struct RecapsTests {
         let recaps = recaps([login("a", Log([day(21, cost: 12)]))]) { self.date(22) }
 
         #expect(recaps.recap(for: .this(.week)) == nil)
+    }
+
+    /// A provider whose place gives no answer isn't a provider that used nothing.
+    @Test func `should keep the recap it has when a place gives no answer`() async {
+        struct NoAnswer: Error {}
+        let log = Log([day(21, cost: 12)])
+        var answers = true
+        let part = RecapPart(providerId: "a", lastRead: { log.lastRead }) { range in
+            guard answers else { throw NoAnswer() }
+            return Days(log.stats.filter { range.contains($0.date, calendar: self.calendar) }, knowsCost: true)
+        }
+        let recaps = recaps([part]) { self.date(22) }
+        await recaps.readIfStale()
+
+        answers = false
+        log.lastRead = nil
+        await recaps.readIfStale()
+        #expect(recaps.recap(for: .this(.week))?.total == 12)
+
+        answers = true
+        log.stats.append(day(22, cost: 8))
+        await recaps.readIfStale()
+        #expect(recaps.recap(for: .this(.week))?.total == 20)
+    }
+
+    /// Two accounts of one gateway that worked at the same time worked once.
+    @Test func `should take the whole from who can add it up`() async {
+        func part(_ id: String) -> RecapPart {
+            RecapPart(providerId: id, lastRead: { nil }) { _ in Days([self.day(21, cost: 5)], knowsCost: true) }
+        }
+        let both = DailyUsageStat(date: date(21), totalCost: 10, totalTokens: 20, workingTime: 600, sessionCount: 1)
+        let recaps = Recaps(logins: { [part("a"), part("b")] }, whole: { { _ in Days([both], knowsCost: true) } },
+                            now: { self.date(22) }, calendar: calendar)
+        await recaps.readIfStale()
+        #expect(recaps.recap(for: .this(.week))?.sessions == 1)
+        #expect(recaps.recap(for: .this(.week))?.workingTime == 600)
+        #expect(recaps.recap(for: .this(.week))?.providers.map(\.share) == [0.5, 0.5])
     }
 }

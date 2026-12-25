@@ -42,6 +42,7 @@ struct NotchRootView: View {
             if state.isExpanded {
                 NotchPanelView(
                     content: state.content,
+                    state: state,
                     refresh: state.refresh,
                     snooze: state.snooze,
                     bringForward: state.bringForward

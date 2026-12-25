@@ -163,7 +163,7 @@ public struct ProviderDefinition: Sendable, Equatable, Codable {
         public static let accountIdValue = "accountId"
         /// Fork: the login's account on the local gateway (an ay-gateway auth
         /// file name). A usage history reads it as `{{account.gatewayAuth}}`,
-        /// usually hashed to match the gateway usage file's `auth_ref`. An
+        /// hashed, as the gateway names accounts to its clients. An
         /// added login keeps it in its probe config, the plain login under
         /// its provider's settings; it is never asked on a form.
         public static let gatewayAuthValue = "gatewayAuth"

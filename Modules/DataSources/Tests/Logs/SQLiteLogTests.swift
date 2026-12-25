@@ -36,7 +36,7 @@ struct SQLiteLogTests {
     private static let definition = UsageLog.Definition(records: records(query: "SELECT id, at, used, out, cacheRead, cost FROM live"), sessionGap: 1800)
 
     private func log(_ definition: UsageLog.Definition = Self.definition) -> UsageLog {
-        DataSources.makeUsageLog(definition, platform: Platform.current, scripts: { _ in nil },
+        DataSources.makeUsageLog(definition, platform: Platform.current,
                                         environment: { _ in nil }, homeDirectory: home, now: { [now] in now })
     }
 

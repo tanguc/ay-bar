@@ -94,7 +94,7 @@ struct OpenCodeUsageHistoryTests {
         let definition = try #require(try ProviderFactory.builtIn("opencode-go").usageHistory)
         let home = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         try OpenCodeStore.make(at: home.appendingPathComponent("data/opencode/opencode.db"), places: places, messages)
-        return DataSources.makeUsageLog(definition, scripts: { _ in nil },
+        return DataSources.makeUsageLog(definition,
                                         environment: { $0 == "XDG_DATA_HOME" ? home.appendingPathComponent("data").path : nil },
                                         homeDirectory: home)
     }
@@ -147,7 +147,6 @@ struct OpenCodeUsageHistoryTests {
 
     @Test func `should know the day's cost from the log itself, with no price list`() throws {
         let definition = try #require(try ProviderFactory.builtIn("opencode-go").usageHistory)
-        #expect(definition.prices == nil)
         #expect(definition.records.shapes.allSatisfy { $0.cost != nil })
     }
 

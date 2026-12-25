@@ -5,22 +5,22 @@ import Quotas
 
 /// HOW TO EXTRACT A LOGIN'S USAGE HISTORY — the one part that differs per
 /// provider. Built from a definition's `usageHistory` block, filled with the
-/// login's values: where its tool's logs are, how a record reads, what a
-/// token costs. `days(in:)` reads and prices them into one stat per day
+/// login's values: where its tool's logs are and how a record reads.
+/// `days(in:)` reads them into one stat per day
 /// (docs/features/usage-history/daily-usage/design.md).
 ///
-/// Every reader yields the same record, so deduplication, days, sessions and
-/// prices never learn which tool wrote the log.
+/// Every reader yields the same record, so deduplication, days and sessions
+/// never learn which tool wrote the log. ay-bar has no prices of its own: a
+/// log costs what it wrote down, and what went through ay-gateway costs what
+/// the gateway says (`gateway`).
 public struct UsageLog: Sendable {
     let definition: Definition
     let reader: LogReader
-    let prices: PriceList?
-    let localEndpoint: LocalEndpoint?
     /// The local calendar its days are counted in.
     public let calendar: Calendar
     let now: @Sendable () -> Date
-    /// Changes whenever how the logs read does — the definition, the price
-    /// file, where the files are — so days kept under an older one are
+    /// Changes whenever how the logs read does — the definition,
+    /// where the files are — so days kept under an older one are
     /// summed again.
     public let fingerprint: String
 
@@ -30,9 +30,9 @@ public struct UsageLog: Sendable {
     /// Now, as this log's clock tells it.
     public var currentTime: Date { now() }
 
-    /// Whether these logs can say what a day cost: a price list, or a cost
-    /// every shape of the log writes itself. Without either every cost reads zero.
-    public var knowsCost: Bool { prices != nil || definition.records.shapes.allSatisfy { $0.cost != nil } }
+    /// Whether these logs can say what a day cost: a cost every
+    /// shape of the log writes itself. Without one every cost reads zero.
+    public var knowsCost: Bool { definition.records.shapes.allSatisfy { $0.cost != nil } }
 
     /// One stat per day of `range`, every date present; a day with nothing
     /// is an empty day. Unreadable files are skipped; a command that fails,
@@ -48,15 +48,8 @@ public struct UsageLog: Sendable {
         let records = LogRecord.deduplicated(raw)
         AppLog.probes.info("Usage history: \(raw.count) raw records, \(records.count) after dedup")
 
-        // `freeWhen` describes the route now, so it prices only the day that
-        // holds now: an earlier day keeps its estimate.
-        let today = calendar.startOfDay(for: now())
-        let freeDay = range.contains(today, calendar: calendar) && localEndpoint?.isLocal() == true ? today : nil
-        if freeDay != nil {
-            AppLog.probes.debug("Usage history: routed at a local endpoint — unpriced models cost nothing today")
-        }
         return DayAggregator.days(records, in: range, calendar: calendar, sessionGap: definition.sessionGap,
-                                  prices: prices, freeOn: freeDay, countsRequests: countsRequests)
+                                  countsRequests: countsRequests)
     }
 
     /// Whether a record is one model call. A log with one document a session
@@ -64,12 +57,6 @@ public struct UsageLog: Sendable {
     public var countsRequests: Bool {
         if case .files(_, .json) = definition.records.source { return false }
         return true
-    }
-
-    /// Whether the records come from ay-gateway's usage file, not a tool's own logs.
-    public var readsGateway: Bool {
-        guard case .files(let glob, _) = definition.records.source else { return false }
-        return glob.contains("LLM_ARCHIVE_USAGE")
     }
 
     /// What each of `intervals` spent, split by model. Read from the log each
@@ -81,10 +68,7 @@ public struct UsageLog: Sendable {
     }
 
     func spans(of records: [LogRecord], in intervals: [DateInterval]) -> [UsageSpan] {
-        let isLocal = intervals.contains { calendar.isDate($0.start, inSameDayAs: today) } && localEndpoint?.isLocal() == true
-        return DayAggregator.spans(records, in: intervals, prices: prices,
-                                   servedLocally: { isLocal && calendar.isDate($0, inSameDayAs: today) },
-                                   countsRequests: countsRequests)
+        DayAggregator.spans(records, in: intervals, countsRequests: countsRequests)
     }
 
     /// Follows the log's end, for what was used in the last minutes. `nil` for
@@ -105,9 +89,6 @@ extension UsageLog {
     /// A definition's `usageHistory` block: the JSON, no behaviour.
     public struct Definition: Sendable, Equatable, Codable {
         public let records: Records
-        /// What a token costs, when the log doesn't say.
-        public let prices: Prices?
-        public let freeWhen: FreeWhen?
         /// A pause longer than this many seconds starts a working session;
         /// without one, each record is a session and no working time is known.
         public let sessionGap: Double?
@@ -116,32 +97,26 @@ extension UsageLog {
         /// added login's patch sets it to `null`: the apps belong to the Mac.
         public let otherApps: [OtherApp]?
 
-        public init(records: Records, prices: Prices? = nil, freeWhen: FreeWhen? = nil, sessionGap: Double? = nil,
-                    otherApps: [OtherApp]? = nil) {
+        public init(records: Records, sessionGap: Double? = nil, otherApps: [OtherApp]? = nil) {
             self.records = records
-            self.prices = prices
-            self.freeWhen = freeWhen
             self.sessionGap = sessionGap
             self.otherApps = otherApps
         }
     }
 
-    /// Another app's usage — `{label, records, prices?}`, read like a login's
-    /// own logs and shown under its own name. Without prices it has tokens
-    /// and no cost.
+    /// Another app's usage — `{label, records}`, read like a login's
+    /// own logs and shown under its own name.
     public struct OtherApp: Sendable, Equatable, Codable {
         public let label: String
         public let records: Records
-        public let prices: Prices?
 
-        public init(label: String, records: Records, prices: Prices? = nil) {
+        public init(label: String, records: Records) {
             self.label = label
             self.records = records
-            self.prices = prices
         }
 
-        /// How its days are read: its own records and prices, nothing of the login's.
-        public var definition: Definition { Definition(records: records, prices: prices) }
+        /// How its days are read: its own records, nothing of the login's.
+        public var definition: Definition { Definition(records: records) }
     }
 
     /// The log: where its records are — files on this Mac, or the answer of
@@ -149,7 +124,7 @@ extension UsageLog {
     /// written in, or its `shapes`, when the log writes one more than one
     /// way. Paths are in the mapping's path language.
     public struct Records: Sendable, Equatable, Codable {
-        /// Where the records are. The three cases are the whole of it, so a
+        /// Where the records are. The four cases are the whole of it, so a
         /// log that holds more than one, or none, cannot be written at all.
         public let source: Source
         /// The ways the log writes a record, in order: a line is read by the
@@ -170,6 +145,14 @@ extension UsageLog {
             /// of the answer a record — the app's records without its CLI in
             /// between, so a subcommand's coming and going changes nothing.
             case sqlite(SQLiteCall)
+            /// Requests ay-gateway counted. No log on this Mac is read: the
+            /// gateway is asked for its totals.
+            case gateway(GatewayAccount)
+        }
+
+        /// Records the gateway counts, which have no shape to read.
+        public init(gateway: GatewayAccount) {
+            self.init(source: .gateway(gateway), shapes: [])
         }
 
         /// A log that writes a record one way, its fields given inline.
@@ -207,6 +190,10 @@ extension UsageLog {
         public init(from decoder: Decoder) throws {
             let container = try decoder.container(keyedBy: CodingKeys.self)
             let source = try Source(from: container)
+            if case .gateway = source {
+                self.init(source: source, shapes: [])
+                return
+            }
             guard container.contains(.shapes) else {
                 self.init(source: source, shapes: [try Shape(from: decoder)])
                 return
@@ -229,6 +216,7 @@ extension UsageLog {
         public func encode(to encoder: Encoder) throws {
             var container = encoder.container(keyedBy: CodingKeys.self)
             switch source {
+            case .gateway(let account): return try container.encode(account, forKey: .gateway)
             case .command(let call): try container.encode(call, forKey: .command)
             case .sqlite(let call): try container.encode(call, forKey: .sqlite)
             case .files(let glob, let format):
@@ -242,7 +230,36 @@ extension UsageLog {
             }
         }
 
-        enum CodingKeys: String, CodingKey { case files, command, sqlite, format, shapes, `where`, at, id, model, project, tokens, cost }
+        enum CodingKeys: String, CodingKey { case files, command, sqlite, gateway, format, shapes, `where`, at, id, model, project, tokens, cost }
+    }
+
+    /// A login as ay-gateway knows it, by its account there or by the host
+    /// its key's requests go to.
+    public enum GatewayAccount: Sendable, Equatable, Codable {
+        /// The SHA-256 of the account's id on the gateway
+        case account(String)
+        case upstreamHost(String)
+
+        private enum CodingKeys: String, CodingKey { case account, upstreamHost }
+
+        public init(from decoder: Decoder) throws {
+            let container = try decoder.container(keyedBy: CodingKeys.self)
+            switch (try container.decodeIfPresent(String.self, forKey: .account), try container.decodeIfPresent(String.self, forKey: .upstreamHost)) {
+            case (let account?, nil): self = .account(account)
+            case (nil, let host?): self = .upstreamHost(host)
+            default:
+                throw DecodingError.dataCorruptedError(forKey: .account, in: container,
+                    debugDescription: "`gateway` names an `account` or an `upstreamHost`, one of them.")
+            }
+        }
+
+        public func encode(to encoder: Encoder) throws {
+            var container = encoder.container(keyedBy: CodingKeys.self)
+            switch self {
+            case .account(let ref): try container.encode(ref, forKey: .account)
+            case .upstreamHost(let host): try container.encode(host, forKey: .upstreamHost)
+            }
+        }
     }
 
     /// One way a log writes a usage record, read whole: its own filter and
@@ -260,7 +277,7 @@ extension UsageLog {
         /// model; named at aggregation, never kept as a path.
         public let project: String?
         public let tokens: Tokens
-        /// The log's own cost, which wins over any price.
+        /// The log's own cost
         public let cost: String?
 
         public init(where condition: Match? = nil, at: At, id: [String] = [], model: String? = nil,
@@ -371,9 +388,6 @@ extension UsageLog {
         public let input: String?
         public let output: String?
         public let cacheWrite: String?
-        /// The part of `cacheWrite` kept an hour, which costs more than a
-        /// five-minute write.
-        public let cacheWrite1h: String?
         public let cacheRead: String?
         public let total: String?
         /// The log's input count already holds its cache reads, so they are
@@ -385,76 +399,17 @@ extension UsageLog {
         /// added into `output`.
         public let reasoningOutput: String?
 
-        public init(input: String? = nil, output: String? = nil, cacheWrite: String? = nil, cacheWrite1h: String? = nil,
+        public init(input: String? = nil, output: String? = nil, cacheWrite: String? = nil,
                     cacheRead: String? = nil, total: String? = nil, inputIncludesCacheRead: Bool? = nil,
                     reasoningOutput: String? = nil) {
             self.input = input
             self.output = output
             self.cacheWrite = cacheWrite
-            self.cacheWrite1h = cacheWrite1h
             self.cacheRead = cacheRead
             self.total = total
             self.inputIncludesCacheRead = inputIncludesCacheRead
             self.reasoningOutput = reasoningOutput
         }
-    }
-
-    /// A price file shipped beside the definition.
-    public struct Prices: Sendable, Equatable, Codable {
-        public let file: String
-
-        public init(file: String) {
-            self.file = file
-        }
-    }
-
-    public struct FreeWhen: Sendable, Equatable, Codable {
-        public let localEndpoint: LocalEndpointRule?
-
-        public init(localEndpoint: LocalEndpointRule?) {
-            self.localEndpoint = localEndpoint
-        }
-    }
-
-    /// An unpriced model costs nothing when a base URL in `file` is on this Mac.
-    public struct LocalEndpointRule: Sendable, Equatable, Codable {
-        /// The tool's settings file — a list where the tool keeps it in
-        /// another place for the default account.
-        public let file: PathPattern
-        /// The first entry that answers decides; a list of paths is one entry,
-        /// and `[*]` walks every element of a list.
-        public let url: [[String]]
-
-        public init(file: PathPattern, url: [[String]]) {
-            self.file = file
-            self.url = url
-        }
-
-        public init(from decoder: Decoder) throws {
-            let container = try decoder.container(keyedBy: CodingKeys.self)
-            file = try container.decode(PathPattern.self, forKey: .file)
-            var entries = try container.nestedUnkeyedContainer(forKey: .url)
-            var url: [[String]] = []
-            while !entries.isAtEnd {
-                if let path = try? entries.decode(String.self) {
-                    url.append([path])
-                } else {
-                    url.append(try entries.decode([String].self))
-                }
-            }
-            self.url = url
-        }
-
-        public func encode(to encoder: Encoder) throws {
-            var container = encoder.container(keyedBy: CodingKeys.self)
-            try container.encode(file, forKey: .file)
-            var entries = container.nestedUnkeyedContainer(forKey: .url)
-            for entry in url {
-                if entry.count == 1 { try entries.encode(entry[0]) } else { try entries.encode(entry) }
-            }
-        }
-
-        private enum CodingKeys: String, CodingKey { case file, url }
     }
 }
 
@@ -466,6 +421,14 @@ extension UsageLog.Records.Source {
         let command = try container.decodeIfPresent(CommandCall.self, forKey: .command)
         let sqlite = try container.decodeIfPresent(SQLiteCall.self, forKey: .sqlite)
         let files = try container.decodeIfPresent(String.self, forKey: .files)
+        if let account = try container.decodeIfPresent(UsageLog.GatewayAccount.self, forKey: .gateway) {
+            guard command == nil, sqlite == nil, files == nil else {
+                throw DecodingError.dataCorruptedError(forKey: .gateway, in: container,
+                    debugDescription: "What the gateway counts isn't read from a log as well.")
+            }
+            self = .gateway(account)
+            return
+        }
         switch (command, sqlite, files) {
         case (.some(let call), .none, .none):
             self = .command(call)
@@ -482,26 +445,23 @@ extension UsageLog.Records.Source {
 
 extension DataSources {
     /// A login's usage log, reading this platform's files or running this
-    /// platform's commands. `scripts` finds the price file shipped beside
-    /// the definition. Its days are the person's, in their OS's zone (#565).
+    /// platform's commands. Its days are the person's, in their OS's zone (#565).
     /// With `scans`, a log read from `jsonLines` files keeps what it read in
     /// that folder, so the next process reads only what was appended since.
     public static func makeUsageLog(
         _ definition: UsageLog.Definition,
-        scripts: @escaping ScriptSource = { _ in nil },
         environment: @escaping @Sendable (String) -> String? = { ProcessInfo.processInfo.environment[$0] },
         homeDirectory: URL = FileManager.default.homeDirectoryForCurrentUser,
         scans: URL? = nil,
         now: @escaping @Sendable () -> Date = { Date() }
     ) -> UsageLog {
-        makeUsageLog(definition, platform: .current, scripts: scripts, environment: environment,
+        makeUsageLog(definition, platform: .current, environment: environment,
                      homeDirectory: homeDirectory, scans: scans, now: now)
     }
 
     static func makeUsageLog(
         _ definition: UsageLog.Definition,
         platform: Platform,
-        scripts: @escaping ScriptSource = { _ in nil },
         environment: @escaping @Sendable (String) -> String? = { ProcessInfo.processInfo.environment[$0] },
         homeDirectory: URL = FileManager.default.homeDirectoryForCurrentUser,
         scans: URL? = nil,
@@ -516,8 +476,8 @@ extension DataSources {
         // A command's answer is named by its command; a log's records by their path, a database's by its call.
         let source: UsageLog.Records.Source
         switch definition.records.source {
-        case .command(let call):
-            source = .command(call)
+        case .command, .gateway:
+            source = definition.records.source
         case .files(let glob, let format):
             source = .files(glob: Paths.fingerprintPath(glob, homeDirectory: homeDirectory, environment: pathsEnvironment),
                             format: format)
@@ -526,13 +486,11 @@ extension DataSources {
                                         queries: call.queries))
         }
         let records = UsageLog.Records(source: source, shapes: definition.records.shapes)
-        let own = UsageLog.Definition(records: records, prices: definition.prices,
-                                      freeWhen: definition.freeWhen, sessionGap: definition.sessionGap)
+        let own = UsageLog.Definition(records: records, sessionGap: definition.sessionGap)
         hash.update(data: (try? encoder.encode(own)) ?? Data())
         if case .files(let files, _) = definition.records.source {
             hash.update(data: Data(expand(files).utf8))
         }
-        hash.update(data: Data((definition.prices.flatMap { scripts($0.file) } ?? "").utf8))
         hash.update(data: Data("\(DayAggregator.summingVersion)\n".utf8))
         let fingerprint = hash.finalize().map { String(format: "%02x", $0) }.joined()
         // What a scan keeps is records, already timed in the person's zone: kept apart per zone.
@@ -543,8 +501,6 @@ extension DataSources {
             reader: LogReader(definition.records, expand: expand, platform: platform,
                               homeDirectory: homeDirectory, environment: pathsEnvironment,
                               kept: scans?.appendingPathComponent(scanName + ".json")),
-            prices: definition.prices.flatMap { PriceList.load($0.file, from: scripts) },
-            localEndpoint: definition.freeWhen?.localEndpoint.map { LocalEndpoint(file: Paths.resolve($0.file, homeDirectory: homeDirectory, environment: pathsEnvironment), url: $0.url) },
             calendar: platform.calendar,
             now: now,
             fingerprint: fingerprint

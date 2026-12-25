@@ -161,9 +161,10 @@ struct OpenUncensoredDefinitionTests {
         await #expect(throws: UsageError.authenticationRequired) { try await provider.refresh(work) }
     }
 
-    @Test func `should read the gateway usage file's OpenUncensored requests by base url, whatever key served them`() throws {
-        let history = try #require(try ProviderFactory.builtIn("openuncensored").defaultAccountHistory)
-        #expect(history.records.shapes.first?.where == Match(path: "$.base_url", equals: .string("https://api.openuncensored.com/v1")))
-        #expect(!UsageHistory(log: DataSources.makeUsageLog(history, environment: { _ in nil })).knowsCost)
+    @Test func `should show what the gateway sent to its host, whatever key served it`() async throws {
+        let gateway = try GatewayThatCounts(tokens: ["cc": 700], hosts: ["api.openuncensored.com": "cc"])
+        let history = try #require(try gateway.provider("openuncensored").usageHistory)
+        await history.read()
+        #expect(history.report?.today.totalTokens == 700)
     }
 }

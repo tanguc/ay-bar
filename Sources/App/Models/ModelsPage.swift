@@ -7,9 +7,9 @@ import Domain
 /// The Models tab: what each model does right now (*Live*) and what it used
 /// (*Stats*), for one product's logins or for all of them.
 ///
-/// It reads what is already there: the accounts' last limits, the usage logs
-/// their providers name, and the sessions Claude Code's hooks report. Nothing
-/// is fetched, and nothing is read while the popover is closed.
+/// It shows the accounts' last limits, what ay-gateway counted or the usage
+/// logs their providers name, and the sessions Claude Code's hooks report.
+/// Nothing is read while the popover is closed.
 struct ModelsPage: View {
     let monitor: QuotaMonitor
     let sessionMonitor: SessionMonitor

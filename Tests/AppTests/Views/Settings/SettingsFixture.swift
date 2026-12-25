@@ -98,7 +98,7 @@ struct SettingsFixture {
                 .environment(QuotaAlerts(settings: fixture.repository, destination: AlertDestinations([])))
                 .environment(fixture.webhooks)
                 .environment(fixture.gatewayLogins)
-                .environment(ClaudeMemWatch(folder: FileManager.default.temporaryDirectory.appending(path: "no-claude-mem"), ledger: nil))
+                .environment(ClaudeMemWatch(folder: FileManager.default.temporaryDirectory.appending(path: "no-claude-mem"), consumers: nil))
                 .noMotion()
         }
     }

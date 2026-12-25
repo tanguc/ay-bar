@@ -10,7 +10,7 @@ import Testing
 
 /// NanoGPT as data: the subscription's weekly input tokens and daily images
 /// from its usage endpoint, the balance from check-balance, and tokens from
-/// the gateway's usage file.
+/// what the gateway sent to its host.
 @MainActor @Suite
 struct NanoGPTDefinitionTests {
     static let usage = #"{"active":true,"state":"active","limits":{"weeklyInputTokens":60000000,"dailyInputTokens":null,"dailyImages":100},"dailyInputTokens":null,"weeklyInputTokens":{"used":2029,"remaining":59997971,"percentUsed":0.25,"resetAt":1795996800000},"dailyImages":{"used":10,"remaining":90,"percentUsed":0.1,"resetAt":1795996800000},"period":{"currentPeriodEnd":"2026-12-27T07:02:56.632Z"},"routing":{"recommendedMode":"subscription","reason":"included_quota_available","subscriptionQuotaAvailable":true}}"#
@@ -94,10 +94,10 @@ struct NanoGPTDefinitionTests {
         await #expect(throws: UsageError.authenticationRequired) { try await make(usageStatus: 401).refreshPlain() }
     }
 
-    @Test func `should read the gateway usage file's NanoGPT requests by base url, whatever key served them`() throws {
-        let history = try #require(try ProviderFactory.builtIn("nanogpt").defaultAccountHistory)
-        // the base url, not auth_ref: the gateway's id for an api key hashes the key, so a rotation would change it
-        #expect(history.records.shapes.first?.where == Match(path: "$.base_url", equals: .string("https://api.nano-gpt.com/api")))
-        #expect(!UsageHistory(log: DataSources.makeUsageLog(history, environment: { _ in nil })).knowsCost)
+    @Test func `should show what the gateway sent to its host, whatever key served it`() async throws {
+        let gateway = try GatewayThatCounts(tokens: ["cc": 700], hosts: ["api.nano-gpt.com": "cc"])
+        let history = try #require(try gateway.provider("nanogpt").usageHistory)
+        await history.read()
+        #expect(history.report?.today.totalTokens == 700)
     }
 }

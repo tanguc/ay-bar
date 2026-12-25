@@ -4,8 +4,8 @@
 import Foundation
 import Quotas
 
-/// *Right now*: what each model is doing, from the last minutes of the usage
-/// logs of the accounts on the page.
+/// *Right now*: what each model is doing, from the last minutes of the
+/// accounts on the page.
 public struct LiveModels: Sendable, Equatable {
     public struct Row: Sendable, Equatable, Identifiable {
         /// The model's short name, `""` when the log names none.
@@ -32,16 +32,26 @@ public struct LiveModels: Sendable, Equatable {
     public let rows: [Row]
 
     /// - Parameters:
-    ///   - spans: the same last minutes, read from each account's log.
+    ///   - spans: the last minutes of each account, which say who a model ran on.
+    ///   - totals: the last minutes of all of them, one for each place that
+    ///     added its accounts up. Without it the accounts' own are the total.
     ///   - usedToday: models to keep on the list while they are idle.
-    public init(_ spans: [(account: String, span: UsageSpan)], usedToday: Set<String>,
+    public init(_ spans: [(account: String, span: UsageSpan)], totals: [UsageSpan]? = nil, usedToday: Set<String>,
                 limits: [AccountLimits], at now: Date) {
-        let minutes = max(spans.first.map { $0.span.interval.duration / 60 } ?? 1, 1 / 60)
         var total: [String: Spend] = [:]
+        var requests: [String: Double] = [:]
+        var tokens: [String: Double] = [:]
         var byAccount: [String: [String: Int]] = [:]
-        for (account, span) in spans {
+        for span in totals ?? spans.map(\.span) {
+            let minutes = max(span.interval.duration / 60, 1 / 60)
             for line in ModelName.named(span.lines) {
                 total[line.model, default: .none] = total[line.model, default: .none] + line.spend
+                requests[line.model, default: 0] += Double(line.spend.requests ?? 0) / minutes
+                tokens[line.model, default: 0] += Double(line.spend.tokensWithCache) / minutes
+            }
+        }
+        for (account, span) in spans {
+            for line in ModelName.named(span.lines) {
                 byAccount[line.model, default: [:]][account, default: 0] += line.spend.tokensWithCache
             }
         }
@@ -51,8 +61,8 @@ public struct LiveModels: Sendable, Equatable {
             let spend = total[model] ?? .none
             return Row(
                 model: model,
-                requestsPerMinute: spend.requests.map { Double($0) / minutes },
-                tokensPerMinute: Double(spend.tokensWithCache) / minutes,
+                requestsPerMinute: spend.requests.map { _ in requests[model] ?? 0 },
+                tokensPerMinute: tokens[model] ?? 0,
                 share: all > 0 ? Double(spend.tokensWithCache) / Double(all) : 0,
                 accounts: (byAccount[model] ?? [:]).sorted { ($1.value, $0.key) < ($0.value, $1.key) }.map(\.key),
                 emptyOn: model.isEmpty ? [] : limits.compactMap { account in

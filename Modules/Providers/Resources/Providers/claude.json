@@ -555,22 +555,7 @@
     "button": "Set up Claude Code"
   },
   "usageHistory": {
-    "records": {
-      "files": "${LLM_ARCHIVE_USAGE:-~/.local/share/llm-archive/usage}/*.jsonl",
-      "format": "jsonLines",
-      "where": { "path": "$.auth_ref", "equals": "{{account.gatewayAuth#sha256.64}}" },
-      "at": "$.at",
-      "id": ["$.id"],
-      "model": "$.model",
-      "tokens": {
-        "input": "$.tokens.input",
-        "output": "$.tokens.output",
-        "cacheWrite": "$.tokens.cache_write",
-        "cacheRead": "$.tokens.cache_read"
-      }
-    },
-    "prices": { "file": "claude-prices.json" },
-    "sessionGap": 1800,
+    "records": { "gateway": { "account": "{{account.gatewayAuth#sha256.64}}" } },
     "otherApps": [
       {
         "label": "Claude Desktop",

@@ -5,6 +5,8 @@ import Domain
 /// nearly out, and what you can do about it.
 struct NotchPanelView: View {
     let content: NotchContent
+    /// Holds today's usage, which the header's own line reads
+    var state: NotchViewState?
     var refresh: (() -> Void)?
     var snooze: (() -> Void)?
     /// Brings a session's terminal forward when its row is clicked.
@@ -53,11 +55,7 @@ struct NotchPanelView: View {
 
             Spacer()
 
-            if let summary = todaySummary {
-                Text(summary)
-                    .font(.system(size: 11, design: .monospaced))
-                    .foregroundStyle(.white.opacity(0.5))
-            }
+            if let state { NotchTodayLine(state: state) }
         }
     }
 
@@ -76,11 +74,6 @@ struct NotchPanelView: View {
         case .quotaThreshold: ("Low quota", .orange)
         case .quotaGlance, nil: nil
         }
-    }
-
-    private var todaySummary: String? {
-        guard let today = content.today else { return nil }
-        return "Today · \(today.formattedWorkingTime) · \(today.formattedCost)"
     }
 
     private var blockedPrompt: String? {
@@ -277,5 +270,18 @@ private struct NotchActionButton: View {
 
     private var stroke: Color {
         isProminent ? .purple.opacity(0.45) : .white.opacity(0.1)
+    }
+}
+
+/// "Today · 1h 20m · $4.10"
+private struct NotchTodayLine: View {
+    let state: NotchViewState
+
+    var body: some View {
+        if let today = state.today {
+            Text("Today · \(today.formattedWorkingTime) · \(today.formattedCost)")
+                .font(.system(size: 11, design: .monospaced))
+                .foregroundStyle(.white.opacity(0.5))
+        }
     }
 }

@@ -200,7 +200,7 @@ struct ClaudeMemTests {
 
     @Test func `should show nothing when claude-mem is not installed`() async {
         let missing = FileManager.default.temporaryDirectory.appending(path: "no-claude-mem-\(UUID().uuidString)")
-        let watch = ClaudeMemWatch(folder: missing, fetch: Self.worker([:]), ledger: nil)
+        let watch = ClaudeMemWatch(folder: missing, fetch: Self.worker([:]), consumers: nil)
         await watch.refresh()
         #expect(watch.state == .absent)
     }
@@ -209,7 +209,7 @@ struct ClaudeMemTests {
         let home = try folder()
         defer { try? FileManager.default.removeItem(at: home) }
         let now = Date(timeIntervalSince1970: 1_800_000_000)
-        let watch = ClaudeMemWatch(folder: home, fetch: { _ in throw URLError(.cannotConnectToHost) }, ledger: nil)
+        let watch = ClaudeMemWatch(folder: home, fetch: { _ in throw URLError(.cannotConnectToHost) }, consumers: nil)
         await watch.refresh(now: now)
         #expect(watch.state == .unreachable(since: now))
         #expect(watch.state.health?.level == .critical)
@@ -224,7 +224,7 @@ struct ClaudeMemTests {
         let watch = ClaudeMemWatch(folder: home, fetch: Self.worker([
             "/api/llm-usage?1h": Self.usage1h(),
             "/api/llm-usage?24h": Self.usage24h,
-        ]), ledger: nil)
+        ]), consumers: nil)
         await watch.refresh()
         guard case let .answering(reading) = watch.state else {
             Issue.record("expected an answering worker, got \(watch.state)")
@@ -242,7 +242,7 @@ struct ClaudeMemTests {
         let watch = ClaudeMemWatch(folder: home, fetch: Self.worker([
             "/api/llm-usage?1h": Self.usage1h(),
             "/api/metrics?1h": Self.metrics(queued: 250),
-        ]), ledger: nil)
+        ]), consumers: nil)
         await watch.refresh()
         #expect(watch.state.health?.reasons == [.queueDeep(250)])
     }
@@ -250,7 +250,7 @@ struct ClaudeMemTests {
     @Test func `should read at once when asked, and tell when the worker last answered`() async throws {
         let home = try folder()
         defer { try? FileManager.default.removeItem(at: home) }
-        let watch = ClaudeMemWatch(folder: home, fetch: Self.worker(["/api/llm-usage?1h": Self.usage1h()]), ledger: nil)
+        let watch = ClaudeMemWatch(folder: home, fetch: Self.worker(["/api/llm-usage?1h": Self.usage1h()]), consumers: nil)
         #expect(watch.lastRead == nil)
         await watch.readNow()
         #expect(watch.lastRead != nil)
@@ -278,7 +278,7 @@ struct ClaudeMemTests {
         let home = try folder(settings: nil)
         defer { try? FileManager.default.removeItem(at: home) }
         let asked = Asked()
-        let watch = ClaudeMemWatch(folder: home, fetch: Self.counting(asked), ledger: nil)
+        let watch = ClaudeMemWatch(folder: home, fetch: Self.counting(asked), consumers: nil)
         await watch.refresh()
         #expect(watch.state == .absent)
         #expect(!watch.installed)
@@ -291,7 +291,7 @@ struct ClaudeMemTests {
         let asked = Asked()
         let flag = Switch()
         flag.on = false
-        let watch = ClaudeMemWatch(folder: home, fetch: Self.counting(asked), ledger: nil, enabled: { flag.on })
+        let watch = ClaudeMemWatch(folder: home, fetch: Self.counting(asked), consumers: nil, enabled: { flag.on })
         await watch.refresh()
         await watch.refresh()
         #expect(watch.state == .absent)
@@ -305,7 +305,7 @@ struct ClaudeMemTests {
         let flag = Switch()
         flag.on = false
         let watch = ClaudeMemWatch(folder: home, fetch: Self.worker(["/api/llm-usage?1h": Self.usage1h()]),
-                                   ledger: nil, enabled: { flag.on })
+                                   consumers: nil, enabled: { flag.on })
         await watch.refresh()
         #expect(watch.state == .absent)
 
@@ -319,7 +319,7 @@ struct ClaudeMemTests {
         defer { try? FileManager.default.removeItem(at: home) }
         let flag = Switch()
         let watch = ClaudeMemWatch(folder: home, fetch: Self.worker(["/api/llm-usage?1h": Self.usage1h()]),
-                                   ledger: nil, enabled: { flag.on })
+                                   consumers: nil, enabled: { flag.on })
         await watch.refresh()
         #expect(watch.state != .absent)
 
@@ -331,7 +331,7 @@ struct ClaudeMemTests {
     @Test func `should hide it again when claude-mem's settings file goes away`() async throws {
         let home = try folder()
         defer { try? FileManager.default.removeItem(at: home) }
-        let watch = ClaudeMemWatch(folder: home, fetch: Self.worker(["/api/llm-usage?1h": Self.usage1h()]), ledger: nil)
+        let watch = ClaudeMemWatch(folder: home, fetch: Self.worker(["/api/llm-usage?1h": Self.usage1h()]), consumers: nil)
         await watch.refresh()
         #expect(watch.installed)
 
@@ -347,7 +347,7 @@ struct ClaudeMemTests {
         let flag = Switch()
         flag.on = false
         let watch = ClaudeMemWatch(folder: home, fetch: Self.worker(["/api/llm-usage?1h": Self.usage1h()]),
-                                   ledger: nil, enabled: { flag.on })
+                                   consumers: nil, enabled: { flag.on })
         await watch.refresh()
         #expect(watch.pause == .seconds(600))
 
@@ -359,7 +359,7 @@ struct ClaudeMemTests {
     @Test func `should read the worker at once when the poll restarts`() async throws {
         let home = try folder()
         defer { try? FileManager.default.removeItem(at: home) }
-        let watch = ClaudeMemWatch(folder: home, fetch: Self.worker(["/api/llm-usage?1h": Self.usage1h()]), ledger: nil)
+        let watch = ClaudeMemWatch(folder: home, fetch: Self.worker(["/api/llm-usage?1h": Self.usage1h()]), consumers: nil)
         #expect(watch.state == .absent)
 
         watch.recheck()
@@ -370,40 +370,31 @@ struct ClaudeMemTests {
         #expect(watch.state.health?.level == .ok)
     }
 
-    // MARK: - the gateway ledger
+    // MARK: - its share of the gateway
 
-    private func ledgerLine(id: String, client: String?, at: Date = Date()) -> String {
-        let time = ISO8601DateFormatter().string(from: at)
-        let clientField = client.map { #","client":"\#($0)""# } ?? ""
-        return #"{"v":1,"id":"\#(id)","at":"\#(time)","provider":"acme","model":"acme-large-2","failed":false,"latency_ms":120.5,"tokens":{"input":10,"output":2,"reasoning":0,"cache_read":0,"cache_write":0}\#(clientField)}"#
-    }
-
-    private func ledger(_ lines: [String]) throws -> (GatewayLedger, URL) {
+    private func share(_ body: String, status: Int = 200) async throws -> GatewayConsumers.Reading? {
         let home = try folder()
-        let file = home.appending(path: "usage/usage-today.jsonl")
-        try FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
-        try Data((lines.joined(separator: "\n") + "\n").utf8).write(to: file)
-        return (GatewayLedger(folder: "~/usage", homeDirectory: home, environment: { _ in nil }), home)
+        defer { try? FileManager.default.removeItem(at: home) }
+        let key = home.appending(path: "gateway.json")
+        try Data(#"{"api_key":"client-key"}"#.utf8).write(to: key)
+        let asker = UsageAsker { request in
+            #expect(request.url?.query()?.contains("group_by=consumer") == true)
+            return (Data(body.utf8), HTTPURLResponse(url: request.url!, statusCode: status, httpVersion: nil, headerFields: nil)!)
+        }
+        return await GatewayConsumers(asker: asker, gateway: { UsageGateway(address: "http://127.0.0.1:1", keyFile: key.path) }).shareToday()
     }
 
-    @Test func `should count claude-mem's part of today's gateway requests once per request`() async throws {
-        let (ledger, home) = try ledger([
-            ledgerLine(id: "a", client: "claude-mem"),
-            ledgerLine(id: "a", client: "claude-mem"),
-            ledgerLine(id: "b", client: "claude-mem"),
-            ledgerLine(id: "c", client: "shared"),
-            ledgerLine(id: "d", client: nil),
-        ])
-        defer { try? FileManager.default.removeItem(at: home) }
-        let share = await ledger.shareToday()
-        #expect(share == GatewayClientShare(claudeMem: 2, all: 4))
-        #expect(share.map { ClaudeMemWords.percent($0.fraction) } == "50%")
+    @Test func `should take claude-mem's part of today's requests from the gateway`() async throws {
+        let read = try await share(#"{"timezone":"UTC","access":"all","totals":{"requests":4},"groups":[{"consumer":"claude-mem","requests":2},{"consumer":"shared","requests":2}]}"#)
+        #expect(read == .share(GatewayClientShare(claudeMem: 2, all: 4)))
+        #expect(read.map(ClaudeMemWords.gatewayShare) == "50% of 4 requests today")
     }
 
-    @Test func `should say nothing of the gateway share before the ledger names clients`() async throws {
-        let (ledger, home) = try ledger([ledgerLine(id: "a", client: nil), ledgerLine(id: "b", client: nil)])
-        defer { try? FileManager.default.removeItem(at: home) }
-        #expect(await ledger.shareToday() == nil)
+    @Test func `should say when the key can't see claude-mem, and nothing when there is nothing`() async throws {
+        #expect(try await share(#"{"timezone":"UTC","access":"own","totals":{"requests":4},"groups":[]}"#) == .notAllowed)
+        #expect(try await share(#"{"error":"usage_not_allowed"}"#, status: 403) == .notAllowed)
+        #expect(try await share(#"{"timezone":"UTC","access":"all","totals":{"requests":4},"groups":[{"consumer":"shared","requests":4}]}"#) == nil)
+        #expect(try await share("", status: 502) == nil)
     }
 
     // MARK: - words
