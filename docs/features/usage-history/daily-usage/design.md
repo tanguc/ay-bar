@@ -115,6 +115,7 @@ generated both, so they are added into `output`.
 | where the files are, what a field is called (Claude's `message.usage.input_tokens`, Vibe's `stats.session_total_llm_tokens`) | `files` and the field paths | no |
 | the same idea, said another way: the time in a folder's name, the log's own cost, a session per file, a running total, reasoning counted apart from output | an option: `at.fromPath`, `cost`, no `sessionGap`, `"cumulative": true`, `tokens.reasoningOutput` | no |
 | one log that writes a record more than one way (Oh My Pi's turns under `message.usage`, the side calls it logs under `usage`) | `records.shapes`: one entry per shape, each read whole — its own `where`, `at`, `id` and paths | no |
+| lines of their own that say which provider the records after them went to (Codex's `session_meta` and `thread_settings_applied`) | `records.provider`: `named`, the fields that hold it, and `is`, the one that counts. It isn't part of the fingerprint, so kept days stay | no |
 | a record no path can say (a field to compute, a list to add up) | `"script": "x-log.js"` — `read(record, context)` returns one `LogRecord`, the escape hatch a mapping already has (built when a tool first needs it) | no |
 | a file of another kind (SQLite, binary) | a new `format` case and its reader, named for the format, with a test that names no tool | once |
 

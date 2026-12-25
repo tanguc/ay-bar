@@ -383,6 +383,10 @@
     "records": {
       "files": "{{account.folder}}/sessions/**/rollout-*.jsonl",
       "format": "jsonLines",
+      "provider": {
+        "named": ["$.payload.model_provider", "$.payload.thread_settings.model_provider_id"],
+        "is": "openai"
+      },
       "where": { "path": "$.payload.type", "equals": "token_count" },
       "at": "$.timestamp",
       "id": [

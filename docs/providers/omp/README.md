@@ -20,6 +20,7 @@ There are no Oh My Pi-specific settings. ay-bar reads what `omp usage` reports a
 - **One total for every account.** Claude, Codex, Kimi and the rest all add up under Oh My Pi. omp keeps its own logs, apart from Claude Code's and Codex's, so nothing is counted twice with the Claude or Codex providers.
 - **A forked session's copied turns count once**, as in omp's own stats.
 - **Cost** is what omp recorded for each call, at the model's list price. A call omp recorded no price for adds $0, so a provider omp can't price shows tokens but little or no cost.
+- **Requests omp sends through ay-gateway count twice** in a total with the gateway's accounts. omp's logs hold the provider's name for each call, not the address it went to, so ay-bar can't leave them out.
 
 ## Gotchas
 

@@ -104,6 +104,38 @@ struct CodexUsageHistoryTests {
         #expect(report.today.totalTokens == 220)
     }
 
+    // MARK: - The provider a session's requests went to
+
+    private static func session(_ provider: String?) -> String {
+        let named = provider.map { #","model_provider":"\#($0)""# } ?? ""
+        return #"{"timestamp":"\#(stamp())","type":"session_meta","payload":{"id":"s"\#(named)}}"#
+    }
+
+    private static func switched(to provider: String) -> String {
+        #"{"timestamp":"\#(stamp())","type":"event_msg","payload":{"type":"thread_settings_applied","thread_settings":{"model_provider_id":"\#(provider)"}}}"#
+    }
+
+    @Test(arguments: [(nil, 1050), ("openai", 1050), ("acme-gateway", 0)] as [(String?, Int)])
+    func `should count a session on OpenAI or one that names no provider, and leave out another provider's`(provider: String?, tokens: Int) async throws {
+        try write([Self.session(provider), Self.turn(input: 1000, cached: 0, output: 50, totalInput: 1000, totalOutput: 50)].joined(separator: "\n"))
+        let history = try history()
+        await history.read()
+        #expect((history.report?.today.totalTokens ?? 0) == tokens)
+    }
+
+    @Test func `should count only the turns on OpenAI when a session changes provider in the middle`() async throws {
+        try write([
+            Self.session("openai"),
+            Self.turn(input: 100, cached: 0, output: 1, totalInput: 100, totalOutput: 1),
+            Self.switched(to: "acme-gateway"),
+            Self.turn(input: 2000, cached: 0, output: 2, totalInput: 2100, totalOutput: 3),
+            Self.switched(to: "openai"),
+            Self.turn(input: 400, cached: 0, output: 4, totalInput: 2500, totalOutput: 7),
+        ].joined(separator: "\n"))
+
+        #expect(try await report().today.totalTokens == 505)
+    }
+
     @Test func `should show no cost for Codex's history, since its logs name no model`() throws {
         #expect(try !history().knowsCost)
     }

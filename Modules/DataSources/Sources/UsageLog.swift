@@ -131,6 +131,22 @@ extension UsageLog {
         /// first whose `where` holds, and by it alone. One, unless the
         /// definition lists `shapes`.
         public let shapes: [Shape]
+        /// Only the records of this provider, in a `jsonLines` log that says
+        /// on lines of its own which one the records after them went to.
+        public let provider: Provider?
+
+        /// Which provider's records count. A line that has one of `named`
+        /// holds for every record after it, up to the next such line. Records
+        /// before the first one count, as in a log that never names any.
+        public struct Provider: Sendable, Equatable, Codable {
+            public let named: [String]
+            public let `is`: String
+
+            public init(named: [String], is name: String) {
+                self.named = named
+                self.is = name
+            }
+        }
 
         /// What a log is read from. A `command`'s answer needs no `format`: it
         /// is one JSON array whatever it holds, and how it is laid out is the
@@ -163,8 +179,8 @@ extension UsageLog {
         }
 
         /// A log that writes a record more than one way.
-        public init(files: String, format: Format = .jsonLines, shapes: [Shape]) {
-            self.init(source: .files(glob: files, format: format), shapes: shapes)
+        public init(files: String, format: Format = .jsonLines, shapes: [Shape], provider: Provider? = nil) {
+            self.init(source: .files(glob: files, format: format), shapes: shapes, provider: provider)
         }
 
         /// A log a fixed command answers: each element of its JSON array one
@@ -179,9 +195,10 @@ extension UsageLog {
             self.init(source: .sqlite(sqlite), shapes: shapes)
         }
 
-        init(source: Source, shapes: [Shape]) {
+        init(source: Source, shapes: [Shape], provider: Provider? = nil) {
             self.source = source
             self.shapes = shapes
+            self.provider = provider
         }
 
         /// A record's fields sit inline or in `shapes`, never both; in a list
@@ -194,8 +211,15 @@ extension UsageLog {
                 self.init(source: source, shapes: [])
                 return
             }
+            let provider = try container.decodeIfPresent(Provider.self, forKey: .provider)
+            if provider != nil {
+                guard case .files(_, .jsonLines) = source else {
+                    throw DecodingError.dataCorruptedError(forKey: .provider, in: container,
+                        debugDescription: "Only a `jsonLines` log has lines that name the provider of the ones after them.")
+                }
+            }
             guard container.contains(.shapes) else {
-                self.init(source: source, shapes: [try Shape(from: decoder)])
+                self.init(source: source, shapes: [try Shape(from: decoder)], provider: provider)
                 return
             }
             if let inline = [CodingKeys.where, .at, .id, .model, .project, .tokens, .cost].first(where: container.contains) {
@@ -207,7 +231,7 @@ extension UsageLog {
                 throw DecodingError.dataCorruptedError(forKey: .shapes, in: container,
                     debugDescription: "`shapes` lists at least one shape, and every shape has a `where`.")
             }
-            self.init(source: source, shapes: shapes)
+            self.init(source: source, shapes: shapes, provider: provider)
         }
 
         /// A log read from files is written as before, so its fingerprint —
@@ -223,6 +247,7 @@ extension UsageLog {
                 try container.encode(glob, forKey: .files)
                 try container.encode(format, forKey: .format)
             }
+            try container.encodeIfPresent(provider, forKey: .provider)
             if shapes.count == 1 {
                 try shapes[0].encode(to: encoder)
             } else {
@@ -230,7 +255,7 @@ extension UsageLog {
             }
         }
 
-        enum CodingKeys: String, CodingKey { case files, command, sqlite, gateway, format, shapes, `where`, at, id, model, project, tokens, cost }
+        enum CodingKeys: String, CodingKey { case files, command, sqlite, gateway, format, provider, shapes, `where`, at, id, model, project, tokens, cost }
     }
 
     /// A login as ay-gateway knows it, by its account there or by the host
@@ -485,6 +510,7 @@ extension DataSources {
             source = .sqlite(SQLiteCall(path: PathPattern(Paths.fingerprintPath(call.path.description, homeDirectory: homeDirectory, environment: pathsEnvironment)),
                                         queries: call.queries))
         }
+        // `provider` stays out: another fingerprint would drop the days kept from logs that are gone.
         let records = UsageLog.Records(source: source, shapes: definition.records.shapes)
         let own = UsageLog.Definition(records: records, sessionGap: definition.sessionGap)
         hash.update(data: (try? encoder.encode(own)) ?? Data())
@@ -494,7 +520,9 @@ extension DataSources {
         hash.update(data: Data("\(DayAggregator.summingVersion)\n".utf8))
         let fingerprint = hash.finalize().map { String(format: "%02x", $0) }.joined()
         // What a scan keeps is records, already timed in the person's zone: kept apart per zone.
-        let scanName = SHA256.hash(data: Data("\(fingerprint)\n\(platform.calendar.timeZone.identifier)".utf8))
+        // A scan from before `provider` was read holds every provider's records, so it is another one.
+        let provider = definition.records.provider.map { "\n\($0.is)\n\($0.named.joined(separator: "\n"))" } ?? ""
+        let scanName = SHA256.hash(data: Data("\(fingerprint)\n\(platform.calendar.timeZone.identifier)\(provider)".utf8))
             .map { String(format: "%02x", $0) }.joined()
         return UsageLog(
             definition: definition,

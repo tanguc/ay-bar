@@ -16,6 +16,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ### Fixed
 - Opening ay-bar after midnight no longer makes it quit when several accounts count their usage and some were last read the day before. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/features/monitoring/all-providers/README.md)
+- Codex's daily usage leaves out requests that went to a model provider other than OpenAI, so those ay-gateway counts aren't counted twice. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/providers/codex/README.md#daily-usage)
 
 ### Added
 - Today's numbers and Right now in Models move a moment after a request ends, over one connection that is open only while they are on screen. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/features/usage-history/daily-usage/README.md#usage-from-the-gateway)

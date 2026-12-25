@@ -23,7 +23,7 @@ enum LogReader: Sendable {
         switch records.source {
         case .files(let glob, let format):
             switch format {
-            case .jsonLines: self = .jsonLines(JSONLinesReader(glob: expand(glob), shapes: shapes, kept: kept))
+            case .jsonLines: self = .jsonLines(JSONLinesReader(glob: expand(glob), shapes: shapes, provider: records.provider, kept: kept))
             case .json: self = .json(JSONLogReader(glob: expand(glob), shapes: shapes))
             }
         case .command(let call):

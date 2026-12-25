@@ -35,6 +35,13 @@ If ay-bar can't find the `codex` program, or finds a different one than you use,
 
 A shell alias or function (`alias c=…`) can't be used: ay-bar starts a program, not a shell. Run `which c` (or `type c`) in a terminal to see what the alias runs, and choose that. An alias that only points `codex` at another config folder is a second account, not a different program: add that folder in **Accounts → Add Account**.
 
+## Daily usage
+
+- **Read from** Codex's session logs in `~/.codex/sessions`, tokens only and no cost.
+- **Only requests to OpenAI count.** A session log names its model provider, and a session can change it. What went to another provider, such as an ay-gateway you set up as one, isn't on this ChatGPT account, and ay-gateway counts its own requests. A log that names no provider counts.
+- **Days read before this rule stay as they were.** Closed days are kept and not read again, so logs Codex has since removed aren't lost.
+- **A changed OpenAI address isn't seen.** If you point Codex's own `openai` provider at a gateway, its logs still say `openai`, and the requests count here and at the gateway. Give the gateway a provider entry of its own in Codex's config.
+
 ## Gotchas
 
 - **Codex login kept in the Keychain** (`cli_auth_credentials_store = "keyring"`): RPC mode works; click Refresh once after starting ay-bar. API mode needs `~/.codex/auth.json`, so it can't read a Keychain login ([#525](https://github.com/tanguc/ay-bar/issues/525)).

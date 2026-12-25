@@ -38,6 +38,8 @@ actor JSONLinesReader {
         /// Records from a final line with no newline yet. The tool may still be
         /// writing it, so the next read parses it again instead of resuming inside it.
         let tail: [LogRecord]
+        /// Whether the provider named last by the complete lines counts.
+        let counts: Bool
     }
 
     private struct Entry: Codable {
@@ -46,6 +48,8 @@ actor JSONLinesReader {
         let prefixGuard: Data
         let records: [LogRecord]
         let tail: [LogRecord]
+        /// `Chunk.counts`, where the next read goes on; `nil` in a file kept before it was written
+        let counts: Bool?
     }
 
     /// What a `kept` file holds: the entries by path, under the version of
@@ -70,6 +74,10 @@ actor JSONLinesReader {
     private let shapes: [RecordShape]
     /// A line must hold one of these before it is decoded; `nil` reads every line.
     private let fragments: [[UInt8]]?
+    private let provider: UsageLog.Records.Provider?
+    /// The names of the fields that hold the provider, quoted as JSON writes
+    /// them; a line without one names none.
+    private let namingFragments: [[UInt8]]
     /// By the file's path, as kept on disk too.
     private var entries: [String: Entry] = [:]
     private(set) var lastScan = ScanSummary()
@@ -80,9 +88,13 @@ actor JSONLinesReader {
 
     var cachedFileCount: Int { entries.count }
 
-    init(glob: String, shapes: [RecordShape], kept: URL? = nil) {
+    init(glob: String, shapes: [RecordShape], provider: UsageLog.Records.Provider? = nil, kept: URL? = nil) {
         self.glob = glob
         self.shapes = shapes
+        self.provider = provider
+        namingFragments = (provider?.named ?? []).compactMap { path in
+            path.split(separator: ".").last.map { Array("\"\($0)\"".utf8) }
+        }
         self.kept = kept
         fragments = shapes.fragments
     }
@@ -90,7 +102,7 @@ actor JSONLinesReader {
     /// A reader of the same log with a memory of its own, never kept on disk,
     /// so reading only the newest files doesn't make this one forget the older.
     nonisolated func another() -> JSONLinesReader {
-        JSONLinesReader(glob: glob, shapes: shapes)
+        JSONLinesReader(glob: glob, shapes: shapes, provider: provider)
     }
 
     /// Records from the files this log names that changed since `since`, in file
@@ -167,7 +179,9 @@ actor JSONLinesReader {
     // MARK: - Reading a file
 
     /// Reads a file from `offset` to its end, streaming it rather than loading it whole.
-    nonisolated func read(_ url: URL, from offset: UInt64) throws -> Chunk {
+    /// `counts` says whether the provider named last before `offset` counts.
+    nonisolated func read(_ url: URL, from offset: UInt64, counts: Bool = true) throws -> Chunk {
+        var counts = counts
         let handle = try FileHandle(forReadingFrom: url)
         defer { try? handle.close() }
         try handle.seek(toOffset: offset)
@@ -179,11 +193,11 @@ actor JSONLinesReader {
             // `pending` holds no newline before this read, so only the new bytes need searching.
             let searchFrom = pending.count
             pending.append(data)
-            let consumed = scanCompleteLines(in: pending, searchingFrom: searchFrom, into: &records)
+            let consumed = scanCompleteLines(in: pending, searchingFrom: searchFrom, counts: &counts, into: &records)
             endOffset += UInt64(consumed)
             pending.removeSubrange(pending.startIndex..<pending.startIndex + consumed)
         }
-        return Chunk(records: records, endOffset: endOffset, tail: parseTail(pending))
+        return Chunk(records: records, endOffset: endOffset, tail: parseTail(pending, counts: counts), counts: counts)
     }
 
     /// Reads the end of a file, further back each time until it meets a record
@@ -192,25 +206,57 @@ actor JSONLinesReader {
     private nonisolated func readEnd(of url: URL, size: UInt64, since: Date) throws -> Chunk {
         var length = Self.endBytes
         while length < size {
-            let chunk = try read(url, from: size - length)
+            let chunk = try read(url, from: size - length, counts: countsRecords(of: url, at: size - length))
             if chunk.records.contains(where: { $0.at < since }) { return chunk }
             length *= 4
         }
         return try read(url, from: 0)
     }
 
+    /// Whether records at `offset` count: the provider named last by the lines
+    /// that start before it. Only lines that may name one are decoded.
+    private nonisolated func countsRecords(of url: URL, at offset: UInt64) throws -> Bool {
+        var counts = true
+        guard provider != nil else { return counts }
+        let handle = try FileHandle(forReadingFrom: url)
+        defer { try? handle.close() }
+        var pending = Data()
+        var lineStart: UInt64 = 0
+        while lineStart < offset, let data = try handle.read(upToCount: Self.readChunkSize), !data.isEmpty {
+            let searchFrom = pending.count
+            pending.append(data)
+            let consumed = forEachLine(in: pending, searchingFrom: searchFrom) { start, line in
+                if lineStart + UInt64(start) < offset { _ = json(on: line, naming: &counts) }
+            }
+            lineStart += UInt64(consumed)
+            pending.removeSubrange(pending.startIndex..<pending.startIndex + consumed)
+        }
+        return counts
+    }
+
     /// Records in `content`, every line, the last one with or without its newline.
     nonisolated func read(content: String) -> [LogRecord] {
         let data = Data(content.utf8)
         var records: [LogRecord] = []
-        let consumed = scanCompleteLines(in: data, searchingFrom: 0, into: &records)
-        return records + parseTail(data.dropFirst(consumed))
+        var counts = true
+        let consumed = scanCompleteLines(in: data, searchingFrom: 0, counts: &counts, into: &records)
+        return records + parseTail(data.dropFirst(consumed), counts: counts)
     }
 
     /// Appends a record for each newline-terminated line in `data` and returns
     /// how many bytes those lines span. The first newline is searched for from
     /// `searchFrom`, which callers set past bytes already known to hold none.
-    private nonisolated func scanCompleteLines(in data: Data, searchingFrom searchFrom: Int, into records: inout [LogRecord]) -> Int {
+    private nonisolated func scanCompleteLines(in data: Data, searchingFrom searchFrom: Int, counts: inout Bool,
+                                               into records: inout [LogRecord]) -> Int {
+        forEachLine(in: data, searchingFrom: searchFrom) { _, line in
+            if let record = parseLine(line, counts: &counts) { records.append(record) }
+        }
+    }
+
+    /// Hands over each newline-terminated line in `data` with where it starts,
+    /// and returns how many bytes those lines span.
+    private nonisolated func forEachLine(in data: Data, searchingFrom searchFrom: Int,
+                                         _ body: (Int, UnsafeRawBufferPointer) -> Void) -> Int {
         data.withUnsafeBytes { (buffer: UnsafeRawBufferPointer) -> Int in
             guard let base = buffer.baseAddress else { return 0 }
             var lineStart = 0
@@ -218,9 +264,7 @@ actor JSONLinesReader {
             while searchStart < buffer.count,
                   let found = memchr(base + searchStart, Int32(Self.newline), buffer.count - searchStart) {
                 let lineEnd = UnsafeRawPointer(found) - base
-                if let record = parseLine(UnsafeRawBufferPointer(rebasing: buffer[lineStart..<lineEnd])) {
-                    records.append(record)
-                }
+                body(lineStart, UnsafeRawBufferPointer(rebasing: buffer[lineStart..<lineEnd]))
                 lineStart = lineEnd + 1
                 searchStart = lineStart
             }
@@ -228,18 +272,34 @@ actor JSONLinesReader {
         }
     }
 
-    private nonisolated func parseTail(_ data: Data) -> [LogRecord] {
-        data.withUnsafeBytes { parseLine($0) }.map { [$0] } ?? []
+    private nonisolated func parseTail(_ data: Data, counts: Bool) -> [LogRecord] {
+        var counts = counts
+        return data.withUnsafeBytes { parseLine($0, counts: &counts) }.map { [$0] } ?? []
     }
 
     /// The record on one line, or `nil` when it holds none of the shapes'
-    /// fragments, isn't JSON, or isn't a record.
-    private nonisolated func parseLine(_ line: UnsafeRawBufferPointer) -> LogRecord? {
-        guard let base = line.baseAddress,
-              fragments?.contains(where: { ByteSearch.contains($0, in: line) }) ?? true,
-              let json = try? JSONSerialization.jsonObject(with: Data(bytes: base, count: line.count))
+    /// fragments, isn't JSON, isn't a record, or went to another provider.
+    private nonisolated func parseLine(_ line: UnsafeRawBufferPointer, counts: inout Bool) -> LogRecord? {
+        let named = json(on: line, naming: &counts)
+        guard counts, fragments?.contains(where: { ByteSearch.contains($0, in: line) }) ?? true,
+              let json = named ?? Self.json(on: line)
         else { return nil }
         return shapes.record(from: json)
+    }
+
+    /// Notes the provider a line names, and gives back its JSON when it had to
+    /// be decoded for that.
+    private nonisolated func json(on line: UnsafeRawBufferPointer, naming counts: inout Bool) -> Any? {
+        guard let provider, namingFragments.contains(where: { ByteSearch.contains($0, in: line) }),
+              let json = Self.json(on: line) else { return nil }
+        let scope = JSONScope(root: json)
+        if let name = provider.named.lazy.compactMap({ scope.string($0) }).first { counts = name == provider.is }
+        return json
+    }
+
+    private static func json(on line: UnsafeRawBufferPointer) -> Any? {
+        guard let base = line.baseAddress else { return nil }
+        return try? JSONSerialization.jsonObject(with: Data(bytes: base, count: line.count))
     }
 
     // MARK: - Keeping what was read
@@ -256,11 +316,11 @@ actor JSONLinesReader {
             }
             if stamp.size > previous.stamp.size,
                prefixGuard(of: url, length: previous.endOffset) == previous.prefixGuard,
-               let chunk = try? read(url, from: previous.endOffset),
+               let chunk = try? read(url, from: previous.endOffset, counts: previous.counts ?? true),
                let guardHash = prefixGuard(of: url, length: chunk.endOffset) {
                 summary.extended += 1
                 return Entry(stamp: stamp, endOffset: chunk.endOffset, prefixGuard: guardHash,
-                             records: previous.records + chunk.records, tail: chunk.tail)
+                             records: previous.records + chunk.records, tail: chunk.tail, counts: chunk.counts)
             }
         }
 
@@ -268,7 +328,7 @@ actor JSONLinesReader {
               let guardHash = prefixGuard(of: url, length: chunk.endOffset)
         else { return nil }
         summary.reparsed += 1
-        return Entry(stamp: stamp, endOffset: chunk.endOffset, prefixGuard: guardHash, records: chunk.records, tail: chunk.tail)
+        return Entry(stamp: stamp, endOffset: chunk.endOffset, prefixGuard: guardHash, records: chunk.records, tail: chunk.tail, counts: chunk.counts)
     }
 
     /// SHA-256 of the first and last `guardBytes` of the file's first `length`

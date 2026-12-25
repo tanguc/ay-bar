@@ -217,7 +217,58 @@ struct UsageLogTests {
         #expect(after.totalTokens == 4500)
     }
 
+    // MARK: - A log that names the provider on lines of its own
+
+    private static let onAcme = UsageLog.Definition(records: UsageLog.Records(
+        files: "~/.acme/sessions/**/*.jsonl", shapes: definition.records.shapes,
+        provider: UsageLog.Records.Provider(named: ["$.settings.provider"], is: "acme")), sessionGap: 1800)
+
+    private func provider(_ name: String) -> String { #"{"kind":"settings","settings":{"provider":"\#(name)"}}"# }
+
+    @Test func `should remember the provider for lines added later, after a relaunch too`() async throws {
+        let scans = home.appendingPathComponent("scans")
+        func launched() -> UsageLog {
+            DataSources.makeUsageLog(Self.onAcme, environment: { _ in nil }, homeDirectory: home, scans: scans, now: { [now] in now })
+        }
+        var lines = [provider("other"), line(id: "1", at: stamp()), ""]
+        try write(lines)
+        let log = launched()
+        #expect(await log.days(last: 1)[0].requests ?? 0 == 0)
+
+        lines.insert(line(id: "2", at: stamp()), at: 2)
+        try write(lines)
+        #expect(await log.days(last: 1)[0].requests ?? 0 == 0)
+        #expect(await launched().days(last: 1)[0].requests ?? 0 == 0)
+
+        lines.insert(contentsOf: [provider("acme"), line(id: "3", at: stamp())], at: 3)
+        try write(lines)
+        #expect(await launched().days(last: 1)[0].requests == 1)
+    }
+
+    /// The follower starts near the end, long after the line that names the provider.
+    @Test(arguments: [("acme", 40), ("other", 0)])
+    func `should know the provider of a long log's last minutes`(name: String, requests: Int) async throws {
+        let older = (0..<9_000).map { line(id: "old\($0)", at: stamp(-20_000 + Double($0) * 2)) }
+        let recent = (0..<40).map { line(id: "new\($0)", at: stamp(-200 + Double($0) * 4)) }
+        try write([provider(name == "acme" ? "other" : "acme")] + older.prefix(10) + [provider(name)] + older.dropFirst(10) + recent)
+        #expect(await log(Self.onAcme).follower()?.last(300).spend.requests ?? 0 == requests)
+    }
+
+    @Test func `should keep the days it kept when the provider rule is new`() {
+        let before = UsageLog.Definition(records: Self.definition.records, sessionGap: 1800)
+        #expect(log(Self.onAcme).fingerprint == log(before).fingerprint)
+    }
+
     // MARK: - The definition
+
+    @Test func `should read the provider rule, and refuse it where no line comes after another`() throws {
+        let rule = #""provider": { "named": ["$.p"], "is": "acme" }, "at": "$.at", "tokens": { "total": "$.n" }"#
+        func read(_ json: String) throws -> UsageLog.Definition { try JSONDecoder().decode(UsageLog.Definition.self, from: Data(json.utf8)) }
+        let definition = try read(#"{ "records": { "files": "~/x/*.jsonl", \#(rule) } }"#)
+        #expect(definition.records.provider == UsageLog.Records.Provider(named: ["$.p"], is: "acme"))
+        #expect(try read(String(decoding: JSONEncoder().encode(definition), as: UTF8.self)) == definition)
+        #expect(throws: DecodingError.self) { try read(#"{ "records": { "files": "~/x/*.json", "format": "json", \#(rule) } }"#) }
+    }
 
     @Test func `should read a usage history definition with its defaults, and keep it when written out and read back`() throws {
         let json = #"""
