@@ -31,6 +31,8 @@ curl -s http://127.0.0.1:19848/forecast
 curl -s "http://127.0.0.1:19848/usage/days?n=30"
 ```
 
+In the daily usage, an account that is used through [two gateways](../../usage-history/daily-usage/README.md#a-login-used-through-two-gateways) has a `missing` list with the ones that gave no answer: `days` is without their part.
+
 `GET /status` answers like this:
 
 ```json

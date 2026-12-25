@@ -27,6 +27,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 - Today's numbers and Right now in Models move a moment after a request ends, over one connection that is open only while they are on screen. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/features/usage-history/daily-usage/README.md#usage-from-the-gateway)
 - When ay-gateway doesn't answer, refuses the key or is too old, the last numbers stay, dimmed, with their time and the reason. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/features/usage-history/daily-usage/README.md#usage-from-the-gateway)
 - A cost without a known price is a dash instead of `$0.00`, and Today and Models say how many requests a total leaves out. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/features/usage-history/daily-usage/README.md#how-the-numbers-are-worked-out)
+- A login used through two gateways can name the other one in its settings, with its own key file. Today, Stats and recap add up both, and name a gateway that doesn't answer. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/features/usage-history/daily-usage/README.md#a-login-used-through-two-gateways)
 
 ---
 

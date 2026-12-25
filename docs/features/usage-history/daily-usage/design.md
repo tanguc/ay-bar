@@ -73,7 +73,11 @@ What the gateway counted has no log, no record and no ledger here: `days(in:)`
 is one question to `/v1/usage/stats`, and today comes from `/v1/usage/live`
 ([GatewayUsage](../../../architecture/MODULAR_DESIGN.md)). `UsageTotal` is
 the usage of several logins: one question to each gateway, which adds up its
-accounts, and beside it the days of each tool with logs of its own.
+accounts, and beside it the days of each tool with logs of its own. A login
+may name more gateways (`gatewayURL2` and so on, `OtherGateway`): they become
+`others` of its `UsageMember`, and `AccountsUsage` adds up one answer for each
+address. Every answer is shown when it comes, so one gateway never waits for
+another; `gaps` and `Days.missing` name the ones without an answer.
 
 ```jsonc
 // mistral.json

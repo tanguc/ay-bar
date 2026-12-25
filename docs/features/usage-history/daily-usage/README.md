@@ -47,8 +47,9 @@ Two things have to be right at the gateway:
 Days from before the gateway counted are empty. `ay-gateway usage import --fill-cost FILES` adds them from ay-logbook's usage files.
 
 - **Address and key** are the `gatewayURL` and `gatewayKeyFile` settings of the provider. Copilot, NanoGPT and OpenUncensored use the ones on Claude's page unless you give them their own, for accounts on a second gateway. The two go together: with an address of its own, a provider needs a key file of its own too, and ay-bar never sends Claude's key there. With only a key file of its own, the address is `http://127.0.0.1:8317`.
+- **A login used through two gateways** can name the other one, see [below](#a-login-used-through-two-gateways).
 - **Today is live.** While the popover is open, or the notch panel, one stream per gateway brings each request a moment after it ends. With nothing open there is no stream. When you open the popover, the numbers from last time are dimmed until the first answer. A gateway that goes silent is noticed after 40 seconds.
-- **Several accounts** are added up by the gateway in one answer. ay-bar adds only what comes from two places, such as the gateway and Codex's logs. The Models tab says which places are in its numbers.
+- **Several accounts** are added up by the gateway in one answer. ay-bar adds only what comes from two places, such as two gateways, or the gateway and Codex's logs. The Models tab says which places are in its numbers.
 - **The account named in ay-bar** is sent as a hash, never as its file name.
 
 When the numbers can't be read, the last ones stay, dimmed, with the time they are from:
@@ -62,6 +63,29 @@ When the numbers can't be read, the last ones stay, dimmed, with the time they a
 | *ay-gateway doesn't count usage now* | Turn on the gateway's `account-scope` plugin. Requests made without it are not counted later |
 | *ay-gateway has no live connection left* | Close other programs that follow the gateway's usage. A key can have 10 connections. ay-bar tries again by itself |
 | *No gateway key to ask for usage with* | Set the gateway key file on the provider's page in Settings, or on Claude's page if the provider has no gateway of its own |
+
+### A login used through two gateways
+
+A second gateway that has its own copy of a login counts what goes through it, and the first one doesn't know. Name it on the login: Settings → **Providers** → the provider → **Edit** on the account → **Add a gateway it is also used through**. Give its address, a key file for it, and the account's file name there when it is another than here. The key needs usage access `all` on that gateway too.
+
+In `~/.aybar/settings.json` these are three values with a number, from 2 to 9, in the account's `probeConfig`. Quit ay-bar before you edit the file: it reads them when it starts.
+
+```json
+"probeConfig": {
+  "gatewayAuth": "claude-acme.json",
+  "gatewayURL2": "http://127.0.0.1:8320",
+  "gatewayKeyFile2": "~/.config/aybar/gateway-2.json",
+  "gatewayAuth2": "claude-acme-sso.json"
+}
+```
+
+For the provider's default login they stand beside its `gatewayAuth`, as in `"claude": { "gatewayURL2": "…" }`. Without `gatewayAuth2` the login's own `gatewayAuth` is used.
+
+- Today, the live numbers, Stats, the year and the recap add up the answers of these gateways. The Models tab and the recap say which ones are in the total. Limits come from the provider's own gateway, as before.
+- Each key is sent to its own address only. Without a key file, ay-bar says so and asks nothing there.
+- When one gateway doesn't answer, the numbers of the others stay, and ay-bar names the missing one: *127.0.0.1:8320: it doesn't answer. Its usage is not in these numbers.* When it answered before, its last numbers stay in the total, with their time. The recap leaves its part out and names it, and a webhook waits for it.
+- An address that is named twice, or is the provider's own, counts once.
+- When somebody else signs in to the login, the file names for the other gateways are cleared.
 
 ## How the numbers are worked out
 

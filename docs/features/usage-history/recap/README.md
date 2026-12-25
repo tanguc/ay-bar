@@ -58,7 +58,8 @@ background.
 - **A provider that can't be read** is named at the top of the card, such as
   *Without Claude: its usage couldn't be read*, and the total is without it.
   ay-bar tries again at the next opening. A recap that had every provider
-  stays until then, if it is of the same week or month and the same providers.
+  stays until then, if it is of the same week or month and the same providers. One of several gateways that
+  doesn't answer is named the same way, by its address.
 - **Two places in one total**: when some providers come from ay-gateway and
   others from their own logs, the card says so.
 - **Cost is an estimate**, the API list-price value of your usage, not your
