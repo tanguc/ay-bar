@@ -12,6 +12,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 ### Changed
 - Claude, Copilot, NanoGPT and OpenUncensored show the usage ay-gateway counted, with its costs. This needs an ay-gateway with `/v1/usage/stats`; an older one shows no usage, and ay-bar says so. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/features/usage-history/daily-usage/README.md#usage-from-the-gateway)
 - A total over several accounts is added up by ay-gateway, and Models says whether its numbers come from the gateway, the tools' own logs or both. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/features/usage-history/models/README.md)
+- Copilot, NanoGPT and OpenUncensored with a gateway address of their own need a key file of their own too: a key is only sent to the address it was set for. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/features/usage-history/daily-usage/README.md#usage-from-the-gateway)
+- A provider whose usage can't be read is named on the recap, which shows the others. A webhook gets the weekly recap only once every provider is in it. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/features/usage-history/recap/README.md#how-the-numbers-are-worked-out)
 - claude-mem's share of the gateway's requests comes from ay-gateway and needs a key with usage access `all`. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/features/alerting/claude-mem/README.md)
 
 ### Fixed
@@ -24,6 +26,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 ### Added
 - Today's numbers and Right now in Models move a moment after a request ends, over one connection that is open only while they are on screen. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/features/usage-history/daily-usage/README.md#usage-from-the-gateway)
 - When ay-gateway doesn't answer, refuses the key or is too old, the last numbers stay, dimmed, with their time and the reason. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/features/usage-history/daily-usage/README.md#usage-from-the-gateway)
+- A cost without a known price is a dash instead of `$0.00`, and Today and Models say how many requests a total leaves out. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/features/usage-history/daily-usage/README.md#how-the-numbers-are-worked-out)
 
 ---
 
