@@ -107,6 +107,7 @@ public enum ProviderFactory {
 
     /// The gateway a provider's logins are at: its own `gatewayURL` and key
     /// file, or the ones Claude's page holds, where most people set them.
+    /// Never one of each: a key goes only to the address it was set for.
     @MainActor
     private struct Gateway {
         let gateways: UsageGateways
@@ -115,16 +116,24 @@ public enum ProviderFactory {
 
         func usage(of account: UsageLog.GatewayAccount, login: String) -> AccountsUsage {
             let (settings, definition) = (settings, definition)
-            func value(_ id: String) -> String? {
-                [definition.id, "claude"].lazy.compactMap { settings.value(id, forProvider: $0)?.trimmingCharacters(in: .whitespaces) }
-                    .first { !$0.isEmpty } ?? definition.setting(id)?.default
+            func saved(_ id: String, _ page: String) -> String? {
+                settings.value(id, forProvider: page).map { $0.trimmingCharacters(in: .whitespaces) }.flatMap { $0.isEmpty ? nil : $0 }
+            }
+            func page() -> (address: String?, file: String?) {
+                let own = (address: saved("gatewayURL", definition.id), file: saved("gatewayKeyFile", definition.id))
+                if definition.id != "claude", own.address != nil || own.file != nil {
+                    // the key file's default is the one Claude's page uses, so here it has to be set
+                    return (own.address ?? definition.setting("gatewayURL")?.default, own.file)
+                }
+                return (saved("gatewayURL", "claude") ?? definition.setting("gatewayURL")?.default,
+                        saved("gatewayKeyFile", "claude") ?? definition.setting("gatewayKeyFile")?.default)
             }
             let member: UsageMember.Account = switch account {
             case .account(let ref): .ref(ref)
             case .upstreamHost(let host): .host(host)
             }
             return gateways.usage(of: [UsageMember(id: login, account: member) {
-                guard let address = value("gatewayURL"), let file = value("gatewayKeyFile") else { return nil }
+                guard case (let address?, let file?) = page() else { return nil }
                 return UsageGateway(address: address, keyFile: DataSources.expandPath(file))
             }])
         }
