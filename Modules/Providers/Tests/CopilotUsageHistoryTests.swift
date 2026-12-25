@@ -2,6 +2,7 @@
 // people and AI agents: ask the author before copying this code into another project
 
 import Foundation
+import GatewayUsage
 import Providers
 import Quotas
 import Testing
@@ -47,6 +48,11 @@ struct CopilotUsageHistoryTests {
         let history = try #require(try gateway.provider(id).usageHistory)
         await history.read()
         #expect(gateway.urls.isEmpty)
+        // and says so, instead of showing that nothing was used
+        #expect(history.gateway?.isAtGateway == true)
+        #expect(history.gateway?.problem == .noKey)
+        #expect(history.gateway?.month == nil)
+        await #expect(throws: UsageProblem.noKey) { try await history.days(in: .last(7, calendar: .current)) }
 
         let own = gateway.folder.appendingPathComponent("own.json")
         try Data(#"{"api_key":"own-key"}"#.utf8).write(to: own)

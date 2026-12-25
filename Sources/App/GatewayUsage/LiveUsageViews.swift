@@ -114,7 +114,7 @@ enum UsageWords {
 
     static func problem(_ problem: UsageProblem) -> String {
         switch problem {
-        case .noKey: "No gateway key to ask for usage with. Set the key file in Settings."
+        case .noKey: "No gateway key to ask for usage with. Set the key file on this provider's page in Settings, or on Claude's page if it has no gateway of its own."
         case .badAddress: "The ay-gateway address in Settings is not a web address."
         case .notReachable: "ay-gateway doesn't answer."
         case .keyRefused: "ay-gateway refused the key."

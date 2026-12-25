@@ -132,9 +132,12 @@ public enum ProviderFactory {
             case .account(let ref): .ref(ref)
             case .upstreamHost(let host): .host(host)
             }
-            return gateways.usage(of: [UsageMember(id: login, account: member) {
-                guard case (let address?, let file?) = page() else { return nil }
-                return UsageGateway(address: address, keyFile: DataSources.expandPath(file))
+            return gateways.usage(of: [UsageMember(id: login, account: member, isSetUp: {
+                definition.id != "claude" && (saved("gatewayURL", definition.id) ?? saved("gatewayKeyFile", definition.id)) != nil
+            }) {
+                let page = page()
+                // without a key file every question says that the key is missing
+                return page.address.map { UsageGateway(address: $0, keyFile: page.file.map { DataSources.expandPath($0) } ?? "") }
             }])
         }
     }

@@ -113,12 +113,15 @@ public struct UsageMember: Identifiable {
     /// ay-bar's id for the login
     public let id: String
     public let account: Account
+    /// Whether somebody set a gateway up for this login alone. Asked each time.
+    let isSetUp: @MainActor () -> Bool
     /// Asked each time, so a changed address or key file counts at once
     public let gateway: @MainActor () -> UsageGateway?
 
-    public init(id: String, account: Account, gateway: @escaping @MainActor () -> UsageGateway?) {
+    public init(id: String, account: Account, isSetUp: @escaping @MainActor () -> Bool = { false }, gateway: @escaping @MainActor () -> UsageGateway?) {
         self.id = id
         self.account = account
+        self.isSetUp = isSetUp
         self.gateway = gateway
     }
 }
@@ -241,9 +244,10 @@ public final class AccountsUsage {
     public var knowsCost: Bool { (month ?? week)?.knowsCost ?? false }
 
     /// Whether these logins are at a gateway for certain. A provider key may
-    /// be used without one, and then there is nothing to explain.
+    /// be used without one, and then there is nothing to explain, unless
+    /// somebody gave its provider a gateway of its own.
     public var isAtGateway: Bool {
-        members.contains { if case .ref = $0.account { true } else { false } } || wasAnswered
+        members.contains { if case .ref = $0.account { true } else { $0.isSetUp() } } || wasAnswered
     }
 
     /// How many requests the stream has counted today, to see that more came.
