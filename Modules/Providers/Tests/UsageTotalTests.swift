@@ -51,4 +51,18 @@ struct UsageTotalTests {
             try await UsageTotal(histories).days(in: .last(2, calendar: DataSources.calendar()))
         }
     }
+
+    /// Midnight in such a zone is half past the hour in UTC, by which the
+    /// gateway counts.
+    @Test func `should read the logs by the gateway's hours in a zone that is half an hour off`() {
+        let midnight = Date(timeIntervalSince1970: 1_767_205_800) // 18:30 UTC
+        let mine = (0..<24).map { DateInterval(start: midnight.addingTimeInterval(Double($0) * 3600), duration: 3600) }
+        func counted(from start: Date) -> [UsageSpan] { [UsageSpan(interval: DateInterval(start: start, duration: 3600), lines: [])] }
+
+        let read = UsageTotal.aligned(mine, with: counted(from: midnight.addingTimeInterval(-1800)))
+        #expect(read.map(\.start) == mine.map { $0.start.addingTimeInterval(-1800) })
+        // the gateway has hours only from later on
+        #expect(UsageTotal.aligned(mine, with: counted(from: midnight.addingTimeInterval(5 * 3600 + 1800))) == read)
+        #expect(UsageTotal.aligned(mine, with: counted(from: midnight.addingTimeInterval(7200))) == mine)
+    }
 }

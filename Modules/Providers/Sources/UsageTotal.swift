@@ -75,9 +75,24 @@ public struct UsageTotal {
 
     private func spans(_ intervals: [DateInterval], _ ask: (AccountsUsage) async throws -> [UsageSpan]) async throws -> [UsageSpan] {
         var read: [[UsageSpan]] = []
-        if let gateway { read.append(try await ask(gateway)) }
+        var intervals = intervals
+        if let gateway {
+            let counted = try await ask(gateway)
+            read.append(counted)
+            intervals = Self.aligned(intervals, with: counted)
+        }
         for log in logs { read.append(await log.spans(in: intervals)) }
         return read.count == 1 ? read[0] : UsageSpan.merged(read)
+    }
+
+    /// The gateway's hours begin on the hour in UTC, which is half past in
+    /// some zones. The logs are read by those, or one bar would be two.
+    static func aligned(_ intervals: [DateInterval], with counted: [UsageSpan]) -> [DateInterval] {
+        guard let mine = intervals.first, let theirs = counted.first?.interval.start else { return intervals }
+        let late = theirs.timeIntervalSince(mine.start).truncatingRemainder(dividingBy: mine.duration)
+        guard late != 0 else { return intervals }
+        let shift = late > 0 ? late - mine.duration : late
+        return intervals.map { DateInterval(start: $0.start.addingTimeInterval(shift), duration: $0.duration) }
     }
 
     /// One place's answer stays as it is.
