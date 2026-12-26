@@ -123,20 +123,23 @@ public final class StatusExportDriver {
             )
         }
 
+        let shown = settings.menuBarShownConfiguration(for: settings.menuBarPercentageProviderId)
+        let primaryId = settings.menuBarPrimaryId(in: monitor)
         let label = monitor.menuBarLabel(
-            providerId: monitor.lineupId(for: settings.menuBarPercentageProviderId),
-            primaryQuotaKey: settings.menuBarPercentageQuotaKey,
-            secondaryQuotaKey: settings.menuBarSecondaryQuotaKey,
+            providerId: primaryId,
+            primaryQuotaKey: shown.primaryQuotaKey,
+            secondaryQuotaKey: shown.secondaryQuotaKey,
             showPercentage: settings.menuBarPercentageEnabled,
             showDuration: settings.menuBarDurationEnabled,
             mode: settings.usageDisplayMode
         )
 
         let selected = monitor.selectedLogin
+        let fallback = settings.menuBarShows == .lastViewed ? monitor.login(id: primaryId) : selected
         let statusString: String
         if let labelStatus = label?.status {
             statusString = statusName(labelStatus)
-        } else if let selectedStatus = selected.flatMap({ monitor.usage(of: $0) })?.overallStatus(under: settings.statusPolicy) {
+        } else if let selectedStatus = fallback.flatMap({ monitor.usage(of: $0) })?.overallStatus(under: settings.statusPolicy) {
             statusString = statusName(selectedStatus)
         } else {
             statusString = "unknown"
@@ -160,7 +163,7 @@ public final class StatusExportDriver {
         return ExportPayload(
             enabled: true,
             updatedAt: "",
-            menuBarText: label?.text ?? selected.map(monitor.lineupName(of:)) ?? "ay-bar",
+            menuBarText: label?.text ?? fallback.map(monitor.lineupName(of:)) ?? "ay-bar",
             status: statusString,
             selectedProviderId: monitor.selectedProviderId,
             selectedProviderName: selected.map(monitor.lineupName(of:)),

@@ -109,7 +109,7 @@ public final class PersistentTouchBarDriver: NSObject, NSTouchBarDelegate {
             return []
         }
 
-        let providerIds = settings.menuBarProviderIds
+        let providerIds = settings.menuBarShownIds(in: monitor)
         guard !providerIds.isEmpty else { return [] }
 
         var gauges: [TouchBarProviderGauge] = []
@@ -117,7 +117,7 @@ public final class PersistentTouchBarDriver: NSObject, NSTouchBarDelegate {
         for providerId in providerIds {
             // Fall back to the globally selected provider only for the primary slot
             guard let provider = monitor.login(id: providerId) else { continue }
-            let config = settings.menuBarConfiguration(for: providerId)
+            let config = settings.menuBarShownConfiguration(for: providerId)
             let snapshot = monitor.usage(of: provider)
             let quotas = snapshot?.quotas ?? []
 

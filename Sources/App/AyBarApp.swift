@@ -177,6 +177,7 @@ struct AyBarApp: App {
                 ProviderFactory.make(definition, engine: engine)
             }),
             settingsRepository: settingsRepository,
+            lastViewedRepository: settingsRepository,
             statusPolicy: { AppSettings.shared.statusPolicy }
         )
         self.monitor = monitor
@@ -490,6 +491,7 @@ struct AyBarApp: App {
                 AppLog.ui.info("aybar://use names no login that can be used for new sessions")
             case .waitingForSetup:
                 // The shell lines aren't there yet: the popover shows the setup.
+                // A link's move, not the person's: it isn't remembered as viewed.
                 monitor.selectedProviderId = providerId
                 isMenuPresented = true
                 NSApp.activate(ignoringOtherApps: true)

@@ -19,4 +19,6 @@ public enum MenuBarShows: String, CaseIterable, Sendable {
     case tightest
     /// The accounts the person picked
     case chosen
+    /// The account the person last opened in the popover
+    case lastViewed
 }

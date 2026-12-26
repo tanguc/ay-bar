@@ -196,7 +196,7 @@ enum SettingsItem: String, CaseIterable, Identifiable {
         case .highContrast: ["accessibility", "status colors"]
         case .healthyColor, .warningColor, .criticalColor, .depletedColor: ["status color", "custom color"]
         case .menuBarStyle: ["blocks", "numbers", "icon only", "status bar"]
-        case .menuBarShows: ["tightest quota", "my choice"]
+        case .menuBarShows: ["tightest quota", "my choice", "last viewed"]
         case .menuBarAccounts: ["stacked", "quota", "secondary", "pin", "provider"]
         case .resetTime: ["duration", "countdown"]
         case .percentage: ["percent", "number"]
@@ -293,7 +293,7 @@ extension SettingsItem {
         case .refreshFaster: settings.refreshInterval.isEnabled ? nil : .refreshEvery
         case .notchWhenIdle: settings.notchEnabled ? nil : .notch
         case .menuBarAccounts: settings.menuBarShows == .chosen ? nil : .menuBarShows
-        case .accountNames: settings.menuBarShows != .chosen ? .menuBarShows : settings.menuBarStyle == .icon ? .menuBarStyle : nil
+        case .accountNames: settings.menuBarShows == .tightest ? .menuBarShows : settings.menuBarStyle == .icon ? .menuBarStyle : nil
         case .percentage, .resetTime, .providerLogo, .nativeIcons: settings.menuBarStyle == .numbers ? nil : .menuBarStyle
         case .phonePublish, .phoneLiveActivity, .phoneLockWidget, .phoneHomeWidget, .phoneTileOrder: isPhoneLinked ? nil : .phoneLink
         case .phoneGauge: !isPhoneLinked ? .phoneLink : settings.notifyWidgetEnabled ? nil : .phoneLockWidget

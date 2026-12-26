@@ -52,8 +52,26 @@ public final class QuotaMonitor {
     /// Whether monitoring is active
     public private(set) var isMonitoring: Bool = false
 
-    /// The currently selected provider ID (for UI display)
-    public var selectedProviderId: String = "claude"
+    private let lastViewedRepository: (any LastViewedRepository)?
+
+    /// The currently selected provider ID (for UI display). Setting it is the
+    /// app's own move; what the person picks goes through `selectProvider(id:)`
+    /// or `selectTab(id:)`, which remember it.
+    public var selectedProviderId: String = "claude" {
+        didSet { isSelectionStandIn = false }
+    }
+
+    /// The selection is what the app fell back to, so the account the person
+    /// last viewed takes it back once it is there.
+    private var isSelectionStandIn = true
+
+    /// The account the person last picked, kept while it is gone or paused.
+    public private(set) var lastViewedId: String?
+
+    /// That account, while it is in the lineup.
+    public var lastViewedLogin: Account? {
+        lastViewedId.flatMap { id in lineup.first { $0.id == id } }
+    }
 
     /// The quotas each product hides (#140), by product id — loaded from
     /// settings, observable so every surface follows a change at once.
@@ -67,6 +85,7 @@ public final class QuotaMonitor {
         providers: Providers,
         clock: any Clock,
         settingsRepository: (any ProviderSettingsRepository)? = nil,
+        lastViewedRepository: (any LastViewedRepository)? = nil,
         powerStateProvider: (any PowerStateProvider)? = nil,
         statusPolicy: @escaping @MainActor () -> StatusPolicy = { .absolute }
     ) {
@@ -75,8 +94,10 @@ public final class QuotaMonitor {
         self.powerStateProvider = powerStateProvider
         self.settingsRepository = settingsRepository
         self.readStatusPolicy = statusPolicy
+        self.lastViewedRepository = lastViewedRepository
+        self.lastViewedId = lastViewedRepository?.lastViewedAccountId()
         for provider in providers.all { loadHiddenQuotas(for: provider.id) }
-        selectFirstEnabledIfNeeded()
+        settleSelection()
     }
 
     // MARK: - Hidden quotas (#140)
@@ -372,10 +393,29 @@ public final class QuotaMonitor {
         logins.contains { $0.isSyncing }
     }
 
-    /// Selects a provider by ID (must be enabled)
+    /// The person picked this account: it is selected and remembered. One that
+    /// is paused or gone changes nothing.
     public func selectProvider(id: String) {
-        if lineup.contains(where: { $0.id == id }) {
-            selectedProviderId = id
+        guard lineup.contains(where: { $0.id == id }) else { return }
+        selectedProviderId = id
+        guard lastViewedId != id else { return }
+        lastViewedId = id
+        lastViewedRepository?.setLastViewedAccountId(id)
+    }
+
+    /// The person picked a product. With one unpaused account that is the
+    /// account they view. With several, the tab opens on its first one, which
+    /// is the app's choice and isn't remembered.
+    public func selectTab(id: String) {
+        guard let tab = tabs.first(where: { $0.id == id }) else { return }
+        if tab.unpaused.count == 1, let only = tab.unpaused.first {
+            selectProvider(id: only.id)
+            return
+        }
+        // the person is on this page now, so nothing moves them off it
+        isSelectionStandIn = false
+        if !tab.contains(selectedProviderId), let first = tab.logins.first {
+            selectedProviderId = first.id
         }
     }
 
@@ -392,7 +432,7 @@ public final class QuotaMonitor {
     /// selection moves off a product that is turned off.
     public func setProductEnabled(_ tab: ProductTab, enabled: Bool) {
         tab.provider.isEnabled = enabled
-        if !enabled { selectFirstEnabledIfNeeded() }
+        settleSelection()
     }
 
     /// *Pause* — the login is out of every judgement and keeps what it last showed
@@ -400,12 +440,13 @@ public final class QuotaMonitor {
     /// selection: it moves off a login no page is showing any more.
     public func pause(_ account: Account) {
         account.pause()
-        selectFirstEnabledIfNeeded()
+        settleSelection()
     }
 
     /// *Resume* — the login counts again, from the numbers it kept.
     public func resume(_ account: Account) {
         account.resume()
+        settleSelection()
     }
 
     /// The tab the selected login belongs to.
@@ -458,30 +499,35 @@ public final class QuotaMonitor {
     }
 
     /// Selects the tab in the given 1-based slot, counted the way the popover
-    /// lists them (⌘1 is the first pill), opening on its first login — the one
-    /// a paused-only tab has is paused, and its page is still that product's.
-    /// The slots follow the persisted order (issue #141). A slot with no tab
-    /// leaves the selection alone.
+    /// lists them (⌘1 is the first pill), as a click on it does. The slots
+    /// follow the persisted order (issue #141). A slot with no tab leaves the
+    /// selection alone.
     public func selectProvider(atPosition position: Int) {
         let tabs = tabs
-        guard tabs.indices.contains(position - 1), let first = tabs[position - 1].logins.first else { return }
-        selectedProviderId = first.id
+        guard tabs.indices.contains(position - 1) else { return }
+        selectTab(id: tabs[position - 1].id)
     }
 
     /// Logins came or went: a selection that is gone moves to one that is
     /// there, and the new ones are read.
     public func followLogins() async {
-        selectFirstEnabledIfNeeded()
+        settleSelection()
         await refreshUnread()
     }
 
-    /// Selects the first enabled provider if the selection is on no page the
-    /// popover still shows — a product turned off, or a login gone. Called on
-    /// initialization, and whenever a login or a product leaves the page.
-    private func selectFirstEnabledIfNeeded() {
-        if tabs.contains(where: { $0.contains(selectedProviderId) }) { return }
-        if let firstEnabled = lineup.first {
+    /// Moves a selection that is on no page the popover still shows (a product
+    /// turned off, or a login gone) to the last viewed account, or without it
+    /// to the first enabled one. That first one is a stand-in: it gives way
+    /// when the last viewed account is back. Called on initialization, and
+    /// whenever a login or a product comes or goes.
+    private func settleSelection() {
+        let isGone = !tabs.contains { $0.contains(selectedProviderId) }
+        guard isGone || isSelectionStandIn else { return }
+        if let viewed = lastViewedLogin {
+            selectedProviderId = viewed.id
+        } else if isGone, let firstEnabled = lineup.first {
             selectedProviderId = firstEnabled.id
+            isSelectionStandIn = true
         }
     }
 

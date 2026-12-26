@@ -47,6 +47,9 @@ struct HiddenSettingsTests {
         settings.menuBarShows = .chosen
         #expect(hiddenBy(.menuBarAccounts) == nil)
         #expect(hiddenBy(.accountNames) == nil)
+        settings.menuBarShows = .lastViewed
+        #expect(hiddenBy(.menuBarAccounts) == .menuBarShows)
+        #expect(hiddenBy(.accountNames) == nil)
     }
 
     @Test func `should lead to the link for every iPhone option until a phone is linked`() {

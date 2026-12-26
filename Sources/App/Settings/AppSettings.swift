@@ -443,7 +443,7 @@ public final class AppSettings {
         didSet { repository.setMenuBarStyle(menuBarStyle) }
     }
 
-    /// The tightest quota, or the accounts the person picked
+    /// The tightest quota, the accounts the person picked or the one last viewed
     public var menuBarShows: MenuBarShows {
         didSet { repository.setMenuBarShows(menuBarShows) }
     }

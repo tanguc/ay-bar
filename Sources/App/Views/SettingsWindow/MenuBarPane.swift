@@ -33,16 +33,18 @@ struct MenuBarPane: View {
             .settingsItem(.menuBarStyle)
 
             SettingsGroup("What to show") {
-                SettingsChoice(.menuBarShows, subtitle: "Let ay-bar pick the account closest to its limit, or choose up to three yourself.",
+                SettingsChoice(.menuBarShows, subtitle: "The account closest to its limit, up to three of your choice, or the one you last opened in the popover.",
                                options: MenuBarShows.allCases, selection: $settings.menuBarShows) {
-                    $0 == .tightest ? "Tightest quota" : "My choice"
-                }
-                if settings.menuBarShows == .chosen {
-                    accounts
-                    if settings.menuBarStyle != .icon {
-                        SettingsToggle(.accountNames, subtitle: "When a provider has more than one account.",
-                                       isOn: $settings.menuBarAccountLabelsEnabled)
+                    switch $0 {
+                    case .tightest: "Tightest quota"
+                    case .chosen: "My choice"
+                    case .lastViewed: "Last viewed"
                     }
+                }
+                if settings.menuBarShows == .chosen { accounts }
+                if settings.menuBarShows != .tightest, settings.menuBarStyle != .icon {
+                    SettingsToggle(.accountNames, subtitle: "When a provider has more than one account.",
+                                   isOn: $settings.menuBarAccountLabelsEnabled)
                 }
                 SettingsChoice(.usageDisplay, subtitle: "What a percentage means, here and in the popover.",
                                options: UsageDisplayMode.allCases, selection: $settings.usageDisplayMode) { mode in

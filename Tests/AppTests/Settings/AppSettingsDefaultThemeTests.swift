@@ -59,6 +59,12 @@ struct AppSettingsDefaultThemeTests {
         #expect(try settings(stored: #"{"app":{"menuBarPercentageProviderId":"codex"}}"#).menuBarShows == .chosen)
     }
 
+    /// How an ay-bar without *Last viewed* reads a file that has it
+    @Test func `should read a menu bar choice this version doesn't know as if none was stored`() throws {
+        #expect(try settings(stored: #"{"app":{"menuBarShows":"no-such-choice"}}"#).menuBarShows == .tightest)
+        #expect(try settings(stored: #"{"app":{"menuBarShows":"no-such-choice","menuBarPercentageProviderId":"codex"}}"#).menuBarShows == .chosen)
+    }
+
     /// 0.4.1 stored neither the account nor the quota it fell back to
     @Test(arguments: ["menuBarPercentageEnabled", "menuBarDurationEnabled"])
     func `should keep the 5-hour limit somebody who updates saw in the menu bar`(numbers: String) throws {

@@ -139,6 +139,8 @@ struct MenuContentView: View {
             if isShown, old != new { Task { await monitor.readToday() } }
         }
         .onChange(of: monitor.selectedProviderId) {
+            // its card was opened from the page that already read it
+            if let open = openAccount, open.account.id == monitor.selectedProviderId { return }
             // Another product was picked while the popover is open. Background
             // refresh is the app's own loop, and an open reads for itself.
             if openAccount == nil { detail = nil }
@@ -243,11 +245,7 @@ struct MenuContentView: View {
         detail = nil
         guard picked.id != PopoverTab.all else { return page = .all }
         page = .provider
-        // a tab whose accounts are all paused opens on the first of them
-        if let tab = monitor.tabs.first(where: { $0.id == picked.id }), !tab.contains(monitor.selectedProviderId),
-           let first = tab.logins.first {
-            monitor.selectedProviderId = first.id
-        }
+        monitor.selectTab(id: picked.id)
     }
 
     // MARK: - Content
@@ -406,12 +404,17 @@ struct MenuContentView: View {
     // MARK: - Actions
 
     private var actions: AccountActions {
-        AccountActions(monitor: monitor, open: { detail = .account($0.id) }, signIn: signIn)
+        AccountActions(monitor: monitor, open: open, signIn: signIn)
     }
 
-    /// A provider on the All page opens on its first account.
+    private func open(_ account: Account) {
+        detail = .account(account.id)
+        monitor.selectProvider(id: account.id)
+    }
+
+    /// A provider on the All page opens as its tab does.
     private func openCard(_ card: OverviewCard) {
-        if let first = card.firstLoginId { monitor.selectedProviderId = first }
+        monitor.selectTab(id: card.id)
         page = .provider
     }
 

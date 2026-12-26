@@ -11,7 +11,7 @@ Apple calls an app's item on the right of the menu bar a **menu bar extra** (in 
 ## Quick start
 
 1. Settings → **Menu bar**, and pick a **Style**: Blocks, Numbers or Icon only. The preview above it is the real item.
-2. **Show**: *Tightest quota* follows the account closest to its limit. *My choice* lets you pick up to three accounts.
+2. **Show**: *Tightest quota* follows the account closest to its limit. *My choice* lets you pick up to three accounts. *Last viewed* shows the account you last opened in the popover ([more](#last-viewed)).
 3. With *My choice*, pick each account's quota and, if you like, a second one.
 4. For the Numbers style, turn on **Show the percentage**, **Add the reset time**, or both. One of them always stays on. Settings lists them only while Numbers is the style.
 
@@ -57,6 +57,20 @@ A few built-in providers give a window a clearer name of their own (Antigravity 
 
 The colour follows each quota's status; the label as a whole takes the worse of its two windows.
 
+## Last viewed
+
+With **Show** on *Last viewed*, the item shows one account, with its first quota: the one you last picked. These count as picking an account:
+
+- opening its card in the popover
+- picking a provider that has one unpaused account: its tab, its card on All, or ⌘1 to ⌘9
+- tapping it on the Touch Bar while the popover is in front
+
+A provider with several accounts opens on one of them by itself, so its tab alone doesn't change the item. Neither does a selection ay-bar makes, such as when an account goes away.
+
+ay-bar remembers the account over a relaunch, and the popover opens on its provider whatever **Show** is set to. While the account is paused or gone, the item shows the first account of *My choice*, or the first one there is. It returns when the account does.
+
+**Show in the Menu Bar** in a card's right-click menu switches to *My choice*.
+
 ## Native menu bar icons
 
 Settings → **Menu bar** → **Native menu bar icons** replaces colored provider tiles with monochrome marks for every account in the menu bar. It is off by default. The marks switch between dark and light ink using the menu bar's actual appearance, including when the wallpaper gives the bar a different appearance from the app's theme.
@@ -100,7 +114,7 @@ While a duration is shown the countdown refreshes itself, and in the `H:MM` rang
 ## Gotchas
 
 - **Set before there were styles**: percentages or reset times you had switched on give you **Numbers**; both switched off, the icon alone.
-- **Background refresh runs every 5 minutes by default.** Settings → **General** → **Refresh every** offers 1, 5, 10 or 15 minutes. A source that blocks frequent readers sets a longer wait of its own: Claude through the gateway is read every 5 minutes at most, its API every 15. With Manual, the numbers update only when you open the popover. Background refresh covers only the menu bar providers and the selected one. To wait less only while a quota is being used, turn on [Refresh faster while a quota moves](../../monitoring/adaptive-refresh/README.md).
+- **Background refresh runs every 5 minutes by default.** Settings → **General** → **Refresh every** offers 1, 5, 10 or 15 minutes. A source that blocks frequent readers sets a longer wait of its own: Claude through the gateway is read every 5 minutes at most, its API every 15. With Manual, the numbers update only when you open the popover. Background refresh covers only the menu bar providers and the selected one, or every account with *Tightest quota*. To wait less only while a quota is being used, turn on [Refresh faster while a quota moves](../../monitoring/adaptive-refresh/README.md).
 - The countdown ticks between refreshes, but the percentage only changes when a refresh arrives.
 - With **Warn when a quota will run out before it resets** on (Settings → General), a quota turns warning when, at its pace, it runs out before it refills, not at the fixed 50%. See [Status colors](../../quota/status-colors/README.md).
 - While a Claude Code session is working, a terminal glyph appears in front of the readout. It needs [session hooks](../../activity/session-hooks/README.md).

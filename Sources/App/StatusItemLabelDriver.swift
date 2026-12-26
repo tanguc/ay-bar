@@ -769,14 +769,14 @@ final class StatusItemLabelDriver {
 
     /// While the popover is closed only what the item shows has to be fresh:
     /// every enabled account when it picks the tightest, else the selected
-    /// and the picked ones. Disabled providers are dropped (issue #67).
+    /// one and those it shows. Disabled providers are dropped (issue #67).
     private var backgroundRefreshProviderIds: [String]? {
         guard settings.menuBarStyle != .icon else { return nil }
         let enabled = monitor.lineup.map(\.id)
-        guard settings.menuBarShows == .chosen else { return enabled }
+        guard settings.menuBarShows != .tightest else { return enabled }
         var seen = Set<String>()
-        return ([monitor.lineupId(for: monitor.selectedProviderId), monitor.lineupId(for: settings.menuBarPercentageProviderId)]
-            + settings.menuBarAdditionalProviderIds)
+        return ([monitor.lineupId(for: monitor.selectedProviderId), settings.menuBarPrimaryId(in: monitor)]
+            + settings.menuBarShownIds(in: monitor).dropFirst())
             .filter { enabled.contains($0) && seen.insert($0).inserted }
     }
 

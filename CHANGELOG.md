@@ -22,12 +22,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 - With the popover closed, no usage log is read any more, except once a week for a recap that a webhook wants. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/features/alerting/recap-alerts/README.md)
 - Opening the popover, and new numbers in it, take less work: only the part that changed is drawn again. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/features/usage-history/daily-usage/README.md)
 - The settings file is parsed again only after it changed; an edit by hand still counts at once. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/settings.md)
+- After a relaunch the popover opens on the provider whose account you last picked, no longer on the first one. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/features/app/menu-bar/README.md#last-viewed)
 
 ### Added
 - Today's numbers and Right now in Models move a moment after a request ends, over one connection that is open only while they are on screen. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/features/usage-history/daily-usage/README.md#usage-from-the-gateway)
 - When ay-gateway doesn't answer, refuses the key or is too old, the last numbers stay, dimmed, with their time and the reason. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/features/usage-history/daily-usage/README.md#usage-from-the-gateway)
 - A cost without a known price is a dash instead of `$0.00`, and Today and Models say how many requests a total leaves out. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/features/usage-history/daily-usage/README.md#how-the-numbers-are-worked-out)
 - A login used through two gateways can name the other one in its settings, with its own key file. Today, Stats and recap add up both, and name a gateway that doesn't answer. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/features/usage-history/daily-usage/README.md#a-login-used-through-two-gateways)
+- *Last viewed* in Settings, Menu bar, Show: the menu bar shows the account you last opened in the popover. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/features/app/menu-bar/README.md#last-viewed)
 
 ---
 

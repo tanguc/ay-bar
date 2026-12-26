@@ -18,6 +18,7 @@ public final class JSONSettingsRepository:
     QuotaAlertSettingsRepository,
     WebhookSettingsRepository,
     RecapSentRepository,
+    LastViewedRepository,
     @unchecked Sendable
 {
     /// Shared instance using the default settings file
@@ -364,6 +365,9 @@ public final class JSONSettingsRepository:
     public func setMenuBarShows(_ shows: MenuBarShows) {
         store.write(value: shows.rawValue, key: "app.menuBarShows")
     }
+
+    public func lastViewedAccountId() -> String? { store.read(key: "app.lastViewedAccountId") }
+    public func setLastViewedAccountId(_ id: String) { store.write(value: id, key: "app.lastViewedAccountId") }
 
     public func menuBarShowsBrokenLogin() -> Bool { store.read(key: "app.menuBarShowsBrokenLogin") ?? true }
     public func setMenuBarShowsBrokenLogin(_ shows: Bool) { store.write(value: shows, key: "app.menuBarShowsBrokenLogin") }

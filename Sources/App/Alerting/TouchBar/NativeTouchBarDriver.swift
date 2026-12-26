@@ -182,7 +182,7 @@ public struct TouchBarProvidersScrollView: View {
                         lowest: monitor.usage(of: provider)?.lowestQuota,
                         isSelected: provider.id == monitor.selectedProviderId
                     ) {
-                        monitor.selectedProviderId = provider.id
+                        monitor.selectProvider(id: provider.id)
                     }
                 }
             }
@@ -266,7 +266,7 @@ public struct AyBarNativeTouchBar: View {
                         lowest: monitor.usage(of: provider)?.lowestQuota,
                         isSelected: provider.id == monitor.selectedProviderId
                     ) {
-                        monitor.selectedProviderId = provider.id
+                        monitor.selectProvider(id: provider.id)
                     }
                 }
 

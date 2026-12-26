@@ -117,13 +117,6 @@ struct OverviewTests {
         #expect(card.badge == .unavailable)
     }
 
-    @Test
-    func `should open a card on the provider's first login`() {
-        let card = card("codex", login("codex", snapshot(quota(74))), login("codex.work", snapshot(quota(18))))
-
-        #expect(card.firstLoginId == "codex")
-    }
-
     // MARK: - The page
 
     @Test

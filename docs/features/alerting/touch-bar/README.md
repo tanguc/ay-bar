@@ -11,7 +11,7 @@ Works on MacBook Pro models with a Touch Bar (13-inch M1/M2 and the Intel models
 ## Quick start
 
 1. **Settings → General → Touch Bar**, on Macs that have one. It's on by default.
-2. Pick what it shows in **Settings → Menu Bar**. The Touch Bar uses the same providers (up to three) and, for each one, the same primary and secondary quota.
+2. Pick what it shows in **Settings → Menu Bar**. The Touch Bar uses the same providers (up to three) and, for each one, the same primary and secondary quota. With *Last viewed* it shows that one account.
 3. On the Mac: **System Settings → Keyboard → Touch Bar Settings…** → set **Touch Bar shows** to **App Controls** or **Expanded Control Strip**.
 
 ## What it shows

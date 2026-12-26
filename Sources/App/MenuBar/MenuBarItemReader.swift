@@ -25,20 +25,21 @@ struct MenuBarItemReader {
     /// when nothing dims them.
     func read(isDark: Bool, at now: Date) -> (Content, expires: Date?) {
         let picksTightest = settings.menuBarShows == .tightest
+        let picksOwn = settings.menuBarShows == .chosen
         let tightest = picksTightest ? monitor.tightestMenuBarQuota() : nil
-        let primaryId = tightest?.loginId ?? monitor.lineupId(for: settings.menuBarPercentageProviderId)
+        let primaryId = tightest?.loginId ?? settings.menuBarPrimaryId(in: monitor)
         // numbers with neither part switched on would be an empty item
         let showsPercentage = settings.menuBarPercentageEnabled || !settings.menuBarDurationEnabled || settings.menuBarStyle != .numbers
 
         let label = monitor.menuBarLabel(
             providerId: primaryId,
-            primaryQuotaKey: picksTightest ? tightest?.quotaKey ?? "" : settings.menuBarPercentageQuotaKey,
-            secondaryQuotaKey: picksTightest ? "" : settings.menuBarSecondaryQuotaKey,
+            primaryQuotaKey: picksOwn ? settings.menuBarPercentageQuotaKey : tightest?.quotaKey ?? "",
+            secondaryQuotaKey: picksOwn ? settings.menuBarSecondaryQuotaKey : "",
             showPercentage: showsPercentage,
             showDuration: settings.menuBarDurationEnabled,
             mode: settings.usageDisplayMode
         )
-        let additional = picksTightest ? [] : monitor.additionalMenuBarLabels(
+        let additional = !picksOwn ? [] : monitor.additionalMenuBarLabels(
             providerIds: settings.menuBarAdditionalProviderIds,
             configurations: settings.menuBarProviderSettings,
             showPercentage: showsPercentage,
@@ -66,11 +67,11 @@ struct MenuBarItemReader {
             primaryProviderId: login == nil ? nil : primaryId,
             primaryProviderName: login.map { settings.lineupLabel(of: $0, in: monitor.product(of: $0)) },
             accountNames: namesAccounts ? accountNames : [:],
-            fallbackStatus: monitor.selectedLogin.flatMap { monitor.usage(of: $0) }?
+            fallbackStatus: (settings.menuBarShows == .lastViewed ? login : monitor.selectedLogin).flatMap { monitor.usage(of: $0) }?
                 .overallStatus(under: settings.statusPolicy) ?? .healthy,
             sessionPhase: sessionMonitor?.activeSession?.phase,
             themeModeId: settings.themeMode,
-            stacked: !picksTightest && settings.menuBarStackedEnabled,
+            stacked: picksOwn && settings.menuBarStackedEnabled,
             stackedSize: settings.menuBarStackedSize,
             statusColors: settings.statusColorPolicy,
             isDarkAppearance: isDark,

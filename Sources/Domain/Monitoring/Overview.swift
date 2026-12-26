@@ -188,9 +188,6 @@ public struct OverviewCard: Identifiable, Sendable {
     /// several, or the one has a name on ay-gateway.
     public var namesLogins: Bool { logins.count > 1 || logins.contains(where: \.hasOwnName) }
 
-    /// Where a tap lands: the product's first login.
-    public var firstLoginId: String? { logins.first?.id }
-
     /// The healthiest login's status; `nil` while none has numbers.
     public var status: QuotaStatus? { logins.compactMap(\.status).min() }
 
