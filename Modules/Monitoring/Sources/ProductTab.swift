@@ -15,10 +15,10 @@ public struct ProductTab: Identifiable {
     public let provider: Provider
     /// Every login of it, in the person's order.
     public let logins: [Account]
-    /// The ones not paused — the page's chips and cards, and everything
+    /// The ones neither paused nor turned off in ay-gateway — the page's chips and cards, and everything
     /// that judges a login. The product's own lists, never a filter here.
     public let unpaused: [Account]
-    /// The ones paused: the page's PAUSED rows, and nothing else.
+    /// The ones paused or turned off: the page's last rows, and nothing else.
     public let paused: [Account]
 
     init(provider: Provider) {

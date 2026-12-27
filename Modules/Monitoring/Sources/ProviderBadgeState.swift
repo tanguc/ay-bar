@@ -26,6 +26,8 @@ public enum ProviderBadgeState: Equatable, Sendable {
     /// Every login of the product is paused — the person stopped watching, so
     /// nothing is fetched and there are no numbers to show (CANONICAL §5).
     case paused
+    /// Every login is out of the lineup, and ay-gateway turned one of them off.
+    case turnedOff
     /// We have numbers, and this is what they say.
     case quota(QuotaStatus)
 
@@ -67,10 +69,11 @@ public enum ProviderBadgeState: Equatable, Sendable {
     /// no caller re-asks what its logins are doing.
     @MainActor
     public init(of tab: ProductTab, quotaStatus: QuotaStatus?) {
-        let state: ProviderBadgeState = tab.unpaused.isEmpty && !tab.paused.isEmpty
-            ? .paused
-            : ProviderBadgeState(of: tab.unpaused, quotaStatus: quotaStatus)
-        self = state
+        if tab.unpaused.isEmpty, !tab.paused.isEmpty {
+            self = tab.paused.allSatisfy(\.isPaused) ? .paused : .turnedOff
+        } else {
+            self = ProviderBadgeState(of: tab.unpaused, quotaStatus: quotaStatus)
+        }
     }
 
     /// What the badge reads of one login.

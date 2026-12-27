@@ -52,6 +52,9 @@ public final class Provider {
     /// were made at — made in this one place, remade when older.
     @ObservationIgnored private var bound: [String: (revision: Int, sources: [DataSource])] = [:]
     @ObservationIgnored private var refreshTasks: [String: Task<UsageSnapshot, Error>] = [:]
+    /// Has `accounts` follow ay-gateway's list again, asked before an account
+    /// it gives no numbers of is called signed out.
+    @ObservationIgnored public var askGateway: (@MainActor () async -> Void)?
 
     /// - Parameter makeDataSource: makes a definition live — the real
     ///   connections in the app, stubbed ones in tests.
@@ -185,7 +188,7 @@ public final class Provider {
 
     /// In the lineup — pills, menu bar, refreshes, alerts: the login is on,
     /// and so is its product.
-    public func isInLineup(_ account: Account) -> Bool { !account.isPaused && isEnabled }
+    public func isInLineup(_ account: Account) -> Bool { account.isCounted && isEnabled }
 
     /// *The name the lineup prints* — on a pill, the menu bar, an alert: the
     /// product's while it has one login to tell apart, else the login's own
@@ -323,8 +326,7 @@ public final class Provider {
     /// Where a login's refresh starts: the active data source — or, when the
     /// login's patch left it out, the next one along its fallback chain.
     private func startingDataSource(for account: Account) -> DataSource? {
-        let isAtGateway = account.madeBy == .gateway || account.isLinkedToGateway && !configuration.isPicked
-        var kind: String? = isAtGateway ? ProviderDefinition.Accounts.gatewayDataSource : configuration.activeKind
+        var kind: String? = accounts.readsAtGateway(account) ? ProviderDefinition.Accounts.gatewayDataSource : configuration.activeKind
         var seen: Set<String> = []
         while let current = kind, seen.insert(current).inserted {
             if let source = dataSource(current, for: account), !source.definition.companion { return source }
@@ -341,7 +343,9 @@ public final class Provider {
         let linkChanges = account.linkChanges
         var tried: Set = [current.kind]
         var reported: Error?
-        var refused = false
+        var refused: UsageError?
+        // read from somewhere else by now, so the gateway has no say in it
+        if start.kind != ProviderDefinition.Accounts.gatewayDataSource { account.turnedOffSince = nil }
         while true {
             do {
                 let usage = await addingCompanions(to: try await current.fetchUsage(), for: account)
@@ -351,13 +355,23 @@ public final class Provider {
                 // `catch` below — a refusal is not a failed fetch, so it hands
                 // off to nothing and falls back to nothing (CANONICAL §5).
                 guard let recorded = account.succeed(identified(usage, for: account), from: current.kind) else {
-                    refused = true
+                    refused = account.isPaused ? .paused : .turnedOff
                     break
                 }
                 return recorded
             } catch {
                 if account.linkChanges != linkChanges { break }
                 let reason = Self.reason(of: error)
+                // ay-gateway answers the same for an account that is off as for
+                // one it doesn't have; its account list tells them apart
+                if current.kind == ProviderDefinition.Accounts.gatewayDataSource, Self.isSignedOut(error) {
+                    await askGateway?()
+                    if account.linkChanges != linkChanges { break }
+                    if account.isTurnedOff {
+                        refused = .turnedOff
+                        break
+                    }
+                }
                 if case .rateLimited? = reason {
                     // A rate limit is not a reason to hit another endpoint.
                     reported = reported ?? error
@@ -384,7 +398,7 @@ public final class Provider {
                 break
             }
         }
-        if refused { throw UsageError.paused }
+        if let refused { throw refused }
         // The login was matched to another account meanwhile: what came back
         // may be somebody else's, so it is read again.
         if account.linkChanges != linkChanges, let start = startingDataSource(for: account) {

@@ -137,7 +137,9 @@ public final class StatusExportDriver {
         let selected = monitor.selectedLogin
         let fallback = settings.menuBarShows == .lastViewed ? monitor.login(id: primaryId) : selected
         let statusString: String
-        if let labelStatus = label?.status {
+        if monitor.login(id: primaryId)?.isTurnedOff == true {
+            statusString = "turned off"
+        } else if let labelStatus = label?.status {
             statusString = statusName(labelStatus)
         } else if let selectedStatus = fallback.flatMap({ monitor.usage(of: $0) })?.overallStatus(under: settings.statusPolicy) {
             statusString = statusName(selectedStatus)

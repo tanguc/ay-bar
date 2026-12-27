@@ -31,6 +31,10 @@ public enum UsageError: Error, Sendable, LocalizedError {
     /// keeps the numbers it last showed (CANONICAL §5).
     case paused
 
+    /// The login is turned off in ay-gateway: like a pause, nothing is
+    /// recorded, and it keeps the numbers it last showed.
+    case turnedOff
+
     /// The CLI needs to be updated
     case updateRequired
 
@@ -69,6 +73,8 @@ public enum UsageError: Error, Sendable, LocalizedError {
             return "No usage data available"
         case .paused:
             return "Paused"
+        case .turnedOff:
+            return "Turned off in the gateway."
         case .updateRequired:
             return "CLI update required"
         case .folderTrustRequired:
@@ -107,7 +113,7 @@ extension UsageError: Equatable {
             return true
         case (.noData, .noData):
             return true
-        case (.paused, .paused):
+        case (.paused, .paused), (.turnedOff, .turnedOff):
             return true
         case (.updateRequired, .updateRequired):
             return true

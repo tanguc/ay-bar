@@ -17,7 +17,8 @@ signed out — Run `claude` in terminal to log in again.*
   *Session expired.*
 - **Signing in again clears it**: after the next successful refresh, a later
   sign-out is told again.
-- A **paused** login is never refreshed, so it is never told.
+- A **paused** login is never refreshed, so it is never told. Neither is an
+  account that is turned off in ay-gateway: its sign-in is still good.
 
 ay-bar can't warn *before* a sign-in ends: no tool writes down when that
 will be. The expiry some credential files carry is the access token's, which

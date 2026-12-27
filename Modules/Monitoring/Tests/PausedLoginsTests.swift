@@ -3,7 +3,7 @@ import Testing
 import Mockable
 import Quotas
 import DataSources
-import Providers
+@testable import Providers
 @testable import Monitoring
 
 /// A login paused from the popover: it stays on its product's page with a
@@ -136,6 +136,26 @@ struct PausedLoginsTests {
         monitor.pause(product.defaultAccount)
 
         #expect(monitor.selectedTabStatus == nil)
+        #expect(monitor.selectedBadge == .paused)
+    }
+
+    // MARK: - Turned off in ay-gateway
+
+    @Test
+    func `should leave an account that is turned off out of the lineup, and say so on its tab`() async throws {
+        let (monitor, product) = watchedProduct("claude", snapshot(quota(9)))
+        await monitor.refresh(providerId: "claude")
+
+        product.defaultAccount.turnOff()
+
+        let tab = try #require(monitor.tabs.first)
+        #expect(tab.unpaused.isEmpty)
+        #expect(tab.paused.map(\.id) == ["claude"])
+        #expect(monitor.lineup.isEmpty)
+        #expect(monitor.selectedBadge == .turnedOff)
+        #expect(product.defaultAccount.snapshot?.quotas.first?.percentRemaining == 9)
+
+        monitor.pause(product.defaultAccount)
         #expect(monitor.selectedBadge == .paused)
     }
 

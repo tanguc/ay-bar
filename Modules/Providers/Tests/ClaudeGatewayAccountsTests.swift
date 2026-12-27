@@ -4,7 +4,7 @@
 import DataSources
 import Foundation
 import Mockable
-import Providers
+@testable import Providers
 import Quotas
 import Testing
 #if canImport(FoundationNetworking)
@@ -30,6 +30,7 @@ struct ClaudeGatewayAccountsTests {
         private var asked: [URL] = []
         init(_ used: [GatewayLogin: Int]) { self.used = Dictionary(uniqueKeysWithValues: used.map { (sha256Hex($0.key.file), $0.value) }) }
         func drop(_ login: GatewayLogin) { lock.withLock { used[sha256Hex(login.file)] = nil } }
+        func hold(_ login: GatewayLogin, _ percent: Int) { lock.withLock { used[sha256Hex(login.file)] = percent } }
         var urls: [URL] { lock.withLock { asked } }
 
         func answer(_ request: URLRequest) -> (Data, URLResponse) {
@@ -371,6 +372,123 @@ struct ClaudeGatewayAccountsTests {
 
         #expect(gateway.urls.count == 1)
         #expect(provider.accounts[0].snapshot == nil)
+    }
+
+    // MARK: - Turned off
+
+    static let workOff = GatewayLogin(file: work.file, name: "work", email: "work@example.com", isOff: true)
+
+    @Test
+    func `should call an account turned off, not signed out, and keep its last numbers`() async throws {
+        let claude = try ClaudeHarness()
+        defer { claude.cleanUp() }
+        let gateway = FakeGateway([Self.work: 70])
+        let provider = try provider(claude, gateway)
+        provider.accounts.follow([Self.work])
+        let account = provider.accounts[0]
+        try await provider.refresh(account)
+
+        provider.accounts.follow([Self.workOff])
+        // the last answer is kept for five minutes, and is no news
+        await #expect(throws: UsageError.turnedOff) { try await provider.refresh(account) }
+
+        #expect(account.isTurnedOff)
+        #expect(account.lastError == nil)
+        #expect(account.snapshot?.sessionQuota?.percentRemaining == 30)
+        #expect(provider.accounts.unpaused.isEmpty)
+        #expect(provider.accounts.paused.map(\.id) == [account.id])
+        #expect(!provider.isInLineup(account))
+    }
+
+    @Test
+    func `should find out that an account is off when its first read fails`() async throws {
+        let claude = try ClaudeHarness()
+        defer { claude.cleanUp() }
+        let gateway = FakeGateway([:])
+        let provider = try provider(claude, gateway)
+        provider.accounts.follow([Self.work])
+        provider.askGateway = { provider.accounts.follow([Self.workOff]) }
+
+        await #expect(throws: UsageError.turnedOff) { try await provider.refresh(provider.accounts[0]) }
+
+        #expect(provider.accounts[0].isTurnedOff)
+        #expect(provider.accounts[0].lastError == nil)
+    }
+
+    @Test
+    func `should read an account again once it is on`() async throws {
+        let claude = try ClaudeHarness()
+        defer { claude.cleanUp() }
+        let gateway = FakeGateway([:])
+        let provider = try provider(claude, gateway)
+        #expect(provider.accounts.follow([Self.workOff]))
+        #expect(provider.accounts.map(\.isTurnedOff) == [true])
+        #expect(!provider.accounts.follow([Self.workOff]))
+
+        gateway.hold(Self.work, 70)
+        #expect(provider.accounts.follow([Self.work]))
+        try await provider.refresh(provider.accounts[0])
+
+        #expect(!provider.accounts[0].isTurnedOff)
+        #expect(provider.accounts[0].snapshot?.sessionQuota?.percentRemaining == 30)
+    }
+
+    @Test
+    func `should take new numbers for a sign that the account is on, without the gateway's list`() async throws {
+        let claude = try ClaudeHarness()
+        defer { claude.cleanUp() }
+        let provider = try provider(claude, FakeGateway([Self.work: 70]))
+        provider.accounts.follow([Self.workOff])
+        provider.accounts[0].turnedOffSince = Date().addingTimeInterval(-60)
+
+        try await provider.refresh(provider.accounts[0])
+
+        #expect(!provider.accounts[0].isTurnedOff)
+    }
+
+    @Test
+    func `should leave somebody's own login on its own while the gateway has the same account off`() async throws {
+        let claude = try ClaudeHarness()
+        defer { claude.cleanUp() }
+        try claude.writeAccount(email: "jane@example.com", organization: Self.organization)
+        let provider = try provider(claude)
+        let off = GatewayLogin(file: Self.jane.file, name: "personal", email: "jane@example.com", isOff: true)
+
+        provider.accounts.follow([off])
+
+        #expect(provider.accounts.map(\.id) == ["claude"])
+        #expect(!provider.accounts[0].isLinkedToGateway)
+        #expect(!provider.accounts[0].isTurnedOff)
+    }
+
+    @Test
+    func `should say a login that is read through the gateway is turned off there, and keep the link`() throws {
+        let claude = try ClaudeHarness()
+        defer { claude.cleanUp() }
+        try claude.writeAccount(email: "jane@example.com", organization: Self.organization)
+        let provider = try provider(claude)
+        provider.accounts.follow([Self.jane])
+
+        provider.accounts.follow([GatewayLogin(file: Self.jane.file, name: "personal", email: "jane@example.com", isOff: true)])
+
+        #expect(provider.accounts.map(\.id) == ["claude"])
+        #expect(provider.accounts[0].isLinkedToGateway)
+        #expect(provider.accounts[0].isTurnedOff)
+        #expect(provider.accounts.gatewayFile(of: provider.accounts[0]) == Self.jane.file)
+    }
+
+    @Test
+    func `should still call an account signed out when the gateway's list doesn't have it off`() async throws {
+        let claude = try ClaudeHarness()
+        defer { claude.cleanUp() }
+        let provider = try provider(claude, FakeGateway([:]))
+        provider.accounts.follow([Self.work])
+        provider.askGateway = { provider.accounts.follow([Self.work]) }
+
+        await #expect(throws: UsageError.sessionExpired()) { try await provider.refresh(provider.accounts[0]) }
+
+        #expect(!provider.accounts[0].isTurnedOff)
+        #expect(provider.accounts[0].lastError as? UsageError == .sessionExpired())
     }
 
     @Test

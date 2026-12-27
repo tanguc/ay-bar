@@ -68,6 +68,23 @@ public final class Account: Identifiable {
     /// by the next refresh.
     public func resume() { isPaused = false }
 
+    /// Since when ay-gateway says it is turned off there; `nil` while it is on.
+    public internal(set) var turnedOffSince: Date?
+    /// Turned off in ay-gateway, by whoever runs it. Its sign-in is still good.
+    public var isTurnedOff: Bool { turnedOffSince != nil }
+
+    /// Whether it counts: neither paused here nor turned off in ay-gateway.
+    public var isCounted: Bool { !isPaused && !isTurnedOff }
+
+    func turnOff(at now: Date = Date()) {
+        guard turnedOffSince == nil else { return }
+        turnedOffSince = now
+        // what went wrong before is explained now
+        lastError = nil
+        failuresInARow = 0
+        lastFailedStep = nil
+    }
+
     // MARK: - What we last saw
 
     public internal(set) var isSyncing = false
@@ -196,6 +213,12 @@ public final class Account: Identifiable {
     /// (CANONICAL §5).
     func succeed(_ usage: UsageSnapshot, from kind: String) -> UsageSnapshot? {
         guard !isPaused else { return nil }
+        // ay-gateway gives no numbers of an account that is off, so newer ones
+        // say it is on again; a cached answer says nothing
+        if let since = turnedOffSince {
+            guard usage.capturedAt > since else { return nil }
+            turnedOffSince = nil
+        }
         isFromBefore = false
         snapshot = usage
         lastError = nil
@@ -211,7 +234,7 @@ public final class Account: Identifiable {
     func noteFailure(_ error: Error) {
         // A fetch that lands while the login is paused records nothing —
         // neither a success nor a failure (CANONICAL §5).
-        guard !isPaused else { return }
+        guard isCounted else { return }
         if let failure = error as? DataSourceError {
             lastError = failure.reason
             lastFailedStep = failure.step
@@ -229,7 +252,7 @@ public final class Account: Identifiable {
     /// stale error the login kept before the pause (CANONICAL §5).
     @discardableResult
     func fail(_ error: Error) -> Error {
-        guard !isPaused else { return error }
+        guard isCounted else { return error }
         failuresInARow += 1
         if let failure = error as? DataSourceError {
             lastError = failure.reason

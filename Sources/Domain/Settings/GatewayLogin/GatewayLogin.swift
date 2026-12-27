@@ -124,6 +124,9 @@ public struct GatewayAccount: Decodable, Equatable, Identifiable, Sendable {
         self.stamp = stamp
     }
 
+    /// Turned off by whoever runs the gateway; its sign-in is still good
+    public var isOff: Bool { disabled || status?.lowercased() == "disabled" }
+
     /// Who the credential signs in as, when it says
     public var identity: String? {
         [email, label].compactMap { $0?.trimmingCharacters(in: .whitespaces) }.first { !$0.isEmpty }
@@ -190,6 +193,9 @@ public protocol GatewayLoginManaging: Sendable {
 
     /// The credentials the gateway holds
     func accounts(_ connection: GatewayManagementConnection) async throws -> [GatewayAccount]
+
+    /// Turns a credential on or off. The gateway keeps its sign-in either way.
+    func setAccount(_ id: String, enabled: Bool, _ connection: GatewayManagementConnection) async throws
 }
 
 /// The name `ay` gives an account: a pin of the gateway's account-scope

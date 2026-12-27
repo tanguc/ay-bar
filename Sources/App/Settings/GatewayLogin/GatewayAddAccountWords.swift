@@ -42,6 +42,21 @@ enum GatewayAddAccountWords {
         return "Signed in as \(identity)."
     }
 
+    // MARK: - Turned off
+
+    static let turnedOff = "Turned off"
+    static let turnedOffLine = "Turned off in the gateway."
+    static let turnOnHelp = "The gateway uses this account again"
+    static let isGone = "The gateway no longer has this account."
+
+    static func turnOnError(_ error: GatewayManagementError) -> String {
+        switch error {
+        case .noKey: "Save the gateway's management key in Settings, Gateway first."
+        case .rejected(status: 404, _): isGone
+        default: "Couldn't turn it on. \(GatewayPluginWords.error(error))"
+        }
+    }
+
     /// Account pins live in the ay CLI, not here
     static func afterSignIn(_ provider: GatewayLoginProvider) -> String {
         let serves = "The gateway serves this account now."
@@ -84,8 +99,8 @@ enum GatewayAddAccountWords {
     /// The line under an account in the list
     static func accountLine(_ account: GatewayAccount) -> String {
         var parts = [account.provider.isEmpty ? "unknown provider" : account.provider]
-        if account.disabled {
-            parts.append("disabled")
+        if account.isOff {
+            parts.append(turnedOff.lowercased())
         } else if let status = account.status, !status.isEmpty, status.lowercased() != "active" {
             parts.append(status)
         }

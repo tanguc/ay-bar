@@ -70,7 +70,7 @@ struct ProviderPage: View {
                 AccountCard(
                     name: name,
                     plan: usage?.accountTier?.planName,
-                    status: usage == nil && account.lastError != nil || account.isPaused ? nil : monitor.status(of: account),
+                    status: usage == nil && account.lastError != nil || !account.isCounted ? nil : monitor.status(of: account),
                     state: AccountState.of(account),
                     columns: columns,
                     readings: usage.map(actions.readings) ?? [],
@@ -80,6 +80,7 @@ struct ProviderPage: View {
                     setup: monitor.shownSetup(of: account),
                     signInCommand: account.signInCommand ?? AccountCard.gatewaySignIn,
                     onUse: canUse(account) ? { newSessions.use(account) } : nil,
+                    turnOn: actions.turnOn(account),
                     signIn: { actions.signIn(account) },
                     open: { actions.open(account) }
                 )
@@ -90,12 +91,12 @@ struct ProviderPage: View {
 
     private func canUse(_ account: Account) -> Bool {
         guard let inUse = tab.provider.inUse else { return false }
-        return inUse.canBeInUse(account) && !inUse.isInUse(account) && !account.isPaused
+        return inUse.canBeInUse(account) && !inUse.isInUse(account) && account.isCounted
     }
 }
 
 extension ProductTab {
-    /// The accounts being read, then the paused ones. A switched-off plain
+    /// The accounts being read, then the paused and the turned-off ones. A switched-off plain
     /// login is not listed when the product has added logins: they already
     /// cover the same account.
     var listed: [Account] {
@@ -123,6 +124,8 @@ struct AccountActions {
         if account.isPaused { monitor.resume(account) } else { monitor.pause(account) }
     }
 
+    func turnOn(_ account: Account) -> AccountTurnOn? { monitor.product(of: account).flatMap { .of(account, in: $0) } }
+
     func showInMenuBar(_ account: Account) {
         settings.menuBarPercentageProviderId = account.id
         settings.menuBarShows = .chosen
@@ -141,7 +144,10 @@ struct AccountMenu: View {
     @Environment(NewSessions.self) private var newSessions
 
     var body: some View {
-        if !account.isPaused {
+        if let turnOn = actions.turnOn(account) {
+            Button("Turn On", action: turnOn.run).disabled(turnOn.isBusy)
+        }
+        if account.isCounted {
             Button("Show in the Menu Bar") { actions.showInMenuBar(account) }.disabled(actions.isInMenuBar(account))
         }
         Button(account.isPaused ? "Resume Updates" : "Pause Updates") { actions.pauseOrResume(account) }

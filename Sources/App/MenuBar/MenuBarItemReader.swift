@@ -99,6 +99,7 @@ struct MenuBarItemReader {
     private func summary(login: Account?, label: MenuBarLabel?) -> String? {
         guard let login else { return nil }
         let name = settings.lineupLabel(of: login, in: monitor.product(of: login))
+        if login.isTurnedOff { return "\(name): turned off" }
         guard let label else { return "\(name): no numbers yet" }
         guard !label.bars.isEmpty else { return "\(name) \(label.text)" }
         let word = settings.usageDisplayMode == .used ? "used" : "left"

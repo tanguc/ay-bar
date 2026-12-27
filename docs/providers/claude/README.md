@@ -32,11 +32,21 @@ You don't have to set any of this up. When the gateway key file exists, ay-bar a
 
 - An account you also signed in to with Claude Code (same email and organization) is shown once and read through the gateway. Your other Claude Code logins stay beside the gateway's accounts. When you sign Claude Code in as somebody else, the two part again before the next read.
 - What you set up by hand stays as it is: a `gatewayAuth` you wrote, and the data source you picked for your own logins. An account you set up already is not added again.
-- An account that is gone from the gateway, or switched off there, goes from ay-bar too. Its usage history stays, and is there again if the account comes back.
+- An account that is gone from the gateway goes from ay-bar too. Its usage history stays, and is there again if the account comes back.
 - An account you remove in ay-bar stays away until you sign in to an account from Settings → Gateway.
 - When nobody is signed in to Claude Code itself, ay-bar leaves out the empty entry for it.
 
 ay-bar looks when it starts, when you open it or press refresh, after a sign-in from Settings → Gateway, and with its refreshes at most every 5 minutes. The list needs the gateway's management key, which the AyStack installer saves for you. If you wrote the key file yourself, save the management key in Settings → **Gateway**; until then the Claude card asks for it. While the gateway doesn't answer, nothing is added or taken away.
+
+### An account that is turned off
+
+An account that is turned off in ay-gateway keeps its card, which says *Turned off* with the last numbers. It is out of everything that judges an account, as a paused one is: no refresh, no menu bar, no alert, no webhook. **Turn on**, on the card, its page and in Settings → Providers, switches it on in the gateway and reads its numbers. ay-bar needs the management key for that; without it the card only says the account is off.
+
+The gateway gives the same answer for the limits of an account that is off as for one it doesn't hold, so ay-bar asks for the account list to tell them apart. Without the management key it can't, and an account turned off since shows as *Signed out*.
+
+A Claude Code login that reads its limits on its own stays that way while the gateway has the same account off.
+
+### Which accounts
 
 Only Claude accounts are found this way. The gateway has no route that tells the limits of a Codex or Copilot account, so ay-bar still reads those from their own tools.
 

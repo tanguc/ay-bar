@@ -24,6 +24,7 @@ final class PopoverFixture {
         /// Refreshes that failed one after another
         var failures = 2
         var isPaused = false
+        var isTurnedOff = false
         var creditsAreOff = false
         var hasNumbers = true
         var age: TimeInterval = 0
@@ -75,6 +76,7 @@ final class PopoverFixture {
         }
         if let error = person.error { for _ in 0..<person.failures { _ = login.fail(error) } }
         if person.isPaused { login.isPaused = true }
+        if person.isTurnedOff { login.turnOff() }
     }
 
     // MARK: - claude-mem

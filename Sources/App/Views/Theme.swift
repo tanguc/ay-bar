@@ -633,6 +633,7 @@ extension ProviderBadgeState {
         case .usageOnly: ""
         case .awaitingData: "No data"
         case .paused: "Paused"
+        case .turnedOff: GatewayAddAccountWords.turnedOff
         case .quota(let status): status.badgeText
         }
     }
@@ -640,7 +641,7 @@ extension ProviderBadgeState {
     /// Pill accent color, resolved against the active theme.
     func badgeColor(_ theme: any AppThemeProvider) -> Color {
         switch self {
-        case .syncing, .awaitingData, .notSetUp, .usageOnly, .paused: theme.textTertiary
+        case .syncing, .awaitingData, .notSetUp, .usageOnly, .paused, .turnedOff: theme.textTertiary
         // Matches the warning triangle on the "Unavailable" card below it.
         case .unavailable: theme.statusWarning
         case .quota(let status): theme.statusColor(for: status)

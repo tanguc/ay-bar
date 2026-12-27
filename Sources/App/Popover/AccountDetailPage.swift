@@ -31,7 +31,11 @@ struct AccountDetailPage: View {
                 let state = AccountState.of(account)
                 VStack(alignment: .leading, spacing: 2) {
                     AccountStateLine(state: state, isQuiet: gatewayIsSilent)
-                    if let failure = RefreshReport.of(account).failure, !account.isPaused {
+                    if let error = actions.turnOn(account)?.error {
+                        Text(error).ayFont(10.5).foregroundStyle(theme.errorColor).lineLimit(3)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    if let failure = RefreshReport.of(account).failure, account.isCounted {
                         Text(failure.sentence)
                             .ayFont(10.5).foregroundStyle(theme.textTertiary).lineLimit(3)
                             .fixedSize(horizontal: false, vertical: true).help(failure.detail)
@@ -58,7 +62,7 @@ struct AccountDetailPage: View {
 
     private func title(_ usage: UsageSnapshot?) -> some View {
         HStack(spacing: 8) {
-            AyDot(color: theme.dot(for: account.isPaused ? nil : monitor.status(of: account), isBroken: isBroken, isPaused: account.isPaused), size: 8)
+            AyDot(color: theme.dot(for: account.isCounted ? monitor.status(of: account) : nil, isBroken: isBroken, isPaused: !account.isCounted), size: 8)
             Text(monitor.cardLabel(of: account)).ayFont(17, .semibold).foregroundStyle(theme.textPrimary)
                 .lineLimit(1)
                 .accessibilityAddTraits(.isHeader)
@@ -105,16 +109,22 @@ struct AccountDetailPage: View {
     }
 
     private var buttons: some View {
-        let inUse = tab.provider.inUse.flatMap { $0.canBeInUse(account) && !account.isPaused ? $0 : nil }
+        let inUse = tab.provider.inUse.flatMap { $0.canBeInUse(account) && account.isCounted ? $0 : nil }
         let offersUse = inUse?.isInUse(account) == false
+        let turnOn = actions.turnOn(account)
         return HStack(spacing: 8) {
+            if let turnOn {
+                AyButton("Turn on", kind: .action, height: 28, isBusy: turnOn.isBusy, busyTitle: "Turning on", action: turnOn.run)
+                    .help(GatewayAddAccountWords.turnOnHelp)
+                    .accessibilityLabel("Turn on \(monitor.cardLabel(of: account))")
+            }
             if offersUse {
                 AyButton("Use for new terminal sessions", kind: .action, height: 28) { newSessions.use(account) }
             } else if inUse != nil {
                 Label("Used for new terminal sessions", systemImage: "checkmark")
                     .ayFont(12).foregroundStyle(theme.textSecondary).lineLimit(1).padding(.trailing, 4)
             }
-            AyButton(account.isPaused ? "Resume updates" : "Pause updates", kind: offersUse ? .plainAction : .action, height: 28) {
+            AyButton(account.isPaused ? "Resume updates" : "Pause updates", kind: offersUse || turnOn != nil ? .plainAction : .action, height: 28) {
                 actions.pauseOrResume(account)
             }
             .help(account.isPaused ? "Read this account's numbers again" : "Stop reading this account's numbers. The account itself keeps working")

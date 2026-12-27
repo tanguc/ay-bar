@@ -330,6 +330,7 @@ extension UsageError {
         case .timeout: "timeout"
         case .noData: "noData"
         case .paused: "paused"
+        case .turnedOff: "turnedOff"
         case .updateRequired: "updateRequired"
         case .folderTrustRequired: "folderTrustRequired"
         case .executionFailed: "executionFailed"

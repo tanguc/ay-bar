@@ -238,7 +238,7 @@ public final class QuotaMonitor {
     private func refreshProvider(_ provider: Account, kind: RefreshKind = .interactive) async -> Bool {
         guard let product = providers.provider(of: provider) else { return false }
         guard await product.isAvailable(provider) else {
-            guard !provider.isPaused else { return false }
+            guard provider.isCounted else { return false }
             product.recordUnavailable(provider)
             await failed(provider)
             return false
@@ -252,9 +252,9 @@ public final class QuotaMonitor {
             return true
         } catch {
             // Every failure is the login's, in `lastError`. A paused login's
-            // refusal, or a fetch that landed after a pause, records nothing
-            // and tells no one (CANONICAL §5).
-            guard !provider.isPaused else { return false }
+            // refusal, a fetch that landed after a pause, or an account that is
+            // off in ay-gateway records nothing and tells no one (CANONICAL §5).
+            guard provider.isCounted else { return false }
             await failed(provider)
             return false
         }

@@ -160,7 +160,7 @@
         }
       },
       "errors": {
-        "http.404": { "sessionExpired": "ay-gateway no longer has this account. Sign in to it again with ay login." }
+        "http.404": { "sessionExpired": "ay-gateway has no such account in use. If it is turned off there, turn it on, else sign in to it again." }
       },
       "cache": { "ttl": 300 },
       "mapping": {

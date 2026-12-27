@@ -226,6 +226,25 @@ struct GatewayLoginClientTests {
         #expect(accounts.map(\.provider) == ["claude", "codex"])
     }
 
+    @Test func `should read which accounts are turned off`() async throws {
+        let api = FakeAPI()
+        api.routes["GET /v0/management/auth-files"] = (200, #"""
+        {"files": [{"id": "claude-a.json", "provider": "claude", "status": "active"},
+                   {"id": "claude-b.json", "provider": "claude", "status": "disabled", "disabled": true}]}
+        """#)
+        #expect(try await client(api).accounts(Self.connection).map(\.isOff) == [false, true])
+    }
+
+    @Test func `should turn an account on by its id`() async throws {
+        let api = FakeAPI()
+        api.routes["PATCH /v0/management/auth-files/status"] = (200, #"{"status": "ok", "disabled": false}"#)
+        try await client(api).setAccount("claude-b.json", enabled: true, Self.connection)
+        let sent = try #require(api.requests.last?.httpBody.flatMap { try JSONSerialization.jsonObject(with: $0) as? [String: Any] })
+        #expect(sent["name"] as? String == "claude-b.json")
+        #expect(sent["disabled"] as? Bool == false)
+        #expect(sent.count == 2)
+    }
+
     @Test func `should call a list without files malformed`() async {
         let api = FakeAPI()
         api.routes["GET /v0/management/auth-files"] = (200, #"{"error": "nope"}"#)

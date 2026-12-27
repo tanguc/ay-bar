@@ -179,7 +179,7 @@ struct DataSourceSection: View {
         }
         guard provider.definition.dataSource(newKind)?.verifyBeforeBackground != true else { return }
         Task {
-            for account in provider.accounts where !account.isPaused {
+            for account in provider.accounts where account.isCounted {
                 await monitor.refresh(providerId: account.id)
             }
         }

@@ -62,6 +62,7 @@ final class GatewayAccountFinder {
 
     /// Looks along with the refreshes, so nothing runs while they are off.
     func follow() {
+        provider.askGateway = { [weak self] in await self?.check() }
         let look: @MainActor (Account) async -> Void = { [weak self] _ in
             guard let self, isDue else { return }
             // the refresh that brought this on doesn't wait for it
@@ -75,23 +76,51 @@ final class GatewayAccountFinder {
 
     /// Asks the gateway which accounts it holds, and reads the new ones.
     func look() async {
-        let changed: Bool
-        if let looking {
-            changed = await looking.value
-        } else {
-            let task = Task { await ask() }
-            looking = task
-            changed = await task.value
-            looking = nil
-        }
-        if changed { await monitor.followLogins() }
+        let off = turnedOff
+        let changed = await asked()
+        await read(changed: changed, off: off)
+        // without the key only new numbers can say that one is on again
+        if needsManagementKey { await monitor.refresh(providerIds: turnedOff.sorted(), kind: .background) }
+    }
+
+    /// The same for a refresh that waits for the answer: what else changed is
+    /// read after it.
+    private func check() async {
+        let off = turnedOff
+        let changed = await asked()
+        if changed { Task { await read(changed: changed, off: off) } }
+    }
+
+    private func asked() async -> Bool {
+        if let looking { return await looking.value }
+        let task = Task { await ask() }
+        looking = task
+        defer { looking = nil }
+        return await task.value
+    }
+
+    private var turnedOff: Set<String> { Set(provider.accounts.filter(\.isTurnedOff).map(\.id)) }
+
+    /// The new accounts, and those that were `off` and are on again
+    private func read(changed: Bool, off: Set<String>) async {
+        guard changed else { return }
+        await monitor.followLogins()
+        await monitor.refresh(providerIds: off.subtracting(turnedOff).sorted(), kind: .background)
     }
 
     /// Somebody signed in to an account from here: they want to see it, also
     /// when they removed it before.
-    func lookAfterSignIn() async {
+    /// - Parameter id: the account here they signed in to again
+    func lookAfterSignIn(to id: String? = nil) async {
         provider.accounts.welcomeBackRemoved()
         await look()
+        if let id { await monitor.refresh(providerId: id) }
+    }
+
+    /// Somebody turned an account on from here
+    func lookAfterTurningOn(_ id: String) async {
+        await look()
+        await monitor.refresh(providerId: id)
     }
 
     /// Whether anything changed
@@ -134,20 +163,22 @@ final class GatewayAccountFinder {
 
     // MARK: - What the gateway answered
 
-    /// A Claude sign-in in use. A Console key has no plan, so no limits.
+    /// A Claude sign-in, in use or turned off. A Console key has no plan, so no limits.
     static func canRead(_ account: GatewayAccount) -> Bool {
-        account.provider.lowercased() == "claude" && !account.disabled && account.id.lowercased().hasSuffix(".json")
+        account.provider.lowercased() == "claude" && account.id.lowercased().hasSuffix(".json")
     }
 
     /// Each account with its name: that of the pin that reaches it alone. A
-    /// pin for several accounts names none of them.
+    /// pin for several accounts names none of them, and one that is off doesn't count.
     static func logins(_ held: [GatewayAccount], pins: [GatewayAccountPin]) -> [GatewayLogin] {
         var names: [String: String] = [:]
         for pin in pins {
             let reached = held.filter { account in pin.credentials.contains { matches($0, account.id) } }
-            if let only = reached.first, reached.count == 1, names[only.id] == nil { names[only.id] = pin.name }
+            let inUse = reached.filter { !$0.isOff }
+            let named = inUse.isEmpty ? reached : inUse
+            if let only = named.first, named.count == 1, names[only.id] == nil { names[only.id] = pin.name }
         }
-        return held.map { GatewayLogin(file: $0.id, name: names[$0.id], email: $0.email) }
+        return held.map { GatewayLogin(file: $0.id, name: names[$0.id], email: $0.email, isOff: $0.isOff) }
     }
 
     /// The gateway's file patterns: `*`, `?`, `[ab]` and `\\` before a plain one.

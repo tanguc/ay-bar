@@ -71,7 +71,9 @@ struct MenuContentView: View {
 
     /// Nothing on this Mac to read a limit with yet
     private var hasNoAccounts: Bool {
-        monitor.tabs.isEmpty || (!monitor.lineup.isEmpty && monitor.lineup.allSatisfy { $0.needsSetup && $0.isDefault && !$0.readsUsage })
+        // one that is off in the gateway has a card that says so
+        if monitor.tabs.contains(where: { $0.paused.contains(where: \.isTurnedOff) }) { return false }
+        return monitor.tabs.isEmpty || (!monitor.lineup.isEmpty && monitor.lineup.allSatisfy { $0.needsSetup && $0.isDefault && !$0.readsUsage })
     }
 
     var body: some View {
@@ -436,6 +438,7 @@ struct MenuContentView: View {
         // Someone who installed a CLI a moment ago expects it to be picked
         // up now, not when the cached lookups lapse.
         BinaryLocator.invalidateCaches()
+        Task { await GatewayAccountFinder.shared?.look() }
         Task { await refresh() }
     }
 

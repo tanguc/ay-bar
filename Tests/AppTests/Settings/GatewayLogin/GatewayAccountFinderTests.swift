@@ -156,11 +156,28 @@ struct GatewayAccountFinderTests {
         #expect(mac.names.count == 2)
     }
 
-    @Test func `should read only Claude sign-ins in use`() {
+    @Test func `should read only Claude sign-ins, also one that is off`() {
         #expect(GatewayAccountFinder.canRead(Self.work))
         #expect(!GatewayAccountFinder.canRead(GatewayAccount(id: "codex-a.json", provider: "codex")))
-        #expect(!GatewayAccountFinder.canRead(GatewayAccount(id: "claude-a.json", provider: "claude", disabled: true)))
+        #expect(GatewayAccountFinder.canRead(GatewayAccount(id: "claude-a.json", provider: "claude", disabled: true)))
         #expect(!GatewayAccountFinder.canRead(GatewayAccount(id: "claude:apikey:1a2b", provider: "claude")))
+    }
+
+    @Test func `should show an account that is off in the gateway as turned off, until it is on again`() async throws {
+        let mac = try Mac()
+        await mac.finder.look()
+        let account = mac.provider.accounts[0]
+        mac.gateway.accounts = .success([Self.work.off, Self.personal])
+
+        await mac.finder.look()
+        #expect(mac.names.count == 2)
+        #expect(AccountState.of(account) == .turnedOff(lastNumbers: nil))
+        #expect(mac.fixture.monitor.lineup.map(\.displayName) == ["personal@example.com"])
+
+        mac.gateway.accounts = .success([Self.work, Self.personal])
+        await mac.finder.look()
+        #expect(!account.isTurnedOff)
+        #expect(account.lastError != nil) // read again, and this fixture has no network
     }
 
     @Test func `should name an account after the pin that reaches it alone`() {
@@ -171,4 +188,8 @@ struct GatewayAccountFinderTests {
         let escaped = GatewayAccountPin(name: "odd", credentials: [#"claude-a\[1]@example.com.json"#])
         #expect(GatewayAccountFinder.logins([odd], pins: [escaped]).map(\.name) == ["odd"])
     }
+}
+
+private extension GatewayAccount {
+    var off: GatewayAccount { GatewayAccount(id: id, provider: provider, email: email, disabled: true) }
 }

@@ -40,6 +40,18 @@ struct PopoverStateTests {
         if case .failed = state(person(UsageError.executionFailed("x"), hasNumbers: false)) {} else { Issue.record("expected a failure") }
     }
 
+    @Test func `should call an account that is off in the gateway turned off, quietly and with its last numbers`() {
+        var off = person(UsageError.sessionExpired())
+        off.isTurnedOff = true
+        let state = state(off)
+        if case .turnedOff(let last) = state { #expect(last != nil) } else { Issue.record("expected turned off") }
+        #expect(state.words == "Turned off")
+        #expect(!state.isBroken && state.isIdle && state.hasOldNumbers)
+
+        off.isPaused = true
+        #expect(self.state(off).isPaused)
+    }
+
     @Test func `should call an ended sign-in signed out, and a login never set up not set up`() {
         if case .signedOut(let last) = state(person(UsageError.sessionExpired())) { #expect(last != nil) } else { Issue.record("expected signed out") }
         #expect(state(person(UsageError.authenticationRequired, hasNumbers: false)) == .notSetUp)

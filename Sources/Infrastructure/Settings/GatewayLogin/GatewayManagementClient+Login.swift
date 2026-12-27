@@ -13,6 +13,7 @@ import Domain
 /// - `GET /v8/management/oauth/status?state=`, or `/v0/management/get-auth-status?state=`
 /// - `DELETE /v8/management/oauth/session?state=`, or `/v0/management/oauth-session?state=`
 /// - `GET /v0/management/auth-files`, for who signed in
+/// - `PATCH /v0/management/auth-files/status` with `{"name": "...", "disabled": false}`
 ///
 /// `is_webui=true` makes the gateway listen on the provider's callback port
 /// itself, as its web UI needs; without it only the gateway's CLI login does.
@@ -116,6 +117,13 @@ extension GatewayManagementClient: GatewayLoginManaging {
             throw GatewayManagementError.malformedResponse
         }
         return files.compactMap(\.account)
+    }
+
+    public func setAccount(_ id: String, enabled: Bool, _ connection: GatewayManagementConnection) async throws {
+        var request = try request("PATCH", "/v0/management/auth-files/status", connection)
+        request.httpBody = try JSONSerialization.data(withJSONObject: ["name": id, "disabled": !enabled])
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        _ = try await send(request, route: "account switch")
     }
 
     /// The accounts' names. A gateway without the account-scope plugin, or

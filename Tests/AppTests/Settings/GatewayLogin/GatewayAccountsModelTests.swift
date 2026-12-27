@@ -22,6 +22,8 @@ struct GatewayAccountsModelTests {
         var onPoll: [Int: @MainActor () -> Void] = [:]
 
         private(set) var started: [String] = []
+        var switchFailure: GatewayManagementError?
+        private(set) var switched: [String: Bool] = [:]
         private(set) var polls = 0
         private(set) var cancelled: [String] = []
         private(set) var accountCalls = 0
@@ -49,6 +51,11 @@ struct GatewayAccountsModelTests {
             cancelled.append(state)
         }
 
+        func setAccount(_ id: String, enabled: Bool, _ connection: GatewayManagementConnection) async throws {
+            if let switchFailure { throw switchFailure }
+            switched[id] = enabled
+        }
+
         func accounts(_ connection: GatewayManagementConnection) async throws -> [GatewayAccount] {
             accountCalls += 1
             return accountCalls == 1 ? before : after
@@ -69,6 +76,9 @@ struct GatewayAccountsModelTests {
     }
 
     private final class Opened { var urls: [URL] = [] }
+    private final class Heard {
+        var turnedOn: [String] = []
+    }
 
     nonisolated static let browserStart = GatewayLoginStart(url: URL(string: "https://claude.example/oauth/authorize?state=s1")!, state: "s1", flow: .browser)
     static let deviceStart = GatewayLoginStart(url: URL(string: "https://github.com/login/device")!, state: "s2",
@@ -79,8 +89,8 @@ struct GatewayAccountsModelTests {
     private static let copilot = GatewayLoginProvider.builtIn[2]
 
     private func make(_ gateway: Gateway = Gateway(), keys: Keys = Keys(), opened: Opened = Opened(),
-                      timeout: Duration = .seconds(5)) -> GatewayAccountsModel {
-        GatewayAccountsModel(client: gateway, keys: keys, openURL: { opened.urls.append($0) },
+                      heard: Heard = Heard(), timeout: Duration = .seconds(5)) -> GatewayAccountsModel {
+        GatewayAccountsModel(client: gateway, keys: keys, onTurnedOn: { heard.turnedOn.append($0) }, openURL: { opened.urls.append($0) },
                              pollInterval: .milliseconds(1), browserTimeout: timeout, deviceTimeout: timeout)
     }
 
@@ -183,6 +193,42 @@ struct GatewayAccountsModelTests {
         let model = make(gateway)
         await signIn(model, Self.claude)
         #expect(model.login == .signedIn(Self.claude, identity: nil, warning: nil))
+    }
+
+    // MARK: - Turned off
+
+    private static let jane = GatewayAccount(id: "claude-0a1b2c3d-jane@example.com.json", provider: "claude", email: "jane@example.com", stamp: "1")
+    private static let work = GatewayAccount(id: "claude-4e5f6a7b-work@example.com.json", provider: "claude", email: "work@example.com", stamp: "2")
+
+    @Test func `should turn an account on in the gateway and read it`() async {
+        let gateway = Gateway()
+        gateway.before = [Self.work, Self.jane]
+        let heard = Heard()
+        let model = make(gateway, heard: heard)
+        await model.turnOn("claude.j", file: Self.jane.id)
+        #expect(gateway.switched == [Self.jane.id: true])
+        #expect(heard.turnedOn == ["claude.j"])
+        #expect(model.turningOn.isEmpty && model.turnOnErrors.isEmpty)
+    }
+
+    @Test func `should say why an account could not be turned on`() async {
+        let gateway = Gateway()
+        gateway.before = [Self.jane]
+        gateway.switchFailure = .unreachable("down")
+        let heard = Heard()
+        let model = make(gateway, heard: heard)
+        await model.turnOn("claude.j", file: Self.jane.id)
+        #expect(model.turnOnErrors["claude.j"]?.hasPrefix("Couldn't turn it on.") == true)
+        #expect(heard.turnedOn.isEmpty)
+
+        // the account is gone from the gateway by now
+        await model.turnOn("claude.j", file: Self.jane.id)
+        #expect(model.turnOnErrors["claude.j"] == GatewayAddAccountWords.isGone)
+    }
+
+    @Test func `should call an account that is off turned off in the list`() {
+        let off = GatewayAccount(id: "claude-a.json", provider: "claude", disabled: true, status: "disabled")
+        #expect(GatewayAddAccountWords.accountLine(off) == "claude · turned off")
     }
 
     // MARK: - Timeout, cancel, errors

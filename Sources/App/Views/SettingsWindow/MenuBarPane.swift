@@ -224,12 +224,15 @@ private struct MenuBarAccountCard: View {
         quotas.first { $0.quotaType.quotaKey == key }.map { QuotaLabel($0).name } ?? (key.isEmpty ? "None" : "Unavailable")
     }
 
+    private var note: String? {
+        if account.isPaused { return "Updates are paused. Resume them in Providers to see its numbers." }
+        if account.isTurnedOff { return "Turned off in the gateway. Turn it on to see its numbers." }
+        return quotas.isEmpty ? "No numbers yet. What you chose is kept." : nil
+    }
+
     var body: some View {
         SettingsGroup(name) {
-            if account.isPaused || quotas.isEmpty {
-                SettingsNote(account.isPaused ? "Updates are paused. Resume them in Providers to see its numbers."
-                                              : "No numbers yet. What you chose is kept.").settingsRowPadding()
-            }
+            if let note { SettingsNote(note).settingsRowPadding() }
             if !quotas.isEmpty {
                 SettingsRow(title: "Quota", subtitle: isPrimaryGone ? "The one you chose is gone. Choose another." : nil) {
                     SettingsPicker(label: "Quota of \(name)",

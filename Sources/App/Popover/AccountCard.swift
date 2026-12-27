@@ -46,6 +46,8 @@ struct AccountCard: View {
     /// The command that signs in, for somebody who'd rather type it
     var signInCommand = AccountCard.gatewaySignIn
     var onUse: (() -> Void)? = nil
+    /// `nil` unless it is off and ay-bar has the key that turns it on
+    var turnOn: AccountTurnOn? = nil
     let signIn: () -> Void
     let open: () -> Void
 
@@ -56,10 +58,12 @@ struct AccountCard: View {
 
     var body: some View {
         switch state {
-        case .numbers, .kept, .old, .paused:
+        case .numbers, .kept, .old, .paused, .turnedOff:
             Button(action: open) { numbers.contentShape(.rect) }
                 .ayButtonStyle(radius: AySize.cardRadius)
-                .overlay(alignment: .topTrailing) { useButton }
+                .overlay(alignment: .topTrailing) {
+                    if let turnOn { turnOnButton(turnOn).padding(.top, AySize.cardPadding.height).padding(.trailing, 28) } else { useButton }
+                }
                 .onHover { isHovering = $0 }
                 .accessibilityHint("Opens the account")
                 .accessibilityActions { if let onUse { Button("Use for new terminal sessions", action: onUse) } }
@@ -81,7 +85,12 @@ struct AccountCard: View {
         VStack(alignment: .leading, spacing: 10) {
             header(showsChevron: true)
             if !isOld, !isKept { AccountStateLine(state: state) }
-            if columns.isEmpty {
+            if let error = turnOn?.error {
+                Text(error).ayFont(10.5).foregroundStyle(theme.errorColor).lineLimit(3).fixedSize(horizontal: false, vertical: true)
+            }
+            if state.isTurnedOff, readings.isEmpty {
+                EmptyView()
+            } else if columns.isEmpty {
                 Text("No usage data").ayFont(11).foregroundStyle(theme.textTertiary)
             } else {
                 QuotaGrid(count: columns.count, columns: 4, spacing: 12) { index in
@@ -136,6 +145,8 @@ struct AccountCard: View {
             if case .kept(let since) = state {
                 Text("From \(QuotaTime.briefly(since))").ayFont(10.5).foregroundStyle(theme.textTertiary).lineLimit(1).fixedSize()
             }
+            // the button lies over the card, so the name ends before it
+            if let turnOn { turnOnButton(turnOn).hidden() }
             if showsChevron {
                 Image(systemName: "chevron.right").ayFont(9, .bold).foregroundStyle(theme.textTertiary)
                     .accessibilityHidden(true)
@@ -155,6 +166,12 @@ struct AccountCard: View {
                 .padding(.top, 7)
                 .padding(.trailing, 28)
         }
+    }
+
+    private func turnOnButton(_ turnOn: AccountTurnOn) -> some View {
+        AyButton("Turn on", height: 20, isBusy: turnOn.isBusy, busyTitle: "Turning on", action: turnOn.run)
+            .help(GatewayAddAccountWords.turnOnHelp)
+            .accessibilityLabel("Turn on \(name)")
     }
 
     private func problem(isSignedOut: Bool, _ title: String, _ detail: String, help: String?, button: String?) -> some View {
@@ -245,6 +262,9 @@ struct AccountStateLine: View {
                 + Text(" Numbers from \(QuotaTime.briefly(since)).")).help(reason)
         case let .paused(lastNumbers):
             line(Text("Paused. ") + Text(lastNumbers.map { "Numbers from \(QuotaTime.briefly($0))." } ?? "No numbers yet."))
+        case let .turnedOff(lastNumbers):
+            line(Text(GatewayAddAccountWords.turnedOffLine + " ")
+                + Text(lastNumbers.map { "Numbers from \(QuotaTime.briefly($0))." } ?? "No numbers yet."))
         default: EmptyView()
         }
     }

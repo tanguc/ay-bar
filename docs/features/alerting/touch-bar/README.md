@@ -56,7 +56,7 @@ With the Touch Bar switch on, ay-bar rewrites `~/.aybar/status.json` every time 
 }
 ```
 
-- `status` is `healthy`, `warning`, `critical` or `depleted`. The top-level `status` is `unknown` before the first refresh, and `disabled` when the switch is off.
+- `status` is `healthy`, `warning`, `critical` or `depleted`. The top-level `status` is `unknown` before the first refresh, `turned off` when the shown account is off in ay-gateway, and `disabled` when the switch is off.
 - `providers` lists every enabled provider, using each one's first quota. `percent*`, `resetsAt` and `resetText` are left out when the provider has no value for them.
 - With the switch off, the file has `"enabled": false` and an empty `providers` list.
 

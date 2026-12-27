@@ -1,5 +1,6 @@
 import DataSources
 import Foundation
+@testable import Providers
 import Testing
 @testable import Domain
 
@@ -37,13 +38,13 @@ struct SignedOutAlertsFollowingTheMonitorTests {
     private let told = RecordingDestination()
 
     /// A product whose definition says what a 401 means, as Cline's does.
-    private func monitor(_ vendor: Vendor) throws -> (QuotaMonitor, Provider) {
+    private func monitor(_ vendor: Vendor, kind: String = "api", ending status: Int = 401) throws -> (QuotaMonitor, Provider) {
         let json = """
         {"profile":{"id":"claude","name":"Claude","links":{}},
-         "dataSources":[{"kind":"api","credential":{"environment":"STUB_READY"},
+         "dataSources":[{"kind":"\(kind)","credential":{"environment":"STUB_READY"},
                          "fetch":{"http":{"url":"https://stub.invalid/claude"}},"mapping":{"usage":{}},
-                         "errors":{"http.401":{"sessionExpired":"Run `claude` in terminal to log in again."}}}],
-         "defaultDataSource":"api"}
+                         "errors":{"http.\(status)":{"sessionExpired":"Run `claude` in terminal to log in again."}}}],
+         "defaultDataSource":"\(kind)"}
         """
         let definition = try ProviderDefinition.parse(Data(json.utf8), origin: .custom)
         let settings = LegacySettings(MockRepositoryFactory.makeSettingsRepository())
@@ -100,6 +101,21 @@ struct SignedOutAlertsFollowingTheMonitorTests {
         await monitor.refresh(providerId: "claude")
 
         #expect(told.alerts.isEmpty)
+    }
+
+    @Test func `should never tell about an account that is turned off in ay-gateway, which answers as if it had none`() async throws {
+        let vendor = Vendor(status: 200)
+        let (monitor, product) = try monitor(vendor, kind: "gateway", ending: 404)
+        product.askGateway = { if vendor.status == 404 { product.defaultAccount.turnOff() } }
+
+        await monitor.refresh(providerId: "claude")
+        vendor.status = 404
+        await monitor.refresh(providerId: "claude")
+        await monitor.refresh(providerId: "claude")
+
+        #expect(told.alerts.isEmpty)
+        #expect(product.defaultAccount.isTurnedOff)
+        #expect(product.defaultAccount.snapshot?.quotas.first?.percentRemaining == 60)
     }
 
     // MARK: - Nothing to read with

@@ -93,12 +93,14 @@ public final class Accounts {
             ?? logins.first { $0.displayName.lowercased() == wanted || $0.accountEmail?.lowercased() == wanted }
     }
 
-    /// The logins not paused — the one filter the product, the lineup and
-    /// every judgement read (CANONICAL §5). A paused login is out of all of them.
-    public var unpaused: [Account] { shown.filter { !$0.isPaused } }
+    /// The logins that count, neither paused nor turned off in ay-gateway —
+    /// the one filter the product, the lineup and every judgement read
+    /// (CANONICAL §5). The others are out of all of them.
+    public var unpaused: [Account] { shown.filter(\.isCounted) }
 
-    /// The paused logins: on the product's page, out of every judgement.
-    public var paused: [Account] { shown.filter { $0.isPaused } }
+    /// The paused and the turned-off logins: on the product's page, out of
+    /// every judgement.
+    public var paused: [Account] { shown.filter { !$0.isCounted } }
 
     /// More than one unpaused login, so each needs telling apart by name.
     public var hasSeveral: Bool {
@@ -370,6 +372,18 @@ public extension Accounts {
     /// Whether this provider can read an account at ay-gateway.
     var canReadGateway: Bool { definition.dataSource(ProviderDefinition.Accounts.gatewayDataSource) != nil }
 
+    /// Whether a login's limits are asked of ay-gateway first.
+    func readsAtGateway(_ login: Account) -> Bool {
+        login.madeBy == .gateway || (login.isLinkedToGateway && !configuration.isPicked)
+            || configuration.activeKind == ProviderDefinition.Accounts.gatewayDataSource
+    }
+
+    /// The gateway's file for the account a login is read as there; `nil` when
+    /// it isn't read there.
+    func gatewayFile(of login: Account) -> String? {
+        readsAtGateway(login) ? gatewayAccount(of: login).map(GatewayLogin.fileName) : nil
+    }
+
     /// Whether any login came from ay-gateway without being set up here.
     var hasFoundAtGateway: Bool { logins.contains { $0.madeBy == .gateway || $0.isLinkedToGateway } }
 
@@ -381,7 +395,8 @@ public extension Accounts {
     /// already set up here by hand stays as it is. One a login here is signed
     /// in to is read through the gateway in that login's place. Every other
     /// one is an account of its own, and goes when the gateway lets it go; its
-    /// kept usage stays. Answers whether anything changed.
+    /// kept usage stays. Being turned off there changes none of that: the
+    /// account says so where it is. Answers whether anything changed.
     @discardableResult
     func follow(_ held: [GatewayLogin]) -> Bool {
         guard canReadGateway else { return false }
@@ -399,7 +414,12 @@ public extension Accounts {
             guard login.isLinkedToGateway || gatewayAccount(of: login) == nil else { continue }
             let person = whoIsSignedIn(to: login)
             dropOtherNames(of: login, unless: person)
-            let match = rest.firstIndex { held in person.map(held.isSame) ?? false }.map { rest.remove(at: $0) }
+            let same = rest.filter { held in person.map(held.isSame) ?? false }
+            let match = same.first { !$0.isOff } ?? same.first
+            rest.removeAll { $0 == match }
+            // one that is read on its own has numbers, and the gateway has none
+            // of an account that is off
+            guard match?.isOff != true || login.isLinkedToGateway else { continue }
             if link(login, to: match, as: person) { changed = true }
         }
 
@@ -429,6 +449,14 @@ public extension Accounts {
                 if !others.isEmpty { settings.setValue(nil, Self.kept(found.accountId), forProvider: id) }
                 changed = true
             }
+        }
+
+        let off = Set(held.filter(\.isOff).map(\.file))
+        for login in logins {
+            let isOff = gatewayFile(of: login).map(off.contains) ?? false
+            guard isOff != login.isTurnedOff else { continue }
+            if isOff { login.turnOff() } else { login.turnedOffSince = nil }
+            changed = true
         }
 
         let unused = logins.contains { $0.madeBy == .gateway } && isPlainUnused
@@ -549,6 +577,7 @@ private extension Accounts {
             login.answeredBy = nil
         }
         login.linkChanges += 1
+        login.turnedOffSince = nil
         login.lastError = nil
         login.failuresInARow = 0
         onChange(.linked(login))
@@ -592,11 +621,14 @@ public struct GatewayLogin: Sendable, Hashable {
     /// What the person called it on the gateway, when they did.
     public let name: String?
     public let email: String?
+    /// Turned off there: the gateway keeps its sign-in and doesn't use it.
+    public let isOff: Bool
 
-    public init(file: String, name: String? = nil, email: String? = nil) {
+    public init(file: String, name: String? = nil, email: String? = nil, isOff: Bool = false) {
         self.file = Self.fileName(file)
         self.name = name
         self.email = email
+        self.isOff = isOff
     }
 
     /// The gateway takes a file's path or its name for the same account.

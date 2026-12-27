@@ -125,6 +125,17 @@ struct PopoverRenderTests {
         try draw(with(claude: [client, PopoverFixture.work, PopoverFixture.personal]).popover(), "state-02-signed-out")
     }
 
+    @Test func `should draw an account that is turned off in the gateway`() throws {
+        var (client, personal) = (PopoverFixture.client, PopoverFixture.personal)
+        client.isTurnedOff = true
+        client.age = 3 * 3600
+        personal.isTurnedOff = true
+        personal.hasNumbers = false
+        let fixture = with(claude: [client, PopoverFixture.work, personal])
+        try draw(fixture.popover(), "extra-turned-off")
+        try draw(fixture.popover(detail: .account(fixture.products[0].accounts.first!.id)), "extra-detail-turned-off")
+    }
+
     @Test func `should draw a gateway that does not answer`() async throws {
         let people = PopoverFixture.claude.map { person in
             var person = person

@@ -15,6 +15,8 @@ enum AccountState: Equatable {
     case old(since: Date, reason: String)
     /// The person stopped reading it
     case paused(lastNumbers: Date?)
+    /// ay-gateway holds its sign-in and doesn't use it
+    case turnedOff(lastNumbers: Date?)
     case signedOut(lastNumbers: Date?)
     /// No tool or sign-in on this Mac yet
     case notSetUp
@@ -26,6 +28,7 @@ enum AccountState: Equatable {
     @MainActor
     static func of(_ account: Account) -> AccountState {
         if account.isPaused { return .paused(lastNumbers: account.snapshot?.capturedAt) }
+        if account.isTurnedOff { return .turnedOff(lastNumbers: account.snapshot?.capturedAt) }
         let failure = RefreshReport.of(account).failure
         // the plain login has never signed in here; an added one had to
         if account.needsSetup, account.isDefault || (account.lastError as? UsageError)?.meansSignedOut != true {
@@ -54,7 +57,7 @@ enum AccountState: Equatable {
     /// Numbers on show that are not from now
     var hasOldNumbers: Bool {
         switch self {
-        case .kept, .old, .paused: true
+        case .kept, .old, .paused, .turnedOff: true
         default: false
         }
     }
@@ -72,6 +75,7 @@ enum AccountState: Equatable {
     var words: String? {
         switch self {
         case .numbers, .kept, .old, .paused: nil
+        case .turnedOff: GatewayAddAccountWords.turnedOff
         case .signedOut: "Signed out"
         case .notSetUp: "Not set up"
         case .notSignedIn: "Not signed in"
@@ -84,11 +88,15 @@ enum AccountState: Equatable {
         if case .paused = self { true } else { false }
     }
 
-    /// Not read because of the person's own choice or because nobody signed
+    var isTurnedOff: Bool {
+        if case .turnedOff = self { true } else { false }
+    }
+
+    /// Not read because of somebody's own choice or because nobody signed
     /// in yet, which is no fault
     var isIdle: Bool {
         switch self {
-        case .paused, .notSetUp, .notSignedIn: true
+        case .paused, .turnedOff, .notSetUp, .notSignedIn: true
         default: false
         }
     }

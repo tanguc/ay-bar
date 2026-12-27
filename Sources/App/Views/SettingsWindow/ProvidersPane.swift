@@ -208,7 +208,7 @@ enum ProviderOffers {
 }
 
 /// A provider in the list: its name, and its accounts, *Login broken*, *Not
-/// set up* or *Off*.
+/// set up*, *Turned off* or *Off*.
 private struct ProviderRow: View {
     let tab: ProductTab
     let isSelected: Bool
@@ -228,6 +228,7 @@ private struct ProviderRow: View {
         if isBroken { return "Login broken" }
         if let words = text.neverSignedIn(tab.unpaused) { return words }
         if restWhenEmpty.isResting(tab.provider) { return "Resting" }
+        if tab.unpaused.isEmpty, tab.paused.contains(where: \.isTurnedOff) { return GatewayAddAccountWords.turnedOff }
         return "\(tab.logins.count)"
     }
 

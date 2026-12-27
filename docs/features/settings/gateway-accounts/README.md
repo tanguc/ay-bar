@@ -17,6 +17,10 @@ It uses the gateway's management key, the one [gateway plugins](../gateway-plugi
 
 The gateway now serves the account, and a Claude account shows up in ay-bar with its limits, [on its own](../../../providers/claude/README.md#through-the-gateway). ay-bar does not set up the `ay` CLI's per-account pin key or its profile: if you use the CLI, `ay login` does that for a Claude account, and `ay-claude-<name>` starts Claude Code on it.
 
+## Turning an account on
+
+An account that is off in the gateway says *turned off* in the list. **Turn on** is on its card, see [Claude](../../../providers/claude/README.md#an-account-that-is-turned-off).
+
 ## Providers offered
 
 | Provider | Sign-in | Offered when |
@@ -45,9 +49,10 @@ ay-bar asks `GET /v8/management/oauth/status` with no state once, which starts n
 | Status | `GET /v8/management/oauth/status?state=<state>` | `GET /v0/management/get-auth-status?state=<state>` |
 | Cancel | `DELETE /v8/management/oauth/session?state=<state>` | `DELETE /v0/management/oauth-session?state=<state>` |
 | Accounts | `GET /v0/management/auth-files` | same |
+| Turn one on | `PATCH /v0/management/auth-files/status` with its id and `disabled: false` | same |
 | Their names | `GET /v8/management/config/plugins/configs/account-scope/pins` | none |
 
-`is_webui=true` makes the gateway open the callback listener itself, as its web UI needs. The status answers `wait`, `ok` or `error`. ay-bar reads only the id, provider, email, label, status and timestamps of each credential, never its tokens.
+`is_webui=true` makes the gateway open the callback listener itself, as its web UI needs. The status answers `wait`, `ok` or `error`. ay-bar reads only the id, provider, email, label, status, timestamps and on or off of each credential, never its tokens.
 
 ## When it stops
 

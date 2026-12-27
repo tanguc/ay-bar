@@ -57,10 +57,15 @@ final class GatewayAccountsModel {
     private(set) var accounts: [GatewayAccount]?
     private(set) var listPhase: ListPhase = .idle
     private(set) var login: Login = .idle
+    /// The accounts being turned on, by their id here
+    private(set) var turningOn: Set<String> = []
+    /// Why an account could not be turned on, by its id here
+    private(set) var turnOnErrors: [String: String] = [:]
 
     @ObservationIgnored private let client: any GatewayManaging & GatewayLoginManaging
     @ObservationIgnored private let keys: any GatewayManagementKeyHolder
     @ObservationIgnored private let onSignedIn: @MainActor () async -> Void
+    @ObservationIgnored private let onTurnedOn: @MainActor (_ id: String) async -> Void
     @ObservationIgnored private let openURL: @MainActor (URL) -> Void
     @ObservationIgnored private let pollInterval: Duration
     @ObservationIgnored private let browserTimeout: Duration
@@ -80,6 +85,7 @@ final class GatewayAccountsModel {
     init(client: any GatewayManaging & GatewayLoginManaging = GatewayManagementClient(),
          keys: (any GatewayManagementKeyHolder)? = nil,
          onSignedIn: @escaping @MainActor () async -> Void = { await GatewayAccountFinder.shared?.lookAfterSignIn() },
+         onTurnedOn: @escaping @MainActor (_ id: String) async -> Void = { await GatewayAccountFinder.shared?.lookAfterTurningOn($0) },
          openURL: @escaping @MainActor (URL) -> Void = { NSWorkspace.shared.open($0) },
          pollInterval: Duration = .seconds(2),
          browserTimeout: Duration = .seconds(330),
@@ -87,6 +93,7 @@ final class GatewayAccountsModel {
         self.client = client
         self.keys = keys ?? GatewayPluginsModel.shared
         self.onSignedIn = onSignedIn
+        self.onTurnedOn = onTurnedOn
         self.openURL = openURL
         self.pollInterval = pollInterval
         self.browserTimeout = browserTimeout
@@ -135,7 +142,32 @@ final class GatewayAccountsModel {
     func forget() {
         accounts = nil
         listPhase = .idle
+        turnOnErrors = [:]
         if !login.isRunning { login = .idle }
+    }
+
+    /// Turns an account on in the gateway, then reads its numbers.
+    /// - Parameter id: the account's id here
+    /// - Parameter file: the gateway's file for it
+    func turnOn(_ id: String, file: String) async {
+        guard turningOn.insert(id).inserted else { return }
+        defer { turningOn.remove(id) }
+        turnOnErrors[id] = nil
+        do {
+            let connection = try keys.managementConnection().get()
+            guard let held = try await client.accounts(connection).first(where: { $0.file == file }) else {
+                turnOnErrors[id] = GatewayAddAccountWords.isGone
+                return
+            }
+            try await client.setAccount(held.id, enabled: true, connection)
+            AppLog.ui.info("Gateway accounts: one turned on")
+            await onTurnedOn(id)
+            if accounts != nil { await refreshAccounts() }
+        } catch {
+            let error = error as? GatewayManagementError ?? .unreachable(error.localizedDescription)
+            if error == .rejectedKey { keys.keyRejected() }
+            turnOnErrors[id] = GatewayAddAccountWords.turnOnError(error)
+        }
     }
 
     // MARK: - Add account

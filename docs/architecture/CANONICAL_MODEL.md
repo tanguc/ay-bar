@@ -134,8 +134,8 @@ Monitor  ◆                                  THE ROOT — what the menu bar is 
 │       │   │                               environment, fixed paths, Keychain names, browser or databases.
 │       │   │                               Its logins are INTERCHANGEABLE, and it is the one owner of the
 │       │   │                               rule that says so:
-│       │   ├── unpaused → [Account]        DERIVED — the logins not paused
-│       │   ├── paused → [Account]          DERIVED — the PAUSED group
+│       │   ├── unpaused → [Account]        DERIVED — the logins that count: not paused, not turned off
+│       │   ├── paused → [Account]          DERIVED — the PAUSED group, with those turned off in ay-gateway
 │       │   ├── status                      DERIVED — unpaused-with-usage .map(status).min(): the product
 │       │   │                               has room while one login does. ← THE RULE, one owner
 │       │   ├── best → Account?             DERIVED — the unpaused login with the most left: "switch to work"
@@ -152,6 +152,8 @@ Monitor  ◆                                  THE ROOT — what the menu bar is 
 │       │       │                           folder is the definition's `folder.default`
 │       │       ├── isPaused                PAUSE without forgetting — no refresh, no pill, no judgement.
 │       │       │                           Its last numbers stay, printed as *last seen*. "Remove" forgets
+│       │       ├── isTurnedOff             OFF IN AY-GATEWAY, as its account list says — out of every
+│       │       │                           judgement as a paused one is; its sign-in is still good
 │       │       ├── usage: Usage?  ◇        WHAT WE LAST SAW — survives a failed refresh; carries the
 │       │       │                           plan and organization the data source learned
 │       │       ├── sync: SyncState  ◇      FETCH HEALTH — isSyncing · lastError: DataSourceError. Never

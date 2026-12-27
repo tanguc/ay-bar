@@ -68,6 +68,7 @@ private struct AccountSettingsCard: View {
 
     private var isPinned: Bool { settings.menuBarProviderIds.contains(account.id) }
     private var shownName: String { settings.label(of: account, in: provider) }
+    private var turnOn: AccountTurnOn? { .of(account, in: provider) }
 
     private var detail: String {
         if let email = account.accountEmail, email != shownName { return settings.shownEmail(email) }
@@ -76,6 +77,7 @@ private struct AccountSettingsCard: View {
 
     private var state: (text: String, isProblem: Bool)? {
         if account.isPaused { return ("Paused", false) }
+        if account.isTurnedOff { return (GatewayAddAccountWords.turnedOff, false) }
         if let words = text.neverSignedIn(account) { return (words, false) }
         if text.needsReauth(account) { return ("Login broken", true) }
         if provider.inUse?.isInUse(account) == true { return ("In use", false) }
@@ -89,7 +91,7 @@ private struct AccountSettingsCard: View {
                     HStack(alignment: .firstTextBaseline, spacing: 8) {
                         Text(shownName)
                             .ayFont(13, .semibold)
-                            .foregroundStyle(account.isPaused ? theme.textTertiary : theme.textPrimary)
+                            .foregroundStyle(account.isCounted ? theme.textPrimary : theme.textTertiary)
                             .lineLimit(1)
                             .truncationMode(.middle)
                         if let plan = account.snapshot?.accountTier?.badgeText {
@@ -110,7 +112,11 @@ private struct AccountSettingsCard: View {
                 if let state {
                     Text(state.text).ayFont(12).foregroundStyle(state.isProblem ? theme.errorColor : theme.textSecondary).fixedSize()
                 }
-                if text.needsReauth(account) {
+                if let turnOn {
+                    AyButton("Turn on", height: 24, isBusy: turnOn.isBusy, busyTitle: "Turning on", action: turnOn.run)
+                        .help(GatewayAddAccountWords.turnOnHelp)
+                        .accessibilityLabel("Turn on \(shownName)")
+                } else if text.needsReauth(account) {
                     AyButton("Sign in again", height: 24, isBusy: isSigningIn, action: signInAgain)
                         .accessibilityLabel("Sign in to \(shownName) again")
                 } else if AccountState.of(account) == .notSignedIn {
@@ -128,6 +134,7 @@ private struct AccountSettingsCard: View {
                     .accessibilityLabel(isEditing ? "Done editing \(shownName)" : "Edit \(shownName)")
                 }
             }
+            if let error = turnOn?.error { SettingsNote(error, tone: .error) }
             if let help { SettingsNote(help) }
             if isEditing { editor }
         }
