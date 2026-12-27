@@ -26,7 +26,7 @@ They appear for accounts whose requests ay-gateway counts, and for tools that ke
 |---|---|
 | Claude | ay-gateway, for the login's gateway account. Your usual login also gets a **Claude Desktop · Token Usage** card from `Claude/buddy-tokens.json` under app-data (`~/Library/Application Support` on Mac, `%APPDATA%` on Windows), with tokens only and no cost |
 | Copilot | ay-gateway, for the login's gateway account |
-| NanoGPT, OpenUncensored | ay-gateway, for the requests it sent to the provider's host, whatever key served them |
+| NanoGPT, OpenUncensored, Venice | ay-gateway, for the requests it sent to the provider's host, whatever key served them |
 | Codex | Codex's session logs in `~/.codex/sessions/`, with tokens only and no cost |
 | Mistral | Vibe session metadata in `~/.vibe/logs/session/` |
 | Oh My Pi | omp's session logs in `~/.omp/agent/sessions/**/*.jsonl` (or `$PI_CODING_AGENT_DIR/sessions`), subagents included; every account omp drives adds up under Oh My Pi. See [Oh My Pi](../../../providers/omp/README.md#daily-usage) |
@@ -46,7 +46,7 @@ Two things have to be right at the gateway:
 
 Days from before the gateway counted are empty. `ay-gateway usage import --fill-cost FILES` adds them from ay-logbook's usage files.
 
-- **Address and key** are the `gatewayURL` and `gatewayKeyFile` settings of the provider. Copilot, NanoGPT and OpenUncensored use the ones on Claude's page unless you give them their own, for accounts on a second gateway. The two go together: with an address of its own, a provider needs a key file of its own too, and ay-bar never sends Claude's key there. With only a key file of its own, the address is `http://127.0.0.1:8317`.
+- **Address and key** are the `gatewayURL` and `gatewayKeyFile` settings of the provider. Copilot, NanoGPT, OpenUncensored and Venice use the ones on Claude's page unless you give them their own, for accounts on a second gateway. The two go together: with an address of its own, a provider needs a key file of its own too, and ay-bar never sends Claude's key there. With only a key file of its own, the address is `http://127.0.0.1:8317`.
 - **A login used through two gateways** can name the other one, see [below](#a-login-used-through-two-gateways).
 - **Today is live.** While the popover is open, or the notch panel, one stream per gateway brings each request a moment after it ends. With nothing open there is no stream. When you open the popover, the numbers from last time are dimmed until the first answer. A gateway that goes silent is noticed after 40 seconds.
 - **Several accounts** are added up by the gateway in one answer. ay-bar adds only what comes from two places, such as two gateways, or the gateway and Codex's logs. The Models tab says which places are in its numbers.

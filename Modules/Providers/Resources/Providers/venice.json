@@ -1,0 +1,53 @@
+{
+  "profile": {
+    "id": "venice",
+    "name": "Venice",
+    "links": { "dashboard": "https://venice.ai/settings/api" },
+    "look": {
+      "symbol": "sailboat.fill",
+      "color": { "light": [0.75, 0.32, 0.16], "dark": [0.93, 0.5, 0.32] },
+      "gradientEnd": { "light": [0.5, 0.2, 0.12], "dark": [0.72, 0.34, 0.22] }
+    }
+  },
+  "enabledByDefault": false,
+  "order": 147,
+  "settings": [
+    { "id": "apiKey", "label": "API key", "kind": "secret", "scope": "account" },
+    { "id": "authEnvVar", "label": "Environment variable", "default": "VENICE_API_KEY" },
+    { "id": "keyFile", "label": "Key file (JSON with the key at $.api_key)", "default": "~/.config/aybar/venice.json" },
+    { "id": "gatewayURL", "label": "ay-gateway", "default": "http://127.0.0.1:8317", "for": ["usageHistory"],
+      "kind": { "text": { "pattern": "^https?://.+[^/]$" } } },
+    { "id": "gatewayKeyFile", "label": "Gateway key file (JSON with the client key at $.api_key)", "default": "~/.config/aybar/gateway.json",
+      "for": ["usageHistory"], "kind": "path" }
+  ],
+  "defaultDataSource": "api",
+  "dataSources": [
+    {
+      "kind": "api",
+      "label": "API",
+      "summary": "Reads the prepaid credit left, in dollars.",
+      "credential": { "firstOf": [
+        { "environment": "{{setting.authEnvVar}}" },
+        { "jsonFile": { "path": "{{setting.keyFile}}", "token": "$.api_key" } },
+        { "setting": "apiKey" }
+      ] },
+      "fetch": {
+        "http": {
+          "url": "https://api.venice.ai/api/v1/api_keys/rate_limits",
+          "headers": { "Authorization": "Bearer {{token}}", "Accept": "application/json" },
+          "timeout": 8
+        }
+      },
+      "mapping": {
+        "json": {
+          "quotas": [ { "kind": "model", "name": "Credits", "left": { "money": "$.data.balances.USD", "currency": "USD" } } ],
+          "whenEmpty": { "otherwise": "Invalid or missing credits" },
+          "notAnObject": "Invalid credits response"
+        }
+      }
+    }
+  ],
+  "usageHistory": {
+    "records": { "gateway": { "upstreamHost": "api.venice.ai" } }
+  }
+}

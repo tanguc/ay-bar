@@ -2,7 +2,7 @@
 
 ay-bar is a macOS menu bar app that shows how much of your AI subscriptions you have left, and when each limit resets.
 
-It is for people who run into session or weekly limits, or pay for more than one AI tool. It reads 34 providers, including Claude, Codex, Copilot, Cursor and Gemini, with several accounts side by side for Claude and Codex. It works alone; with [ay-gateway](https://github.com/tanguc/ay-gateway) it can also manage the gateway's accounts and plugins.
+It is for people who run into session or weekly limits, or pay for more than one AI tool. It reads 35 providers, including Claude, Codex, Copilot, Cursor and Gemini, with several accounts side by side for Claude and Codex. It works alone; with [ay-gateway](https://github.com/tanguc/ay-gateway) it can also manage the gateway's accounts and plugins.
 
 <img src="docs/screenshots/popover.png" width="820" alt="The ay-bar popover with three made-up Claude accounts. Quotas lists what is left of each limit and when it resets; Models shows requests and tokens a minute for each model.">
 
@@ -57,6 +57,7 @@ The installer sends install statistics that are stored with your IP address; add
 | [OpenRouter](docs/providers/openrouter/README.md) | Credit balance | API |
 | [NanoGPT](docs/providers/nanogpt/README.md) | Subscription input-token and image quotas, balance | API |
 | [OpenUncensored](docs/providers/openuncensored/README.md) | Prepaid credit left, balance, pending usage | API |
+| [Venice](docs/providers/venice/README.md) | Prepaid credit left | API |
 | [Vercel Gateway](docs/providers/vercel-gateway/README.md) | AI Gateway credit balance | API |
 | [Alibaba](docs/providers/alibaba/README.md) | Coding Plan 5-hour, weekly and monthly quota | API, or a browser cookie |
 | [Mistral](docs/providers/mistral/README.md) | Today's Mistral Vibe spend and tokens | Vibe session logs, web |

@@ -40,7 +40,7 @@ struct CopilotUsageHistoryTests {
         #expect(UsageTotal([after]).report == nil)
     }
 
-    @Test(arguments: ["copilot", "nanogpt", "openuncensored"])
+    @Test(arguments: ["copilot", "nanogpt", "openuncensored", "venice"])
     func `should send Claude's key to no other address than Claude's`(_ id: String) async throws {
         let gateway = try GatewayThatCounts(tokens: [:])
         gateway.settings.setValue("copilot-1.json", "gatewayAuth", forProvider: id)

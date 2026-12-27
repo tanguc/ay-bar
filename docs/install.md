@@ -110,7 +110,7 @@ To keep one identity across versions, re-sign the installed copy with a code-sig
 | `~/.aybar/last-numbers.json` | The limits each account last showed, with its email and plan, for the moment after a start. Mode 0600; safe to delete |
 | `~/.aybar/status.json`, `~/.aybar/api-port` | Current quotas for scripts and Touch Bar tools; the port the local API listens on |
 | `~/.config/aybar/gateway.json` | The ay-gateway client key, at `$.api_key` |
-| `~/.config/aybar/nanogpt.json`, `openuncensored.json` | The NanoGPT and OpenUncensored keys, at `$.api_key` |
+| `~/.config/aybar/nanogpt.json`, `openuncensored.json`, `venice.json` | The NanoGPT, OpenUncensored and Venice keys, at `$.api_key` |
 | `~/Library/Logs/AyBar/AyBar.log` | The log, rotated at 5 MB |
 | `~/Library/Application Support/AyBar/Probe` | The working folder for provider CLIs |
 | `~/Library/Preferences/com.tanguc.aybar.plist` | macOS preferences (window state, and a fallback credential store) |
