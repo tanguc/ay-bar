@@ -42,6 +42,38 @@ enum GatewayAddAccountWords {
         return "Signed in as \(identity)."
     }
 
+    // MARK: - Signing in to one account again
+
+    /// The gateway's refusal of anybody but the account it renews
+    static func isOtherAccount(_ reason: String) -> Bool {
+        reason.lowercased().contains("does not match target")
+    }
+
+    /// "work (jane@example.com)", or the name alone when it says the email already
+    static func who(_ target: GatewaySignInTarget, shown: (String) -> String) -> String {
+        guard let email = target.email.map(shown), email != target.name else { return target.name }
+        return "\(target.name) (\(email))"
+    }
+
+    static func otherAccount(_ who: String, identity: String?) -> String {
+        guard let identity else {
+            return "You signed in to another account, not to \(who). The gateway saved nothing, and \(who) is still signed out."
+        }
+        return "You signed in as \(identity), not to \(who). The gateway holds \(identity) now, and \(who) is still signed out."
+    }
+
+    static func pick(_ who: String) -> String {
+        "Pick \(who) in the browser. If it opens another account, sign out of that one there first."
+    }
+
+    static func afterRenewal(isOff: Bool) -> String {
+        isOff ? "It is still turned off in the gateway." : "The gateway uses it again."
+    }
+
+    static func refused(_ who: String) -> String {
+        "Finish or cancel this sign-in first, then sign in to \(who)."
+    }
+
     // MARK: - Turned off
 
     static let turnedOff = "Turned off"

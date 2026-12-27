@@ -67,35 +67,76 @@ struct GatewayAccountsCard: View {
             }
             AyButton("Cancel", height: 24) { model.dismiss() }.settingsRowPadding()
         case let .starting(provider):
-            progress("Asking the gateway for the \(provider.name) sign-in page.").settingsRowPadding()
+            VStack(alignment: .leading, spacing: 8) {
+                progress("Asking the gateway for the \(provider.name) sign-in page\(forWhom).")
+                refused
+                AyButton("Cancel", height: 24) { model.cancel() }.accessibilityLabel("Cancel the sign-in")
+            }
+            .settingsRowPadding()
         case let .waiting(provider, start):
             waiting(provider, start).settingsRowPadding()
         case let .signedIn(provider, identity, warning):
             outcome {
                 SettingsNote(GatewayAddAccountWords.signedIn(provider, identity: identity.map(AppSettings.shared.shown)), tone: .good)
                 if let warning { SettingsNote("The gateway noted: \(warning)", tone: .warning) }
-                SettingsNote(GatewayAddAccountWords.afterSignIn(provider))
+                SettingsNote(renewed ?? GatewayAddAccountWords.afterSignIn(provider))
             }
-        case let .failed(_, text):
-            outcome { SettingsNote(text, tone: .error) }
+        case let .otherAccount(_, identity):
+            outcome(canTryAgain: true) {
+                SettingsNote(GatewayAddAccountWords.otherAccount(who ?? "the account you asked for", identity: identity.map(AppSettings.shared.shown)), tone: .error)
+            }
+        case let .failed(provider, text):
+            outcome(canTryAgain: provider != nil) {
+                if let who { Text("Sign-in for \(who)").ayFont(12, .medium).foregroundStyle(theme.textPrimary) }
+                SettingsNote(text, tone: .error)
+            }
         case let .timedOut(provider, minutes):
-            outcome { SettingsNote(GatewayAddAccountWords.timedOut(provider, minutes: minutes), tone: .warning) }
+            outcome(canTryAgain: true) { SettingsNote(GatewayAddAccountWords.timedOut(provider, minutes: minutes), tone: .warning) }
         case let .cancelled(provider):
-            outcome { SettingsNote(GatewayAddAccountWords.cancelled(provider)) }
+            outcome(canTryAgain: true) { SettingsNote(GatewayAddAccountWords.cancelled(provider)) }
         }
     }
 
-    private func outcome<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
+    private func outcome<Content: View>(canTryAgain: Bool = false, @ViewBuilder _ content: () -> Content) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             content()
-            AyButton("Close", height: 24) { model.dismiss() }
+            HStack(spacing: 8) {
+                if canTryAgain {
+                    AyButton("Try again", height: 24) { model.tryAgain() }.accessibilityLabel("Try the sign-in again")
+                }
+                AyButton("Close", height: 24) { model.dismiss() }
+            }
         }
         .settingsRowPadding()
     }
 
+    /// The account the sign-in is for, when it was asked for from its card
+    private var who: String? { model.asked.map(name) }
+    private var forWhom: String { who.map { " for \($0)" } ?? "" }
+
+    private func name(_ target: GatewaySignInTarget) -> String {
+        GatewayAddAccountWords.who(target, shown: AppSettings.shared.shownEmail)
+    }
+
+    /// What is true of the account that was signed in to again
+    private var renewed: String? {
+        guard let asked = model.asked, let account = model.accounts?.first(where: { $0.file == asked.file }) else { return nil }
+        return GatewayAddAccountWords.afterRenewal(isOff: account.isOff)
+    }
+
+    /// Another account was asked for while this sign-in runs
+    @ViewBuilder
+    private var refused: some View {
+        if let other = model.refused { SettingsNote(GatewayAddAccountWords.refused(name(other)), tone: .warning) }
+    }
+
     private func waiting(_ provider: GatewayLoginProvider, _ start: GatewayLoginStart) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            progress("Waiting for the \(provider.name) sign-in")
+            progress("Waiting for the \(provider.name) sign-in\(forWhom)")
+            refused
+            if let who, start.flow == .browser, !model.needsBrowserOnGateway(start.flow) {
+                SettingsNote(GatewayAddAccountWords.pick(who))
+            }
             if let host = model.remoteHost, model.needsBrowserOnGateway(start.flow) {
                 SettingsNote(GatewayAddAccountWords.browserOnGateway(host: host), tone: .warning)
             } else {
@@ -118,7 +159,7 @@ struct GatewayAccountsCard: View {
                     AyButton("Open again", height: 24) { model.reopen() }
                 }
                 SettingsCopyButton(title: "Copy link", label: "Copy the link") { start.url.absoluteString }
-                AyButton("Cancel", height: 24) { model.cancel() }
+                AyButton("Cancel", height: 24) { model.cancel() }.accessibilityLabel("Cancel the sign-in")
             }
         }
     }

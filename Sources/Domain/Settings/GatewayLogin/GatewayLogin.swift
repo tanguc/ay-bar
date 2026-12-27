@@ -184,7 +184,10 @@ public protocol GatewayLoginManaging: Sendable {
     func loginAPI(_ connection: GatewayManagementConnection) async throws -> GatewayLoginAPI
 
     /// Starts a login. The gateway listens for the provider's callback itself.
-    func startLogin(_ provider: GatewayLoginProvider, api: GatewayLoginAPI, _ connection: GatewayManagementConnection) async throws -> GatewayLoginStart
+    /// - Parameter credential: the id of the one it renews. A v8 gateway then
+    ///   takes nobody else's sign-in; an older one takes any.
+    func startLogin(_ provider: GatewayLoginProvider, renewing credential: String?, api: GatewayLoginAPI,
+                    _ connection: GatewayManagementConnection) async throws -> GatewayLoginStart
 
     func loginStatus(state: String, api: GatewayLoginAPI, _ connection: GatewayManagementConnection) async throws -> GatewayLoginStatus
 

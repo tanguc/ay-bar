@@ -213,6 +213,11 @@ private struct AccountSettingsCard: View {
     }
 
     private func signInAgain() {
+        if let signIn = GatewaySignIn.of(account, in: provider, name: shownName) {
+            GatewayAccountsModel.shared.begin(signIn)
+            SettingsRoute.shared.open(.gateway, item: .gatewayAccounts)
+            return
+        }
         if let words = text.reauthHelp(for: account) {
             help = words
             return

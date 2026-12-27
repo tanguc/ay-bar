@@ -30,7 +30,7 @@ extension GatewayManagementClient: GatewayLoginManaging {
         }
     }
 
-    public func startLogin(_ provider: GatewayLoginProvider, api: GatewayLoginAPI,
+    public func startLogin(_ provider: GatewayLoginProvider, renewing credential: String?, api: GatewayLoginAPI,
                            _ connection: GatewayManagementConnection) async throws -> GatewayLoginStart {
         let request: URLRequest
         switch api {
@@ -39,7 +39,7 @@ extension GatewayManagementClient: GatewayLoginManaging {
             request = try self.request("GET", "/v8/management/oauth/auth-url", connection, query: [
                 URLQueryItem(name: "provider", value: provider.id),
                 URLQueryItem(name: "is_webui", value: "true"),
-            ])
+            ] + (credential.map { [URLQueryItem(name: "target_auth_id", value: $0)] } ?? []))
         case .v0:
             guard let route = provider.legacyRoute, Self.pathSegment(route) != nil else {
                 throw GatewayManagementError.invalidPluginID

@@ -463,11 +463,16 @@ struct MenuContentView: View {
         Task { await GatewayAccountsModel.shared.showProviders() }
     }
 
-    /// A tool ay-bar can sign in itself is signed in on its provider's page in
-    /// Settings, the others through the gateway
+    /// An account the gateway signs in starts right away, in Settings. One with
+    /// a sign-in of its own has it on its provider's page.
     private func signIn(_ account: Account) {
-        guard account.signInCommand != nil else { return addAccount() }
-        SettingsRoute.shared.open(.providers, provider: account.providerId, addsAccount: account.isDefault)
+        if let product = monitor.product(of: account),
+           let signIn = GatewaySignIn.of(account, in: product, name: monitor.cardLabel(of: account)) {
+            GatewayAccountsModel.shared.begin(signIn)
+            SettingsRoute.shared.open(.gateway, item: .gatewayAccounts)
+        } else {
+            SettingsRoute.shared.open(.providers, provider: account.providerId, addsAccount: account.isDefault && account.signInCommand != nil)
+        }
         openSettings()
     }
 

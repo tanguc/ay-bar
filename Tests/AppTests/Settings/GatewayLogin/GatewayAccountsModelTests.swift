@@ -22,6 +22,7 @@ struct GatewayAccountsModelTests {
         var onPoll: [Int: @MainActor () -> Void] = [:]
 
         private(set) var started: [String] = []
+        private(set) var renewed: [String?] = []
         var switchFailure: GatewayManagementError?
         private(set) var switched: [String: Bool] = [:]
         private(set) var polls = 0
@@ -34,9 +35,10 @@ struct GatewayAccountsModelTests {
 
         func loginAPI(_ connection: GatewayManagementConnection) async throws -> GatewayLoginAPI { api }
 
-        func startLogin(_ provider: GatewayLoginProvider, api: GatewayLoginAPI,
+        func startLogin(_ provider: GatewayLoginProvider, renewing credential: String?, api: GatewayLoginAPI,
                         _ connection: GatewayManagementConnection) async throws -> GatewayLoginStart {
             started.append(provider.id)
+            renewed.append(credential)
             return try start.get()
         }
 
@@ -77,6 +79,7 @@ struct GatewayAccountsModelTests {
 
     private final class Opened { var urls: [URL] = [] }
     private final class Heard {
+        var signedIn: [String?] = []
         var turnedOn: [String] = []
     }
 
@@ -90,7 +93,8 @@ struct GatewayAccountsModelTests {
 
     private func make(_ gateway: Gateway = Gateway(), keys: Keys = Keys(), opened: Opened = Opened(),
                       heard: Heard = Heard(), timeout: Duration = .seconds(5)) -> GatewayAccountsModel {
-        GatewayAccountsModel(client: gateway, keys: keys, onTurnedOn: { heard.turnedOn.append($0) }, openURL: { opened.urls.append($0) },
+        GatewayAccountsModel(client: gateway, keys: keys, onSignedIn: { heard.signedIn.append($0) },
+                             onTurnedOn: { heard.turnedOn.append($0) }, openURL: { opened.urls.append($0) },
                              pollInterval: .milliseconds(1), browserTimeout: timeout, deviceTimeout: timeout)
     }
 
@@ -195,10 +199,110 @@ struct GatewayAccountsModelTests {
         #expect(model.login == .signedIn(Self.claude, identity: nil, warning: nil))
     }
 
-    // MARK: - Turned off
+    // MARK: - One account again
 
     private static let jane = GatewayAccount(id: "claude-0a1b2c3d-jane@example.com.json", provider: "claude", email: "jane@example.com", stamp: "1")
     private static let work = GatewayAccount(id: "claude-4e5f6a7b-work@example.com.json", provider: "claude", email: "work@example.com", stamp: "2")
+    private static let target = GatewaySignInTarget(id: "claude.j", file: jane.id, name: "personal", email: "jane@example.com")
+
+    private func signInAgain(_ model: GatewayAccountsModel) async {
+        model.begin(.again(Self.target))
+        await model.loginTask?.value
+    }
+
+    @Test func `should open the sign-in page of the account asked for, with nothing to choose`() async {
+        let gateway = Gateway()
+        gateway.before = [Self.jane, Self.work]
+        gateway.after = gateway.before
+        gateway.statuses = [.success(.done(authID: Self.jane.id, warning: nil))]
+        let opened = Opened(), heard = Heard()
+        let model = make(gateway, opened: opened, heard: heard)
+
+        model.begin(.again(Self.target))
+        #expect(model.login == .starting(Self.claude))
+        #expect(model.asked == Self.target)
+        await model.loginTask?.value
+
+        #expect(model.login == .signedIn(Self.claude, identity: "jane@example.com", warning: nil))
+        #expect(opened.urls == [Self.browserStart.url])
+        #expect(gateway.renewed == [Self.jane.id])
+        #expect(heard.signedIn == ["claude.j"])
+    }
+
+    @Test func `should say the gateway refused somebody else, and not that the account works again`() async {
+        let gateway = Gateway()
+        gateway.before = [Self.jane]
+        gateway.statuses = [.success(.failed("Authenticated account does not match target credential"))]
+        let heard = Heard()
+        let model = make(gateway, heard: heard)
+        await signInAgain(model)
+        #expect(model.login == .otherAccount(Self.claude, identity: nil))
+        #expect(heard.signedIn.isEmpty)
+        #expect(GatewayAddAccountWords.otherAccount("personal", identity: nil).contains("personal is still signed out"))
+    }
+
+    @Test func `should say who signed in instead, when the gateway no longer holds the account asked for`() async {
+        let gateway = Gateway()
+        gateway.after = [Self.work]
+        gateway.statuses = [.success(.done(authID: Self.work.id, warning: nil))]
+        let heard = Heard()
+        let model = make(gateway, heard: heard)
+        await signInAgain(model)
+        #expect(gateway.renewed == [nil])
+        #expect(model.login == .otherAccount(Self.claude, identity: "work@example.com"))
+        #expect(heard.signedIn == [nil])
+    }
+
+    @Test func `should tell two organizations with one email apart while the gateway holds the one asked for`() {
+        let other = GatewayAccount(id: "claude-99999999-jane@example.com.json", provider: "claude", email: "jane@example.com")
+        #expect(!Self.target.isSigned(in: other, among: [Self.jane, other]))
+        #expect(Self.target.isSigned(in: other, among: [other]))
+        #expect(Self.target.isSigned(in: Self.jane, among: [Self.jane, other]))
+    }
+
+    @Test func `should say in place why it can't start, and try the same account again`() async {
+        let gateway = Gateway()
+        gateway.before = [Self.jane]
+        gateway.after = [Self.jane]
+        gateway.statuses = [.success(.done(authID: Self.jane.id, warning: nil))]
+        let keys = Keys()
+        keys.key = nil
+        let model = make(gateway, keys: keys)
+        await signInAgain(model)
+        #expect(model.login == .failed(Self.claude, GatewayAddAccountWords.error(.noKey)))
+        #expect(model.asked == Self.target)
+
+        keys.key = "k"
+        model.tryAgain()
+        await model.loginTask?.value
+        #expect(gateway.renewed == [Self.jane.id])
+        #expect(model.login == .signedIn(Self.claude, identity: "jane@example.com", warning: nil))
+    }
+
+    @Test func `should keep the sign-in that runs, and say which one has to wait`() async {
+        let gateway = Gateway()
+        let model = make(gateway)
+        let other = GatewaySignInTarget(id: "claude.w", file: Self.work.id, name: "work", email: "work@example.com")
+        gateway.onPoll[1] = { model.begin(.again(other)) }
+        gateway.onPoll[2] = {
+            #expect(model.asked == Self.target)
+            #expect(model.refused == other)
+            model.cancel()
+        }
+        await signInAgain(model)
+        #expect(gateway.started == ["claude"])
+        #expect(model.login == .cancelled(Self.claude))
+        model.dismiss()
+        #expect(model.asked == nil && model.refused == nil)
+    }
+
+    @Test func `should name the account by its name and email, once when they are the same`() {
+        #expect(GatewayAddAccountWords.who(Self.target, shown: { $0 }) == "personal (jane@example.com)")
+        let unnamed = GatewaySignInTarget(id: "a", file: "a.json", name: "j***@example.com", email: "jane@example.com")
+        #expect(GatewayAddAccountWords.who(unnamed, shown: { _ in "j***@example.com" }) == "j***@example.com")
+    }
+
+    // MARK: - Turned off
 
     @Test func `should turn an account on in the gateway and read it`() async {
         let gateway = Gateway()

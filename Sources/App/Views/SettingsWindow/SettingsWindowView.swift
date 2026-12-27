@@ -182,6 +182,8 @@ struct SettingsWindowView: View {
         addsAccount = SettingsRoute.shared.takeAddsAccount()
         if addsAccount { addAccountRequests += 1 }
         selection = section
+        // after the pane, so one that was scrolled away from it goes back
+        if let item = SettingsRoute.shared.takeItem() { Task { target = item } }
     }
 
     @ViewBuilder

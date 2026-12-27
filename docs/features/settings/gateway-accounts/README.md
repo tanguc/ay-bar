@@ -17,6 +17,15 @@ It uses the gateway's management key, the one [gateway plugins](../gateway-plugi
 
 The gateway now serves the account, and a Claude account shows up in ay-bar with its limits, [on its own](../../../providers/claude/README.md#through-the-gateway). ay-bar does not set up the `ay` CLI's per-account pin key or its profile: if you use the CLI, `ay login` does that for a Claude account, and `ay-claude-<name>` starts Claude Code on it.
 
+## Signing in to an account again
+
+**Sign in again** on a Claude account that is read through the gateway starts that account's sign-in at once: the provider's page opens in the browser, and Settings shows who it is for, with **Cancel**. **Sign in** on a Claude card nobody signed in to does the same for a new account.
+
+- The gateway renews the account's own credential, so nothing is there twice. If it was turned off, it stays off, and the card says so.
+- If you sign in as somebody else, the gateway refuses it, saves nothing, and the card says so. When the gateway no longer holds the account you asked for, or has no v8 routes, it can't refuse: it keeps the other account, and the card names it.
+- One sign-in runs at a time. Asking for another account meanwhile says to finish or cancel the first.
+- **Try again** repeats one that failed, timed out or was cancelled, for the same account.
+
 ## Turning an account on
 
 An account that is off in the gateway says *turned off* in the list. **Turn on** is on its card, see [Claude](../../../providers/claude/README.md#an-account-that-is-turned-off).
@@ -52,6 +61,8 @@ ay-bar asks `GET /v8/management/oauth/status` with no state once, which starts n
 | Turn one on | `PATCH /v0/management/auth-files/status` with its id and `disabled: false` | same |
 | Their names | `GET /v8/management/config/plugins/configs/account-scope/pins` | none |
 
+A sign-in for an account the gateway holds adds `&target_auth_id=<its id>` to the v8 start route.
+
 `is_webui=true` makes the gateway open the callback listener itself, as its web UI needs. The status answers `wait`, `ok` or `error`. ay-bar reads only the id, provider, email, label, status, timestamps and on or off of each credential, never its tokens.
 
 ## When it stops
@@ -70,6 +81,7 @@ Three failed status checks in a row end the login. A 401 ends it at once.
 
 ## Gotchas
 
+- **An address on this Mac that leads elsewhere.** With an SSH tunnel to a gateway on another machine, ay-bar can't tell and opens the page here. The sign-in only comes back if the tunnel also forwards the callback port (54545 for Claude).
 - **One login at a time.** The buttons stay off while one runs.
 - **No email in the result.** A Claude login that writes over an existing credential with the same timestamp can't be told apart; the card then says the account is in the list.
 - **No secrets in the log.** ay-bar logs the provider id and the outcome. The key, the page link, the state, the device code and the email stay out of `~/Library/Logs/AyBar/AyBar.log`.

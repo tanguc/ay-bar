@@ -42,6 +42,9 @@ final class GatewayAccountsModel {
         case starting(GatewayLoginProvider)
         case waiting(GatewayLoginProvider, GatewayLoginStart)
         case signedIn(GatewayLoginProvider, identity: String?, warning: String?)
+        /// Somebody else signed in than the account asked for. `identity` is
+        /// nil when the gateway refused them and saved nothing.
+        case otherAccount(GatewayLoginProvider, identity: String?)
         case failed(GatewayLoginProvider?, String)
         case timedOut(GatewayLoginProvider, minutes: Int)
         case cancelled(GatewayLoginProvider)
@@ -57,6 +60,10 @@ final class GatewayAccountsModel {
     private(set) var accounts: [GatewayAccount]?
     private(set) var listPhase: ListPhase = .idle
     private(set) var login: Login = .idle
+    /// The account the sign-in is for; nil for a new one
+    private(set) var asked: GatewaySignInTarget?
+    /// Asked for while another sign-in runs, which has to end first
+    private(set) var refused: GatewaySignInTarget?
     /// The accounts being turned on, by their id here
     private(set) var turningOn: Set<String> = []
     /// Why an account could not be turned on, by its id here
@@ -64,7 +71,7 @@ final class GatewayAccountsModel {
 
     @ObservationIgnored private let client: any GatewayManaging & GatewayLoginManaging
     @ObservationIgnored private let keys: any GatewayManagementKeyHolder
-    @ObservationIgnored private let onSignedIn: @MainActor () async -> Void
+    @ObservationIgnored private let onSignedIn: @MainActor (_ id: String?) async -> Void
     @ObservationIgnored private let onTurnedOn: @MainActor (_ id: String) async -> Void
     @ObservationIgnored private let openURL: @MainActor (URL) -> Void
     @ObservationIgnored private let pollInterval: Duration
@@ -84,7 +91,7 @@ final class GatewayAccountsModel {
     /// provider says, 30 minutes at most on the gateway.
     init(client: any GatewayManaging & GatewayLoginManaging = GatewayManagementClient(),
          keys: (any GatewayManagementKeyHolder)? = nil,
-         onSignedIn: @escaping @MainActor () async -> Void = { await GatewayAccountFinder.shared?.lookAfterSignIn() },
+         onSignedIn: @escaping @MainActor (_ id: String?) async -> Void = { await GatewayAccountFinder.shared?.lookAfterSignIn(to: $0) },
          onTurnedOn: @escaping @MainActor (_ id: String) async -> Void = { await GatewayAccountFinder.shared?.lookAfterTurningOn($0) },
          openURL: @escaping @MainActor (URL) -> Void = { NSWorkspace.shared.open($0) },
          pollInterval: Duration = .seconds(2),
@@ -143,7 +150,7 @@ final class GatewayAccountsModel {
         accounts = nil
         listPhase = .idle
         turnOnErrors = [:]
-        if !login.isRunning { login = .idle }
+        dismiss()
     }
 
     /// Turns an account on in the gateway, then reads its numbers.
@@ -175,6 +182,7 @@ final class GatewayAccountsModel {
     /// Asks the gateway what it can sign in to and shows the choice
     func showProviders() async {
         guard !login.isRunning else { return }
+        asked = nil
         guard let connection = connection(for: nil) else { return }
         login = .loadingProviders
         do {
@@ -191,14 +199,35 @@ final class GatewayAccountsModel {
     func dismiss() {
         guard !login.isRunning else { return }
         login = .idle
+        asked = nil
+        refused = nil
     }
 
     /// Starts the login in the background; `cancel()` stops it
-    func begin(_ provider: GatewayLoginProvider) {
-        guard !login.isRunning || login == .loadingProviders else { return }
+    func begin(_ provider: GatewayLoginProvider) { begin(provider, for: nil) }
+
+    /// The sign-in a click asked for, with nothing left to choose
+    func begin(_ signIn: GatewaySignIn) {
+        switch signIn {
+        case let .first(provider): begin(provider, for: nil)
+        case let .again(target): begin(Self.claude, for: target)
+        }
+    }
+
+    /// The only provider whose accounts are read through the gateway
+    private static let claude = GatewayLoginProvider.builtIn[0]
+
+    private func begin(_ provider: GatewayLoginProvider, for target: GatewaySignInTarget?) {
+        guard !login.isRunning || login == .loadingProviders else {
+            refused = target == asked ? nil : target
+            return
+        }
         run += 1
         let current = run
-        loginTask = Task { await self.signIn(provider, run: current) }
+        asked = target
+        refused = nil
+        login = .starting(provider)
+        loginTask = Task { await self.signIn(provider, for: target, run: current) }
     }
 
     func cancel() {
@@ -208,14 +237,22 @@ final class GatewayAccountsModel {
         task.cancel()
     }
 
+    /// The same sign-in once more, after one that didn't work out
+    func tryAgain() {
+        switch login {
+        case let .failed(provider?, _), let .timedOut(provider, _), let .cancelled(provider), let .otherAccount(provider, _):
+            begin(provider, for: asked)
+        default: break
+        }
+    }
+
     /// Opens the sign-in page again, for a browser tab closed by mistake
     func reopen() {
         if case let .waiting(_, start) = login { openURL(start.url) }
     }
 
-    private func signIn(_ provider: GatewayLoginProvider, run: Int) async {
+    private func signIn(_ provider: GatewayLoginProvider, for target: GatewaySignInTarget?, run: Int) async {
         guard let connection = connection(for: provider) else { return }
-        login = .starting(provider)
         var started: GatewayLoginStart?
         var api = self.api ?? .v8
         do {
@@ -223,7 +260,8 @@ final class GatewayAccountsModel {
             self.api = api
             let before = try await client.accounts(connection)
             try Task.checkCancellation()
-            let start = try await client.startLogin(provider, api: api, connection)
+            let renewed = target.flatMap { target in before.first { $0.file == target.file } }
+            let start = try await client.startLogin(provider, renewing: renewed?.id, api: api, connection)
             started = start
             try Task.checkCancellation()
             guard self.run == run else { return }
@@ -242,16 +280,26 @@ final class GatewayAccountsModel {
                     accounts = after
                     listPhase = .loaded
                 }
-                login = .signedIn(provider, identity: account?.identity, warning: warning)
-                AppLog.ui.info("Gateway login: \(provider.id) signed in")
-                await onSignedIn()
+                refused = nil
+                if let target, let account, !target.isSigned(in: account, among: after) {
+                    login = .otherAccount(provider, identity: account.identity ?? account.file)
+                    AppLog.ui.warning("Gateway login: \(provider.id) signed in to another account than asked")
+                    await onSignedIn(nil)
+                } else {
+                    login = .signedIn(provider, identity: account?.identity, warning: warning)
+                    AppLog.ui.info("Gateway login: \(provider.id) signed in")
+                    await onSignedIn(target?.id)
+                }
+            case let .failed(reason) where target != nil && GatewayAddAccountWords.isOtherAccount(reason):
+                login = .otherAccount(provider, identity: nil)
+                AppLog.ui.warning("Gateway login: \(provider.id) refused another account than asked")
             case let .failed(reason):
                 login = .failed(provider, GatewayAddAccountWords.gatewayFailure(reason))
                 AppLog.ui.warning("Gateway login: \(provider.id) failed on the gateway")
             case .waiting:
                 break
             }
-        } catch is CancellationError {
+        } catch where error is CancellationError || Task.isCancelled {
             await endOnGateway(started, api: api, connection)
             if self.run == run { login = .cancelled(provider) }
             AppLog.ui.info("Gateway login: \(provider.id) cancelled")

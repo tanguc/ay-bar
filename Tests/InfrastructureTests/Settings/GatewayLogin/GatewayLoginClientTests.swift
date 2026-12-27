@@ -94,7 +94,7 @@ struct GatewayLoginClientTests {
     func `should start a built-in login through the v8 auth-url route`(id: String) async throws {
         let api = FakeAPI()
         api.routes["GET /v8/management/oauth/auth-url"] = (200, #"{"status": "ok", "url": "https://auth.example/authorize?x=1", "state": "st-1"}"#)
-        let start = try await client(api).startLogin(Self.provider(id), api: .v8, Self.connection)
+        let start = try await client(api).startLogin(Self.provider(id), renewing: nil, api: .v8, Self.connection)
         #expect(query(api.requests.first) == ["provider": id, "is_webui": "true"])
         #expect(start.url.absoluteString == "https://auth.example/authorize?x=1")
         #expect(start.state == "st-1")
@@ -104,23 +104,35 @@ struct GatewayLoginClientTests {
     func `should start a built-in login through its v0 route`(id: String, route: String) async throws {
         let api = FakeAPI()
         api.routes["GET /v0/management/\(route)"] = (200, #"{"status": "ok", "url": "https://auth.example/a", "state": "st-2"}"#)
-        let start = try await client(api).startLogin(Self.provider(id), api: .v0, Self.connection)
+        let start = try await client(api).startLogin(Self.provider(id), renewing: nil, api: .v0, Self.connection)
         #expect(query(api.requests.first) == ["is_webui": "true"])
         #expect(start.flow == .browser)
+    }
+
+    @Test func `should name the credential a sign-in renews on v8, and not on v0, which can't aim one`() async throws {
+        let api = FakeAPI()
+        let body = #"{"url": "https://claude.example/authorize", "state": "s1"}"#
+        api.routes["GET /v8/management/oauth/auth-url"] = (200, body)
+        api.routes["GET /v0/management/anthropic-auth-url"] = (200, body)
+        _ = try await client(api).startLogin(Self.provider("claude"), renewing: "claude-jane+a@example.com.json", api: .v8, Self.connection)
+        #expect(query(api.requests.last)["target_auth_id"] == "claude-jane+a@example.com.json")
+        #expect(query(api.requests.last)["provider"] == "claude")
+        _ = try await client(api).startLogin(Self.provider("claude"), renewing: "claude-jane@example.com.json", api: .v0, Self.connection)
+        #expect(query(api.requests.last) == ["is_webui": "true"])
     }
 
     @Test func `should start a plugin login through v8 with its own id`() async throws {
         let api = FakeAPI()
         api.routes["GET /v8/management/oauth/auth-url"] = (200, #"{"status": "ok", "url": "https://sso.example/login", "state": "st-3"}"#)
         let sso = GatewayLoginProvider(id: "acme-sso", name: "Acme", flow: .browser, isPlugin: true)
-        _ = try await client(api).startLogin(sso, api: .v8, Self.connection)
+        _ = try await client(api).startLogin(sso, renewing: nil, api: .v8, Self.connection)
         #expect(query(api.requests.first)["provider"] == "acme-sso")
     }
 
     @Test func `should send nothing for Copilot on a v0 gateway`() async {
         let api = FakeAPI()
         await #expect(throws: GatewayManagementError.invalidPluginID) {
-            _ = try await client(api).startLogin(Self.provider("copilot"), api: .v0, Self.connection)
+            _ = try await client(api).startLogin(Self.provider("copilot"), renewing: nil, api: .v0, Self.connection)
         }
         #expect(api.requests.isEmpty)
     }
@@ -129,7 +141,7 @@ struct GatewayLoginClientTests {
         let api = FakeAPI()
         let odd = GatewayLoginProvider(id: "a&provider=claude", name: "odd", flow: .browser, isPlugin: true)
         await #expect(throws: GatewayManagementError.invalidPluginID) {
-            _ = try await client(api).startLogin(odd, api: .v8, Self.connection)
+            _ = try await client(api).startLogin(odd, renewing: nil, api: .v8, Self.connection)
         }
         #expect(api.requests.isEmpty)
     }
@@ -139,7 +151,7 @@ struct GatewayLoginClientTests {
         api.routes["GET /v8/management/oauth/auth-url"] = (200, #"""
         {"status": "ok", "state": "st-4", "flow": "device", "url": "https://github.com/login/device", "user_code": "ABCD-1234", "expires_in": 899}
         """#)
-        let start = try await client(api).startLogin(Self.provider("copilot"), api: .v8, Self.connection)
+        let start = try await client(api).startLogin(Self.provider("copilot"), renewing: nil, api: .v8, Self.connection)
         #expect(start == GatewayLoginStart(url: URL(string: "https://github.com/login/device")!, state: "st-4",
                                            userCode: "ABCD-1234", expiresIn: 899, flow: .device))
     }
@@ -155,7 +167,7 @@ struct GatewayLoginClientTests {
         let api = FakeAPI()
         api.routes["GET /v8/management/oauth/auth-url"] = (200, body)
         await #expect(throws: GatewayManagementError.malformedResponse) {
-            _ = try await client(api).startLogin(Self.provider("claude"), api: .v8, Self.connection)
+            _ = try await client(api).startLogin(Self.provider("claude"), renewing: nil, api: .v8, Self.connection)
         }
     }
 
@@ -163,7 +175,7 @@ struct GatewayLoginClientTests {
         let api = FakeAPI()
         api.routes["GET /v8/management/oauth/auth-url"] = (500, #"{"error": "failed to start callback server"}"#)
         await #expect(throws: GatewayManagementError.rejected(status: 500, message: "failed to start callback server")) {
-            _ = try await client(api).startLogin(Self.provider("claude"), api: .v8, Self.connection)
+            _ = try await client(api).startLogin(Self.provider("claude"), renewing: nil, api: .v8, Self.connection)
         }
     }
 
@@ -264,13 +276,13 @@ struct GatewayLoginClientTests {
         api.routes["GET /v0/management/auth-files"] = (401, #"{"error": "bad key for \#(email)"}"#)
         api.routes["DELETE /v8/management/oauth/session"] = (500, "")
         let client = client(api)
-        _ = try await client.startLogin(Self.provider("copilot"), api: .v8, Self.connection)
+        _ = try await client.startLogin(Self.provider("copilot"), renewing: nil, api: .v8, Self.connection)
         _ = try? await client.loginStatus(state: state, api: .v8, Self.connection)
         _ = try? await client.accounts(Self.connection)
         try? await client.cancelLogin(state: state, api: .v8, Self.connection)
         let unreachable = MockNetworkClient()
         given(unreachable).request(.any).willThrow(URLError(.cannotConnectToHost, userInfo: [NSURLErrorFailingURLStringErrorKey: page]))
-        _ = try? await GatewayManagementClient(networkClient: unreachable, timeout: 1).startLogin(Self.provider("claude"), api: .v8, Self.connection)
+        _ = try? await GatewayManagementClient(networkClient: unreachable, timeout: 1).startLogin(Self.provider("claude"), renewing: nil, api: .v8, Self.connection)
 
         AppLog.flush()
         let log = (try? String(contentsOf: AppLog.logFileURL, encoding: .utf8)) ?? ""
