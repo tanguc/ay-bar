@@ -222,6 +222,29 @@ struct GatewayLoginClientTests {
         #expect(query(api.requests.first) == ["state": "st-9"])
     }
 
+    // MARK: - The browser's return
+
+    @Test(arguments: [(GatewayLoginAPI.v8, "/v8/management/oauth/callback"), (.v0, "/v0/management/oauth-callback")])
+    func `should hand in the address the browser came back to in the body alone`(loginAPI: GatewayLoginAPI, path: String) async throws {
+        let api = FakeAPI()
+        api.routes["POST \(path)"] = (200, #"{"status": "ok"}"#)
+        let address = "http://localhost:54545/callback?code=once-9f3a1&state=s1"
+        try await client(api).finishLogin(Self.provider("claude"), returnedTo: address, api: loginAPI, Self.connection)
+
+        let request = try #require(api.requests.last)
+        #expect(request.url?.path == path && request.url?.query == nil)
+        let sent = try #require(request.httpBody.flatMap { try JSONSerialization.jsonObject(with: $0) as? [String: String] })
+        #expect(sent == ["provider": "claude", "redirect_url": address])
+    }
+
+    @Test func `should carry the gateway's reason when it refuses the return`() async {
+        let api = FakeAPI()
+        api.routes["POST /v8/management/oauth/callback"] = (404, #"{"status": "error", "error": "unknown or expired state"}"#)
+        await #expect(throws: GatewayManagementError.rejected(status: 404, message: "unknown or expired state")) {
+            try await client(api).finishLogin(Self.provider("claude"), returnedTo: "http://localhost:54545/callback?code=c&state=s1", api: .v8, Self.connection)
+        }
+    }
+
     // MARK: - Accounts
 
     @Test func `should list the credentials and skip one it cannot read`() async throws {
@@ -280,6 +303,7 @@ struct GatewayLoginClientTests {
         _ = try? await client.loginStatus(state: state, api: .v8, Self.connection)
         _ = try? await client.accounts(Self.connection)
         try? await client.cancelLogin(state: state, api: .v8, Self.connection)
+        try? await client.finishLogin(Self.provider("claude"), returnedTo: "http://localhost:54545/callback?code=once-9f3a1", api: .v8, Self.connection)
         let unreachable = MockNetworkClient()
         given(unreachable).request(.any).willThrow(URLError(.cannotConnectToHost, userInfo: [NSURLErrorFailingURLStringErrorKey: page]))
         _ = try? await GatewayManagementClient(networkClient: unreachable, timeout: 1).startLogin(Self.provider("claude"), renewing: nil, api: .v8, Self.connection)
@@ -287,7 +311,7 @@ struct GatewayLoginClientTests {
         AppLog.flush()
         let log = (try? String(contentsOf: AppLog.logFileURL, encoding: .utf8)) ?? ""
         #expect(log.contains("Gateway management: login status answered HTTP 500"))
-        for secret in [Self.key, state, page, "cc-5e1d", code, email] {
+        for secret in [Self.key, state, page, "cc-5e1d", code, email, "once-9f3a1"] {
             #expect(!log.contains(secret), "the log holds \(secret)")
         }
     }

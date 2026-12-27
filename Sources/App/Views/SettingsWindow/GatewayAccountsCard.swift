@@ -60,7 +60,7 @@ struct GatewayAccountsCard: View {
             EmptyView()
         case let .choosing(providers):
             ForEach(providers) { provider in
-                SettingsRow(title: provider.name, subtitle: GatewayAddAccountWords.providerNote(provider, remoteHost: model.remoteHost)) {
+                SettingsRow(title: provider.name, subtitle: GatewayAddAccountWords.providerNote(provider)) {
                     AyButton("Sign in", height: 24) { model.begin(provider) }
                         .accessibilityLabel("Sign in to \(provider.name)")
                 }
@@ -134,11 +134,11 @@ struct GatewayAccountsCard: View {
         VStack(alignment: .leading, spacing: 8) {
             progress("Waiting for the \(provider.name) sign-in\(forWhom)")
             refused
-            if let who, start.flow == .browser, !model.needsBrowserOnGateway(start.flow) {
+            if let who, start.flow == .browser, !model.needsBrowserOnGateway {
                 SettingsNote(GatewayAddAccountWords.pick(who))
             }
-            if let host = model.remoteHost, model.needsBrowserOnGateway(start.flow) {
-                SettingsNote(GatewayAddAccountWords.browserOnGateway(host: host), tone: .warning)
+            if let host = model.remoteHost, let port = model.takenPort {
+                SettingsNote(GatewayAddAccountWords.browserOnGateway(host: host, port: port), tone: .warning)
             } else {
                 SettingsNote(GatewayAddAccountWords.waiting(start))
             }
@@ -155,7 +155,7 @@ struct GatewayAccountsCard: View {
                 .truncationMode(.middle)
                 .textSelection(.enabled)
             HStack(spacing: 8) {
-                if !model.needsBrowserOnGateway(start.flow) {
+                if !model.needsBrowserOnGateway {
                     AyButton("Open again", height: 24) { model.reopen() }
                 }
                 SettingsCopyButton(title: "Copy link", label: "Copy the link") { start.url.absoluteString }

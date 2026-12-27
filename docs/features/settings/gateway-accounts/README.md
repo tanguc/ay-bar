@@ -1,5 +1,5 @@
 ---
-description: Sign an account in to ay-gateway from ay-bar, no terminal, through the gateway's own OAuth login, and list its accounts. Use when Add Account offers no provider, a login never finishes, or a remote gateway needs a browser on its machine.
+description: Sign an account in to ay-gateway from ay-bar, no terminal, through the gateway's own OAuth login, and list its accounts. Use when Add Account offers no provider, a login never finishes, or the gateway runs on another machine.
 ---
 
 # Gateway accounts
@@ -46,7 +46,13 @@ A device-code login shows the code to type on the provider's page, with a **Copy
 
 ## A gateway on another machine
 
-A browser login ends with the provider sending the browser to `localhost` on a port the gateway listens on (54545 for Claude, 1455 for Codex). Only the gateway's machine listens there. So when the gateway address is not this Mac, ay-bar does not open the page here: it shows the link with **Copy Link**, and the login has to finish in a browser on the gateway's machine. A device-code login (Copilot) works from any browser.
+A browser login ends with the provider sending the browser to `localhost`, on port 54545 for Claude and 1455 for Codex. ay-bar listens there while the sign-in runs, on this Mac's loopback addresses only, and hands the address the browser came back to, with its one-time code, to the gateway. So the sign-in finishes in this Mac's browser wherever the gateway runs, also behind an SSH tunnel.
+
+- It takes the one page this sign-in waits for, once, and writes the code nowhere. The port is free again when the sign-in ends, is cancelled or times out.
+- A gateway on this Mac has the port itself and takes the answer without ay-bar.
+- When another program has the port and the gateway is on another machine, ay-bar says so and doesn't open the page: use **Copy link** in a browser on the gateway's machine.
+
+A device-code login (Copilot) comes back nowhere and works from any browser.
 
 ## Routes used
 
@@ -56,6 +62,7 @@ ay-bar asks `GET /v8/management/oauth/status` with no state once, which starts n
 |---|---|---|
 | Start | `GET /v8/management/oauth/auth-url?provider=<id>&is_webui=true` | `GET /v0/management/<provider>-auth-url?is_webui=true` |
 | Status | `GET /v8/management/oauth/status?state=<state>` | `GET /v0/management/get-auth-status?state=<state>` |
+| Hand in the browser's answer | `POST /v8/management/oauth/callback` with `provider` and `redirect_url` in the body | `POST /v0/management/oauth-callback`, same body |
 | Cancel | `DELETE /v8/management/oauth/session?state=<state>` | `DELETE /v0/management/oauth-session?state=<state>` |
 | Accounts | `GET /v0/management/auth-files` | same |
 | Turn one on | `PATCH /v0/management/auth-files/status` with its id and `disabled: false` | same |
@@ -81,7 +88,7 @@ Three failed status checks in a row end the login. A 401 ends it at once.
 
 ## Gotchas
 
-- **An address on this Mac that leads elsewhere.** With an SSH tunnel to a gateway on another machine, ay-bar can't tell and opens the page here. The sign-in only comes back if the tunnel also forwards the callback port (54545 for Claude).
+- **A taken port behind a tunnel.** With an SSH tunnel to a gateway on another machine, its address is this Mac's, so ay-bar can't tell that a program holding port 54545 isn't the gateway. The sign-in then times out: quit that program and try again.
 - **One login at a time.** The buttons stay off while one runs.
 - **No email in the result.** A Claude login that writes over an existing credential with the same timestamp can't be told apart; the card then says the account is in the list.
 - **No secrets in the log.** ay-bar logs the provider id and the outcome. The key, the page link, the state, the device code and the email stay out of `~/Library/Logs/AyBar/AyBar.log`.

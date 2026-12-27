@@ -113,17 +113,14 @@ enum GatewayAddAccountWords {
         }
     }
 
-    /// A browser login on a gateway that runs elsewhere
-    static func browserOnGateway(host: String) -> String {
-        "The gateway runs on \(host), not on this Mac. After sign-in the provider sends the browser to localhost, and only the gateway's machine listens there, so this login has to finish in a browser on \(host). ay-bar does not open it here: copy the link to a browser on that machine."
+    /// The gateway runs elsewhere, and the browser can't come back to this Mac
+    static func browserOnGateway(host: String, port: UInt16) -> String {
+        "Another program on this Mac uses port \(port), so finish this sign-in in a browser on \(host)."
     }
 
-    static func providerNote(_ provider: GatewayLoginProvider, remoteHost: String?) -> String? {
+    static func providerNote(_ provider: GatewayLoginProvider) -> String? {
         if provider.id == "copilot" {
             return "github.com accounts. GitHub Enterprise needs the gateway's -copilot-login -copilot-host."
-        }
-        if provider.flow == .browser, let remoteHost {
-            return "Needs a browser on \(remoteHost)."
         }
         return provider.isPlugin ? "Added by a gateway plugin." : nil
     }

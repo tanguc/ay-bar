@@ -53,6 +53,15 @@ struct GatewayAccountsModelTests {
             cancelled.append(state)
         }
 
+        var returnFailure: GatewayManagementError?
+        private(set) var handedIn: [String] = []
+
+        func finishLogin(_ provider: GatewayLoginProvider, returnedTo address: String, api: GatewayLoginAPI,
+                         _ connection: GatewayManagementConnection) async throws {
+            if let returnFailure { throw returnFailure }
+            handedIn.append(address)
+        }
+
         func setAccount(_ id: String, enabled: Bool, _ connection: GatewayManagementConnection) async throws {
             if let switchFailure { throw switchFailure }
             switched[id] = enabled
@@ -77,6 +86,25 @@ struct GatewayAccountsModelTests {
         func keyRejected() { rejections += 1 }
     }
 
+    /// The way back from the browser, without a socket
+    private final class Browser: GatewayLoginReturning, @unchecked Sendable {
+        var isTaken = false
+        var events: [String] = []
+        private(set) var listening: GatewayLoginReturn?
+        private(set) var state = ""
+        private var onReturn: (@Sendable (String) -> Void)?
+
+        func listen(at address: GatewayLoginReturn, state: String, onReturn: @escaping @Sendable (String) -> Void) async -> Bool {
+            events.append("listen")
+            guard !isTaken else { return false }
+            (listening, self.state, self.onReturn) = (address, state, onReturn)
+            return true
+        }
+
+        func stop() async { (listening, onReturn) = (nil, nil) }
+        func comeBack(_ address: String) { onReturn?(address) }
+    }
+
     private final class Opened { var urls: [URL] = [] }
     private final class Heard {
         var signedIn: [String?] = []
@@ -92,9 +120,9 @@ struct GatewayAccountsModelTests {
     private static let copilot = GatewayLoginProvider.builtIn[2]
 
     private func make(_ gateway: Gateway = Gateway(), keys: Keys = Keys(), opened: Opened = Opened(),
-                      heard: Heard = Heard(), timeout: Duration = .seconds(5)) -> GatewayAccountsModel {
+                      heard: Heard = Heard(), timeout: Duration = .seconds(5), browser: Browser = Browser()) -> GatewayAccountsModel {
         GatewayAccountsModel(client: gateway, keys: keys, onSignedIn: { heard.signedIn.append($0) },
-                             onTurnedOn: { heard.turnedOn.append($0) }, openURL: { opened.urls.append($0) },
+                             onTurnedOn: { heard.turnedOn.append($0) }, openURL: { opened.urls.append($0) }, makeReturn: { browser },
                              pollInterval: .milliseconds(1), browserTimeout: timeout, deviceTimeout: timeout)
     }
 
@@ -418,19 +446,117 @@ struct GatewayAccountsModelTests {
 
     // MARK: - Remote gateway
 
-    @Test func `should not open a browser login here when the gateway runs elsewhere`() async {
-        let gateway = Gateway()
-        gateway.statuses = [.success(.done(authID: nil, warning: nil))]
-        let keys = Keys()
+    /// The page of a provider that sends the browser back to this Mac
+    nonisolated private static let returningStart = GatewayLoginStart(
+        url: URL(string: "https://claude.example/authorize?state=s1&redirect_uri=http%3A%2F%2Flocalhost%3A54545%2Fcallback")!, state: "s1", flow: .browser)
+    private static let returned = "http://localhost:54545/callback?code=c&state=s1"
+
+    private func remote(_ keys: Keys = Keys()) -> Keys {
         keys.gatewayAddress = "https://gw.example:8317"
-        let opened = Opened()
-        let model = make(gateway, keys: keys, opened: opened)
-        #expect(model.remoteHost == "gw.example")
-        #expect(model.needsBrowserOnGateway(.browser))
-        #expect(!model.needsBrowserOnGateway(.device))
+        return keys
+    }
+
+    @Test(arguments: [true, false])
+    func `should listen, open the browser and hand its return to the gateway once, wherever that runs`(isRemote: Bool) async {
+        let gateway = Gateway()
+        gateway.start = .success(Self.returningStart)
+        gateway.statuses = [.success(.waiting), .success(.waiting), .success(.waiting), .success(.done(authID: nil, warning: nil))]
+        let (opened, browser) = (Opened(), Browser())
+        let model = make(gateway, keys: isRemote ? remote() : Keys(), opened: opened, browser: browser)
+        gateway.onPoll[1] = {
+            #expect(opened.urls == [Self.returningStart.url])
+            #expect(browser.listening?.port == 54545 && browser.state == "s1")
+            browser.comeBack(Self.returned)
+        }
+
         await signIn(model, Self.claude)
+
+        #expect(browser.events.first == "listen")
+        #expect(gateway.handedIn == [Self.returned])
+        #expect(gateway.polls == 4)
+        #expect(model.login == .signedIn(Self.claude, identity: nil, warning: nil))
+        #expect(browser.listening == nil)
+    }
+
+    @Test func `should listen before it opens the browser`() async {
+        let gateway = Gateway()
+        gateway.start = .success(Self.returningStart)
+        gateway.statuses = [.success(.done(authID: nil, warning: nil))]
+        let browser = Browser()
+        let model = GatewayAccountsModel(client: gateway, keys: remote(), onSignedIn: { _ in }, onTurnedOn: { _ in },
+                                         openURL: { _ in browser.events.append("open") }, makeReturn: { browser }, pollInterval: .milliseconds(1))
+        await signIn(model, Self.claude)
+        #expect(browser.events.prefix(2) == ["listen", "open"])
+    }
+
+    @Test func `should say in place that another program has the port of a gateway elsewhere, and open nothing`() async {
+        let gateway = Gateway()
+        gateway.start = .success(Self.returningStart)
+        gateway.statuses = [.success(.waiting), .success(.done(authID: nil, warning: nil))]
+        let (opened, browser) = (Opened(), Browser())
+        browser.isTaken = true
+        let model = make(gateway, keys: remote(), opened: opened, browser: browser)
+        gateway.onPoll[1] = { #expect(model.needsBrowserOnGateway && model.takenPort == 54545) }
+        await signIn(model, Self.claude)
+        #expect(model.remoteHost == "gw.example")
         #expect(opened.urls.isEmpty)
-        #expect(GatewayAddAccountWords.browserOnGateway(host: "gw.example").contains("gw.example"))
+        #expect(GatewayAddAccountWords.browserOnGateway(host: "gw.example", port: 54545)
+            == "Another program on this Mac uses port 54545, so finish this sign-in in a browser on gw.example.")
+    }
+
+    @Test func `should open the browser when a gateway on this Mac has the port itself`() async {
+        let gateway = Gateway()
+        gateway.start = .success(Self.returningStart)
+        gateway.statuses = [.success(.done(authID: nil, warning: nil))]
+        let (opened, browser) = (Opened(), Browser())
+        browser.isTaken = true
+        let model = make(gateway, opened: opened, browser: browser)
+        await signIn(model, Self.claude)
+        #expect(!model.needsBrowserOnGateway)
+        #expect(opened.urls == [Self.returningStart.url])
+        #expect(model.login == .signedIn(Self.claude, identity: nil, warning: nil))
+    }
+
+    @Test func `should stop listening on cancel, and listen again at once on try again`() async {
+        let gateway = Gateway()
+        gateway.start = .success(Self.returningStart)
+        let browser = Browser()
+        let model = make(gateway, browser: browser)
+        gateway.onPoll[2] = { model.cancel() }
+        await signIn(model, Self.claude)
+        #expect(model.login == .cancelled(Self.claude))
+        #expect(browser.listening == nil)
+
+        gateway.statuses = [.success(.done(authID: nil, warning: nil))]
+        model.tryAgain()
+        await model.loginTask?.value
+        #expect(browser.events.filter { $0 == "listen" }.count == 2)
+        #expect(model.login == .signedIn(Self.claude, identity: nil, warning: nil))
+        #expect(browser.listening == nil)
+    }
+
+    @Test func `should stop listening when nobody comes back in time`() async {
+        let gateway = Gateway()
+        gateway.start = .success(Self.returningStart)
+        let browser = Browser()
+        let model = make(gateway, timeout: .milliseconds(3), browser: browser)
+        await signIn(model, Self.claude)
+        #expect(model.login == .timedOut(Self.claude, minutes: 1))
+        #expect(browser.listening == nil)
+    }
+
+    @Test func `should end with the gateway's reason when it refuses the return`() async {
+        let gateway = Gateway()
+        gateway.start = .success(Self.returningStart)
+        gateway.returnFailure = .rejected(status: 404, message: "unknown or expired state")
+        let browser = Browser()
+        let model = make(gateway, browser: browser)
+        gateway.onPoll[1] = { browser.comeBack(Self.returned) }
+        await signIn(model, Self.claude)
+        #expect(model.login == .failed(Self.claude, GatewayAddAccountWords.gatewayFailure("unknown or expired state")))
+        #expect(gateway.polls == 1)
+        #expect(gateway.cancelled == ["s1"])
+        #expect(browser.listening == nil)
     }
 
     @Test func `should open a device login here even when the gateway runs elsewhere`() async {

@@ -11,13 +11,16 @@ import Domain
 /// - `GET /v8/management/oauth/auth-url?provider=<id>&is_webui=true`, or
 ///   `GET /v0/management/<provider>-auth-url?is_webui=true`
 /// - `GET /v8/management/oauth/status?state=`, or `/v0/management/get-auth-status?state=`
+/// - `POST /v8/management/oauth/callback`, or `/v0/management/oauth-callback`, with
+///   `{"provider": "...", "redirect_url": "..."}`
 /// - `DELETE /v8/management/oauth/session?state=`, or `/v0/management/oauth-session?state=`
 /// - `GET /v0/management/auth-files`, for who signed in
 /// - `PATCH /v0/management/auth-files/status` with `{"name": "...", "disabled": false}`
 ///
 /// `is_webui=true` makes the gateway listen on the provider's callback port
 /// itself, as its web UI needs; without it only the gateway's CLI login does.
-/// The auth URL, the state and the device code are never logged.
+/// The auth URL, the state, the device code and the address the browser came
+/// back to are never logged.
 extension GatewayManagementClient: GatewayLoginManaging {
     public func loginAPI(_ connection: GatewayManagementConnection) async throws -> GatewayLoginAPI {
         do {
@@ -97,6 +100,14 @@ extension GatewayManagementClient: GatewayLoginManaging {
         default:
             throw GatewayManagementError.malformedResponse
         }
+    }
+
+    public func finishLogin(_ provider: GatewayLoginProvider, returnedTo address: String, api: GatewayLoginAPI,
+                            _ connection: GatewayManagementConnection) async throws {
+        var request = try request("POST", api == .v8 ? "/v8/management/oauth/callback" : "/v0/management/oauth-callback", connection)
+        request.httpBody = try JSONSerialization.data(withJSONObject: ["provider": provider.id, "redirect_url": address])
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        _ = try await send(request, route: "login return")
     }
 
     public func cancelLogin(state: String, api: GatewayLoginAPI, _ connection: GatewayManagementConnection) async throws {

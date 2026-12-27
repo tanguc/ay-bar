@@ -191,6 +191,11 @@ public protocol GatewayLoginManaging: Sendable {
 
     func loginStatus(state: String, api: GatewayLoginAPI, _ connection: GatewayManagementConnection) async throws -> GatewayLoginStatus
 
+    /// Hands in the address the browser came back to, which holds a one-time code.
+    /// It throws when the gateway refuses it.
+    func finishLogin(_ provider: GatewayLoginProvider, returnedTo address: String, api: GatewayLoginAPI,
+                     _ connection: GatewayManagementConnection) async throws
+
     /// Ends a pending login; the gateway saves nothing for it afterwards
     func cancelLogin(state: String, api: GatewayLoginAPI, _ connection: GatewayManagementConnection) async throws
 

@@ -23,6 +23,9 @@ extension GatewayPluginsModel: GatewayManagementKeyHolder {}
 /// gateway hands back a sign-in page, the browser opens it, and ay-bar asks
 /// the gateway every few seconds whether the login came back.
 ///
+/// The provider sends the browser back to a port on this Mac. ay-bar listens
+/// there and hands the answer to the gateway, wherever that runs.
+///
 /// The gateway does the OAuth work and keeps the credential. ay-bar never sees
 /// a token: it reads the new credential's email from the credential list.
 @MainActor
@@ -69,11 +72,17 @@ final class GatewayAccountsModel {
     /// Why an account could not be turned on, by its id here
     private(set) var turnOnErrors: [String: String] = [:]
 
+    /// The port the browser comes back to, when another program here has it
+    private(set) var takenPort: UInt16?
+
     @ObservationIgnored private let client: any GatewayManaging & GatewayLoginManaging
     @ObservationIgnored private let keys: any GatewayManagementKeyHolder
     @ObservationIgnored private let onSignedIn: @MainActor (_ id: String?) async -> Void
     @ObservationIgnored private let onTurnedOn: @MainActor (_ id: String) async -> Void
     @ObservationIgnored private let openURL: @MainActor (URL) -> Void
+    @ObservationIgnored private let makeReturn: @MainActor () -> any GatewayLoginReturning
+    /// What the last sign-in listened with
+    @ObservationIgnored private var browserReturn: (any GatewayLoginReturning)?
     @ObservationIgnored private let pollInterval: Duration
     @ObservationIgnored private let browserTimeout: Duration
     @ObservationIgnored private let deviceTimeout: Duration
@@ -94,6 +103,7 @@ final class GatewayAccountsModel {
          onSignedIn: @escaping @MainActor (_ id: String?) async -> Void = { await GatewayAccountFinder.shared?.lookAfterSignIn(to: $0) },
          onTurnedOn: @escaping @MainActor (_ id: String) async -> Void = { await GatewayAccountFinder.shared?.lookAfterTurningOn($0) },
          openURL: @escaping @MainActor (URL) -> Void = { NSWorkspace.shared.open($0) },
+         makeReturn: @escaping @MainActor () -> any GatewayLoginReturning = { GatewayLoginReturnServer() },
          pollInterval: Duration = .seconds(2),
          browserTimeout: Duration = .seconds(330),
          deviceTimeout: Duration = .seconds(900)) {
@@ -102,6 +112,7 @@ final class GatewayAccountsModel {
         self.onSignedIn = onSignedIn
         self.onTurnedOn = onTurnedOn
         self.openURL = openURL
+        self.makeReturn = makeReturn
         self.pollInterval = pollInterval
         self.browserTimeout = browserTimeout
         self.deviceTimeout = deviceTimeout
@@ -117,12 +128,9 @@ final class GatewayAccountsModel {
         return local.contains(host) || host.hasPrefix("127.") ? nil : host
     }
 
-    /// A browser login on a gateway that is not on this Mac: the provider
-    /// sends the browser back to localhost, where only the gateway's machine
-    /// listens
-    func needsBrowserOnGateway(_ flow: GatewayLoginFlow) -> Bool {
-        flow == .browser && remoteHost != nil
-    }
+    /// The browser can't come back to this Mac, and the gateway listens on
+    /// another machine
+    var needsBrowserOnGateway: Bool { takenPort != nil && remoteHost != nil }
 
     // MARK: - Accounts
 
@@ -226,6 +234,7 @@ final class GatewayAccountsModel {
         let current = run
         asked = target
         refused = nil
+        takenPort = nil
         login = .starting(provider)
         loginTask = Task { await self.signIn(provider, for: target, run: current) }
     }
@@ -253,6 +262,8 @@ final class GatewayAccountsModel {
 
     private func signIn(_ provider: GatewayLoginProvider, for target: GatewaySignInTarget?, run: Int) async {
         guard let connection = connection(for: provider) else { return }
+        // one cancelled a moment ago may still hold the port
+        await browserReturn?.stop()
         var started: GatewayLoginStart?
         var api = self.api ?? .v8
         do {
@@ -265,12 +276,17 @@ final class GatewayAccountsModel {
             started = start
             try Task.checkCancellation()
             guard self.run == run else { return }
-            login = .waiting(provider, start)
-            AppLog.ui.info("Gateway login: \(provider.id) started (\(start.flow == .device ? "device" : "browser") sign-in)")
-            // a browser login on a remote gateway cannot come back to this Mac
-            if !needsBrowserOnGateway(start.flow) { openURL(start.url) }
 
-            let outcome = try await poll(start, api: api, connection)
+            let browserReturn = makeReturn()
+            self.browserReturn = browserReturn
+            let outcome: GatewayLoginStatus
+            do {
+                outcome = try await finish(provider, start, over: browserReturn, api: api, connection)
+            } catch {
+                await browserReturn.stop()
+                throw error
+            }
+            await browserReturn.stop()
             guard self.run == run else { return }
             switch outcome {
             case let .done(authID, warning):
@@ -303,6 +319,10 @@ final class GatewayAccountsModel {
             await endOnGateway(started, api: api, connection)
             if self.run == run { login = .cancelled(provider) }
             AppLog.ui.info("Gateway login: \(provider.id) cancelled")
+        } catch let refusal as ReturnRefused {
+            await endOnGateway(started, api: api, connection)
+            if self.run == run { login = .failed(provider, GatewayAddAccountWords.gatewayFailure(refusal.reason)) }
+            AppLog.ui.warning("Gateway login: \(provider.id) refused by the gateway")
         } catch is PollTimeout {
             await endOnGateway(started, api: api, connection)
             if self.run == run { login = .timedOut(provider, minutes: minutes(timeout(for: started))) }
@@ -317,17 +337,60 @@ final class GatewayAccountsModel {
         }
     }
 
+    /// Opens the page, with ay-bar listening where the browser comes back to,
+    /// and waits for the end. Whoever calls it stops `browserReturn`.
+    private func finish(_ provider: GatewayLoginProvider, _ start: GatewayLoginStart, over browserReturn: any GatewayLoginReturning,
+                        api: GatewayLoginAPI, _ connection: GatewayManagementConnection) async throws -> GatewayLoginStatus {
+        let returned = ReturnedAddress()
+        if start.flow == .browser, let address = GatewayLoginReturn(signInPage: start.url) {
+            let isListening = await browserReturn.listen(at: address, state: start.state) { returned.put($0) }
+            try Task.checkCancellation()
+            // a gateway on this Mac holds the port itself, and takes the answer
+            if !isListening { takenPort = address.port }
+        }
+        login = .waiting(provider, start)
+        AppLog.ui.info("Gateway login: \(provider.id) started (\(start.flow == .device ? "device" : "browser") sign-in)")
+        if !needsBrowserOnGateway { openURL(start.url) }
+        return try await poll(provider, start, returned, api: api, connection)
+    }
+
     private struct PollTimeout: Error {}
+    /// The gateway didn't take the address the browser came back to
+    private struct ReturnRefused: Error { let reason: String }
+
+    /// The address the browser came back to, until it is handed in
+    private final class ReturnedAddress: @unchecked Sendable {
+        private let lock = NSLock()
+        private var address: String?
+
+        func put(_ address: String) { lock.withLock { self.address = address } }
+        func take() -> String? {
+            lock.withLock {
+                defer { address = nil }
+                return address
+            }
+        }
+    }
+
+    private func handIn(_ address: String, _ provider: GatewayLoginProvider, api: GatewayLoginAPI,
+                        _ connection: GatewayManagementConnection) async throws {
+        do {
+            try await client.finishLogin(provider, returnedTo: address, api: api, connection)
+        } catch let GatewayManagementError.rejected(status, message) {
+            throw ReturnRefused(reason: message ?? "HTTP \(status)")
+        }
+    }
 
     /// Asks for the status until the gateway says done or failed, the
     /// deadline passes, or the task is cancelled. A few failed polls in a
     /// row are let through; a 401 never is.
-    private func poll(_ start: GatewayLoginStart, api: GatewayLoginAPI,
+    private func poll(_ provider: GatewayLoginProvider, _ start: GatewayLoginStart, _ returned: ReturnedAddress, api: GatewayLoginAPI,
                       _ connection: GatewayManagementConnection) async throws -> GatewayLoginStatus {
         let attempts = max(1, Int((timeout(for: start) / pollInterval).rounded(.up)))
         var failures = 0
         for _ in 0..<attempts {
             try await Task.sleep(for: pollInterval)
+            if let address = returned.take() { try await handIn(address, provider, api: api, connection) }
             do {
                 let status = try await client.loginStatus(state: start.state, api: api, connection)
                 try Task.checkCancellation()
