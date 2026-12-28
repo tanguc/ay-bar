@@ -52,6 +52,11 @@ public enum UsageError: Error, Sendable, LocalizedError {
     /// header when present or a sensible default otherwise.
     case rateLimited(retryAt: Date)
 
+    /// The plan behind the login ended or a payment is due, so the provider
+    /// refuses it. Its last numbers are no longer true. `retryAt` is when it
+    /// is tried again, if that is known.
+    case planEnded(retryAt: Date? = nil)
+
     // MARK: - LocalizedError
 
     public var errorDescription: String? {
@@ -92,6 +97,10 @@ public enum UsageError: Error, Sendable, LocalizedError {
             // Swift ships on Windows.
             let relative = Date.RelativeFormatStyle(presentation: .numeric, unitsStyle: .wide).format(retryAt)
             return "Rate limited. Retrying \(relative)."
+        case .planEnded(let retryAt):
+            guard let retryAt, retryAt > Date() else { return "Plan ended." }
+            let relative = Date.RelativeFormatStyle(presentation: .numeric, unitsStyle: .wide).format(retryAt)
+            return "Plan ended. Next try \(relative)."
         }
     }
 }
@@ -124,6 +133,8 @@ extension UsageError: Equatable {
         case (.subscriptionRequired, .subscriptionRequired):
             return true
         case (.rateLimited(let a), .rateLimited(let b)):
+            return a == b
+        case (.planEnded(let a), .planEnded(let b)):
             return a == b
         default:
             return false

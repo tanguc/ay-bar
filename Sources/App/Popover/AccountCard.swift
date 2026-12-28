@@ -72,6 +72,8 @@ struct AccountCard: View {
         case let .signedOut(lastNumbers):
             problem(isSignedOut: true, state.words ?? "", lastNumbers.map { "Last numbers from \(QuotaTime.moment($0))" } ?? "No numbers yet",
                     help: nil, button: "Sign in again")
+        case let .planEnded(nextTry):
+            problem(isSignedOut: false, state.words ?? "", Self.planEnded(nextTry: nextTry), help: nil, button: nil)
         case let .failed(reason, detail):
             problem(isSignedOut: false, reason, detail, help: detail, button: nil)
         case .notSetUp:
@@ -79,6 +81,12 @@ struct AccountCard: View {
         case .notSignedIn:
             notSignedIn
         }
+    }
+
+    static func planEnded(nextTry: Date?, now: Date = Date()) -> String {
+        let why = "The plan has ended or a payment is due."
+        guard let nextTry, nextTry > now else { return why }
+        return "\(why) Next try at \(QuotaTime.briefly(nextTry, now: now))."
     }
 
     private var numbers: some View {

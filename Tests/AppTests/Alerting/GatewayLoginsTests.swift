@@ -5,6 +5,7 @@ import Testing
 import AppKit
 import Foundation
 import Domain
+@testable import Providers
 @testable import AyBar
 
 /// *Gateway logins*: the login watcher's file, read for broken logins. No
@@ -98,6 +99,76 @@ struct GatewayLoginsTests {
         try FileManager.default.removeItem(at: url)
         logins.refresh(now: now)
         #expect(logins.state == .silent)
+    }
+
+    /// The watcher's file with what ay-bar knows of the accounts beside it
+    @MainActor private final class Watched {
+        let url = FileManager.default.temporaryDirectory.appending(path: "gateway-logins-\(UUID().uuidString).json")
+        var accounts: [String: PinnedAccount] = [:]
+        private(set) var told: [[String]] = []
+        private(set) lazy var logins = GatewayLogins(file: url, legacyFile: nil) { [unowned self] in accounts[$0] ?? .other }
+
+        /// The broken logins on show after a look at `data`
+        func look(_ data: Data, now: Date) throws -> [String] {
+            logins.onChange = { [unowned self] in told.append($0.items.filter(\.isBroken).map(\.id)) }
+            try data.write(to: url)
+            logins.refresh(now: now)
+            return logins.broken.map(\.id)
+        }
+
+        deinit { try? FileManager.default.removeItem(at: url) }
+    }
+
+    private let otherProbe = """
+    {"id": "probe:work", "kind": "probe", "label": "work sessions", "state": "dead", "reason": "HTTP 503 auth_unavailable: no auth available", "hint": "login-work"}
+    """
+
+    @Test func `should leave a login whose plan ended to its card, and keep one that is really broken`() throws {
+        let watched = Watched()
+        watched.accounts["home"] = .planEnded
+        let both = file(updated: now, items: "\(failingProbe),\(otherProbe),\(deadCredential)")
+        #expect(try watched.look(both, now: now) == ["probe:work", "credential:a"])
+        #expect(try watched.look(file(updated: now, items: failingProbe), now: now).isEmpty)
+        #expect(watched.told == [["probe:work", "credential:a"], []])
+    }
+
+    @Test func `should not call a login broken from a report older than its plan's return, but from a newer one`() throws {
+        let watched = Watched()
+        watched.accounts["home"] = .planEnded
+        #expect(try watched.look(file(updated: now, items: failingProbe), now: now.addingTimeInterval(200)).isEmpty)
+        watched.accounts["home"] = .other
+        #expect(try watched.look(file(updated: now, items: failingProbe), now: now.addingTimeInterval(230)).isEmpty)
+        #expect(try watched.look(file(updated: now.addingTimeInterval(300), items: failingProbe), now: now.addingTimeInterval(310)) == ["probe:home"])
+    }
+
+    @Test func `should wait at a start until the account was read, and no longer than two minutes`() throws {
+        let watched = Watched()
+        watched.accounts["home"] = .notReadYet
+        let data = file(updated: now, items: failingProbe)
+        #expect(try watched.look(data, now: now).isEmpty)
+        #expect(watched.told.isEmpty)
+        watched.accounts["home"] = .planEnded
+        #expect(try watched.look(data, now: now.addingTimeInterval(10)).isEmpty)
+        #expect(watched.told == [[]])
+
+        let unread = Watched()
+        unread.accounts["home"] = .notReadYet
+        #expect(try unread.look(data, now: now).isEmpty)
+        #expect(try unread.look(data, now: now.addingTimeInterval(130)) == ["probe:home"])
+        #expect(unread.told == [["probe:home"]])
+    }
+
+    @Test func `should know an account by the pin that reaches it alone`() {
+        let fixture = PopoverFixture([("claude", [.init(name: "", quotas: [], hasNumbers: false)])], history: false)
+        let accounts = fixture.products[0].accounts
+        accounts.follow([GatewayLogin(file: "claude-0a1b2c3d-work@example.com.json", name: "work", email: "work@example.com"),
+                         GatewayLogin(file: "claude-4e5f6a7b-home@example.com.json", name: "home", email: "home@example.com")])
+        #expect(PinnedAccount.of("home", in: fixture.monitor.logins) == .notReadYet)
+        _ = accounts.first { $0.gatewayName == "home" }?.fail(UsageError.planEnded())
+        _ = accounts.first { $0.gatewayName == "work" }?.fail(UsageError.sessionExpired())
+        #expect(PinnedAccount.of("home", in: fixture.monitor.logins) == .planEnded)
+        #expect(PinnedAccount.of("work", in: fixture.monitor.logins) == .other)
+        #expect(PinnedAccount.of("nobody", in: fixture.monitor.logins) == .other)
     }
 
     // shim test: remove with GatewayLogins.legacyFile

@@ -18,6 +18,8 @@ enum AccountState: Equatable {
     /// ay-gateway holds its sign-in and doesn't use it
     case turnedOff(lastNumbers: Date?)
     case signedOut(lastNumbers: Date?)
+    /// The provider refuses it until somebody pays
+    case planEnded(nextTry: Date?)
     /// No tool or sign-in on this Mac yet
     case notSetUp
     /// The tool is there and answered that nobody signed in
@@ -41,6 +43,7 @@ enum AccountState: Equatable {
         if let error = account.lastError as? UsageError, error.meansSignedOut {
             return .signedOut(lastNumbers: account.snapshot?.capturedAt)
         }
+        if case .planEnded(let retryAt)? = account.lastError as? UsageError { return .planEnded(nextTry: retryAt) }
         if let usage = account.snapshot {
             guard account.isFailing, let failure else {
                 return account.showsKeptNumbers ? .kept(since: usage.capturedAt) : .numbers
@@ -77,6 +80,7 @@ enum AccountState: Equatable {
         case .numbers, .kept, .old, .paused: nil
         case .turnedOff: GatewayAddAccountWords.turnedOff
         case .signedOut: "Signed out"
+        case .planEnded: "Plan ended"
         case .notSetUp: "Not set up"
         case .notSignedIn: "Not signed in"
         case .loading: "Getting the numbers"
@@ -103,7 +107,7 @@ enum AccountState: Equatable {
 
     var isBroken: Bool {
         switch self {
-        case .signedOut, .failed, .old: true
+        case .signedOut, .planEnded, .failed, .old: true
         default: false
         }
     }

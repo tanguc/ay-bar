@@ -31,6 +31,21 @@ providers for this, and never reads the Keychain.
 With **Hide account emails** on, email addresses in login names and reasons
 are masked, in the dropdown and in the tooltip.
 
+## A plan that ended
+
+The watcher tries each gateway pin and sees the same `503` for a login that is
+signed out and for one [whose plan ended](../../../providers/claude/README.md#a-plan-that-ended).
+When the card of the account that the pin reaches says *Plan ended*, ay-bar
+leaves it out of the red card, the menu bar and its notifications, because
+signing in again would not help. Other broken logins stay, with their commands.
+
+- The watcher names its check `probe:` and the pin's name, and ay-bar knows an
+  account by the pin that reaches it alone. When the names differ, the login
+  stays in the red card.
+- After a start ay-bar waits up to two minutes until the account was read.
+- Once the plan works again, a watcher report from before that is ignored.
+- The watcher sends notifications of its own. ay-bar can't hold those back.
+
 ## Gotchas
 
 - **The dot stays after a fix**: the file only changes at the watcher's next

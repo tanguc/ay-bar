@@ -104,13 +104,13 @@ struct HTTPFetcher: Fetching {
         // The status is the fact; the definition's `errors` may word it.
         switch http.statusCode {
         case 401, 403:
-            throw HTTPStatusError(status: http.statusCode, reason: .authenticationRequired)
+            throw HTTPStatusError(status: http.statusCode, reason: .authenticationRequired, body: data)
         case 429:
             let wait = Self.retryAfter(http.value(forHTTPHeaderField: "Retry-After"), now: now()) ?? Self.defaultRetryAfter
             throw HTTPStatusError(status: 429, reason: .rateLimited(retryAt: now().addingTimeInterval(wait)))
         default:
             AppLog.probes.error("HTTP fetch: status \(http.statusCode)")
-            throw HTTPStatusError(status: http.statusCode, reason: .executionFailed("HTTP error: \(http.statusCode)"))
+            throw HTTPStatusError(status: http.statusCode, reason: .executionFailed("HTTP error: \(http.statusCode)"), body: data)
         }
     }
 

@@ -25,6 +25,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 - After a relaunch the popover opens on the provider whose account you last picked, no longer on the first one. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/features/app/menu-bar/README.md#last-viewed)
 - A Claude account that is turned off in ay-gateway says *Turned off* with its last numbers, no longer *Signed out*. *Turn on* switches it on in the gateway. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/providers/claude/README.md#an-account-that-is-turned-off)
 - *Sign in again* on a gateway account opens that account's sign-in page at once, without a list of providers, and says so when you signed in as somebody else. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/features/settings/gateway-accounts/README.md#signing-in-to-an-account-again)
+- A Claude account that Anthropic refuses because its plan ended says *Plan ended* with the time of the next try, no longer its old numbers, and isn't called a broken gateway login. It needs an ay-gateway newer than 0.18.0. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/providers/claude/README.md#a-plan-that-ended)
 - Signing in to a gateway account works in this Mac's browser also when ay-gateway runs on another machine or behind an SSH tunnel. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/features/settings/gateway-accounts/README.md#a-gateway-on-another-machine)
 
 ### Added

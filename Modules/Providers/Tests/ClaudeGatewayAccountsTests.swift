@@ -27,10 +27,15 @@ struct ClaudeGatewayAccountsTests {
     final class FakeGateway: @unchecked Sendable {
         private let lock = NSLock()
         private var used: [String: Int]
+        private var ended: Set<String> = []
+        private var limited: Set<String> = []
         private var asked: [URL] = []
         init(_ used: [GatewayLogin: Int]) { self.used = Dictionary(uniqueKeysWithValues: used.map { (sha256Hex($0.key.file), $0.value) }) }
         func drop(_ login: GatewayLogin) { lock.withLock { used[sha256Hex(login.file)] = nil } }
         func hold(_ login: GatewayLogin, _ percent: Int) { lock.withLock { used[sha256Hex(login.file)] = percent } }
+        /// Anthropic's own answer, passed on
+        func limit(_ login: GatewayLogin) { lock.withLock { _ = limited.insert(sha256Hex(login.file)) } }
+        func end(_ login: GatewayLogin) { lock.withLock { _ = ended.insert(sha256Hex(login.file)) } }
         var urls: [URL] { lock.withLock { asked } }
 
         func answer(_ request: URLRequest) -> (Data, URLResponse) {
@@ -40,6 +45,12 @@ struct ClaudeGatewayAccountsTests {
                     return (Data(#"{ "five_hour": { "utilization": 5 } }"#.utf8), ClaudeHarness.response(200))
                 }
                 let auth = URLComponents(url: request.url!, resolvingAgainstBaseURL: false)?.queryItems?.first { $0.name == "auth" }?.value
+                if let auth, ended.contains(auth) {
+                    return (Data(#"{"error":{"type":"plan_ended","message":"x","retry_at":"2099-01-02T03:04:05Z"}}"#.utf8), ClaudeHarness.response(403))
+                }
+                if let auth, limited.contains(auth) {
+                    return (Data(#"{"type":"error","error":{"type":"rate_limit_error","message":"Rate limited. Please try again later."}}"#.utf8), ClaudeHarness.response(429))
+                }
                 guard let percent = auth.flatMap({ used[$0] }) else {
                     return (Data(#"{"error":"no claude login on this gateway matches"}"#.utf8), ClaudeHarness.response(404))
                 }
@@ -398,6 +409,48 @@ struct ClaudeGatewayAccountsTests {
         #expect(provider.accounts.unpaused.isEmpty)
         #expect(provider.accounts.paused.map(\.id) == [account.id])
         #expect(!provider.isInLineup(account))
+    }
+
+    @Test
+    func `should say that a plan ended, without old numbers and without asking anywhere else`() async throws {
+        let claude = try ClaudeHarness()
+        defer { claude.cleanUp() }
+        let gateway = FakeGateway([:])
+        let provider = try provider(claude, gateway)
+        provider.accounts.follow([Self.jane, Self.work])
+        gateway.end(Self.work)
+        gateway.hold(Self.jane, 20)
+        let account = provider.accounts[1]
+        // what a start brings back from last-numbers.json
+        account.show(kept: UsageSnapshot(providerId: account.id, quotas: [UsageQuota(percentRemaining: 75, quotaType: .weekly, providerId: account.id)],
+                                         capturedAt: Date().addingTimeInterval(-3600)), from: "gateway")
+
+        let ended = UsageError.planEnded(retryAt: Date(timeIntervalSince1970: 4_071_006_245))
+        await #expect(throws: ended) { try await provider.refresh(account) }
+        try await provider.refresh(provider.accounts[0])
+
+        #expect(account.lastError as? UsageError == ended)
+        #expect(account.snapshot == nil && !account.needsSetup && !account.isTurnedOff)
+        #expect(gateway.urls.allSatisfy { $0.host() == "127.0.0.1" })
+        #expect(provider.accounts[0].snapshot?.sessionQuota?.percentRemaining == 80)
+    }
+
+    @Test
+    func `should keep the last numbers of an ended plan while an older gateway only passes a rate limit on`() async throws {
+        let claude = try ClaudeHarness()
+        defer { claude.cleanUp() }
+        let gateway = FakeGateway([:])
+        let provider = try provider(claude, gateway)
+        provider.accounts.follow([Self.work])
+        gateway.limit(Self.work)
+        let account = provider.accounts[0]
+        account.show(kept: UsageSnapshot(providerId: account.id, quotas: [UsageQuota(percentRemaining: 75, quotaType: .weekly, providerId: account.id)],
+                                         capturedAt: Date().addingTimeInterval(-3600)), from: "gateway")
+
+        await #expect { try await provider.refresh(account) } throws: { ($0 as? UsageError)?.tag == "rateLimited" }
+
+        #expect(account.snapshot?.weeklyQuota?.percentRemaining == 75)
+        #expect(gateway.urls.map { $0.host() } == ["127.0.0.1"])
     }
 
     @Test

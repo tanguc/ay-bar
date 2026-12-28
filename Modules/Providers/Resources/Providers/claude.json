@@ -160,7 +160,8 @@
         }
       },
       "errors": {
-        "http.404": { "sessionExpired": "ay-gateway has no such account in use. If it is turned off there, turn it on, else sign in to it again." }
+        "http.404": { "sessionExpired": "ay-gateway has no such account in use. If it is turned off there, turn it on, else sign in to it again." },
+        "http.403": { "planEnded": { "when": { "path": "$.error.type", "equals": "plan_ended" }, "retryAt": "$.error.retry_at" } }
       },
       "cache": { "ttl": 300 },
       "mapping": {

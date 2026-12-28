@@ -248,7 +248,7 @@ struct AyBarApp: App {
         let sessionFocus = SessionFocus(terminals: ScriptedTerminalFocus())
         self.sessionFocus = sessionFocus
 
-        let gatewayLogins = GatewayLogins()
+        let gatewayLogins = GatewayLogins(account: { [monitor] in .of($0, in: monitor.logins) })
         self.gatewayLogins = gatewayLogins
         let loginSender = sessionAlertSender
         let loginAlerts = GatewayLoginAlerts(
@@ -265,6 +265,9 @@ struct AyBarApp: App {
                 Task { try? await loginSender.send(title: message.title, body: message.body, categoryIdentifier: "GATEWAY_LOGIN") }
             })
         gatewayLogins.onChange = { loginAlerts.review($0) }
+        // an account that was read can explain what the watcher found
+        monitor.onRefreshed { [weak gatewayLogins] _ in gatewayLogins?.refresh() }
+        monitor.onRefreshFailed { [weak gatewayLogins] _ in gatewayLogins?.refresh() }
         gatewayLogins.start()
 
         let claudeMem = ClaudeMemWatch(consumers: GatewayConsumers(asker: gateways.asker, gateway: { GatewayPluginsModel.usageGateway() }),

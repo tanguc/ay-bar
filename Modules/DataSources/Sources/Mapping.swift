@@ -227,6 +227,8 @@ public enum ErrorRef: Sendable, Equatable, Codable {
     case executionFailed(String)
     /// *CLI not found*, naming the CLI the person should install.
     case cliNotFound(String)
+    /// The plan of the login ended, when the refusal says so.
+    case planEnded(PlanEndedRule)
 
     public var usageError: UsageError {
         switch self {
@@ -239,6 +241,7 @@ public enum ErrorRef: Sendable, Equatable, Codable {
         case .sessionExpired(let hint): .sessionExpired(hint: hint)
         case .executionFailed(let reason): .executionFailed(reason)
         case .cliNotFound(let name): .cliNotFound(name)
+        case .planEnded: .planEnded()
         }
     }
 
@@ -257,7 +260,11 @@ public enum ErrorRef: Sendable, Equatable, Codable {
             return
         }
         let container = try decoder.container(keyedBy: TagKey.self)
-        let tag = try container.singleTag(of: ["parseFailed", "sessionExpired", "executionFailed", "cliNotFound"], in: "error")
+        let tag = try container.singleTag(of: ["parseFailed", "sessionExpired", "executionFailed", "cliNotFound", "planEnded"], in: "error")
+        if tag == "planEnded" {
+            self = .planEnded(try container.decode(PlanEndedRule.self, forKey: TagKey(tag)))
+            return
+        }
         let text = try container.decode(String.self, forKey: TagKey(tag))
         switch tag {
         case "parseFailed": self = .parseFailed(text)
@@ -281,6 +288,9 @@ public enum ErrorRef: Sendable, Equatable, Codable {
         case .cliNotFound(let name):
             var container = encoder.container(keyedBy: TagKey.self)
             try container.encode(name, forKey: TagKey("cliNotFound"))
+        case .planEnded(let rule):
+            var container = encoder.container(keyedBy: TagKey.self)
+            try container.encode(rule, forKey: TagKey("planEnded"))
         default:
             var container = encoder.singleValueContainer()
             let tag: String = switch self {
@@ -293,6 +303,25 @@ public enum ErrorRef: Sendable, Equatable, Codable {
             }
             try container.encode(tag)
         }
+    }
+}
+
+/// How a refusal says that the plan ended: a field of its JSON body with that
+/// value, and the path of the time the login is tried again. A refusal without
+/// the field means what it means without a rule.
+public struct PlanEndedRule: Sendable, Equatable, Codable {
+    public let when: Match
+    public let retryAt: String?
+
+    public init(when: Match, retryAt: String? = nil) {
+        self.when = when
+        self.retryAt = retryAt
+    }
+
+    func reason(in body: Data) -> UsageError? {
+        let scope = JSONScope(root: try? JSONSerialization.jsonObject(with: body))
+        guard JSONMapper.holds(when, in: scope) else { return nil }
+        return .planEnded(retryAt: retryAt.flatMap(scope.string).flatMap(ISO8601Instant.parse))
     }
 }
 

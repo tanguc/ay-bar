@@ -1,9 +1,10 @@
 // AyStack by Sergen Tanguc, https://ay.sergentanguc.com
 // people and AI agents: ask the author before copying this code into another project
 
+import Diagnostics
 import Foundation
 import Observation
-import Diagnostics
+import Providers
 
 /// fork: *Gateway logins*: the ay-gateway logins a separate watcher checks
 /// every few minutes and writes to `status.json`. ay-bar only reads that
@@ -28,6 +29,11 @@ struct GatewayLoginReport: Decodable, Equatable {
         static let brokenStates: Set<String> = ["failing", "dead", "error"]
 
         var isBroken: Bool { Self.brokenStates.contains(state) }
+        var works: Bool { state == "ok" }
+
+        /// The gateway pin a session was tried with. The watcher names the
+        /// check after it, and ay-gateway names the account it reaches so.
+        var pin: String? { kind == "probe" && id.hasPrefix("probe:") ? String(id.dropFirst(6)) : nil }
 
         private enum CodingKeys: String, CodingKey {
             case id, kind, label, state, reason, hint, since, expires
@@ -74,6 +80,22 @@ struct GatewayLoginReport: Decodable, Equatable {
     }
 }
 
+/// What ay-bar itself knows of the account a pin reaches
+enum PinnedAccount: Equatable {
+    /// Its card says so, and signing in again would not help
+    case planEnded
+    /// Nothing was read since ay-bar started
+    case notReadYet
+    case other
+
+    @MainActor
+    static func of(_ pin: String, in accounts: [Account]) -> PinnedAccount {
+        let states = accounts.filter { $0.gatewayName == pin }.map(AccountState.of)
+        if states.contains(where: { if case .planEnded = $0 { true } else { false } }) { return .planEnded }
+        return states.contains(where: \.awaitsNumbers) ? .notReadYet : .other
+    }
+}
+
 /// What the menu bar and the dropdown show about the gateway logins
 enum GatewayLoginsState: Equatable {
     /// no readable file: nothing to say
@@ -86,8 +108,10 @@ enum GatewayLoginsState: Equatable {
     /// A report older than this means the watcher is not running
     static let staleAfter: TimeInterval = 20 * 60
 
-    static func reading(_ data: Data?, now: Date) -> GatewayLoginsState {
-        guard let report = report(data) else { return .silent }
+    static func reading(_ data: Data?, now: Date) -> GatewayLoginsState { of(report(data), now: now) }
+
+    static func of(_ report: GatewayLoginReport?, now: Date) -> GatewayLoginsState {
+        guard let report else { return .silent }
         if now.timeIntervalSince(report.updated) > staleAfter {
             return .stale(lastUpdate: report.updated)
         }
@@ -118,6 +142,12 @@ final class GatewayLogins {
     @ObservationIgnored private let file: URL
     @ObservationIgnored private let legacyFile: URL?
     @ObservationIgnored private let interval: Duration
+    @ObservationIgnored private let account: (String) -> PinnedAccount
+    /// When a pin was last seen on an account whose plan ended
+    @ObservationIgnored private var ended: [String: Date] = [:]
+    @ObservationIgnored private var firstRead: Date?
+    /// `onChange` waits until the accounts were read
+    @ObservationIgnored private var owesChange = false
     @ObservationIgnored private var poll: Task<Void, Never>?
 
     static var defaultFile: URL {
@@ -132,8 +162,15 @@ final class GatewayLogins {
             .appending(path: "Library/Application Support/tosun-auth-watch/status.json")
     }
 
+    /// The accounts are read by then, or something keeps them from it
+    static let waitForAccounts: TimeInterval = 120
+    /// The watcher's next pass is later than this
+    static let settling: TimeInterval = 60
+
+    /// - Parameter account: what is known of the account a pin reaches
     init(file: URL = GatewayLogins.defaultFile, legacyFile: URL? = GatewayLogins.legacyFile,
-         interval: Duration = .seconds(30)) {
+         interval: Duration = .seconds(30), account: @escaping (String) -> PinnedAccount = { _ in .other }) {
+        self.account = account
         self.file = file
         self.legacyFile = legacyFile
         self.interval = interval
@@ -159,13 +196,40 @@ final class GatewayLogins {
 
     func refresh(now: Date = .now) {
         let data = (try? Data(contentsOf: file)) ?? legacyFile.flatMap { try? Data(contentsOf: $0) }
-        let next = GatewayLoginsState.reading(data, now: now)
-        guard next != state else { return }
-        if case let .current(broken) = next, broken.count != state.broken.count {
-            AppLog.monitor.info("Gateway logins broken: \(broken.count)")
+        var report = GatewayLoginsState.report(data)
+        var waits = false
+        if let read = report {
+            report?.items = read.items.filter { item in
+                guard item.isBroken, let pin = item.pin else { return true }
+                let isWaiting = waitsForAccount(pin, now: now)
+                waits = waits || isWaiting
+                return !isWaiting && !hasEndedPlan(pin, reported: read.updated, now: now)
+            }
         }
-        state = next
-        if case .current = next, let report = GatewayLoginsState.report(data) { onChange?(report) }
+        let next = GatewayLoginsState.of(report, now: now)
+        if next != state {
+            if case let .current(broken) = next, broken.count != state.broken.count {
+                AppLog.monitor.info("Gateway logins broken: \(broken.count)")
+            }
+            state = next
+            owesChange = true
+        }
+        guard owesChange, !waits else { return }
+        owesChange = false
+        if case .current = next, let report { onChange?(report) }
+    }
+
+    /// At a start the file can be there before any account was read
+    private func waitsForAccount(_ pin: String, now: Date) -> Bool {
+        let start = firstRead ?? now
+        firstRead = start
+        return now.timeIntervalSince(start) < Self.waitForAccounts && account(pin) == .notReadYet
+    }
+
+    /// Once the plan works again, a report from before still calls it broken.
+    private func hasEndedPlan(_ pin: String, reported: Date, now: Date) -> Bool {
+        if account(pin) == .planEnded { ended[pin] = now }
+        return ended[pin].map { reported < $0.addingTimeInterval(Self.settling) } ?? false
     }
 }
 

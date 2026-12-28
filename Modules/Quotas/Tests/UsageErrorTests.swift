@@ -16,6 +16,8 @@ struct UsageErrorTests {
         (.folderTrustRequired, "Please trust this folder in Claude CLI"),
         (.executionFailed("Warp: Something broke"), "Warp: Something broke"),
         (.subscriptionRequired, "Subscription required for usage data"),
+        (.planEnded(), "Plan ended."),
+        (.planEnded(retryAt: Date(timeIntervalSince1970: 1_000)), "Plan ended."),
     ])
     func `should tell the person why there is no usage`(error: UsageError, message: String) {
         #expect(error.errorDescription == message)
@@ -28,10 +30,17 @@ struct UsageErrorTests {
         #expect(error.errorDescription?.hasSuffix(".") == true)
     }
 
+    @Test
+    func `should say when a login whose plan ended is tried again`() {
+        let error = UsageError.planEnded(retryAt: Date().addingTimeInterval(30 * 60))
+        #expect(error.errorDescription?.hasPrefix("Plan ended. Next try ") == true)
+        #expect(error.errorDescription?.hasSuffix(".") == true)
+    }
+
     @Test(arguments: [
         UsageError.cliNotFound("claude"), .authenticationRequired, .parseFailed("x"), .timeout, .noData,
         .updateRequired, .folderTrustRequired, .executionFailed("x"), .subscriptionRequired,
-        .rateLimited(retryAt: Date(timeIntervalSince1970: 1_000)),
+        .rateLimited(retryAt: Date(timeIntervalSince1970: 1_000)), .planEnded(), .planEnded(retryAt: Date(timeIntervalSince1970: 1_000)),
     ])
     func `should count the same failure twice as the same problem`(error: UsageError) {
         #expect(error == error)

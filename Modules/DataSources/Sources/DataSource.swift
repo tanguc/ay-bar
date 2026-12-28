@@ -336,6 +336,7 @@ extension UsageError {
         case .executionFailed: "executionFailed"
         case .subscriptionRequired: "subscriptionRequired"
         case .rateLimited: "rateLimited"
+        case .planEnded: "planEnded"
         }
     }
 }
@@ -388,6 +389,8 @@ protocol Recovering: Sendable {
 struct HTTPStatusError: ReportedFailure {
     let status: Int
     let reason: UsageError
+    /// Read by a rule of `errors`, and never shown or logged
+    var body = Data()
 
     var fact: ErrorFact? {
         if case .rateLimited = reason { return nil }

@@ -54,7 +54,7 @@ final class GatewayLoginAlerts {
                 let fix = item.hint.map { "To fix it: \($0)" }
                 send(Message(title: "\(name(item.label)) login broken",
                              body: [shown(item.reason), fix].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: "\n")))
-            } else if isOn(.loginWorksAgain) {
+            } else if item.works, isOn(.loginWorksAgain) {
                 send(Message(title: "\(name(item.label)) login works again", body: "ay-gateway can use it again."))
             }
         }

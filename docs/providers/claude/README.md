@@ -46,11 +46,15 @@ The gateway gives the same answer for the limits of an account that is off as fo
 
 A Claude Code login that reads its limits on its own stays that way while the gateway has the same account off.
 
+### A plan that ended
+
+When Anthropic refuses a login because its plan ended or a payment is due, ay-gateway says so, and the account's card shows *Plan ended* with the time of the next try. The numbers from before go, also from the file ay-bar shows its last numbers from after a restart, and ay-bar doesn't read the account with a login of its own. The numbers come back with the first refresh after the gateway's login works again. The [red card for broken gateway logins](../../features/alerting/gateway-logins/README.md#a-plan-that-ended) leaves it out. It needs an ay-gateway newer than 0.18.0; with an older one the card keeps the last numbers.
+
 ### Which accounts
 
 Only Claude accounts are found this way. The gateway has no route that tells the limits of a Codex or Copilot account, so ay-bar still reads those from their own tools.
 
-When the gateway is down, refuses, or doesn't hold the login (a login with no `gatewayAuth`, or one held by another gateway), the refresh falls back to the **API** mode with ay-bar's own login. A rate limit falls back to nothing.
+When the gateway is down, refuses, or doesn't hold the login (a login with no `gatewayAuth`, or one held by another gateway), the refresh falls back to the **API** mode with ay-bar's own login. A rate limit and a [plan that ended](#a-plan-that-ended) fall back to nothing.
 
 ## API credits
 

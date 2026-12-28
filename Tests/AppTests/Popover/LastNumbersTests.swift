@@ -89,6 +89,18 @@ final class LastNumbersTests {
         #expect(Freshness.line([account]).hasPrefix("Updated "))
     }
 
+    @Test func `should not bring numbers back of an account whose plan ended`() async throws {
+        _ = await keep(PopoverFixture.claude)
+        let before = restart()
+        let account = before.monitor.lineup[0]
+        _ = account.fail(UsageError.planEnded())
+        #expect(AccountState.of(account) == .planEnded(nextTry: nil))
+        let numbers = LastNumbers(file: file)
+        numbers.save(before.monitor.logins)
+        await numbers.settle()
+        #expect(restart().monitor.lineup.map { $0.snapshot != nil } == [false, true, true])
+    }
+
     @Test func `should read an account that only has kept numbers when nothing else was read`() async throws {
         _ = await keep(PopoverFixture.claude)
         let after = restart()

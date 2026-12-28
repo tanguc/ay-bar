@@ -48,7 +48,8 @@ public struct DataSourceDefinition: Sendable, Equatable, Codable {
     public let unverifiedMessage: String?
     /// What a fact a worker reported means, in the reasons the screen prints:
     /// `http.<status>`, `http.default`, `cli.missing`, `cli.nonzero`,
-    /// `cli.failed`. Nothing from the response fills it in.
+    /// `cli.failed`. No words from the response fill it in; `planEnded` reads a
+    /// field to tell it from other refusals, and the time of the next try.
     public let errors: [ErrorFact: ErrorRef]
 
     public init(
@@ -189,8 +190,11 @@ extension DataSourceDefinition {
     /// its fact — the status's own, else `http.default` — or the worker's.
     func reason(for failure: any ReportedFailure) -> UsageError {
         guard let fact = failure.fact else { return failure.reason }
-        let meaning = errors[fact] ?? fact.broader.flatMap { errors[$0] }
-        return meaning?.usageError ?? failure.reason
+        switch errors[fact] ?? fact.broader.flatMap({ errors[$0] }) {
+        case .planEnded(let rule)?: return rule.reason(in: failure.body) ?? failure.reason
+        case let meaning?: return meaning.usageError
+        case nil: return failure.reason
+        }
     }
 }
 
@@ -212,6 +216,12 @@ protocol ReportedFailure: Error, Sendable {
     /// `nil` when no definition may reword it — a 429 stays a rate limit.
     var fact: ErrorFact? { get }
     var reason: UsageError { get }
+    /// What the server sent with it, for a rule that asks
+    var body: Data { get }
+}
+
+extension ReportedFailure {
+    var body: Data { Data() }
 }
 
 /// A fact a worker reports about a failed fetch — the key of a data source's

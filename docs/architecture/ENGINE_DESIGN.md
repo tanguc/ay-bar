@@ -261,8 +261,20 @@ key in `errors`, and the reason it gives when the definition says nothing.
             "cli.missing": { "cliNotFound": "kiro-cli" } }
 ```
 
-- **A rule says what a fact means**, in the reasons the screen prints. Nothing
-  from the response fills it: no `{{status}}`, no `{{body}}`, and no flag kept
+A server can use one status for several refusals. `planEnded` names the field
+of the JSON body that tells them apart, and where the time of the next try is.
+Without that value the status means what it means without a rule:
+
+```json
+"errors": { "http.403": { "planEnded": { "when": { "path": "$.error.type", "equals": "plan_ended" },
+                                         "retryAt": "$.error.retry_at" } } }
+```
+
+The provider then drops the login's last numbers and tries no fallback, since
+another data source reads the same plan or still has its old numbers.
+
+- **A rule says what a fact means**, in the reasons the screen prints. No words
+  from the response fill it: no `{{status}}`, no `{{body}}`, and no flag kept
   only to reproduce an old probe's sentence; a golden test updates its
   expected text instead.
 - **Fixed rules.** A 429 is always a rate limit with its `Retry-After`, and

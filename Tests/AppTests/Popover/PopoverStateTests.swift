@@ -59,6 +59,17 @@ struct PopoverStateTests {
         #expect(state(person(UsageError.cliNotFound("claude"), hasNumbers: false)) == .notSetUp)
     }
 
+    @Test func `should say that a plan ended and when it is tried again, never old numbers`() {
+        let now = Date()
+        let next = now.addingTimeInterval(1800)
+        let state = state(person(UsageError.planEnded(retryAt: next), hasNumbers: false), isAdded: true)
+        #expect(state == .planEnded(nextTry: next))
+        #expect(state.words == "Plan ended" && state.isBroken && !state.isIdle && !state.hasOldNumbers)
+        #expect(AccountCard.planEnded(nextTry: next, now: now) == "The plan has ended or a payment is due. Next try at \(QuotaTime.briefly(next, now: now)).")
+        #expect(AccountCard.planEnded(nextTry: now.addingTimeInterval(-1), now: now) == "The plan has ended or a payment is due.")
+        #expect(RefreshReport(age: nil, source: nil, error: UsageError.planEnded(), step: .fetch, hasUsage: false).failure?.sentence == "Plan ended.")
+    }
+
     @Test func `should say in the footer when the numbers were read and from where`() {
         let good = fixture([person()]).monitor.lineup
         #expect(Freshness.line(good) == "Updated \(QuotaTime.clock(good[0].snapshot!.capturedAt)) via ay-gateway")

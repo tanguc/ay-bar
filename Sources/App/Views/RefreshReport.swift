@@ -38,7 +38,9 @@ struct RefreshReport: Equatable {
         } else {
             freshness = nil
         }
-        failure = error.map { Failure(headline: step.map(Self.headline(for:)), detail: $0.localizedDescription) }
+        // the provider answered, and its answer says it all
+        let isAnswer = if case .planEnded? = error as? UsageError { true } else { false }
+        failure = error.map { Failure(headline: isAnswer ? nil : step.map(Self.headline(for:)), detail: $0.localizedDescription) }
     }
 
     /// What a login's last refreshes say.

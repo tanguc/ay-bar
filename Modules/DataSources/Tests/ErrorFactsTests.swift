@@ -19,10 +19,10 @@ struct ErrorFactsTests {
         """.utf8))
     }
 
-    private func make(_ definition: DataSourceDefinition, status: Int, headers: [String: String] = [:]) -> DataSource {
+    private func make(_ definition: DataSourceDefinition, status: Int, headers: [String: String] = [:], body: String = "{}") -> DataSource {
         let network = MockNetworkClient()
         let response = HTTPURLResponse(url: URL(string: "https://acme.test")!, statusCode: status, httpVersion: nil, headerFields: headers)!
-        given(network).request(.any).willReturn((Data("{}".utf8), response))
+        given(network).request(.any).willReturn((Data(body.utf8), response))
         return DataSources.make(definition, providerId: "acme", cliExecutor: MockCLIExecutor(), network: network,
                                 makeTransport: { _, _, _, _ in MockRPCTransport() }, environment: { _ in nil },
                                 homeDirectory: FileManager.default.temporaryDirectory, now: { Self.now })
@@ -53,6 +53,27 @@ struct ErrorFactsTests {
     func `should name the HTTP status when no rule in the definition covers it`() async throws {
         let source = make(try decode(#"{"http.404":"noData"}"#), status: 500)
         #expect(await reason(source) == .executionFailed("HTTP error: 500"))
+    }
+
+    private static let planEnded = #"{"http.403":{"planEnded":{"when":{"path":"$.error.type","equals":"plan_ended"},"retryAt":"$.error.retry_at"}}}"#
+
+    @Test(arguments: [
+        (#"{"error":{"type":"plan_ended","retry_at":"2023-11-14T22:43:20Z"}}"#, UsageError.planEnded(retryAt: now.addingTimeInterval(1800))),
+        (#"{"error":{"type":"plan_ended"}}"#, .planEnded()),
+        (#"{"error":{"type":"plan_ended","retry_at":"soon"}}"#, .planEnded()),
+        (#"{"error":{"type":"permission_error"}}"#, .authenticationRequired),
+        ("<html>", .authenticationRequired),
+        ("", .authenticationRequired),
+    ])
+    func `should tell a plan that ended from another refusal by the field the rule names`(body: String, expected: UsageError) async throws {
+        #expect(await reason(make(try decode(Self.planEnded), status: 403, body: body)) == expected)
+    }
+
+    @Test
+    func `should keep the rule for a plan that ended when a definition is saved`() throws {
+        let definition = try decode(Self.planEnded)
+        #expect(try JSONDecoder().decode(DataSourceDefinition.self, from: JSONEncoder().encode(definition)).errors == definition.errors)
+        #expect(throws: DecodingError.self) { try decode(#"{"http.403":"planEnded"}"#) }
     }
 
     @Test

@@ -80,6 +80,7 @@ private struct AccountSettingsCard: View {
         if account.isTurnedOff { return (GatewayAddAccountWords.turnedOff, false) }
         if let words = text.neverSignedIn(account) { return (words, false) }
         if text.needsReauth(account) { return ("Login broken", true) }
+        if case .planEnded = AccountState.of(account) { return (AccountState.planEnded(nextTry: nil).words ?? "", true) }
         if provider.inUse?.isInUse(account) == true { return ("In use", false) }
         return account.percentLeft.map { ("\(Int($0))% left", false) }
     }

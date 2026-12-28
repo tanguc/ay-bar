@@ -50,6 +50,14 @@ struct GatewayLoginAlertsTests {
         #expect(told.titles == ["client login broken", "client login works again"])
     }
 
+    @Test func `should not say that it works again when the watcher finds something else`() {
+        let told = Told()
+        let alerts = alerts(told)
+        alerts.review(report(broken))
+        alerts.review(report(GatewayLoginReport.Item(id: "a", label: "client@example.com", state: "plan_ended")))
+        #expect(told.titles == ["client login broken"])
+    }
+
     @Test func `should say nothing when a broken login is removed from the gateway`() {
         let told = Told()
         let alerts = alerts(told)

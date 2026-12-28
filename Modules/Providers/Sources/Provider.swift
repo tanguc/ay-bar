@@ -372,6 +372,11 @@ public final class Provider {
                         break
                     }
                 }
+                if case .planEnded? = reason {
+                    // Another data source reads the same plan, or still has its old numbers.
+                    reported = error
+                    break
+                }
                 if case .rateLimited? = reason {
                     // A rate limit is not a reason to hit another endpoint.
                     reported = reported ?? error
