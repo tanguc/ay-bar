@@ -190,11 +190,12 @@ extension DataSourceDefinition {
     /// its fact — the status's own, else `http.default` — or the worker's.
     func reason(for failure: any ReportedFailure) -> UsageError {
         guard let fact = failure.fact else { return failure.reason }
-        switch errors[fact] ?? fact.broader.flatMap({ errors[$0] }) {
-        case .planEnded(let rule)?: return rule.reason(in: failure.body) ?? failure.reason
-        case let meaning?: return meaning.usageError
-        case nil: return failure.reason
+        for meaning in [errors[fact], fact.broader.flatMap { errors[$0] }].compactMap(\.self) {
+            guard case .planEnded(let rule) = meaning else { return meaning.usageError }
+            // a refusal for another reason means what it means without this rule
+            if let ended = rule.reason(in: failure.body) { return ended }
         }
+        return failure.reason
     }
 }
 

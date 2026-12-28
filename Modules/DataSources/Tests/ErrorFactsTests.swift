@@ -70,6 +70,13 @@ struct ErrorFactsTests {
     }
 
     @Test
+    func `should give another refusal the definition's default when the plan didn't end`() async throws {
+        let definition = try decode(Self.planEnded.dropLast() + #","http.default":{"executionFailed":"busy"}}"#)
+        #expect(await reason(make(definition, status: 403, body: #"{"error":{"type":"permission_error"}}"#)) == .executionFailed("busy"))
+        #expect(await reason(make(definition, status: 403, body: #"{"error":{"type":"plan_ended"}}"#)) == .planEnded())
+    }
+
+    @Test
     func `should keep the rule for a plan that ended when a definition is saved`() throws {
         let definition = try decode(Self.planEnded)
         #expect(try JSONDecoder().decode(DataSourceDefinition.self, from: JSONEncoder().encode(definition)).errors == definition.errors)
