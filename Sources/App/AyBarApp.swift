@@ -248,7 +248,7 @@ struct AyBarApp: App {
         let sessionFocus = SessionFocus(terminals: ScriptedTerminalFocus())
         self.sessionFocus = sessionFocus
 
-        let gatewayLogins = GatewayLogins(account: { [monitor] in .of($0, in: monitor.logins) })
+        let gatewayLogins = GatewayLogins(accounts: PinnedAccounts(of: monitor))
         self.gatewayLogins = gatewayLogins
         let loginSender = sessionAlertSender
         let loginAlerts = GatewayLoginAlerts(

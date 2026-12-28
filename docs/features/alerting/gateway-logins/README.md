@@ -13,8 +13,9 @@ minutes and writes what it found to:
 ~/Library/Application Support/ay-watch/status.json
 ```
 
-ay-bar reads that file every 30 seconds. It never calls the gateway or the
-providers for this, and never reads the Keychain.
+ay-bar reads that file every 30 seconds. When a login in it breaks, ay-bar also
+reads the limits of that account, as a refresh does, to see whether
+[its plan ended](#a-plan-that-ended). It asks for nothing else.
 
 ## What you see
 
@@ -42,7 +43,11 @@ signing in again would not help. Other broken logins stay, with their commands.
 - The watcher names its check `probe:` and the pin's name, and ay-bar knows an
   account by the pin that reaches it alone. When the names differ, the login
   stays in the red card.
-- After a start ay-bar waits up to two minutes until the account was read.
+- Between refreshes only the accounts in the menu bar are read, so ay-bar reads
+  this one before it calls the login broken, and waits up to two minutes for it.
+- While the card says *Plan ended*, the account is read again with every report
+  of the watcher. A login that is broken for another reason comes back as soon
+  as ay-gateway gives that reason.
 - Once the plan works again, a watcher report from before that is ignored.
 - The watcher sends notifications of its own. ay-bar can't hold those back.
 
