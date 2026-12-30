@@ -362,8 +362,10 @@ struct MenuContentView: View {
                     .keyboardShortcut("d").help("Open the provider's dashboard (⌘D)")
                     .fixedSize()
             }
-            if let backOffice {
-                AyButton("Back office", kind: .outlined) { NSWorkspace.shared.open(backOffice) }
+            if hasBackOffice {
+                AyButton("Back office", kind: .outlined) {
+                    Task { if let page = await reach.backOfficeToOpen() { NSWorkspace.shared.open(page) } }
+                }
                     .keyboardShortcut("b").help("Open the back office of your gateway (⌘B)")
                     .fixedSize()
             }
@@ -392,7 +394,7 @@ struct MenuContentView: View {
     }
 
     /// Only for somebody who has a gateway
-    private var backOffice: URL? { monitor.lineup.contains(where: \.readsThroughGateway) ? reach.backOffice : nil }
+    private var hasBackOffice: Bool { reach.backOffice != nil && monitor.lineup.contains(where: \.readsThroughGateway) }
 
     /// The accounts the shown page is about
     private var shownAccounts: [Account] {

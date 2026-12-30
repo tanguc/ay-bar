@@ -113,6 +113,20 @@ struct PopoverStateTests {
         #expect(GatewayReach(address: { "" }).backOffice == nil)
     }
 
+    @Test func `should open the back office where people sign in`() async {
+        func page(_ address: String, _ places: [String], answers: Bool = true) async -> String? {
+            await GatewayReach(address: { address }, answers: { _ in answers }, places: { _ in places.compactMap(URL.init(string:)) })
+                .backOfficeToOpen()?.absoluteString
+        }
+        let tunnel = "http://127.0.0.1:8317"
+        #expect(await page(tunnel, ["http://localhost:8317", "https://ay.example.com"]) == "https://ay.example.com/admin")
+        // a gateway on this Mac, an older one, and an address that can't be reached from here
+        #expect(await page(tunnel, ["http://localhost:8317"]) == "http://127.0.0.1:8317/admin")
+        #expect(await page(tunnel, []) == "http://127.0.0.1:8317/admin")
+        #expect(await page(tunnel, ["https://ay.example.com"], answers: false) == "http://127.0.0.1:8317/admin")
+        #expect(await page("https://gw.example.com", ["https://ay.example.com"]) == "https://gw.example.com/admin")
+    }
+
     @Test func `should shorten when the numbers were read`() {
         #expect(Freshness.short("Updated 16:02 via gateway") == "Updated 16:02")
         #expect(Freshness.short("Updated 16:02, next read at 16:17") == "Updated 16:02")

@@ -21,6 +21,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 - claude-mem's share of the gateway's requests comes from ay-gateway, and needs usage access `all` too. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/features/alerting/claude-mem/README.md)
 
 ### Fixed
+- *Back office* opens the gateway's own web address when ay-bar reaches the gateway through a tunnel, so you are still signed in there.
 - Codex's daily usage leaves out requests that went to a model provider other than OpenAI, so those ay-gateway counts aren't counted twice. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/providers/codex/README.md#daily-usage)
 - With the popover closed, no usage log is read any more, except once a week for a recap that a webhook wants. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/features/alerting/recap-alerts/README.md)
 - Opening the popover, and new numbers in it, take less work: only the part that changed is drawn again. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/features/usage-history/daily-usage/README.md)

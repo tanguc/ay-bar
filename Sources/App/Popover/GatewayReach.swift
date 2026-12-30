@@ -17,11 +17,14 @@ final class GatewayReach {
 
     @ObservationIgnored private let address: () -> String
     @ObservationIgnored private let answers: @Sendable (URL) async -> Bool
+    @ObservationIgnored private let places: @Sendable (URL) async -> [URL]
 
     init(address: @escaping () -> String = { GatewayPluginsModel.settingsAddress() },
-         answers: @escaping @Sendable (URL) async -> Bool = GatewayReach.ask) {
+         answers: @escaping @Sendable (URL) async -> Bool = GatewayReach.ask,
+         places: @escaping @Sendable (URL) async -> [URL] = GatewayReach.askPlaces) {
         self.address = address
         self.answers = answers
+        self.places = places
     }
 
     /// "127.0.0.1:8317"
@@ -34,6 +37,31 @@ final class GatewayReach {
     var backOffice: URL? {
         guard let url = URL(string: address()), url.host() != nil else { return nil }
         return url.appending(path: "admin")
+    }
+
+    /// The same page where people sign in. A gateway on another machine is
+    /// reached here through a tunnel, and the browser knows nobody at that address.
+    func backOfficeToOpen() async -> URL? {
+        guard let here = backOffice, Self.isThisMac(here) else { return backOffice }
+        guard let place = await places(here).first(where: { $0.scheme == "https" && !Self.isThisMac($0) }),
+              await answers(place) else { return here }
+        return place.appending(path: "admin")
+    }
+
+    nonisolated private static func isThisMac(_ url: URL) -> Bool {
+        ["localhost", "127.0.0.1", "::1", "[::1]"].contains(url.host()?.lowercased() ?? "")
+    }
+
+    /// The addresses the gateway gives for its page; none from one that doesn't say
+    nonisolated static func askPlaces(_ page: URL) async -> [URL] {
+        struct Entry: Decodable {
+            struct Place: Decodable { let origin: String }
+            let places: [Place]?
+        }
+        let request = URLRequest(url: page.appending(path: "api/entry"), cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 3)
+        guard let (data, _) = try? await URLSession.shared.data(for: request),
+              let entry = try? JSONDecoder().decode(Entry.self, from: data) else { return [] }
+        return (entry.places ?? []).compactMap { URL(string: $0.origin) }
     }
 
     /// Asks again when any of `accounts` reads through the gateway and failed.
