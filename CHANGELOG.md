@@ -6,6 +6,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+### Added
+- **Back office** beside *Dashboard* (was *Open dashboard*) opens the page of your ay-gateway for keys, accounts and limits (⌘B). Only shown when an account reads through a gateway.
+
 ### Removed
 - ay-bar's own price list and the reading of ay-logbook's usage files, with `LLM_ARCHIVE_USAGE`. To keep the days from before, add the files to the gateway once: `ay-gateway usage import --fill-cost FILES`. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/features/usage-history/daily-usage/README.md#usage-from-the-gateway)
 

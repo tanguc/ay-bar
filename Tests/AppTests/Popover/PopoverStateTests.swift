@@ -107,6 +107,18 @@ struct PopoverStateTests {
         #expect(reach.host == "127.0.0.1:8317")
     }
 
+    @Test(arguments: ["http://127.0.0.1:8317", "http://127.0.0.1:8317/"])
+    func `should know the gateway's back office`(address: String) {
+        #expect(GatewayReach(address: { address }).backOffice?.absoluteString == "http://127.0.0.1:8317/admin")
+        #expect(GatewayReach(address: { "" }).backOffice == nil)
+    }
+
+    @Test func `should shorten when the numbers were read`() {
+        #expect(Freshness.short("Updated 16:02 via gateway") == "Updated 16:02")
+        #expect(Freshness.short("Updated 16:02, next read at 16:17") == "Updated 16:02")
+        #expect(Freshness.short("No accounts yet") == "No accounts yet")
+    }
+
     @Test func `should promise another try only when one is planned`() {
         let line = { GatewaySilentSection.line(host: "h", since: Date(), interval: $0) }
         #expect(line(.fiveMinutes).hasSuffix("It tries again every 5 minutes."))

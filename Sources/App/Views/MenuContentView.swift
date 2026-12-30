@@ -358,12 +358,21 @@ struct MenuContentView: View {
     private func footer(_ askedTooSoon: Date?) -> some View {
         HStack(spacing: 8) {
             if let dashboard {
-                AyButton("Open dashboard", kind: .outlined) { NSWorkspace.shared.open(dashboard) }
-                    .keyboardShortcut("d").help("Open dashboard (⌘D)")
+                AyButton("Dashboard", kind: .outlined) { NSWorkspace.shared.open(dashboard) }
+                    .keyboardShortcut("d").help("Open the provider's dashboard (⌘D)")
+                    .fixedSize()
+            }
+            if let backOffice {
+                AyButton("Back office", kind: .outlined) { NSWorkspace.shared.open(backOffice) }
+                    .keyboardShortcut("b").help("Open the back office of your gateway (⌘B)")
                     .fixedSize()
             }
             let updated = updated(askedTooSoon)
-            Text(updated).ayFont(11).foregroundStyle(theme.textTertiary).lineLimit(1).minimumScaleFactor(0.8)
+            ViewThatFits(in: .horizontal) {
+                Text(updated).lineLimit(1)
+                Text(Freshness.short(updated)).lineLimit(1).minimumScaleFactor(0.8)
+            }
+            .ayFont(11).foregroundStyle(theme.textTertiary)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .help(updated)
             if !hasNoAccounts { AyIconButton(icon: "plus", label: "Add account", size: 26, iconSize: 12, action: addAccount) }
@@ -381,6 +390,9 @@ struct MenuContentView: View {
         if hasNoAccounts || view == .apps { return nil }
         return (openAccount?.account ?? selectedLogin).flatMap(monitor.dashboardURL(of:))
     }
+
+    /// Only for somebody who has a gateway
+    private var backOffice: URL? { monitor.lineup.contains(where: \.readsThroughGateway) ? reach.backOffice : nil }
 
     /// The accounts the shown page is about
     private var shownAccounts: [Account] {

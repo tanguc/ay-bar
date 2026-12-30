@@ -30,6 +30,12 @@ final class GatewayReach {
         return url.port.map { "\(host):\($0)" } ?? host
     }
 
+    /// Its web page for keys, accounts and limits
+    var backOffice: URL? {
+        guard let url = URL(string: address()), url.host() != nil else { return nil }
+        return url.appending(path: "admin")
+    }
+
     /// Asks again when any of `accounts` reads through the gateway and failed.
     func check(after accounts: [Account], now: Date = Date()) async {
         guard accounts.contains(where: { $0.lastError != nil && $0.readsThroughGateway }),

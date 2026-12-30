@@ -7,6 +7,12 @@ import Providers
 
 /// The footer's line: when the numbers on screen were read, and from where.
 enum Freshness {
+    /// When alone, for a narrow place
+    static func short(_ line: String) -> String {
+        let end = [", next read", " via "].compactMap { line.range(of: $0)?.lowerBound }.min()
+        return String(line[..<(end ?? line.endIndex)])
+    }
+
     @MainActor
     static func line(_ accounts: [Account], nextRead: Date? = nil) -> String {
         let read = accounts.filter { $0.snapshot != nil }
