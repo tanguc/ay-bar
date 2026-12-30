@@ -43,9 +43,9 @@ final class GatewayReach {
     /// reached here through a tunnel, and the browser knows nobody at that address.
     func backOfficeToOpen() async -> URL? {
         guard let here = backOffice, Self.isThisMac(here) else { return backOffice }
-        guard let place = await places(here).first(where: { $0.scheme == "https" && !Self.isThisMac($0) }),
-              await answers(place) else { return here }
-        return place.appending(path: "admin")
+        // not tried from here first: the browser opens it, and a firewall may hold ay-bar's own request
+        let place = await places(here).first { $0.scheme == "https" && !Self.isThisMac($0) }
+        return place?.appending(path: "admin") ?? here
     }
 
     nonisolated private static func isThisMac(_ url: URL) -> Bool {

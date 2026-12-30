@@ -114,16 +114,15 @@ struct PopoverStateTests {
     }
 
     @Test func `should open the back office where people sign in`() async {
-        func page(_ address: String, _ places: [String], answers: Bool = true) async -> String? {
-            await GatewayReach(address: { address }, answers: { _ in answers }, places: { _ in places.compactMap(URL.init(string:)) })
+        func page(_ address: String, _ places: [String]) async -> String? {
+            await GatewayReach(address: { address }, answers: { _ in false }, places: { _ in places.compactMap(URL.init(string:)) })
                 .backOfficeToOpen()?.absoluteString
         }
         let tunnel = "http://127.0.0.1:8317"
         #expect(await page(tunnel, ["http://localhost:8317", "https://ay.example.com"]) == "https://ay.example.com/admin")
-        // a gateway on this Mac, an older one, and an address that can't be reached from here
+        // a gateway on this Mac, and an older one
         #expect(await page(tunnel, ["http://localhost:8317"]) == "http://127.0.0.1:8317/admin")
         #expect(await page(tunnel, []) == "http://127.0.0.1:8317/admin")
-        #expect(await page(tunnel, ["https://ay.example.com"], answers: false) == "http://127.0.0.1:8317/admin")
         #expect(await page("https://gw.example.com", ["https://ay.example.com"]) == "https://gw.example.com/admin")
     }
 
