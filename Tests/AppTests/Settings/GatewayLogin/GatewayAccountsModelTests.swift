@@ -231,7 +231,23 @@ struct GatewayAccountsModelTests {
 
     private static let jane = GatewayAccount(id: "claude-0a1b2c3d-jane@example.com.json", provider: "claude", email: "jane@example.com", stamp: "1")
     private static let work = GatewayAccount(id: "claude-4e5f6a7b-work@example.com.json", provider: "claude", email: "work@example.com", stamp: "2")
-    private static let target = GatewaySignInTarget(id: "claude.j", file: jane.id, name: "personal", email: "jane@example.com")
+    private static let target = GatewaySignInTarget(provider: GatewayAccountsModelTests.claude, id:"claude.j", file: jane.id, name: "personal", email: "jane@example.com")
+
+    @Test func `should reconnect a Codex card through Codex, not Claude with the same email`() async {
+        let gateway = Gateway()
+        let codex = GatewayAccount(id: "codex-work.json", provider: "codex", email: Self.jane.email)
+        gateway.before = [Self.jane, codex]
+        gateway.after = gateway.before
+        gateway.statuses = [.success(.done(authID: codex.id, warning: nil))]
+        let model = make(gateway)
+        let target = GatewaySignInTarget(provider: Self.codex, id: "codex.work", file: codex.id, name: "work", email: codex.email)
+        #expect(!target.isSigned(in: Self.jane, among: [Self.jane]))
+        model.begin(.again(target))
+        #expect(model.login == .starting(Self.codex))
+        await model.loginTask?.value
+        #expect(gateway.started == ["codex"])
+        #expect(gateway.renewed == [codex.id])
+    }
 
     private func signInAgain(_ model: GatewayAccountsModel) async {
         model.begin(.again(Self.target))
@@ -310,7 +326,7 @@ struct GatewayAccountsModelTests {
     @Test func `should keep the sign-in that runs, and say which one has to wait`() async {
         let gateway = Gateway()
         let model = make(gateway)
-        let other = GatewaySignInTarget(id: "claude.w", file: Self.work.id, name: "work", email: "work@example.com")
+        let other = GatewaySignInTarget(provider: GatewayAccountsModelTests.claude, id:"claude.w", file: Self.work.id, name: "work", email: "work@example.com")
         gateway.onPoll[1] = { model.begin(.again(other)) }
         gateway.onPoll[2] = {
             #expect(model.asked == Self.target)
@@ -326,7 +342,7 @@ struct GatewayAccountsModelTests {
 
     @Test func `should name the account by its name and email, once when they are the same`() {
         #expect(GatewayAddAccountWords.who(Self.target, shown: { $0 }) == "personal (jane@example.com)")
-        let unnamed = GatewaySignInTarget(id: "a", file: "a.json", name: "j***@example.com", email: "jane@example.com")
+        let unnamed = GatewaySignInTarget(provider: GatewayAccountsModelTests.claude, id:"a", file: "a.json", name: "j***@example.com", email: "jane@example.com")
         #expect(GatewayAddAccountWords.who(unnamed, shown: { _ in "j***@example.com" }) == "j***@example.com")
     }
 

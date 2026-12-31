@@ -377,7 +377,72 @@
           "whenEmpty": "Could not find usage limits in Codex output"
         }
       }
+    },
+    {
+      "kind": "gateway",
+      "hidden": true,
+      "label": "Gateway",
+      "summary": "Reads the plan and limits of a Codex account signed in through ay-gateway. No local Codex login needed.",
+      "credential": {
+        "jsonFile": { "path": "{{setting.gatewayKeyFile}}", "token": "$.api_key", "everyLogin": true }
+      },
+      "fetch": {
+        "http": {
+          "url": "{{setting.gatewayURL}}/v1/codex/usage?auth={{account.gatewayAuth#sha256.64}}",
+          "headers": { "Authorization": "Bearer {{token}}", "Accept": "application/json" },
+          "timeout": 20
+        }
+      },
+      "errors": {
+        "http.404": { "sessionExpired": "Check that this Codex account is enabled and the gateway supports Codex limits." }
+      },
+      "mapping": {
+        "json": {
+          "plan": "$.plan_type",
+          "quotas": [
+            {
+              "kind": "session",
+              "at": "$.rate_limit.primary_window",
+              "usedPercent": "used_percent",
+              "resetsAt": { "epochSeconds": "reset_at" },
+              "window": [{ "seconds": "limit_window_seconds" }, { "hours": 5 }],
+              "kindByWindow": [
+                { "atLeast": { "seconds": 0 }, "kind": "session" },
+                { "atLeast": { "days": 7 }, "kind": "weekly" }
+              ]
+            },
+            {
+              "kind": "weekly",
+              "at": "$.rate_limit.secondary_window",
+              "usedPercent": "used_percent",
+              "resetsAt": { "epochSeconds": "reset_at" },
+              "window": [{ "seconds": "limit_window_seconds" }, { "days": 7 }]
+            },
+            {
+              "kind": "time",
+              "each": "$.additional_rate_limits",
+              "name": {
+                "firstOf": ["limit_name", "metered_feature"],
+                "dropPrefixes": [{ "prefix": "codex_", "capitalize": true }, { "prefix": "codex " }]
+              },
+              "windows": [{ "at": "rate_limit.primary_window" }, { "at": "rate_limit.secondary_window", "suffix": " 7d" }],
+              "usedPercent": "used_percent",
+              "resetsAt": { "epochSeconds": "reset_at" },
+              "window": [{ "seconds": "limit_window_seconds" }, { "days": 7 }]
+            }
+          ],
+          "notes": [
+            { "label": "Usage limit resets", "value": "$.rate_limit_reset_credits.available_count", "unit": "available" },
+            { "label": "Credits", "when": { "path": "$.credits.unlimited", "equals": true }, "text": "Unlimited" },
+            { "label": "Credits", "when": { "path": "$.credits.has_credits", "equals": true }, "value": "$.credits.balance", "unit": "credits", "round": 0 }
+          ]
+        }
+      }
     }
+  ],
+  "settings": [
+    { "id": "gatewayURL", "label": "ay-gateway", "default": "http://127.0.0.1:8317", "for": ["gateway"], "kind": { "text": { "pattern": "^https?://.+[^/]$" } } },
+    { "id": "gatewayKeyFile", "label": "Gateway key file", "default": "~/.config/aybar/gateway.json", "for": ["gateway"], "kind": "path" }
   ],
   "usageHistory": {
     "records": {

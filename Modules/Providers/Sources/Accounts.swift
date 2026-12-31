@@ -374,7 +374,7 @@ public extension Accounts {
 
     /// Whether a login's limits are asked of ay-gateway first.
     func readsAtGateway(_ login: Account) -> Bool {
-        login.madeBy == .gateway || (login.isLinkedToGateway && !configuration.isPicked)
+        login.madeBy == .gateway || (login.isLinkedToGateway && (id == "codex" || !configuration.isPicked))
             || configuration.activeKind == ProviderDefinition.Accounts.gatewayDataSource
     }
 
@@ -572,7 +572,7 @@ private extension Accounts {
         configuration.remake()
         remakeHistory(of: login)
         // the account it was read as may be somebody else's: its numbers go with it
-        if now != nil {
+        if now != nil || (id == "codex" && readsAtGateway(login)) {
             login.snapshot = nil
             login.answeredBy = nil
         }

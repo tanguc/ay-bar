@@ -289,6 +289,32 @@ struct CodexAccountsTests {
         #expect(stub.settings.isEnabled(forProvider: added[0].id) == false)
     }
 
+    @Test
+    func `should replace a local Free snapshot with the active gateway plan`() async throws {
+        let stub = try StubbedProvider(dataSourceKind: "rpc", providerId: "codex")
+        defer { stub.cleanUp() }
+        _ = try writeLogin(in: stub.home, ".codex", email: "work@example.com", accountId: "work")
+        let key = stub.home.appendingPathComponent("gateway.json")
+        try Data(#"{"api_key":"client-key"}"#.utf8).write(to: key)
+        stub.settings.setValue(key.path, "gatewayKeyFile", forProvider: "claude")
+        stub.answerRPC(#"{"id":2,"result":{"rateLimits":{"planType":"free"}}}"#)
+        stub.answerHTTP(#"{"plan_type":"prolite","rate_limit":{"primary_window":{"used_percent":18,"limit_window_seconds":604800}}}"#)
+        let codex = try stub.make("codex")
+        _ = try await codex.refreshPlain()
+        let plain = codex.defaultAccount
+        #expect(plain.answeredBy == "rpc")
+        let old = GatewayLogin(file: "codex-work-free.json", email: "work@example.com", isOff: true)
+        let active = GatewayLogin(file: "codex-work-prolite.json", email: "work@example.com")
+        #expect(codex.accounts.follow([old, active]))
+        #expect(plain.snapshot == nil)
+        #expect(plain.signInCommand == nil)
+        #expect(codex.accounts.gatewayFile(of: plain) == active.file)
+        let usage = try await codex.refresh(plain, .background)
+        #expect(plain.answeredBy == "gateway")
+        #expect(usage.weeklyQuota?.percentRemaining == 82)
+        #expect(codex.accounts.filter { !$0.isTurnedOff }.count == 1)
+    }
+
     // MARK: - One provider, many logins
 
     @Test
@@ -301,7 +327,8 @@ struct CodexAccountsTests {
         let defaultKinds = codex.dataSources(for: codex.defaultAccount).map(\.kind)
         let addedSources = codex.dataSources(for: codex.accounts[1])
 
-        #expect(defaultKinds == ["rpc", "api", "tty"])
+        #expect(defaultKinds == ["rpc", "api", "tty", "gateway"])
+        #expect(codex.defaultAccount.signInCommand == "codex login")
         #expect(addedSources.map(\.kind) == ["rpc", "api", "tty"])
         #expect(addedSources.first?.definition.fallback?.to == "tty")
         #expect(addedSources.first?.definition.requiresFiles.contains("\(folder.path)/auth.json") == true)

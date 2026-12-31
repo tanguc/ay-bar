@@ -218,12 +218,9 @@ final class GatewayAccountsModel {
     func begin(_ signIn: GatewaySignIn) {
         switch signIn {
         case let .first(provider): begin(provider, for: nil)
-        case let .again(target): begin(Self.claude, for: target)
+        case let .again(target): begin(target.provider, for: target)
         }
     }
-
-    /// The only provider whose accounts are read through the gateway
-    private static let claude = GatewayLoginProvider.builtIn[0]
 
     private func begin(_ provider: GatewayLoginProvider, for target: GatewaySignInTarget?) {
         guard !login.isRunning || login == .loadingProviders else {

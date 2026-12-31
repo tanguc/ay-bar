@@ -22,7 +22,8 @@ struct CodexDefinitionTests {
         #expect(codex.id == "codex")
         #expect(codex.profile.name == "Codex")
         #expect(codex.cli == "codex")
-        #expect(codex.dataSources.map(\.kind) == ["rpc", "api", "tty"])
+        #expect(codex.dataSources.map(\.kind) == ["rpc", "api", "tty", "gateway"])
+        #expect(codex.dataSource("gateway")?.fallback == nil)
         #expect(codex.defaultDataSource == "rpc")
         #expect(codex.dataSource("rpc")?.fallback?.to == "tty")
         #expect(codex.dataSource("tty")?.hidden == true)
@@ -37,6 +38,62 @@ struct CodexDefinitionTests {
 
         #expect(try rpc.makeProvider("codex").configuration.activeKind == "rpc")
         #expect(try api.makeProvider("codex").configuration.activeKind == "api")
+    }
+
+    @Test
+    func `should read the Prolite week without a local Codex login`() async throws {
+        let stub = try StubbedProvider(providerId: "codex")
+        defer { stub.cleanUp() }
+        let file = stub.home.appendingPathComponent("gateway.json")
+        try Data(#"{"api_key":"client-key"}"#.utf8).write(to: file)
+        stub.settings.setValue(file.path, "gatewayKeyFile", forProvider: "claude")
+        stub.settings.setValue("https://gateway.example", "gatewayURL", forProvider: "claude")
+        let seen = ClaudeGatewayUsageTests.Seen()
+        given(stub.network).request(.any).willProduce { @Sendable request in
+            seen.record(request)
+            let body = #"{"plan_type":"prolite","rate_limit":{"primary_window":{"used_percent":12.5,"limit_window_seconds":604800,"reset_at":1800000000}},"rate_limit_reset_credits":{"available_count":0}}"#
+            return (Data(body.utf8), StubbedProvider.response(200))
+        }
+        let codex = try stub.makeProvider("codex", locate: { _ in nil })
+        let held = GatewayLogin(file: "codex-work.json", name: "work")
+        #expect(codex.accounts.follow([held]))
+        let account = try #require(codex.accounts.first)
+        #expect(codex.accounts.count == 1)
+        let usage = try await codex.refresh(account, .background)
+        #expect(account.answeredBy == "gateway")
+        #expect(seen.last?.url?.absoluteString == "https://gateway.example/v1/codex/usage?auth=\(sha256Hex(held.file))")
+        #expect(seen.last?.value(forHTTPHeaderField: "Authorization") == "Bearer client-key")
+        #expect(usage.accountTier == .custom("PROLITE"))
+        #expect(usage.quotas.map(\.quotaType) == [.weekly])
+        #expect(usage.weeklyQuota?.percentRemaining == 87.5)
+        #expect(usage.weeklyQuota?.resetsAt == Date(timeIntervalSince1970: 1800000000))
+        #expect(usage.extensionMetrics?.first?.value == "0")
+
+        let next = stub.home.appendingPathComponent("next.json")
+        try Data(#"{"api_key":"new-key"}"#.utf8).write(to: next)
+        stub.settings.setValue(next.path, "gatewayKeyFile", forProvider: "claude")
+        stub.settings.setValue("https://next.example", "gatewayURL", forProvider: "claude")
+        _ = try await codex.refresh(account, .background)
+        #expect(seen.last?.url?.host == "next.example")
+        #expect(seen.last?.value(forHTTPHeaderField: "Authorization") == "Bearer new-key")
+        #expect(stub.launches.last == nil)
+    }
+
+    @Test
+    func `should not read local RPC numbers when a gateway read fails`() async throws {
+        let stub = try StubbedProvider(providerId: "codex")
+        defer { stub.cleanUp() }
+        let file = stub.home.appendingPathComponent("gateway.json")
+        try Data(#"{"api_key":"client-key"}"#.utf8).write(to: file)
+        stub.settings.setValue(file.path, "gatewayKeyFile", forProvider: "claude")
+        stub.answerHTTP("{}", status: 503)
+        stub.answerRPC(#"{"id":2,"result":{"rateLimits":{"planType":"free"}}}"#)
+        let codex = try stub.make("codex")
+        #expect(codex.accounts.follow([GatewayLogin(file: "codex-work.json")]))
+        let account = try #require(codex.accounts.first)
+        await #expect(throws: (any Error).self) { try await codex.refresh(account) }
+        #expect(account.snapshot == nil)
+        #expect(stub.launches.last == nil)
     }
 
     // MARK: - RPC

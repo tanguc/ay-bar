@@ -100,11 +100,24 @@ public final class Configuration {
 
     // MARK: - The settings form — REGION, API KEY, ENV VAR …
 
+    private func owner(of setting: String) -> String {
+        if id == "codex", setting == "gatewayURL" || setting == "gatewayKeyFile" { return "claude" }
+        return id
+    }
+
+    // changes made on the shared gateway page don't advance Codex's own revision
+    typealias Binding = (revision: Int, url: String?, keyFile: String?)
+    var binding: Binding {
+        guard id == "codex" || id == "claude" else { return (revision, nil, nil) }
+        return (revision, settings.value("gatewayURL", forProvider: owner(of: "gatewayURL")),
+                settings.value("gatewayKeyFile", forProvider: owner(of: "gatewayKeyFile")))
+    }
+
     /// What a setting holds for a login with these own values (the plain
     /// login has none): its own value for an account-scope one, else the
     /// provider's saved value, else its default. Never a secret's.
     public func value(of setting: Setting, ownValues values: [String: String]) -> String? {
-        let value = setting.value(from: setting.ownValue(in: values) ?? settings.value(setting.id, forProvider: id))
+        let value = setting.value(from: setting.ownValue(in: values) ?? settings.value(setting.id, forProvider: owner(of: setting.id)))
         return value.isEmpty ? nil : value
     }
 
@@ -113,7 +126,7 @@ public final class Configuration {
     /// login, whose values are the provider's) — never the value itself.
     public func hasSaved(_ setting: Setting, login: String, ownValues values: [String: String]?) -> Bool {
         if vault?.secret(setting.id, provider: login) != nil { return true }
-        let own = values.map { $0[setting.id] } ?? settings.value(setting.id, forProvider: id)
+        let own = values.map { $0[setting.id] } ?? settings.value(setting.id, forProvider: owner(of: setting.id))
         return own != nil
     }
 
@@ -134,7 +147,7 @@ public final class Configuration {
         guard entry.secrets.isEmpty || vault != nil else {
             throw UsageError.executionFailed("ay-bar can't keep this key securely here.")
         }
-        settings.setValue(entry.values[setting], setting, forProvider: id)
+        settings.setValue(entry.values[setting], setting, forProvider: owner(of: setting))
         if entry.secrets.isEmpty {
             vault?.delete(setting, provider: id)
         } else {

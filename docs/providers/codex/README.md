@@ -1,12 +1,26 @@
 ---
-description: Track Codex 5-hour and weekly limits through the codex app-server RPC or the ChatGPT backend API. Use when setting up Codex or when it shows "—", stale numbers or an error.
+description: Track your Codex plan, remaining quota and reset times through ay-gateway or a local Codex login.
 ---
 
 # Codex
 
-Shows your OpenAI Codex rate-limit windows with reset countdowns: the 5-hour session and the weekly limit, or only the weekly one on plans without a 5-hour limit, such as Pro. Each window is called Session or Weekly by its length. Your plan shows as a badge in both modes, and **Usage limit resets** shows how many saved resets your account has to use. **Credits** shows your ChatGPT credit balance in credits, the unit Codex's `/status` uses, when your account has credits, or *Unlimited*. A credit isn't a fixed dollar amount (its price depends on your plan) and the balance has no limit, so there's no bar. Separate preview buckets such as GPT-5.3-Codex-Spark appear as extra rows after your main windows.
+The card shows your plan and the time until each limit resets. If your plan only has a weekly limit, you won't see a five-hour session row. Separate limits for preview models appear below the main rows.
+
+**Usage limit resets** counts your saved resets. **Credits** shows your balance in the same units as `codex`'s `/status`, or *Unlimited*. The price per credit depends on your plan.
 
 ## Setup
+
+### Ask your agent
+
+> Check whether ay-bar can read my Codex plan and remaining quota from ay-gateway without a second ChatGPT login. Tell me which data source the card uses.
+
+### By hand with ay-gateway
+
+Sign in to Codex on ay-gateway. With gateway account discovery configured, ay-bar finds the login and reads its plan and limits from `/v1/codex/usage`. The management key lists accounts. The client key reads only the limits it can see. You don't need a local Codex installation or a second ChatGPT sign-in.
+
+Look for **via Gateway** on the card. If the gateway can't answer, ay-bar reports the failure instead of switching to a local login. Check that the gateway supports the route and that the account is enabled. The RPC and API choice applies only to standalone logins.
+
+### Without ay-gateway
 
 1. Install the [Codex CLI](https://github.com/openai/codex) and run `codex` once to sign in with your ChatGPT account.
 2. Settings → Providers → Codex: turn it on (it is on by default).
@@ -20,9 +34,10 @@ Use **Accounts → Add Account** in the provider settings to add another ChatGPT
 
 ## Data sources
 
-| Mode | Needs | Pick it when |
+| Mode | Needs | When it applies |
 |---|---|---|
-| RPC (default) | `codex` on your login shell's `PATH` | Almost always |
+| Gateway (automatic) | Gateway account discovery and a client key with access to the limits | The account is linked to ay-gateway |
+| RPC (standalone default) | A local `codex` executable | You signed in locally |
 | API | A ChatGPT sign-in saved in `~/.codex/auth.json` | You'd rather not start a `codex` process on every refresh |
 
 RPC mode starts `codex app-server` for each refresh and asks it for your rate limits. If that fails it runs `codex` with `/status` and reads the screen instead. API mode calls the ChatGPT usage endpoint directly and refreshes the token in `~/.codex/auth.json` when it's more than 8 days old. Neither mode falls back to the other, so if one keeps failing, switch modes.

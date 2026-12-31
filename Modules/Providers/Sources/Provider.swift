@@ -50,7 +50,7 @@ public final class Provider {
     public private(set) var inUse: InUse?
     /// Each login's live data sources, and the configuration revision they
     /// were made at — made in this one place, remade when older.
-    @ObservationIgnored private var bound: [String: (revision: Int, sources: [DataSource])] = [:]
+    @ObservationIgnored private var bound: [String: (binding: Configuration.Binding, sources: [DataSource])] = [:]
     @ObservationIgnored private var refreshTasks: [String: Task<UsageSnapshot, Error>] = [:]
     /// Has `accounts` follow ay-gateway's list again, asked before an account
     /// it gives no numbers of is called signed out.
@@ -162,12 +162,12 @@ public final class Provider {
     /// The live data sources a login runs — made from the configuration at
     /// its current revision, here and nowhere else.
     public func dataSources(for account: Account) -> [DataSource] {
-        let revision = configuration.revision
-        if let made = bound[account.id], made.revision == revision { return made.sources }
+        let binding = configuration.binding
+        if let made = bound[account.id], made.binding == binding { return made.sources }
         do {
             let sources = try configuration.sources(for: account.values, isDefault: account.isDefault)
                 .map { makeDataSource($0, account.id) }
-            bound[account.id] = (revision, sources)
+            bound[account.id] = (binding, sources)
             return sources
         } catch {
             AppLog.providers.error("\(definition.id): can't run account \(account.id): \(error.localizedDescription)")

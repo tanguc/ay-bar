@@ -7,7 +7,7 @@ import Infrastructure
 import Observation
 import Providers
 
-/// Finds the Claude accounts ay-gateway holds, so somebody who signed in with
+/// Finds the accounts ay-gateway holds, so somebody who signed in with
 /// `ay login` alone sees their limits without setting anything up.
 ///
 /// Looks when ay-bar starts, when the popover opens, after a refresh asked
@@ -43,7 +43,7 @@ final class GatewayAccountFinder {
     /// The gateway was asked and hasn't answered yet
     private(set) var isLooking = false
 
-    @ObservationIgnored private let provider: Provider
+    @ObservationIgnored private let providers: [Provider]
     @ObservationIgnored private let monitor: QuotaMonitor
     @ObservationIgnored private let gateway: Gateway
     @ObservationIgnored private let keys: any GatewayManagementKeyHolder
@@ -51,9 +51,9 @@ final class GatewayAccountFinder {
     @ObservationIgnored private var lastLook: Date?
     @ObservationIgnored private var looking: Task<Bool, Never>?
 
-    init(provider: Provider, monitor: QuotaMonitor, gateway: Gateway = Gateway(),
+    init(monitor: QuotaMonitor, gateway: Gateway = Gateway(),
          keys: (any GatewayManagementKeyHolder)? = nil, now: @escaping () -> Date = Date.init) {
-        self.provider = provider
+        providers = monitor.providers.all.filter { ["claude", "codex"].contains($0.id) && $0.accounts.canReadGateway }
         self.monitor = monitor
         self.gateway = gateway
         self.keys = keys ?? GatewayPluginsModel.shared
@@ -62,7 +62,9 @@ final class GatewayAccountFinder {
 
     /// Looks along with the refreshes, so nothing runs while they are off.
     func follow() {
-        provider.askGateway = { [weak self] in await self?.check() }
+        for provider in providers {
+            provider.askGateway = { [weak self] in await self?.check() }
+        }
         let look: @MainActor (Account) async -> Void = { [weak self] _ in
             guard let self, isDue else { return }
             // the refresh that brought this on doesn't wait for it
@@ -99,7 +101,9 @@ final class GatewayAccountFinder {
         return await task.value
     }
 
-    private var turnedOff: Set<String> { Set(provider.accounts.filter(\.isTurnedOff).map(\.id)) }
+    private var turnedOff: Set<String> {
+        Set(providers.flatMap { $0.accounts.filter(\.isTurnedOff).map(\.id) })
+    }
 
     /// The new accounts, and those that were `off` and are on again
     private func read(changed: Bool, off: Set<String>) async {
@@ -112,7 +116,9 @@ final class GatewayAccountFinder {
     /// when they removed it before.
     /// - Parameter id: the account here they signed in to again
     func lookAfterSignIn(to id: String? = nil) async {
-        provider.accounts.welcomeBackRemoved()
+        for provider in providers where id == nil || provider.accounts.contains(where: { $0.id == id }) {
+            provider.accounts.welcomeBackRemoved()
+        }
         await look()
         if let id { await monitor.refresh(providerId: id) }
     }
@@ -128,7 +134,11 @@ final class GatewayAccountFinder {
         lastLook = now()
         guard keyFileExists else {
             needsManagementKey = false
-            return provider.accounts.hasFoundAtGateway && provider.accounts.follow([])
+            var changed = false
+            for provider in providers where provider.accounts.hasFoundAtGateway {
+                if provider.accounts.follow([]) { changed = true }
+            }
+            return changed
         }
         let connection: GatewayManagementConnection
         switch keys.managementConnection() {
@@ -142,9 +152,14 @@ final class GatewayAccountFinder {
         isLooking = true
         defer { isLooking = false }
         do {
-            let held = try await gateway.accounts(connection).filter { Self.canRead($0) }
+            let held = try await gateway.accounts(connection)
             let pins = try await gateway.pins(connection)
-            return provider.accounts.follow(Self.logins(held, pins: pins))
+            var changed = false
+            for provider in providers {
+                let accounts = held.filter { Self.canRead($0, for: provider.id) }
+                if provider.accounts.follow(Self.logins(accounts, pins: pins)) { changed = true }
+            }
+            return changed
         } catch {
             if (error as? GatewayManagementError) == .rejectedKey {
                 keys.keyRejected()
@@ -156,16 +171,16 @@ final class GatewayAccountFinder {
 
     /// The file with the key ay-bar reads limits with
     private var keyFileExists: Bool {
-        guard let setting = provider.definition.setting("gatewayKeyFile"),
+        guard let provider = providers.first, let setting = provider.definition.setting("gatewayKeyFile"),
               let path = provider.configuration.value(of: setting, ownValues: [:]) else { return false }
         return FileManager.default.fileExists(atPath: NSString(string: path).expandingTildeInPath)
     }
 
     // MARK: - What the gateway answered
 
-    /// A Claude sign-in, in use or turned off. A Console key has no plan, so no limits.
-    static func canRead(_ account: GatewayAccount) -> Bool {
-        account.provider.lowercased() == "claude" && account.id.lowercased().hasSuffix(".json")
+    // bought keys have no subscription windows
+    static func canRead(_ account: GatewayAccount, for provider: String) -> Bool {
+        account.provider.lowercased() == provider && account.id.lowercased().hasSuffix(".json")
     }
 
     /// Each account with its name: that of the pin that reaches it alone. A
@@ -191,7 +206,7 @@ final class GatewayAccountFinder {
     /// What to do about an account without numbers: with the gateway set up
     /// here, its missing key comes first.
     func setup(_ setup: ProviderDefinition.Setup, for account: Account) -> ProviderDefinition.Setup {
-        guard needsManagementKey, account.providerId == provider.id else { return setup }
+        guard needsManagementKey, providers.contains(where: { $0.id == account.providerId }) else { return setup }
         return ProviderDefinition.Setup(
             title: "ay-gateway's key is missing",
             text: "ay-bar can't ask ay-gateway for your accounts. Save its management key in Settings, Gateway.")

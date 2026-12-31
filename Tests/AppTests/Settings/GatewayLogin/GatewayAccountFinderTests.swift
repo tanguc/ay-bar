@@ -53,7 +53,7 @@ struct GatewayAccountFinderTests {
             if hasKeyFile { try Data(#"{"api_key":"client-key"}"#.utf8).write(to: file) }
             fixture.repository.setValue(file.path, "gatewayKeyFile", forProvider: "claude")
             let clock = clock
-            finder = GatewayAccountFinder(provider: fixture.products[0], monitor: fixture.monitor, gateway: gateway.asked,
+            finder = GatewayAccountFinder(monitor: fixture.monitor, gateway: gateway.asked,
                                           keys: keys, now: { clock.now })
         }
 
@@ -156,11 +156,25 @@ struct GatewayAccountFinderTests {
         #expect(mac.names.count == 2)
     }
 
-    @Test func `should read only Claude sign-ins, also one that is off`() {
-        #expect(GatewayAccountFinder.canRead(Self.work))
-        #expect(!GatewayAccountFinder.canRead(GatewayAccount(id: "codex-a.json", provider: "codex")))
-        #expect(GatewayAccountFinder.canRead(GatewayAccount(id: "claude-a.json", provider: "claude", disabled: true)))
-        #expect(!GatewayAccountFinder.canRead(GatewayAccount(id: "claude:apikey:1a2b", provider: "claude")))
+    @Test func `should discover both providers in one request without mixing their accounts`() async throws {
+        let fixture = PopoverFixture([("claude", [.init(name: "", quotas: [], hasNumbers: false)]),
+                                      ("codex", [.init(name: "", quotas: [], hasNumbers: false)])], history: false)
+        let file = fixture.folder.appending(path: "gateway.json")
+        try FileManager.default.createDirectory(at: fixture.folder, withIntermediateDirectories: true)
+        try Data(#"{"api_key":"client-key"}"#.utf8).write(to: file)
+        fixture.repository.setValue(file.path, "gatewayKeyFile", forProvider: "claude")
+        let gateway = Gateway()
+        let codex = GatewayAccount(id: "codex-a.json", provider: "codex", email: Self.work.email)
+        gateway.accounts = .success([Self.work, codex, GatewayAccount(id: "claude:apikey:1a2b", provider: "claude")])
+        let finder = GatewayAccountFinder(monitor: fixture.monitor, gateway: gateway.asked, keys: Keys())
+        await finder.look()
+        #expect(gateway.calls == 1)
+        for (provider, expected) in zip(fixture.products, [Self.work, codex]) {
+            #expect(provider.accounts.compactMap { provider.accounts.gatewayFile(of: $0) } == [expected.id])
+        }
+        gateway.accounts = .success([Self.work, codex.off])
+        await finder.look()
+        #expect(fixture.monitor.lineup.map(\.providerId) == ["claude"])
     }
 
     @Test func `should show an account that is off in the gateway as turned off, until it is on again`() async throws {

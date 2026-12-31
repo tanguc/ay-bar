@@ -192,7 +192,8 @@ public final class Account: Identifiable {
     /// for one whose accounts come from ay-gateway's sign-in.
     public var signInCommand: String? {
         guard let cli = definition.cli, let signIn = definition.accounts?.signIn,
-              definition.dataSource(ProviderDefinition.Accounts.gatewayDataSource) == nil else { return nil }
+              madeBy != .gateway, !isLinkedToGateway,
+              definition.dataSource(ProviderDefinition.Accounts.gatewayDataSource)?.hidden != false else { return nil }
         return ([cli] + signIn.args).joined(separator: " ")
     }
     public var statusPageURL: URL? { definition.profile.links.status }
