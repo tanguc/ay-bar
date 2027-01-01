@@ -144,6 +144,14 @@ public struct UsageQuota: Sendable, Equatable, Hashable, Comparable {
         return Window(length: windowDuration, resetsAt: resetsAt)
     }
 
+    /// When the window that runs now began. `nil` when nobody said how long it
+    /// is or when it ends, and once it is over.
+    public func began(at now: Date = Date()) -> Date? {
+        guard !isBalance, let windowDuration, let resetsAt, resetsAt > now else { return nil }
+        let start = resetsAt.addingTimeInterval(-windowDuration)
+        return start <= now ? start : nil
+    }
+
     // MARK: - Domain Behavior
 
     /// The status at the standard levels. Anything a person sees reads

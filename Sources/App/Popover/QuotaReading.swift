@@ -177,6 +177,17 @@ enum QuotaTime {
         return hours % 24 == 0 ? "\(hours / 24)d" : "\(hours / 24)d \(hours % 24)h"
     }
 
+    /// The day and time of something less than a week ago: "Mon 14:00"
+    static func weekday(_ date: Date, calendar: Calendar = .current, locale: Locale = .current) -> String {
+        // some providers say when a window ends a split second early
+        let date = date.addingTimeInterval(30)
+        let formatter = DateFormatter()
+        formatter.locale = locale
+        formatter.timeZone = calendar.timeZone
+        formatter.setLocalizedDateFormatFromTemplate("EEE")
+        return "\(formatter.string(from: date)) \(clock(date, calendar: calendar))"
+    }
+
     /// 24-hour clock: "20:43"
     static func clock(_ date: Date, calendar: Calendar = .current) -> String {
         let parts = calendar.dateComponents([.hour, .minute], from: date)

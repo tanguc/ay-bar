@@ -41,6 +41,10 @@ struct AccountCard: View {
     /// The numbers are old because the gateway is not answering
     var isOld = false
     var isInUse = false
+    /// Its numbers as they were read, for when its week began
+    var usage: UsageSnapshot? = nil
+    /// What it used, for today's share
+    var history: UsageHistory? = nil
     /// What a provider says it takes to set it up
     var setup: ProviderDefinition.Setup? = nil
     /// The command that signs in, for somebody who'd rather type it
@@ -108,6 +112,7 @@ struct AccountCard: View {
                 }
                 .opacity(isDimmed && !isOld ? 0.55 : 1)
             }
+            AccountFactsLine(usage: usage, history: history)
         }
         .accountCard(border: border, isRaised: isHovering)
         .opacity(isOld ? 0.55 : 1)

@@ -30,6 +30,7 @@ struct AccountDetailPage: View {
                 title(usage)
                 let state = AccountState.of(account)
                 VStack(alignment: .leading, spacing: 2) {
+                    AccountFactsLine(usage: usage, history: account.usageHistory)
                     AccountStateLine(state: state, isQuiet: gatewayIsSilent)
                     if let error = actions.turnOn(account)?.error {
                         Text(error).ayFont(10.5).foregroundStyle(theme.errorColor).lineLimit(3)

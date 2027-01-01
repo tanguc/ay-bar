@@ -120,3 +120,39 @@ struct AccountNotice: View {
         }
     }
 }
+
+/// When its week began and what it used today. What nobody knows is left out.
+struct AccountFactsLine: View {
+    let usage: UsageSnapshot?
+    let history: UsageHistory?
+    @Environment(\.appTheme) private var theme
+
+    var body: some View {
+        let facts = [usage.flatMap { Self.week($0) }, Self.today(history)].compactMap(\.self)
+        if !facts.isEmpty {
+            Text(facts.joined(separator: " · ")).ayFont(10.5).foregroundStyle(theme.textTertiary)
+                .lineLimit(1).minimumScaleFactor(0.85)
+        }
+    }
+
+    static func week(_ usage: UsageSnapshot, now: Date = Date()) -> String? {
+        usage.weeklyQuota?.began(at: now).map { "Week began \(QuotaTime.weekday($0))" }
+    }
+
+    /// What its gateway counted for it, or its tool's own log
+    static func today(_ history: UsageHistory?) -> String? {
+        guard let history else { return nil }
+        guard let gateway = history.gateway else {
+            return history.report.map { today($0.today, hasCost: history.hasCost) }
+        }
+        // a key that sees only its own requests would make it look unused
+        guard !gateway.isOwnOnly, !gateway.isNotCounted else { return nil }
+        return gateway.today.map { today($0, hasCost: gateway.knowsCost) }
+    }
+
+    nonisolated static func today(_ day: DailyUsageStat, hasCost: Bool) -> String {
+        guard !day.isEmpty else { return "Nothing used today" }
+        let tokens = "\(day.formattedTotalTokensWithCache) tokens"
+        return hasCost && !day.spend.isCostUnknown ? "Today \(day.formattedCost), \(tokens)" : "Today \(tokens)"
+    }
+}
