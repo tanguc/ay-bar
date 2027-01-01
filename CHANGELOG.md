@@ -6,13 +6,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
-### Added
-- **Back office** beside *Dashboard* (was *Open dashboard*) opens the page of your ay-gateway for keys, accounts and limits (⌘B). Only shown when an account reads through a gateway.
-
 ### Removed
 - ay-bar's own price list and the reading of ay-logbook's usage files, with `LLM_ARCHIVE_USAGE`. To keep the days from before, add the files to the gateway once: `ay-gateway usage import --fill-cost FILES`. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/features/usage-history/daily-usage/README.md#usage-from-the-gateway)
 
 ### Changed
+- *Updated 14:02* turns into a warning, *Not updated since 14:02*, when two refreshes brought nothing new. So does the card of a single account. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/features/monitoring/account-cards/README.md)
 - **Update ay-gateway to 0.9 or newer first**: Claude, Copilot, NanoGPT and OpenUncensored now show the usage and costs it counted. With an older one they show no usage, and ay-bar says so. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/features/usage-history/daily-usage/README.md#usage-from-the-gateway)
 - **Give ay-bar's gateway key usage access `all`** to see every account's usage: `ay-gateway usage access NAME all`, where NAME is the key's name in the gateway. Without it ay-bar sees only what that key itself used, and says so. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/features/usage-history/daily-usage/README.md#usage-from-the-gateway)
 - A total over several accounts is added up by ay-gateway, and Models says whether its numbers come from the gateway, the tools' own logs or both. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/features/usage-history/models/README.md)
@@ -33,6 +31,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 - Signing in to a gateway account works in this Mac's browser also when ay-gateway runs on another machine or behind an SSH tunnel. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/features/settings/gateway-accounts/README.md#a-gateway-on-another-machine)
 
 ### Added
+- **Antigravity through ay-gateway**: every account the gateway holds, with its plan and limits, and no login on this Mac. The card says so when Google wants you to verify the account, and *Limits not reported* when the gateway doesn't tell them. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/providers/antigravity/README.md)
+- An account's card says when its week began and what it used today. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/features/monitoring/account-cards/README.md)
+- *Limit reached* beside an account whose 5-hour or weekly limit is used up. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/features/monitoring/account-cards/README.md)
+- **Back office** beside *Dashboard* (was *Open dashboard*) opens the page of your ay-gateway for keys, accounts and limits (⌘B). Only shown when an account reads through a gateway. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/features/settings/gateway-accounts/README.md)
 - **Venice**: the prepaid credit left in dollars, and what ay-gateway counted for it. Off until you turn it on. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/providers/venice/README.md)
 - Today's numbers and Right now in Models move a moment after a request ends, over one connection that is open only while they are on screen. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/features/usage-history/daily-usage/README.md#usage-from-the-gateway)
 - When ay-gateway doesn't answer, refuses the key or is too old, the last numbers stay, dimmed, with their time and the reason. → [docs](https://github.com/tanguc/ay-bar/blob/main/docs/features/usage-history/daily-usage/README.md#usage-from-the-gateway)

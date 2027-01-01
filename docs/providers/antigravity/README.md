@@ -1,5 +1,5 @@
 ---
-description: Track Antigravity's Gemini and Claude-and-others quota pools (5-hour and weekly) from the running app or `agy` CLI, or from your stored sign-in when the app is closed. Use when setting up Antigravity or when it shows an error.
+description: Track Antigravity's Gemini and Claude-and-others quota pools (5-hour and weekly) through ay-gateway, or from the app or `agy` on this Mac. Use when setting up Antigravity or when it shows an error.
 ---
 
 # Antigravity
@@ -8,12 +8,31 @@ Shows Google Antigravity's shared quota pools: **Gemini**, **Claude & others** (
 
 ## Setup
 
+### Ask your agent
+
+> Check whether ay-bar can read my Antigravity plan and limits from ay-gateway without a login on this Mac. Tell me what its card says for each account.
+
+### By hand with ay-gateway
+
+Sign in to Antigravity on ay-gateway, and turn the provider on in Settings → Providers. With gateway account discovery configured, ay-bar finds each account and reads its plan, its state and its limits from `/v1/antigravity/usage`. You need neither the app nor `agy` on this Mac, and ay-bar reads no login of theirs.
+
+| The card says | What it means |
+|---|---|
+| *Needs verification* | Google refuses the account until you confirm it. **Verify** opens Google's page when the gateway has its address |
+| *Plan ended* | The paid plan is over. The last numbers go |
+| *Limit reached* | The 5-hour or weekly Gemini limit is used up. The card says when it is back |
+| *Limits not reported* | The gateway has the account and tells no limits of it, as an older gateway does |
+
+While the gateway has accounts, the login of the app on this Mac has no card: nobody can tell which of them it is.
+
+### Without ay-gateway
+
 1. Install [Antigravity](https://antigravity.google) (the desktop app or the `agy` CLI) and sign in.
 2. Settings → Providers → Antigravity: turn it on (it is on by default). There are no other settings.
 
 ## How it reads your quota
 
-ay-bar picks a source automatically on each refresh:
+Accounts ay-gateway holds are read there and nowhere else. Without one, ay-bar picks a source automatically on each refresh:
 
 | Source | Used when | Needs |
 |---|---|---|

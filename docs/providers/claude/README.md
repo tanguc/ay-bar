@@ -52,7 +52,7 @@ When Anthropic refuses a login because its plan ended or a payment is due, ay-ga
 
 ### Which accounts
 
-Only Claude accounts are found this way. The gateway has no route that tells the limits of a Codex or Copilot account, so ay-bar still reads those from their own tools.
+Claude, [Codex](../codex/README.md) and [Antigravity](../antigravity/README.md) accounts are found this way. The gateway has no route that tells the limits of a Copilot account, so ay-bar reads those from GitHub.
 
 When the gateway is down, refuses, or doesn't hold the login (a login with no `gatewayAuth`, or one held by another gateway), the refresh falls back to the **API** mode with ay-bar's own login. A rate limit and a [plan that ended](#a-plan-that-ended) fall back to nothing.
 

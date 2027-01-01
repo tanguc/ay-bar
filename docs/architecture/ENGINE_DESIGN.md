@@ -270,6 +270,10 @@ Without that value the status means what it means without a rule:
                                          "retryAt": "$.error.retry_at" } } }
 ```
 
+A state can also come with an answer that went well. A mapping script then
+returns it as its `error`: `{"planEnded": {"retryAt": <epoch>}}` or
+`{"needsVerification": {"url": "https://…", "retryAt": <epoch>}}`.
+
 The provider then drops the login's last numbers and tries no fallback, since
 another data source reads the same plan or still has its old numbers.
 
