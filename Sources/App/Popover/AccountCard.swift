@@ -70,16 +70,17 @@ struct AccountCard: View {
         case .loading:
             AccountCardSkeleton(name: name, columns: max(columns.count, 1) > 4 ? 4 : max(columns.count, 4))
         case let .signedOut(lastNumbers):
-            problem(isSignedOut: true, state.words ?? "", lastNumbers.map { "Last numbers from \(QuotaTime.moment($0))" } ?? "No numbers yet",
-                    help: nil, button: "Sign in again")
+            notice(AccountNotice(detail: Text(lastNumbers.map { "Last numbers from \(QuotaTime.moment($0))" } ?? "No numbers yet"),
+                                 button: "Sign in again", action: signIn), border: theme.errorColor.opacity(0.6))
         case let .planEnded(nextTry):
-            problem(isSignedOut: false, state.words ?? "", Self.planEnded(nextTry: nextTry), help: nil, button: nil)
+            notice(AccountNotice(detail: Text(Self.planEnded(nextTry: nextTry))))
         case let .failed(reason, detail):
-            problem(isSignedOut: false, reason, detail, help: detail, button: nil)
+            notice(AccountNotice(title: reason, detail: Text(detail), isCalm: keepsColor, help: detail))
         case .notSetUp:
             notSetUp
         case .notSignedIn:
-            notSignedIn
+            notice(AccountNotice(title: state.words, detail: Text("Sign in here, or run ") + Text(signInCommand).monospaced() + Text(" in a terminal."),
+                                 isCalm: true, lines: nil, button: "Sign in", action: signIn))
         }
     }
 
@@ -108,9 +109,7 @@ struct AccountCard: View {
                 .opacity(isDimmed && !isOld ? 0.55 : 1)
             }
         }
-        .padding(.horizontal, AySize.cardPadding.width)
-        .padding(.vertical, AySize.cardPadding.height)
-        .ayCard(border: border, isRaised: isHovering)
+        .accountCard(border: border, isRaised: isHovering)
         .opacity(isOld ? 0.55 : 1)
     }
 
@@ -131,24 +130,18 @@ struct AccountCard: View {
     /// outlined at full strength.
     private var border: Color? {
         guard !isDimmed || isOld, let status, status >= .critical else { return nil }
-        let isStopped = readings.contains { ["session", "weekly"].contains($0.key) && $0.status == .depleted }
         return theme.statusColor(for: .critical).opacity(isStopped ? 1 : 0.7)
     }
 
+    /// Bought credits go on answering after the limit
+    private var isStopped: Bool {
+        !isDimmed && readings.contains { ["session", "weekly"].contains($0.key) && $0.status == .depleted }
+            && !readings.contains { $0.key == QuotaReading.creditsKey && ($0.blocks ?? 0) > 0 }
+    }
+
     private func header(showsChevron: Bool) -> some View {
-        HStack(spacing: 8) {
-            AyDot(color: theme.dot(for: status, isBroken: state.isBroken && !keepsColor, isPaused: state.isIdle))
-            Text(name).ayFont(12.5, .semibold).foregroundStyle(theme.textPrimary)
-                .lineLimit(1).truncationMode(.middle).help(name)
-            if let plan {
-                Text(plan).ayFont(10.5).foregroundStyle(theme.textTertiary).lineLimit(1).fixedSize()
-            }
-            if isInUse {
-                AyTag(text: "In use", fill: theme.raised, words: theme.textSecondary)
-                    .fixedSize()
-                    .help("New terminal sessions start on this account")
-            }
-            Spacer(minLength: 0)
+        AccountHeader(name: name, plan: plan, dot: theme.dot(for: status, isBroken: state.isBroken && !keepsColor, isPaused: state.isIdle),
+                      badges: badges) {
             // here and not on a line of its own, so nothing moves when the new ones land
             if case .kept(let since) = state {
                 Text("From \(QuotaTime.briefly(since))").ayFont(10.5).foregroundStyle(theme.textTertiary).lineLimit(1).fixedSize()
@@ -162,6 +155,13 @@ struct AccountCard: View {
         }
         .accessibilityElement(children: .combine)
         .accessibilityValue(status.map(\.spoken) ?? "")
+    }
+
+    private var badges: [AccountBadge] {
+        var badges: [AccountBadge] = isInUse ? [.inUse] : []
+        if let words = state.refusal { badges.append(.refused(words)) }
+        else if isStopped { badges.append(.limitReached) }
+        return badges
     }
 
     /// One click moves new terminal sessions here; shown under the pointer,
@@ -182,61 +182,23 @@ struct AccountCard: View {
             .accessibilityLabel("Turn on \(name)")
     }
 
-    private func problem(isSignedOut: Bool, _ title: String, _ detail: String, help: String?, button: String?) -> some View {
+    private func notice(_ notice: AccountNotice, border: Color? = nil) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             header(showsChevron: false)
-            HStack(spacing: 12) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(title).ayFont(12, .semibold).foregroundStyle(keepsColor ? theme.textSecondary : theme.errorColor)
-                    Text(detail).ayFont(11).foregroundStyle(theme.textTertiary)
-                        .lineLimit(3).fixedSize(horizontal: false, vertical: true)
-                }
-                .help(help ?? "")
-                Spacer(minLength: 0)
-                if let button { AyButton(button, kind: .main, height: 28, action: signIn) }
-            }
+            notice
         }
-        .padding(.horizontal, AySize.cardPadding.width)
-        .padding(.vertical, AySize.cardPadding.height)
-        .ayCard(border: isSignedOut ? theme.errorColor.opacity(0.6) : nil)
-    }
-
-    /// Nothing went wrong, so nothing is red
-    private var notSignedIn: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            header(showsChevron: false)
-            HStack(spacing: 12) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(state.words ?? "").ayFont(12, .semibold).foregroundStyle(theme.textPrimary)
-                    (Text("Sign in here, or run ") + Text(signInCommand).monospaced() + Text(" in a terminal."))
-                        .ayFont(11).foregroundStyle(theme.textTertiary).fixedSize(horizontal: false, vertical: true)
-                }
-                Spacer(minLength: 0)
-                AyButton("Sign in", kind: .main, height: 28, action: signIn)
-            }
-        }
-        .padding(.horizontal, AySize.cardPadding.width)
-        .padding(.vertical, AySize.cardPadding.height)
-        .ayCard()
+        .accountCard(border: border)
     }
 
     private var notSetUp: some View {
         VStack(alignment: .leading, spacing: 10) {
             header(showsChevron: false)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(setup?.title ?? state.words ?? "").ayFont(12, .semibold).foregroundStyle(theme.textPrimary)
-                if let text = setup?.text {
-                    Text(text).ayFont(11).foregroundStyle(theme.textTertiary).fixedSize(horizontal: false, vertical: true)
-                }
-            }
+            AccountNotice(title: setup?.title ?? state.words ?? "", detail: setup.map { Text($0.text) }, isCalm: true, lines: nil)
             if let setup, let url = setup.url {
                 AyButton(setup.button, kind: .main, height: 28) { NSWorkspace.shared.open(url) }
             }
         }
-        .padding(.horizontal, AySize.cardPadding.width)
-        .padding(.vertical, AySize.cardPadding.height)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .ayCard()
+        .accountCard()
     }
 }
 
@@ -290,10 +252,7 @@ struct AccountCardSkeleton: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            HStack(spacing: 8) {
-                AyDot(color: theme.blockEmpty)
-                Text(name).ayFont(12.5, .semibold).foregroundStyle(theme.textPrimary).lineLimit(1)
-            }
+            AccountHeader(name: name, dot: theme.blockEmpty)
             HStack(alignment: .top, spacing: 12) {
                 ForEach(0..<columns, id: \.self) { _ in
                     GeometryReader { space in
@@ -308,9 +267,7 @@ struct AccountCardSkeleton: View {
                 }
             }
         }
-        .padding(.horizontal, AySize.cardPadding.width)
-        .padding(.vertical, AySize.cardPadding.height)
-        .ayCard()
+        .accountCard()
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(name): getting the numbers")
     }

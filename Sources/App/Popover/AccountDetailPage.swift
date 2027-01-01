@@ -61,15 +61,9 @@ struct AccountDetailPage: View {
     }
 
     private func title(_ usage: UsageSnapshot?) -> some View {
-        HStack(spacing: 8) {
-            AyDot(color: theme.dot(for: account.isCounted ? monitor.status(of: account) : nil, isBroken: isBroken, isPaused: !account.isCounted), size: 8)
-            Text(monitor.cardLabel(of: account)).ayFont(17, .semibold).foregroundStyle(theme.textPrimary)
-                .lineLimit(1)
-                .accessibilityAddTraits(.isHeader)
-            if let plan = usage?.accountTier?.planName {
-                Text(plan).ayFont(11).foregroundStyle(theme.textTertiary).lineLimit(1).fixedSize()
-            }
-            Spacer(minLength: 4)
+        AccountHeader(name: monitor.cardLabel(of: account), plan: usage?.accountTier?.planName,
+                      dot: theme.dot(for: account.isCounted ? monitor.status(of: account) : nil, isBroken: isBroken, isPaused: !account.isCounted),
+                      badges: AccountState.of(account).refusal.map { [.refused($0)] } ?? [], isPage: true) {
             if let who = usage?.accountEmail ?? usage?.accountOrganization {
                 Text(isRevealed ? who : settings.shownEmail(who)).ayNumber(11).foregroundStyle(theme.textTertiary).lineLimit(1).truncationMode(.middle)
                 if who.contains("@") { eye }

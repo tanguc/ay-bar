@@ -99,9 +99,7 @@ struct PopoverNotice: View {
             Spacer(minLength: 0)
             if let button { AyButton(button, action: action) }
         }
-        .padding(.horizontal, AySize.cardPadding.width)
-        .padding(.vertical, AySize.cardPadding.height)
-        .ayCard()
+        .accountCard()
     }
 }
 

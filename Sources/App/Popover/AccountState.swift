@@ -88,6 +88,14 @@ enum AccountState: Equatable {
         }
     }
 
+    /// What its badge says while it is refused; the card's own line then says what to do
+    var refusal: String? {
+        switch self {
+        case .signedOut, .planEnded: words
+        default: nil
+        }
+    }
+
     var isPaused: Bool {
         if case .paused = self { true } else { false }
     }

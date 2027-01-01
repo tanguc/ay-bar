@@ -81,9 +81,7 @@ private struct ProviderCard: View {
                                state: state(login), gatewayIsSilent: gatewayIsSilent)
                 }
             }
-            .padding(.horizontal, AySize.cardPadding.width)
-            .padding(.vertical, AySize.cardPadding.height)
-            .ayCard(border: isCritical ? theme.statusColor(for: .critical).opacity(0.7) : nil, isRaised: isHovering)
+            .accountCard(border: isCritical ? theme.statusColor(for: .critical).opacity(0.7) : nil, isRaised: isHovering)
             .contentShape(.rect)
         }
         .ayButtonStyle(radius: AySize.cardRadius)

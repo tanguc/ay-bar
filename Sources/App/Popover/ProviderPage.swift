@@ -199,11 +199,7 @@ struct QuotaGroupCards: View {
             Button {
                 if folded.remove(group.id) == nil { folded.insert(group.id) }
             } label: {
-                HStack(spacing: 8) {
-                    AyDot(color: theme.dot(for: isNoteOnly ? nil : status))
-                    Text(settings.shown(group.title ?? "Other")).ayFont(12.5, .semibold).foregroundStyle(theme.textPrimary)
-                        .lineLimit(1).truncationMode(.middle)
-                    Spacer(minLength: 0)
+                AccountHeader(name: settings.shown(group.title ?? "Other"), dot: theme.dot(for: isNoteOnly ? nil : status)) {
                     if isNoteOnly {
                         Text(group.note ?? "No usage data").ayFont(10.5).foregroundStyle(theme.textTertiary)
                     } else {
@@ -227,9 +223,7 @@ struct QuotaGroupCards: View {
                 }
             }
         }
-        .padding(.horizontal, AySize.cardPadding.width)
-        .padding(.vertical, AySize.cardPadding.height)
-        .ayCard(border: !isNoteOnly && status >= .critical ? theme.statusColor(for: .critical).opacity(0.7) : nil)
+        .accountCard(border: !isNoteOnly && status >= .critical ? theme.statusColor(for: .critical).opacity(0.7) : nil)
     }
 }
 
