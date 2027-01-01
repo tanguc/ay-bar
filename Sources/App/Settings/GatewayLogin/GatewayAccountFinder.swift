@@ -53,7 +53,7 @@ final class GatewayAccountFinder {
 
     init(monitor: QuotaMonitor, gateway: Gateway = Gateway(),
          keys: (any GatewayManagementKeyHolder)? = nil, now: @escaping () -> Date = Date.init) {
-        providers = monitor.providers.all.filter { ["claude", "codex"].contains($0.id) && $0.accounts.canReadGateway }
+        providers = monitor.providers.all.filter(\.accounts.canReadGateway)
         self.monitor = monitor
         self.gateway = gateway
         self.keys = keys ?? GatewayPluginsModel.shared
@@ -183,8 +183,8 @@ final class GatewayAccountFinder {
         account.provider.lowercased() == provider && account.id.lowercased().hasSuffix(".json")
     }
 
-    /// Claude uses its single-account pin as a name. Codex uses the login email,
-    /// since client keys like ask-models aren't account names.
+    /// Claude uses its single-account pin as a name. The others use the login
+    /// email, since client keys like ask-models aren't account names.
     static func logins(_ held: [GatewayAccount], pins: [GatewayAccountPin]) -> [GatewayLogin] {
         var names: [String: String] = [:]
         for pin in pins {
@@ -194,7 +194,7 @@ final class GatewayAccountFinder {
             if let only = named.first, named.count == 1, names[only.id] == nil { names[only.id] = pin.name }
         }
         return held.map {
-            let name = $0.provider.lowercased() == "codex" ? nil : names[$0.id]
+            let name = $0.provider.lowercased() == "claude" ? names[$0.id] : nil
             return GatewayLogin(file: $0.id, name: name, email: $0.email, isOff: $0.isOff)
         }
     }

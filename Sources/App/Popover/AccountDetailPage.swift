@@ -97,7 +97,7 @@ struct AccountDetailPage: View {
         if usage.hasQuotaGroups {
             QuotaGroupCards(name: nil, usage: usage, actions: actions) {}
         } else if readings.isEmpty {
-            Text("No usage data").ayFont(11).foregroundStyle(theme.textTertiary)
+            Text(AccountState.notReported.words ?? "").ayFont(11).foregroundStyle(theme.textTertiary)
         } else {
             QuotaGrid(count: readings.count, columns: 2, spacing: 8) { QuotaTile(reading: readings[$0]) }
         }

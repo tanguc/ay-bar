@@ -101,14 +101,14 @@ public final class Configuration {
     // MARK: - The settings form — REGION, API KEY, ENV VAR …
 
     private func owner(of setting: String) -> String {
-        if id == "codex", setting == "gatewayURL" || setting == "gatewayKeyFile" { return "claude" }
+        if definition.sharesGateway, setting == "gatewayURL" || setting == "gatewayKeyFile" { return "claude" }
         return id
     }
 
-    // changes made on the shared gateway page don't advance Codex's own revision
+    // changes made on the shared gateway page don't advance the revision of the others
     typealias Binding = (revision: Int, url: String?, keyFile: String?)
     var binding: Binding {
-        guard id == "codex" || id == "claude" else { return (revision, nil, nil) }
+        guard definition.dataSource(ProviderDefinition.Accounts.gatewayDataSource) != nil else { return (revision, nil, nil) }
         return (revision, settings.value("gatewayURL", forProvider: owner(of: "gatewayURL")),
                 settings.value("gatewayKeyFile", forProvider: owner(of: "gatewayKeyFile")))
     }

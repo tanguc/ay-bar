@@ -519,6 +519,10 @@ public struct ProviderDefinition: Sendable, Equatable, Codable {
         }
     }
 
+    /// Whether its accounts at ay-gateway are read there and nowhere else, with
+    /// the address and key set on Claude's page. Nobody picks that source by hand.
+    var sharesGateway: Bool { dataSource(Accounts.gatewayDataSource)?.hidden == true }
+
     public func dataSource(_ kind: String) -> DataSourceDefinition? {
         dataSources.first { $0.kind == kind }
     }

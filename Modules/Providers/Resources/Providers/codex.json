@@ -394,7 +394,8 @@
         }
       },
       "errors": {
-        "http.404": { "sessionExpired": "Check that this Codex account is enabled and the gateway supports Codex limits." }
+        "http.404": { "sessionExpired": "Check that this Codex account is enabled and the gateway supports Codex limits." },
+        "http.403": { "planEnded": { "when": { "path": "$.error.type", "equals": "plan_ended" }, "retryAt": "$.error.retry_at" } }
       },
       "mapping": {
         "json": {

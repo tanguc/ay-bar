@@ -253,6 +253,30 @@
           "file": "antigravity-usage.js"
         }
       }
+    },
+    {
+      "kind": "gateway",
+      "hidden": true,
+      "label": "Gateway",
+      "summary": "Reads the plan, the state and the limits of an account signed in through ay-gateway. Needs no login on this Mac.",
+      "credential": {
+        "jsonFile": { "path": "{{setting.gatewayKeyFile}}", "token": "$.api_key", "everyLogin": true }
+      },
+      "fetch": {
+        "http": {
+          "url": "{{setting.gatewayURL}}/v1/antigravity/usage?auth={{account.gatewayAuth#sha256.64}}",
+          "headers": { "Authorization": "Bearer {{token}}", "Accept": "application/json" },
+          "timeout": 30
+        }
+      },
+      "errors": { "http.404": "noData" },
+      "mapping": { "script": { "file": "antigravity-gateway.js" } }
     }
-  ]
+  ],
+  "settings": [
+    { "id": "gatewayURL", "label": "ay-gateway", "default": "http://127.0.0.1:8317", "for": ["gateway"], "kind": { "text": { "pattern": "^https?://.+[^/]$" } } },
+    { "id": "gatewayKeyFile", "label": "Gateway key file", "default": "~/.config/aybar/gateway.json", "for": ["gateway"], "kind": "path" }
+  ],
+  "usageHistory": { "records": { "gateway": { "account": "{{account.gatewayAuth#sha256.64}}" } } },
+  "accounts": {}
 }

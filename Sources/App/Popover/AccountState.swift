@@ -27,6 +27,8 @@ enum AccountState: Equatable {
     /// The tool is there and answered that nobody signed in
     case notSignedIn
     case loading
+    /// The gateway has the account and tells no limits of it
+    case notReported
     case failed(reason: String, detail: String)
 
     @MainActor
@@ -55,6 +57,7 @@ enum AccountState: Equatable {
             }
             return .old(since: usage.capturedAt, reason: failure.sentence)
         }
+        if case .noData? = account.lastError as? UsageError, account.readsThroughGateway { return .notReported }
         // it stays said while the next try runs
         if let failure {
             return .failed(reason: failure.headline ?? "Unavailable", detail: failure.detail)
@@ -90,6 +93,7 @@ enum AccountState: Equatable {
         case .notSetUp: "Not set up"
         case .notSignedIn: "Not signed in"
         case .loading: "Getting the numbers"
+        case .notReported: "Limits not reported"
         case .failed(let reason, _): reason
         }
     }

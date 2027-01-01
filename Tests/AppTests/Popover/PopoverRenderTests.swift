@@ -118,6 +118,23 @@ struct PopoverRenderTests {
         try draw(with(claude: [client, PopoverFixture.work, PopoverFixture.personal]).popover(), "state-01-limit-reached")
     }
 
+    /// The same states look the same with every provider
+    @Test(arguments: ["antigravity", "codex", "claude"]) func `should draw an account in every state`(id: String) throws {
+        let fixture = PopoverFixture([(id, PopoverFixture.states)], history: false)
+        try draw(fixture.popover(), "states-\(id)")
+        try draw(fixture.popover(theme: "light"), "states-\(id)-light", dark: false)
+        try draw(fixture.popover(detail: .account(fixture.products[0].accounts.first!.id)), "states-\(id)-detail")
+    }
+
+    @Test func `should draw numbers that got too old`() throws {
+        var (one, all) = (PopoverFixture.work, PopoverFixture.claude)
+        one.age = 3 * 3600
+        try draw(with(claude: [PopoverFixture.client, one, PopoverFixture.personal]).popover(), "old-one")
+        for index in all.indices { all[index].age = 3 * 3600 }
+        try draw(with(claude: all).popover(), "old-all")
+        try draw(with(claude: all).popover(theme: "light"), "old-all-light", dark: false)
+    }
+
     @Test func `should draw a signed-out account`() throws {
         var client = PopoverFixture.client
         client.error = UsageError.sessionExpired()

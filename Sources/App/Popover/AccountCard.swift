@@ -86,6 +86,8 @@ struct AccountCard: View {
             })
         case let .failed(reason, detail):
             notice(AccountNotice(title: reason, detail: Text(detail), isCalm: keepsColor, help: detail))
+        case .notReported:
+            notice(AccountNotice(title: state.words, detail: Text("This ay-gateway doesn't tell the limits of this account. A newer one may."), isCalm: true))
         case .notSetUp:
             notSetUp
         case .notSignedIn:
@@ -115,8 +117,8 @@ struct AccountCard: View {
             }
             if state.isTurnedOff, readings.isEmpty {
                 EmptyView()
-            } else if columns.isEmpty {
-                Text("No usage data").ayFont(11).foregroundStyle(theme.textTertiary)
+            } else if readings.isEmpty, !creditsAreOff {
+                Text(AccountState.notReported.words ?? "").ayFont(11).foregroundStyle(theme.textTertiary)
             } else {
                 QuotaGrid(count: columns.count, columns: 4, spacing: 12) { index in
                     QuotaCell(label: columns[index].label, reading: readings.first { $0.key == columns[index].key },
@@ -157,7 +159,7 @@ struct AccountCard: View {
     }
 
     private func header(showsChevron: Bool) -> some View {
-        AccountHeader(name: name, plan: plan, dot: theme.dot(for: status, isBroken: state.isBroken && !keepsColor, isPaused: state.isIdle),
+        AccountHeader(name: name, plan: plan, dot: theme.dot(for: state == .numbers && readings.isEmpty ? nil : status, isBroken: state.isBroken && !keepsColor, isPaused: state.isIdle),
                       badges: badges) {
             // here and not on a line of its own, so nothing moves when the new ones land
             if case .kept(let since) = state {

@@ -374,7 +374,7 @@ public extension Accounts {
 
     /// Whether a login's limits are asked of ay-gateway first.
     func readsAtGateway(_ login: Account) -> Bool {
-        login.madeBy == .gateway || (login.isLinkedToGateway && (id == "codex" || !configuration.isPicked))
+        login.madeBy == .gateway || (login.isLinkedToGateway && (definition.sharesGateway || !configuration.isPicked))
             || configuration.activeKind == ProviderDefinition.Accounts.gatewayDataSource
     }
 
@@ -572,7 +572,7 @@ private extension Accounts {
         configuration.remake()
         remakeHistory(of: login)
         // the account it was read as may be somebody else's: its numbers go with it
-        if now != nil || (id == "codex" && readsAtGateway(login)) {
+        if now != nil || (definition.sharesGateway && readsAtGateway(login)) {
             login.snapshot = nil
             login.answeredBy = nil
         }
@@ -594,7 +594,10 @@ private extension Accounts {
 
     /// Nobody signed in to the plain login, and nothing about it was set by hand.
     var isPlainUnused: Bool {
-        !configuration.isPicked && (plain.snapshot == nil || plain.showsKeptNumbers) && gatewayAccount(of: plain) == nil && whoIsSignedIn(to: plain) == nil
+        guard !configuration.isPicked, gatewayAccount(of: plain) == nil else { return false }
+        // nobody can tell whose numbers it has, and the gateway has each account's own
+        if definition.accounts?.folder == nil { return true }
+        return (plain.snapshot == nil || plain.showsKeptNumbers) && whoIsSignedIn(to: plain) == nil
     }
 
     /// Who a login's own files say is signed in. Asked of a data source that

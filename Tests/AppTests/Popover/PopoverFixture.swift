@@ -191,6 +191,20 @@ final class PopoverFixture {
         ("gemini", [Person(name: "Personal", quotas: [quota(.timeLimit("Daily"), 48, hours: 3.17, window: 24)])]),
         ("antigravity", [Person(name: "Personal", quotas: [quota(.session, 90, hours: 4, window: 5)])]),
     ]
+
+    /// An account of each state ay-gateway knows, all of one provider
+    static let states: [Person] = [
+        Person(name: "Work", plan: "Google AI Pro", quotas: [
+            quota(.session, 87.5, hours: 3, window: 5), quota(.weekly, 60, hours: 70, window: 168),
+            quota(.modelSpecific("Claude 5h"), 12, hours: 3, window: 5), quota(.modelSpecific("Claude 7d"), 47.6, hours: 70, window: 168),
+        ]),
+        Person(name: "Personal", plan: "Google AI Ultra", quotas: [
+            quota(.session, 0, hours: 1.5, window: 5), quota(.weekly, 39, hours: 100, window: 168),
+        ]),
+        Person(name: "Side project", quotas: [], error: UsageError.needsVerification(url: URL(string: "https://accounts.google.com"), retryAt: Date().addingTimeInterval(86000)), hasNumbers: false),
+        Person(name: "Old plan", quotas: [], error: UsageError.planEnded(retryAt: Date().addingTimeInterval(1800)), hasNumbers: false),
+        Person(name: "New", plan: "Google AI Pro", quotas: []),
+    ]
 }
 
 private struct NoNetwork: NetworkClient {

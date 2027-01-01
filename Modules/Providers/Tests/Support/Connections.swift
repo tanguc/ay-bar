@@ -62,6 +62,7 @@ struct StubbedProvider {
                         launches.record(arguments, environment)
                         return transport
                     },
+                    scripts: ProviderFactory.builtInScripts,
                     environment: { environment[$0] },
                     homeDirectory: home,
                     now: { Date() }

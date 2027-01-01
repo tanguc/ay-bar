@@ -156,5 +156,5 @@ private struct AccountRow: View {
         (runsOutEarly(reading) ? reading.outlook : reading.reset ?? reading.outlook) ?? ""
     }
 
-    private var missing: String { state.words ?? "No usage data" }
+    private var missing: String { state.words ?? AccountState.notReported.words ?? "" }
 }
