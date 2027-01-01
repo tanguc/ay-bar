@@ -27,10 +27,13 @@ struct ProviderPage: View {
                 .popoverSection()
             }
             AySection(title: "Accounts", note: note) {
-                VStack(alignment: .leading, spacing: AySize.cardSpacing) {
-                    cards
-                    if let state = newSessions.state(of: tab.provider) {
-                        InUseStrip(state: state, name: monitor.label(of:)).padding(.top, 2)
+                // old numbers and the time to a reset go on without a refresh
+                TimelineView(.everyMinute) { _ in
+                    VStack(alignment: .leading, spacing: AySize.cardSpacing) {
+                        cards(oldAfter: restingSince == nil ? Freshness.oldAfter(settings.refreshInterval, wait: monitor.backgroundWait) : nil)
+                        if let state = newSessions.state(of: tab.provider) {
+                            InUseStrip(state: state, name: monitor.label(of:)).padding(.top, 2)
+                        }
                     }
                 }
             }
@@ -55,7 +58,7 @@ struct ProviderPage: View {
     // MARK: - Cards
 
     @ViewBuilder
-    private var cards: some View {
+    private func cards(oldAfter limit: TimeInterval?) -> some View {
         let listed = tab.listed
         let usages = listed.compactMap(monitor.usage(of:)).filter { !$0.hasQuotaGroups }
         let columns = QuotaColumn.shared(by: usages.map(actions.readings), withCredits: usages.contains(where: \.extraUsageIsOff))
@@ -76,6 +79,7 @@ struct ProviderPage: View {
                     readings: usage.map(actions.readings) ?? [],
                     creditsAreOff: usage?.extraUsageIsOff == true,
                     isOld: isOld && account.lastError != nil,
+                    oldSince: Freshness.oldSince(account, after: limit),
                     isInUse: tab.logins.count > 1 && tab.provider.inUse?.isInUse(account) == true,
                     usage: usage,
                     history: account.usageHistory,

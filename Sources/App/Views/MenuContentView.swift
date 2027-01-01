@@ -370,13 +370,9 @@ struct MenuContentView: View {
                     .fixedSize()
             }
             let updated = updated(askedTooSoon)
-            ViewThatFits(in: .horizontal) {
-                Text(updated).lineLimit(1)
-                Text(Freshness.short(updated)).lineLimit(1).minimumScaleFactor(0.8)
-            }
-            .ayFont(11).foregroundStyle(theme.textTertiary)
+            NumbersAge(accounts: view == .apps || hasNoAccounts ? [] : shownAccounts, line: updated,
+                       limit: Freshness.oldAfter(settings.refreshInterval, wait: monitor.backgroundWait))
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .help(updated)
             if !hasNoAccounts { AyIconButton(icon: "plus", label: "Add account", size: 26, iconSize: 12, action: addAccount) }
             AyButton("Quit", kind: .plain) { NSApplication.shared.terminate(nil) }
                 .keyboardShortcut("q").help("Quit ay-bar (⌘Q)")

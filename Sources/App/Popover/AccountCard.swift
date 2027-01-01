@@ -40,6 +40,8 @@ struct AccountCard: View {
     var creditsAreOff = false
     /// The numbers are old because the gateway is not answering
     var isOld = false
+    /// Since when refreshes bring nothing new, once that is too long
+    var oldSince: Date? = nil
     var isInUse = false
     /// Its numbers as they were read, for when its week began
     var usage: UsageSnapshot? = nil
@@ -97,7 +99,7 @@ struct AccountCard: View {
     private var numbers: some View {
         VStack(alignment: .leading, spacing: 10) {
             header(showsChevron: true)
-            if !isOld, !isKept { AccountStateLine(state: state) }
+            if !isOld, !isKept { AccountStateLine(state: state, oldSince: oldSince) }
             if let error = turnOn?.error {
                 Text(error).ayFont(10.5).foregroundStyle(theme.errorColor).lineLimit(3).fixedSize(horizontal: false, vertical: true)
             }
@@ -224,10 +226,15 @@ struct AccountStateLine: View {
     let state: AccountState
     /// Said without red while the gateway's banner says it already
     var isQuiet = false
+    var oldSince: Date? = nil
     @Environment(\.appTheme) private var theme
 
     var body: some View {
         switch state {
+        case .numbers:
+            if let oldSince {
+                line(Text("Not updated since \(QuotaTime.briefly(oldSince)).").foregroundStyle(theme.statusWords(for: .warning)))
+            }
         case .kept(let since):
             line(Text("Numbers from \(QuotaTime.briefly(since))."))
         case .loading:

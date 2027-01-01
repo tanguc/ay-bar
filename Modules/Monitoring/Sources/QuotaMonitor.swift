@@ -542,6 +542,10 @@ public final class QuotaMonitor {
     /// interval each tick, so plugging back in restores the normal cadence.
     public static let batteryIntervalMultiplier: Int = 2
 
+    /// How long the background loop waits until its next read, which can be
+    /// longer than the chosen interval. `nil` before its first one.
+    @ObservationIgnored public private(set) var backgroundWait: Duration?
+
     /// Clamps a requested interval to the 1-minute floor. Exposed so the floor
     /// can be unit-tested directly and so every caller funnels through one rule.
     public static func clampedInterval(_ interval: Duration) -> Duration {
@@ -659,6 +663,8 @@ public final class QuotaMonitor {
                     if self.powerStateProvider?.isOnBattery == true {
                         sleepInterval = sleepInterval * Self.batteryIntervalMultiplier
                     }
+
+                    self.backgroundWait = sleepInterval
 
                     do {
                         try await clock.sleep(for: sleepInterval)
