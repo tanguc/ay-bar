@@ -67,6 +67,10 @@ struct QuotaReadingTests {
 
     @Test func `should name a model's week after the model`() {
         #expect(read(quota(.modelSpecific("fable"), 51, hours: 60, window: 168)).label == "Fable weekly")
+        #expect(read(quota(.modelSpecific("Claude 7d"), 51, hours: 60, window: 168)).label == "Claude weekly")
+        #expect(read(quota(.modelSpecific("Claude 5h"), 51, hours: 3, window: 5)).label == "Claude 5-hour")
+        #expect(read(quota(.modelSpecific("Argon Weekly"), 51, hours: 60, window: 168)).label == "Argon weekly")
+        #expect(read(quota(.modelSpecific("sonnet"), 51, hours: 3, window: 5)).label == "Sonnet")
     }
 
     @Test func `should follow the used and pace display modes`() {

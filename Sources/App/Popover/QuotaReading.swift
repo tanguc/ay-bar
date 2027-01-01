@@ -137,7 +137,13 @@ struct QuotaReading: Equatable {
         let name = QuotaLabel(quota).name
         switch quota.quotaType {
         case .session where quota.windowDuration.map { $0 == 5 * 3600 } ?? false: return ("5-hour", "5-hour session")
-        case .modelSpecific where quota.windowDuration == 7 * 86400: return ("\(name) weekly", "\(name) weekly")
+        case .modelSpecific(let given):
+            // some names carry their window already: "Claude 5h", "Claude 7d", "Argon Weekly"
+            let words = given.split(separator: " "), window = words.last?.lowercased() ?? ""
+            let model = words.count > 1 && ["5h", "7d", "weekly"].contains(window)
+                ? QuotaType.modelSpecific(words.dropLast().joined(separator: " ")).displayName : nil
+            if quota.windowDuration == 7 * 86400 { return ("\(model ?? name) weekly", "\(model ?? name) weekly") }
+            return model.map { window == "5h" ? ("\($0) 5-hour", "\($0) 5-hour") : (name, name) } ?? (name, name)
         default: return (name, name)
         }
     }

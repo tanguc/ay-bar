@@ -53,11 +53,11 @@ enum Freshness {
         let old = read.compactMap { oldSince($0, after: limit, now: now) }
         guard let oldest = old.min(), let newest = read.compactMap(\.snapshot?.capturedAt).max() else { return nil }
         if old.count == read.count {
-            let since = "Not updated since \(QuotaTime.briefly(newest, now: now))"
-            return (since, since)
+            let at = QuotaTime.briefly(newest, now: now)
+            return ("Not updated since \(at)", "Updated \(at)")
         }
-        let from = "oldest from \(QuotaTime.briefly(oldest, now: now))"
-        return ("Updated \(QuotaTime.briefly(newest, now: now)), \(from)", from.prefix(1).uppercased() + from.dropFirst())
+        let at = QuotaTime.briefly(oldest, now: now)
+        return ("Updated \(QuotaTime.briefly(newest, now: now)), oldest \(at)", "Oldest \(at)")
     }
 
     /// The first moment a refresh of `accounts` brings anything new; `nil`
