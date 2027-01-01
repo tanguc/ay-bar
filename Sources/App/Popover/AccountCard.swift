@@ -80,6 +80,10 @@ struct AccountCard: View {
                                  button: "Sign in again", action: signIn), border: theme.errorColor.opacity(0.6))
         case let .planEnded(nextTry):
             notice(AccountNotice(detail: Text(Self.planEnded(nextTry: nextTry))))
+        case let .needsVerification(page, nextTry):
+            notice(AccountNotice(detail: Text(Self.needsVerification(nextTry: nextTry)), button: page == nil ? nil : "Verify") {
+                if let page { NSWorkspace.shared.open(page) }
+            })
         case let .failed(reason, detail):
             notice(AccountNotice(title: reason, detail: Text(detail), isCalm: keepsColor, help: detail))
         case .notSetUp:
@@ -91,9 +95,15 @@ struct AccountCard: View {
     }
 
     static func planEnded(nextTry: Date?, now: Date = Date()) -> String {
-        let why = "The plan has ended or a payment is due."
-        guard let nextTry, nextTry > now else { return why }
-        return "\(why) Next try at \(QuotaTime.briefly(nextTry, now: now))."
+        "The plan has ended or a payment is due." + trying(nextTry, now)
+    }
+
+    static func needsVerification(nextTry: Date?, now: Date = Date()) -> String {
+        "The provider wants you to confirm this account." + trying(nextTry, now)
+    }
+
+    private static func trying(_ next: Date?, _ now: Date) -> String {
+        next.flatMap { $0 > now ? " Next try at \(QuotaTime.briefly($0, now: now))." : nil } ?? ""
     }
 
     private var numbers: some View {

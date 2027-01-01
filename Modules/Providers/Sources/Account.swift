@@ -262,8 +262,8 @@ public final class Account: Identifiable {
             lastError = error
             lastFailedStep = nil
         }
-        // A plan that ended has no limits any more.
-        if case .planEnded? = lastError as? UsageError { snapshot = nil }
+        // An account that is refused has no limits any more.
+        if (lastError as? UsageError)?.refusesAccount == true { snapshot = nil }
         // An added login that is signed out shows nothing rather than its
         // last usage, which would read as still current.
         if !isDefault, let tag = (lastError as? UsageError)?.tag,

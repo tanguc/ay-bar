@@ -337,6 +337,7 @@ extension UsageError {
         case .subscriptionRequired: "subscriptionRequired"
         case .rateLimited: "rateLimited"
         case .planEnded: "planEnded"
+        case .needsVerification: "needsVerification"
         }
     }
 }

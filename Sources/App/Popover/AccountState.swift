@@ -20,6 +20,8 @@ enum AccountState: Equatable {
     case signedOut(lastNumbers: Date?)
     /// The provider refuses it until somebody pays
     case planEnded(nextTry: Date?)
+    /// The provider refuses it until its owner confirms the account there
+    case needsVerification(page: URL?, nextTry: Date?)
     /// No tool or sign-in on this Mac yet
     case notSetUp
     /// The tool is there and answered that nobody signed in
@@ -44,6 +46,9 @@ enum AccountState: Equatable {
             return .signedOut(lastNumbers: account.snapshot?.capturedAt)
         }
         if case .planEnded(let retryAt)? = account.lastError as? UsageError { return .planEnded(nextTry: retryAt) }
+        if case let .needsVerification(page, retryAt)? = account.lastError as? UsageError {
+            return .needsVerification(page: page, nextTry: retryAt)
+        }
         if let usage = account.snapshot {
             guard account.isFailing, let failure else {
                 return account.showsKeptNumbers ? .kept(since: usage.capturedAt) : .numbers
@@ -81,6 +86,7 @@ enum AccountState: Equatable {
         case .turnedOff: GatewayAddAccountWords.turnedOff
         case .signedOut: "Signed out"
         case .planEnded: "Plan ended"
+        case .needsVerification: "Needs verification"
         case .notSetUp: "Not set up"
         case .notSignedIn: "Not signed in"
         case .loading: "Getting the numbers"
@@ -91,7 +97,7 @@ enum AccountState: Equatable {
     /// What its badge says while it is refused; the card's own line then says what to do
     var refusal: String? {
         switch self {
-        case .signedOut, .planEnded: words
+        case .signedOut, .planEnded, .needsVerification: words
         default: nil
         }
     }
@@ -115,7 +121,7 @@ enum AccountState: Equatable {
 
     var isBroken: Bool {
         switch self {
-        case .signedOut, .planEnded, .failed, .old: true
+        case .signedOut, .planEnded, .needsVerification, .failed, .old: true
         default: false
         }
     }

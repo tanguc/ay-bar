@@ -113,7 +113,43 @@ struct ScriptOutput: Decodable {
     /// `true` when the report says extra usage is switched off
     let extraUsageIsOff: Bool?
     let account: Account?
-    let error: ErrorRef?
+    let error: Failure?
+
+    /// Why there are no numbers: a definition's words for it, or a state of the
+    /// account that came with an answer.
+    enum Failure: Decodable {
+        case reason(ErrorRef)
+        case planEnded(State)
+        case needsVerification(State)
+
+        struct State: Decodable {
+            /// Epoch seconds.
+            let retryAt: Double?
+            let url: String?
+
+            var retry: Date? { retryAt.map { Date(timeIntervalSince1970: $0) } }
+        }
+
+        private enum CodingKeys: String, CodingKey { case planEnded, needsVerification }
+
+        init(from decoder: Decoder) throws {
+            if let container = try? decoder.container(keyedBy: CodingKeys.self) {
+                if let state = try container.decodeIfPresent(State.self, forKey: .planEnded) { self = .planEnded(state); return }
+                if let state = try container.decodeIfPresent(State.self, forKey: .needsVerification) { self = .needsVerification(state); return }
+            }
+            self = .reason(try ErrorRef(from: decoder))
+        }
+
+        var usageError: UsageError {
+            switch self {
+            case .reason(let reason): reason.usageError
+            case .planEnded(let state): .planEnded(retryAt: state.retry)
+            case .needsVerification(let state):
+                // it is opened with one click, so nothing but a web page
+                .needsVerification(url: state.url.flatMap(URL.init(string:)).flatMap { $0.scheme == "https" ? $0 : nil }, retryAt: state.retry)
+            }
+        }
+    }
 
     func snapshot(providerId: String, capturedAt: Date) throws -> UsageSnapshot {
         if let error { throw error.usageError }

@@ -94,7 +94,7 @@ extension PinnedAccounts {
     init(of monitor: QuotaMonitor) {
         func accounts(_ pin: String) -> [Account] { monitor.lineup.filter { $0.gatewayName == pin } }
         self.init(
-            hasEndedPlan: { pin in accounts(pin).contains { if case .planEnded = AccountState.of($0) { true } else { false } } },
+            hasEndedPlan: { pin in accounts(pin).contains { ($0.lastError as? UsageError)?.refusesAccount == true } },
             read: { pin in await monitor.refresh(providerIds: accounts(pin).map(\.id), kind: .background) })
     }
 }

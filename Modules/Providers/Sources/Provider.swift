@@ -372,8 +372,8 @@ public final class Provider {
                         break
                     }
                 }
-                if case .planEnded? = reason {
-                    // Another data source reads the same plan, or still has its old numbers.
+                if reason?.refusesAccount == true {
+                    // Another data source reads the same account, or still has its old numbers.
                     reported = error
                     break
                 }

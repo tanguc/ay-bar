@@ -57,6 +57,19 @@ public enum UsageError: Error, Sendable, LocalizedError {
     /// is tried again, if that is known.
     case planEnded(retryAt: Date? = nil)
 
+    /// The provider refuses the login until its owner confirms the account, on
+    /// the page at `url` if one was given. `retryAt` is when it is tried again.
+    case needsVerification(url: URL? = nil, retryAt: Date? = nil)
+
+    /// Whether the provider refuses the account itself: nothing else reads it
+    /// either, and its last numbers are no longer true.
+    public var refusesAccount: Bool {
+        switch self {
+        case .planEnded, .needsVerification: true
+        default: false
+        }
+    }
+
     // MARK: - LocalizedError
 
     public var errorDescription: String? {
@@ -101,6 +114,8 @@ public enum UsageError: Error, Sendable, LocalizedError {
             guard let retryAt, retryAt > Date() else { return "Plan ended." }
             let relative = Date.RelativeFormatStyle(presentation: .numeric, unitsStyle: .wide).format(retryAt)
             return "Plan ended. Next try \(relative)."
+        case .needsVerification:
+            return "This account needs verification."
         }
     }
 }
@@ -136,6 +151,8 @@ extension UsageError: Equatable {
             return a == b
         case (.planEnded(let a), .planEnded(let b)):
             return a == b
+        case (.needsVerification(let a, let one), .needsVerification(let b, let other)):
+            return a == b && one == other
         default:
             return false
         }
