@@ -40,7 +40,8 @@ struct QuotaReadingTests {
     @Test func `should call a low quota that lasts good news, not urgent`() {
         let reading = read(quota(.weekly, 8, hours: 1, window: 168))
         #expect(reading.status == .critical)
-        #expect(reading.outlook == "lasts")
+        #expect(reading.outlook == "lasts until reset")
+        #expect(reading.longOutlook == "Lasts until reset at current pace")
         #expect(!reading.isUrgent)
         #expect(reading.reset == "resets 1h00")
     }

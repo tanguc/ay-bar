@@ -183,8 +183,8 @@ final class GatewayAccountFinder {
         account.provider.lowercased() == provider && account.id.lowercased().hasSuffix(".json")
     }
 
-    /// Each account with its name: that of the pin that reaches it alone. A
-    /// pin for several accounts names none of them, and one that is off doesn't count.
+    /// Claude uses its single-account pin as a name. Codex uses the login email,
+    /// since client keys like ask-models aren't account names.
     static func logins(_ held: [GatewayAccount], pins: [GatewayAccountPin]) -> [GatewayLogin] {
         var names: [String: String] = [:]
         for pin in pins {
@@ -193,7 +193,10 @@ final class GatewayAccountFinder {
             let named = inUse.isEmpty ? reached : inUse
             if let only = named.first, named.count == 1, names[only.id] == nil { names[only.id] = pin.name }
         }
-        return held.map { GatewayLogin(file: $0.id, name: names[$0.id], email: $0.email, isOff: $0.isOff) }
+        return held.map {
+            let name = $0.provider.lowercased() == "codex" ? nil : names[$0.id]
+            return GatewayLogin(file: $0.id, name: name, email: $0.email, isOff: $0.isOff)
+        }
     }
 
     /// The gateway's file patterns: `*`, `?`, `[ab]` and `\\` before a plain one.

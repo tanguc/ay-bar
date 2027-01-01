@@ -76,7 +76,7 @@ struct QuotaReading: Equatable {
             longReset = longResets
         case .lastsUntilReset:
             isUrgent = false
-            (outlook, longOutlook) = ("lasts", "Lasts")
+            (outlook, longOutlook) = ("lasts until reset", "Lasts until reset at current pace")
             (reset, longReset) = (resets, longResets)
         case nil where resets == nil && quota.quotaType == .session && quota.percentRemaining >= 100:
             isUrgent = false

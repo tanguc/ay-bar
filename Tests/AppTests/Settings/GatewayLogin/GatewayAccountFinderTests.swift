@@ -166,9 +166,11 @@ struct GatewayAccountFinderTests {
         let gateway = Gateway()
         let codex = GatewayAccount(id: "codex-a.json", provider: "codex", email: Self.work.email)
         gateway.accounts = .success([Self.work, codex, GatewayAccount(id: "claude:apikey:1a2b", provider: "claude")])
+        gateway.pins = .success([GatewayAccountPin(name: "ask-models", credentials: [codex.id])])
         let finder = GatewayAccountFinder(monitor: fixture.monitor, gateway: gateway.asked, keys: Keys())
         await finder.look()
         #expect(gateway.calls == 1)
+        #expect(fixture.products[1].accounts.map(\.displayName) == [Self.work.email!])
         for (provider, expected) in zip(fixture.products, [Self.work, codex]) {
             #expect(provider.accounts.compactMap { provider.accounts.gatewayFile(of: $0) } == [expected.id])
         }
