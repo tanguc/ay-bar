@@ -3,10 +3,7 @@ import Domain
 
 // MARK: - Quota Bar
 
-/// A quota's bar with its pace tick under it — the one piece every quota card
-/// draws. `WrappedStatCard`, the *Bars* page's line and `QuotaCardView` all
-/// used to keep a copy of this shape, and the next change to the tick could
-/// drift between them; now there is one.
+/// A quota's bar with its pace tick under it, on the *Bars* page.
 ///
 /// The bar reads the display mode the person chose, falling back to *used*
 /// when pace is unknown, and its fill follows the status under the person's
