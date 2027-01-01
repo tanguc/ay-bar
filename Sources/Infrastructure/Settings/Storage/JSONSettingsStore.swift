@@ -51,6 +51,11 @@ public final class JSONSettingsStore: @unchecked Sendable {
     // MARK: - Default Path
 
     public static func defaultFileURL() -> URL {
+        #if DEBUG
+        // pictures are drawn with settings of their own, and the real home: one
+        // without a login keychain makes macOS ask to reset it
+        if let path = ProcessInfo.processInfo.environment["AYBAR_SETTINGS_FILE"] { return URL(fileURLWithPath: path) }
+        #endif
         let home = FileManager.default.homeDirectoryForCurrentUser
         return home.appendingPathComponent(".aybar/settings.json")
     }

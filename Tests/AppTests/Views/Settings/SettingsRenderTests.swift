@@ -5,6 +5,7 @@ import AppKit
 import Diagnostics
 import Domain
 import Foundation
+import Infrastructure
 import SwiftUI
 import Testing
 @testable import AyBar
@@ -12,15 +13,15 @@ import Testing
 /// Where the pictures go: `nil` leaves the suite out.
 private let settingsRenderFolder: URL? = {
     let environment = ProcessInfo.processInfo.environment
-    guard let path = environment["AY_RENDER_DIR"], let home = environment["CFFIXED_USER_HOME"],
-          FileManager.default.homeDirectoryForCurrentUser.path == home else { return nil }
+    guard let path = environment["AY_RENDER_DIR"], let settings = environment["AYBAR_SETTINGS_FILE"],
+          JSONSettingsStore.shared.fileURL.path == settings else { return nil }
     return URL(filePath: path)
 }()
 
 /// Draws every settings pane with made-up accounts into `AY_RENDER_DIR`. The
-/// panes read the shared settings, so it only runs with a home of its own:
+/// panes read and change the shared settings, so it only runs with a file of its own:
 ///
-///     TEST_RUNNER_AY_RENDER_DIR=/tmp/panes TEST_RUNNER_CFFIXED_USER_HOME=/tmp/ay-home \
+///     TEST_RUNNER_AY_RENDER_DIR=/tmp/panes TEST_RUNNER_AYBAR_SETTINGS_FILE=/tmp/panes/settings.json \
 ///       xcodebuild test -scheme AppTests -only-testing:AppTests/SettingsRenderTests
 @MainActor
 @Suite(.serialized, .enabled(if: settingsRenderFolder != nil))
